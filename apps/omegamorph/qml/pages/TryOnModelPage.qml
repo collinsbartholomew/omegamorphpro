@@ -1,0 +1,35 @@
+import QtQuick
+import "../workspace"
+
+Item {
+    id: root
+
+    objectName: "tryOnModelPage"
+    readonly property var registry: content.registry
+    property alias workspaceItem: workspace
+
+    Accessible.role: Accessible.Grouping
+    Accessible.name: workspace.title
+    Accessible.description: workspace.description.length > 0 ? workspace.description : qsTr("Lucy virtual try-on workspace")
+    Accessible.focusable: true
+
+    function focusPage() {
+        root.forceActiveFocus(Qt.OtherFocusReason)
+    }
+
+    TryOnRegistry {
+        id: content
+    }
+
+    ModelWorkspace {
+        id: workspace
+
+        anchors.fill: parent
+        modelFamily: "lucy-vton"
+        registry: root.registry
+        apiAboutComponent: Component {
+            TryOnDocumentationPanel {
+            }
+        }
+    }
+}

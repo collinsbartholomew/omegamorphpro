@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=LiveMorph
+GenericName=AI Face Morph
+Comment=Realtime AI character swap desktop app by Omega Revelation PLC
+Exec=LiveMorph %u
+Icon=livemorph
+Terminal=false
+Categories=AudioVideo;Video;
+Keywords=ai;morph;face;swap;stream;
+StartupWMClass=LiveMorph
+MimeType=x-scheme-handler/omegarevelation;x-scheme-handler/livemorph;

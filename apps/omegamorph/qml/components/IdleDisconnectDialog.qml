@@ -1,0 +1,265 @@
+import OmegaMorph
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import QtQuick.Window
+
+Dialog {
+    id: root
+
+    property string dialogId: "idle-disconnect"
+    property Item focusReturnItem: null
+    property Item previousFocusItem: null
+    property var initialFocusTimer: Timer {
+        property Item targetItem: null
+        interval: 0
+        repeat: false
+        onTriggered: {
+            const item = targetItem;
+            targetItem = null;
+            if (root.opened && item && item.visible && item.enabled)
+                item.forceActiveFocus();
+        }
+    }
+    property var returnFocusTimer: Timer {
+        property Item targetItem: null
+        interval: 0
+        repeat: false
+        onTriggered: {
+            const item = targetItem;
+            targetItem = null;
+            if (item && item.visible && item.enabled && item.Window.window)
+                item.forceActiveFocus();
+        }
+    }
+    readonly property int secondsRemaining: Session.idleConfirmationOpen ? Math.max(0, Math.min(30, Session.idleSecondsRemaining)) : 30
+    readonly property real dialogAvailableWidth: Overlay.overlay ? Overlay.overlay.width : (parent ? parent.width : Metrics.windowWidth)
+    readonly property real dialogAvailableHeight: Overlay.overlay ? Overlay.overlay.height : (parent ? parent.height : Metrics.windowHeight)
+    readonly property bool compact: root.dialogAvailableWidth < Metrics.breakpointSm
+    readonly property string countdownText: qsTr("Your session will disconnect in %1 seconds due to inactivity. This helps prevent unnecessary credit usage.").arg(root.secondsRemaining)
+
+    signal confirmed
+
+    modal: true
+    closePolicy: Popup.NoAutoClose
+    anchors.centerIn: Overlay.overlay ? Overlay.overlay : parent
+    width: Math.min(512, Math.max(1, root.dialogAvailableWidth - Metrics.spacing2xl))
+    height: Math.max(1, Math.min(implicitHeight, Math.max(1, root.dialogAvailableHeight - Metrics.spacing2xl)))
+    padding: Metrics.spacingXl
+    Overlay.modal: Rectangle {
+        color: Colors.scrimSoft
+    }
+
+    function syncDialog() {
+        if (Session.idleConfirmationOpen || App.activeDialog === root.dialogId) {
+            if (!root.opened)
+                root.open();
+        } else if (root.opened) {
+            root.close();
+        }
+    }
+
+    function stayActive() {
+        Session.confirmActive();
+        if (App.activeDialog === root.dialogId)
+            App.closeDialog(root.dialogId);
+        root.close();
+        root.confirmed();
+    }
+
+    onAboutToShow: {
+        returnFocusTimer.stop();
+        returnFocusTimer.targetItem = null;
+        root.previousFocusItem = root.focusReturnItem;
+        if (!root.previousFocusItem && flick.Window.window)
+            root.previousFocusItem = flick.Window.window.activeFocusItem;
+    }
+    onOpened: {
+        initialFocusTimer.targetItem = stayActiveButton;
+        initialFocusTimer.restart();
+    }
+    onClosed: {
+        initialFocusTimer.stop();
+        initialFocusTimer.targetItem = null;
+        const item = root.focusReturnItem ? root.focusReturnItem : root.previousFocusItem;
+        root.previousFocusItem = null;
+        returnFocusTimer.targetItem = item;
+        if (item)
+            returnFocusTimer.restart();
+    }
+    Component.onCompleted: root.syncDialog()
+
+    Connections {
+        target: App
+        function onActiveDialogChanged() {
+            root.syncDialog();
+        }
+    }
+
+    Connections {
+        target: Session
+        function onIdleConfirmationChanged() {
+            root.syncDialog();
+        }
+        function onActiveChanged() {
+            if (!Session.active && root.opened)
+                root.close();
+        }
+    }
+
+    background: Rectangle {
+        color: Colors.background
+        border.color: Colors.border
+        border.width: 1
+        radius: Metrics.radiusMd
+    }
+
+    contentItem: Item {
+        id: dialogContent
+
+        focus: true
+        Keys.onEscapePressed: function (event) {
+            event.accepted = true;
+        }
+        Accessible.role: Accessible.Dialog
+        Accessible.name: qsTr("Are you still there?")
+        Accessible.description: root.countdownText
+        Accessible.focusable: true
+        implicitHeight: Math.min(dialogColumn.implicitHeight, Math.max(1, root.dialogAvailableHeight - Metrics.spacing2xl - root.topPadding - root.bottomPadding))
+        clip: true
+
+        ColumnLayout {
+            id: dialogColumn
+
+            anchors.fill: parent
+            spacing: Metrics.spacingLg
+
+            Flickable {
+                id: flick
+
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.preferredHeight: bodyColumn.implicitHeight
+                implicitHeight: bodyColumn.implicitHeight
+                contentWidth: width
+                contentHeight: bodyColumn.implicitHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                interactive: contentHeight > height
+                ScrollBar.vertical: StyledScrollBar {}
+
+                ColumnLayout {
+                    id: bodyColumn
+
+                    width: flick.width
+                    spacing: Metrics.spacingLg
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 8
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: qsTr("Are you still there?")
+                            color: Colors.foreground
+                            font.family: Theme.fontTitle.family
+                            font.pixelSize: 18
+                            font.weight: Font.DemiBold
+                            lineHeight: 1
+                            wrapMode: Text.WrapAnywhere
+                            Accessible.role: Accessible.Heading
+                            Accessible.name: text
+                        }
+
+                        Flow {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: implicitHeight
+                            spacing: 0
+
+                            Text {
+                                width: Math.min(implicitWidth, parent.width)
+                                height: Math.max(20, implicitHeight)
+                                text: qsTr("Your session will disconnect in ")
+                                color: Colors.mutedForeground
+                                font: Theme.fontBody
+                                verticalAlignment: Text.AlignVCenter
+                                wrapMode: Text.WordWrap
+                            }
+
+                            Text {
+                                width: Math.min(implicitWidth, parent.width)
+                                height: Math.max(20, implicitHeight)
+                                text: root.secondsRemaining
+                                color: Colors.mutedForeground
+                                font.family: Theme.fontBody.family
+                                font.pixelSize: Theme.fontBody.pixelSize
+                                font.weight: Font.DemiBold
+                                verticalAlignment: Text.AlignVCenter
+                                wrapMode: Text.WordWrap
+                            }
+
+                            Text {
+                                width: Math.min(implicitWidth, parent.width)
+                                height: Math.max(20, implicitHeight)
+                                text: qsTr(" seconds due to inactivity. ")
+                                color: Colors.mutedForeground
+                                font: Theme.fontBody
+                                verticalAlignment: Text.AlignVCenter
+                                wrapMode: Text.WordWrap
+                            }
+
+                            Text {
+                                width: Math.min(implicitWidth, parent.width)
+                                height: Math.max(20, implicitHeight)
+                                text: qsTr("This helps prevent unnecessary credit usage.")
+                                color: Colors.mutedForeground
+                                font: Theme.fontBody
+                                verticalAlignment: Text.AlignVCenter
+                                wrapMode: Text.WordWrap
+                            }
+                        }
+                    }
+                }
+            }
+
+            Item {
+                Layout.fillWidth: true
+                implicitHeight: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.rowHeightCompact
+
+                Button {
+                    id: stayActiveButton
+
+                    x: root.compact ? 0 : parent.width - width
+                    width: root.compact ? parent.width : Math.min(parent.width, Math.max(116, stayActiveText.implicitWidth + Metrics.spacing2xl))
+                    height: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.rowHeightCompact
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Yes, I'm here")
+                    Accessible.description: root.countdownText
+                    KeyNavigation.tab: stayActiveButton
+                    KeyNavigation.backtab: stayActiveButton
+                    onClicked: root.stayActive()
+
+                    background: Rectangle {
+                        radius: Metrics.radiusFull
+                        color: stayActiveButton.pressed ? Colors.accent : (stayActiveButton.hovered ? Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.9) : Colors.accent)
+                        border.color: stayActiveButton.activeFocus ? Colors.foreground : Colors.accent
+                        border.width: stayActiveButton.activeFocus ? 3 : 0
+                    }
+
+                    contentItem: Text {
+                        id: stayActiveText
+                        text: qsTr("Yes, I'm here")
+                        color: Colors.textOnAccent
+                        font.family: Theme.fontBody.family
+                        font.pixelSize: Theme.fontBody.pixelSize
+                        font.weight: Font.Medium
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                    }
+                }
+            }
+        }
+    }
+}

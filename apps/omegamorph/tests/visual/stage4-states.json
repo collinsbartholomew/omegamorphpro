@@ -1,0 +1,52 @@
+{
+  "harness": "omegamorph-stage4-services",
+  "runner": "qmltestrunner",
+  "runnerBinary": "/usr/lib/qt6/bin/qmltestrunner",
+  "platform": "offscreen",
+  "controlsStyle": "Basic",
+  "layoutTest": "../qml/tst_stage4_services.qml",
+  "formFactors": [
+    { "id": "desktop", "width": 1280, "height": 800 },
+    { "id": "tablet", "width": 834, "height": 1112 },
+    { "id": "mobile", "width": 390, "height": 844 }
+  ],
+  "states": [
+    {
+      "id": "billing-server-snapshot",
+      "component": "CreditBalance",
+      "setup": { "totalCredits": [1234, 1234.567, -12.5, "NaN"] },
+      "assertions": ["server balance drives the binding", "formatting is deterministic", "invalid numbers degrade to zero"]
+    },
+    {
+      "id": "livekit-connection-states",
+      "component": "ConnectionPill",
+      "setup": { "states": ["connected-good", "connected-poor", "reconnecting", "platform-budget-error"], "roundTripTimeMs": 42.4 },
+      "assertions": ["quality labels and bars follow native state", "latency is rounded", "terminal service-capacity errors remain errors"]
+    },
+    {
+      "id": "account-service-navigation",
+      "component": "AccountMenu",
+      "setup": { "authenticated": true, "profile": { "display_name": "Ada Lovelace", "email": "ada@example.com" } },
+      "assertions": ["usage, access-key, and billing routes are local", "sign-out invokes the native auth session"]
+    },
+    {
+      "id": "support-validation",
+      "component": "ContactDialog",
+      "setup": { "fields": "empty" },
+      "assertions": ["invalid input blocks transport", "field validators report errors", "no operation is created"]
+    },
+    {
+      "id": "support-submit-success",
+      "component": "ContactDialog",
+      "setup": { "fields": "valid", "result": { "ok": true } },
+      "assertions": ["support payload uses the native endpoint contract", "one operation is in flight", "success resets the form and notifies"]
+    },
+    {
+      "id": "support-submit-failure-retry",
+      "component": "ContactDialog",
+      "setup": { "fields": "valid", "result": { "ok": false, "message": "Support unavailable" } },
+      "assertions": ["server error remains visible", "input is preserved", "retry creates a new operation"]
+    }
+  ],
+  "outputPattern": "<formFactor>-<state>.png"
+}

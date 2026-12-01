@@ -1,0 +1,52 @@
+{
+  "harness": "omegamorph-stage3-visual",
+  "runner": "qmltestrunner",
+  "runnerBinary": "/usr/lib/qt6/bin/qmltestrunner",
+  "platform": "offscreen",
+  "controlsStyle": "Basic",
+  "layoutTest": "../qml/tst_visual.qml",
+  "formFactors": [
+    { "id": "desktop", "width": 1280, "height": 800 },
+    { "id": "tablet", "width": 834, "height": 1112 },
+    { "id": "mobile", "width": 390, "height": 844 }
+  ],
+  "states": [
+    {
+      "id": "home-and-model-cards",
+      "component": "HomePage",
+      "setup": { "route": "/" },
+      "assertions": ["six use cases render", "three model cards use local WebP posters", "CTA routes remain local"]
+    },
+    {
+      "id": "model-workspace-realtime",
+      "component": "ModelWorkspace",
+      "setup": { "families": ["lucy", "lucy-restyle", "lucy-vton"], "surface": "realtime" },
+      "assertions": ["registry version selection", "input and output stages", "reference and preset controls"]
+    },
+    {
+      "id": "model-workspace-batch-contract",
+      "component": "BatchEditor",
+      "setup": { "families": ["lucy", "lucy-restyle", "lucy-vton"], "surface": "batch" },
+      "assertions": ["CONTRACT reason visible", "upload validation works", "generation and fake progress are unavailable"]
+    },
+    {
+      "id": "preset-studio",
+      "component": "PresetLibraryPage",
+      "setup": { "builtins": 51 },
+      "assertions": ["tabs and filters work", "local version/folder actions work", "server sync is never presumed"]
+    },
+    {
+      "id": "account-contract-pages",
+      "component": "AccessKeysPage and UsagePage and BillingPage",
+      "setup": { "authenticated": true },
+      "assertions": ["actual license state", "ledger-derived usage", "server-driven billing and honest disabled provider features"]
+    },
+    {
+      "id": "global-dialogs",
+      "component": "AddCreditsDialog and UpdateDialog and InsufficientCreditsDialog and DocumentationDialog and MaintenanceView",
+      "setup": { "dialogIds": ["add-credits", "update-available", "insufficient-credits", "documentation", "maintenance"] },
+      "assertions": ["native dialog coordination", "validated external URL handling", "insufficient-credit and maintenance states"]
+    }
+  ],
+  "outputPattern": "<formFactor>-<state>.png"
+}

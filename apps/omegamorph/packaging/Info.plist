@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleDisplayName</key>
+    <string>OmegaMorph</string>
+    <key>CFBundleExecutable</key>
+    <string>$(EXECUTABLE_NAME)</string>
+    <key>CFBundleIdentifier</key>
+    <string>org.omegamorph.app</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>OmegaMorph</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>CFBundleIconName</key>
+    <string>AppIcon</string>
+    <key>LSRequiresIPhoneOS</key>
+    <true/>
+    <key>OMEGAMORPHConfiguredProductID</key>
+    <string>secondary</string>
+    <key>OMEGAMORPHCanonicalProductID</key>
+    <string></string>
+    <key>OMEGAMORPHProductURIScheme</key>
+    <string>secondary</string>
+    <key>OMEGAMORPHCanonicalProductURIScheme</key>
+    <string></string>
+    <key>OMEGAMORPHURLHandlers</key>
+    <array>
+        <string>omegamorph</string>
+        <string>secondary</string>
+    </array>
+    <key>NSCameraUsageDescription</key>
+    <string>OmegaMorph uses the camera to capture video for the realtime transformation session you start.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>OmegaMorph uses the microphone to capture audio for the realtime transformation session you start.</string>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoads</key>
+        <false/>
+        <!-- This permits only loopback/local development networking, not arbitrary remote HTTP. -->
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+    </dict>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>CFBundleURLName</key>
+            <string>org.omegamorph.app.payment.application</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>omegamorph</string>
+            </array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>CFBundleURLName</key>
+            <string>org.omegamorph.app.payment.product</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>secondary</string>
+            </array>
+        </dict>
+
+    </array>
+    <key>UILaunchScreen</key>
+    <dict/>
+    <key>UISupportedInterfaceOrientations</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+    <key>UISupportedInterfaceOrientations~ipad</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationPortraitUpsideDown</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+</dict>
+</plist>

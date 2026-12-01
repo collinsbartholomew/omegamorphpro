@@ -1,0 +1,75 @@
+pragma ComponentBehavior: Bound
+import OmegaMorph
+import QtQuick
+import QtQuick.Controls as Controls
+
+Item {
+    id: root
+
+    property url thumbnailSource
+    property int variationNumber: 1
+    property bool selected: false
+    property bool compact: false
+
+    signal selectionRequested()
+    signal clearRequested()
+
+    implicitWidth: Metrics.minimumTouchTarget + (root.selected ? Metrics.spacingSm : 0)
+    implicitHeight: Metrics.minimumTouchTarget + Metrics.spacingSm
+    width: implicitWidth
+    height: implicitHeight
+
+    Controls.Button {
+        id: thumbnailButton
+
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        width: Metrics.minimumTouchTarget
+        height: Metrics.minimumTouchTarget
+        padding: Metrics.borderWidthStrong
+        focusPolicy: Qt.StrongFocus
+        hoverEnabled: true
+        Accessible.role: Accessible.Button
+        Accessible.name: qsTr("Variation %1").arg(root.variationNumber)
+        Accessible.description: root.selected ? qsTr("Selected variation") : qsTr("Show this variation")
+        Accessible.pressed: root.selected
+        onClicked: root.selectionRequested()
+
+        background: Rectangle {
+            radius: Metrics.radiusMd
+            color: thumbnailButton.hovered ? Colors.primary : Colors.primaryHover
+            border.width: root.selected || thumbnailButton.visualFocus ? Metrics.borderWidthStrong : 0
+            border.color: thumbnailButton.visualFocus ? Colors.ring : Colors.accentHover
+        }
+
+        contentItem: Image {
+            source: root.thumbnailSource
+            asynchronous: true
+            fillMode: Image.PreserveAspectCrop
+            sourceSize.width: Metrics.minimumTouchTarget
+            sourceSize.height: Metrics.minimumTouchTarget
+            Accessible.ignored: true
+        }
+    }
+
+    IconButton {
+        id: clearButton
+
+        anchors.right: parent.right
+        anchors.top: parent.top
+        width: root.compact ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
+        height: width
+        padding: 0
+        visible: root.selected
+        normalBackground: Colors.primary
+        hoveredBackground: Colors.primaryHover
+        pressedBackground: Colors.primaryPressed
+        foregroundColor: Colors.primaryForeground
+        iconText: "×"
+        iconSize: Metrics.iconSm
+        accessibleName: qsTr("Clear variation")
+        accessibleDescription: qsTr("Return to the base clip")
+        z: Theme.zRaised
+        onClicked: root.clearRequested()
+    }
+}

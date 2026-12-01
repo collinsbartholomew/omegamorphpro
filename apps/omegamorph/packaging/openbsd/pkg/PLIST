@@ -1,0 +1,14 @@
+@cwd /usr/local
+@file bin/omegamorph
+@bin libexec/omegamorph/OmegaMorph
+@file share/applications/omegamorph.desktop
+@file share/icons/hicolor/scalable/apps/omegamorph.svg
+@file share/doc/omegamorph/README.OpenBSD
+@file share/doc/omegamorph/build-info.conf
+@file share/licenses/omegamorph/Decart.txt
+@file share/licenses/omegamorph/LiveKit.txt
+@dir lib/omegamorph/
+@dir libexec/omegamorph/
+@dir share/doc/omegamorph/
+@dir share/licenses/omegamorph/
+@dir share/licenses/omegamorph/Qt/

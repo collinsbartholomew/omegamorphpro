@@ -1,0 +1,58 @@
+{
+  "schema": "omegamorph-approved-visual-defects/1",
+  "purpose": "Classifies known, reviewed production defects so the visual harness can distinguish them from new regressions. Entries are observations, not approvals: final acceptance of any capture set still requires human review of the PNGs, and an entry may only be removed after the fix is re-verified by that human review.",
+  "reviewPolicy": {
+    "removalRequires": [
+      "production fix landed",
+      "assertion passes",
+      "fresh 30-state capture reviewed by a human",
+      "entry removed or marked fixed with a dated note"
+    ],
+    "approvesShipping": false,
+    "humanReviewMandatory": true
+  },
+  "defects": [
+    {
+      "id": "ACCESS_KEYS_ACTION_ROW_ZERO_WIDTH",
+      "title": "Access keys page header action row collapses to zero width at desktop widths",
+      "status": "fixed",
+      "severity": "high",
+      "formFactor": "desktop",
+      "captureFile": "desktop-access-keys.png",
+      "surface": "qml/pages/AccessKeysPage.qml",
+      "suspectedCause": "Two-column GridLayout path for non-compact widths combined with button width bound to the Flow's width (Math.min(implicitWidth, parent.width)); the Flow's implicit width collapses to 0 in that path.",
+      "assertionKey": "Revalidate action row missing or zero-size",
+      "observedGeometry": "Revalidate and Activate license buttons render 0x44 px at 1280x800; 102x44 and 136x44 at tablet and mobile widths",
+      "reproduceCheck": {
+        "route": "/api-keys",
+        "objectNames": [
+          "accessKeysRefreshButton",
+          "accessKeysActivateButton"
+        ],
+        "expectZeroWidth": true
+      },
+      "firstObserved": "2026-11-30",
+      "notes": "Fixed in qml/pages/AccessKeysPage.qml during the audit window: the action-row Flow now declares Layout.fillWidth plus Layout.preferredWidth (min(contentColumn.width, tooltipMaxWidth)) in the non-compact two-column path, so the buttons no longer collapse. Re-verified in the QML harness at 1280x800 by test_zzz_approved_defect_register_is_truthful: Revalidate 102x44, Activate license 136x44. The preserved r2-stage5-shots-final baseline still shows the pre-fix defect in desktop-access-keys.png; a refresh capture of the fixed UI is blocked because the current tree does not compile (src/services/BalanceWebSocketClient.cpp:340 shadows line 320, -Werror=shadow) in a file outside this lane.",
+      "matchPattern": "action row missing or zero-size",
+      "fixedOn": "2026-11-30",
+      "reverifyAfterFix": {
+        "route": "/api-keys",
+        "objectNames": [
+          "accessKeysRefreshButton",
+          "accessKeysActivateButton"
+        ],
+        "measuredAtDesktop": {
+          "refresh": "102x44",
+          "activate": "136x44"
+        }
+      }
+    }
+  ],
+  "withdrawn": [
+    {
+      "id": "SEGMENTED_PILLS_BELOW_MOBILE_TOUCH_MINIMUM",
+      "reason": "Withdrawn after re-measurement: the preset editor pills measure 44 px on mobile and 36 px on desktop/tablet, which satisfies every form-factor minimum (44/32/24). The earlier 36 px reading came from a harness run where Platform.mobile was not set for the mobile row, not from the product.",
+      "withdrawnOn": "2026-11-30"
+    }
+  ]
+}

@@ -1,0 +1,1527 @@
+{
+  "schema": "omegamorph.assets/1",
+  "application": "OmegaMorph",
+  "generated_by": "apps/omegamorph/tests/check_assets.py --generate",
+  "integrity": {
+    "algorithm": "sha256",
+    "hash_encoding": "lowercase-hex"
+  },
+  "resource_bundle": {
+    "qrc": "resources/resources.qrc",
+    "prefix": "/",
+    "aliases": 150
+  },
+  "counts": {
+    "assets": 150,
+    "categories": 17,
+    "bytes": 47573072
+  },
+  "categories": [
+    {
+      "name": "fonts",
+      "count": 3,
+      "bytes": 226700,
+      "media": [
+        "font"
+      ]
+    },
+    {
+      "name": "homepage/hero/ad-transcreation",
+      "count": 17,
+      "bytes": 4164981,
+      "media": [
+        "image",
+        "video"
+      ]
+    },
+    {
+      "name": "homepage/hero/live-shopping",
+      "count": 17,
+      "bytes": 1958740,
+      "media": [
+        "image",
+        "video"
+      ]
+    },
+    {
+      "name": "homepage/hero/product-replacement",
+      "count": 14,
+      "bytes": 1430776,
+      "media": [
+        "image",
+        "video"
+      ]
+    },
+    {
+      "name": "homepage/hero/social-engagement",
+      "count": 17,
+      "bytes": 5772380,
+      "media": [
+        "image",
+        "video"
+      ]
+    },
+    {
+      "name": "homepage/hero/space-edit",
+      "count": 14,
+      "bytes": 7480192,
+      "media": [
+        "image",
+        "video"
+      ]
+    },
+    {
+      "name": "homepage/hero/virtual-try-on",
+      "count": 17,
+      "bytes": 5884722,
+      "media": [
+        "image",
+        "video"
+      ]
+    },
+    {
+      "name": "homepage/models",
+      "count": 6,
+      "bytes": 2234719,
+      "media": [
+        "image",
+        "video"
+      ]
+    },
+    {
+      "name": "misc",
+      "count": 6,
+      "bytes": 9144,
+      "media": [
+        "image"
+      ]
+    },
+    {
+      "name": "models/about/lucy",
+      "count": 3,
+      "bytes": 4081956,
+      "media": [
+        "video"
+      ]
+    },
+    {
+      "name": "models/about/lucy-restyle",
+      "count": 3,
+      "bytes": 4140797,
+      "media": [
+        "video"
+      ]
+    },
+    {
+      "name": "models/about/lucy-vton",
+      "count": 2,
+      "bytes": 1564641,
+      "media": [
+        "video"
+      ]
+    },
+    {
+      "name": "models/realtime/lucy",
+      "count": 3,
+      "bytes": 1405408,
+      "media": [
+        "video"
+      ]
+    },
+    {
+      "name": "models/realtime/lucy-restyle",
+      "count": 3,
+      "bytes": 1552254,
+      "media": [
+        "video"
+      ]
+    },
+    {
+      "name": "models/realtime/lucy-vton",
+      "count": 3,
+      "bytes": 1282647,
+      "media": [
+        "video"
+      ]
+    },
+    {
+      "name": "presets",
+      "count": 18,
+      "bytes": 4246291,
+      "media": [
+        "image"
+      ]
+    },
+    {
+      "name": "presets/garments",
+      "count": 4,
+      "bytes": 136724,
+      "media": [
+        "image"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "path": "fonts/FiraCode-Regular.woff2",
+      "alias": "fonts/FiraCode-Regular.woff2",
+      "category": "fonts",
+      "media": "font",
+      "variant": "font",
+      "bytes": 23348,
+      "sha256": "5c18638f71017f85e57ee3ae86cdb2ed1f7f0fb57ac0ebea115354f429ba99a6"
+    },
+    {
+      "path": "fonts/Roobert-Medium.woff2",
+      "alias": "fonts/Roobert-Medium.woff2",
+      "category": "fonts",
+      "media": "font",
+      "variant": "font",
+      "bytes": 102240,
+      "sha256": "e0f02024b77ebc83dcc8a55fd8b5ce3054094ae1a2452705b6b619dd540f6ab9"
+    },
+    {
+      "path": "fonts/Roobert-Regular.woff2",
+      "alias": "fonts/Roobert-Regular.woff2",
+      "category": "fonts",
+      "media": "font",
+      "variant": "font",
+      "bytes": 101112,
+      "sha256": "8efee6a721f2b9addf48715ef29421ffdb609c60974d461974cdd3f898df11a8"
+    },
+    {
+      "path": "homepage/hero/ad-transcreation/01.webm",
+      "alias": "homepage/hero/ad-transcreation/01.webm",
+      "category": "homepage/hero/ad-transcreation",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 656562,
+      "sha256": "bed7b3484f339a20ea5706438e98d0199c78f729bde51fb613e2d9d8cbdf0099"
+    },
+    {
+      "path": "homepage/hero/ad-transcreation/01.webp",
+      "alias": "homepage/hero/ad-transcreation/01.webp",
+      "category": "homepage/hero/ad-transcreation",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 156312,
+      "sha256": "65211ac559a136be4c760f1d502590e624ab22982a111d9f39e0a5328685f930"
+    },
+    {
+      "path": "homepage/hero/ad-transcreation/02.webm",
+      "alias": "homepage/hero/ad-transcreation/02.webm",
+      "category": "homepage/hero/ad-transcreation",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 622640,
+      "sha256": "e2ad02aee24a3d7138749d1c359b196f66ee2a4e50eebcbdb487d706ccfdd643"
+    },
+    {
+      "path": "homepage/hero/ad-transcreation/02.webp",
+      "alias": "homepage/hero/ad-transcreation/02.webp",
+      "category": "homepage/hero/ad-transcreation",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 151942,
+      "sha256": "69bfb0e51b25d57d5e33ac4589de701b3876270523929c06c6365e5ba5dac6a1"
+    },
+    {
+      "path": "homepage/hero/ad-transcreation/03.webm",
+      "alias": "homepage/hero/ad-transcreation/03.webm",
+      "category": "homepage/hero/ad-transcreation",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 414430,
+      "sha256": "4c0c6593b63bc027013bd9e1bcafcac574a57cfd510216a0d96cfe5a2317bd83"
+    },
+    {
+      "path": "homepage/hero/ad-transcreation/03.webp",
+      "alias": "homepage/hero/ad-transcreation/03.webp",
+      "category": "homepage/hero/ad-transcreation",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 110222,
+      "sha256": "21e0162b4d457c024241c162546c212ac580a5b3b34fb5c50b4dd56cecae989b"
+    },
+    {
+      "path": "homepage/hero/ad-transcreation/04.webm",
+      "alias": "homepage/hero/ad-transcreation/04.webm",
+      "category": "homepage/hero/ad-transcreation",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 596967,
+      "sha256": "9976dd1e0516946be84d656430f23ff0a212d49863fe155aedeca3e22bf92410"
+    },
+    {
+      "path": "homepage/hero/ad-transcreation/04.webp",
+      "alias": "homepage/hero/ad-transcreation/04.webp",
+      "category": "homepage/hero/ad-transcreation",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 148726,
+      "sha256": "3aaa576095c7c323f59b3b9966e5555addb67a6046a8ab9909fcd0f54d170290"
+    },
+    {
+      "path": "homepage/hero/ad-transcreation/05.webm",
+      "alias": "homepage/hero/ad-transcreation/05.webm",
+      "category": "homepage/hero/ad-transcreation",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 461204,
+      "sha256": "d92f59d6852396dc786d92eefdc0ebcc99bfc01022b7df81212c6d77f52640d1"
+    },
+    {
+      "path": "homepage/hero/ad-transcreation/05.webp",
+      "alias": "homepage/hero/ad-transcreation/05.webp",
+      "category": "homepage/hero/ad-transcreation",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 115244,
+      "sha256": "1da87dee023f624ec82cba3384ae8ed319a798aca482cd5c47d6afa3ed8b4313"
+    },
+    {
+      "path": "homepage/hero/ad-transcreation/base.webm",
+      "alias": "homepage/hero/ad-transcreation/base.webm",
+      "category": "homepage/hero/ad-transcreation",
+      "media": "video",
+      "variant": "base",
+      "bytes": 579830,
+      "sha256": "283abfbd504324600d5fcea4abf008f4c4a9bf6277b859202d55cdf47af89ac6"
+    },
+    {
+      "path": "homepage/hero/ad-transcreation/base.webp",
+      "alias": "homepage/hero/ad-transcreation/base.webp",
+      "category": "homepage/hero/ad-transcreation",
+      "media": "image",
+      "variant": "base",
+      "bytes": 146576,
+      "sha256": "b9a37f7850be048bc8fae1f12ad60e924cad8d4cc39afeff535db7fe7fb69354"
+    },
+    {
+      "path": "homepage/hero/ad-transcreation/thumb-01.webp",
+      "alias": "homepage/hero/ad-transcreation/thumb-01.webp",
+      "category": "homepage/hero/ad-transcreation",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 1390,
+      "sha256": "784cc8fe9ba56a322bfb32045243f4577bd83d61aa8e521f13a55e8f78d8e8b5"
+    },
+    {
+      "path": "homepage/hero/ad-transcreation/thumb-02.webp",
+      "alias": "homepage/hero/ad-transcreation/thumb-02.webp",
+      "category": "homepage/hero/ad-transcreation",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 362,
+      "sha256": "c314701db033af087a3050fe190fb72d5f3d460b301ba38ce76d06a1f98c63b3"
+    },
+    {
+      "path": "homepage/hero/ad-transcreation/thumb-03.webp",
+      "alias": "homepage/hero/ad-transcreation/thumb-03.webp",
+      "category": "homepage/hero/ad-transcreation",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 1004,
+      "sha256": "dfd6a5a74a63d555ed74381a5a1480a270d037d4dc808c5d18adbff7e9640d32"
+    },
+    {
+      "path": "homepage/hero/ad-transcreation/thumb-04.webp",
+      "alias": "homepage/hero/ad-transcreation/thumb-04.webp",
+      "category": "homepage/hero/ad-transcreation",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 1010,
+      "sha256": "f509222e8602fa68b47c39a5e7c77ae57309daa63cb8688ebdbf87a7daafec1d"
+    },
+    {
+      "path": "homepage/hero/ad-transcreation/thumb-05.webp",
+      "alias": "homepage/hero/ad-transcreation/thumb-05.webp",
+      "category": "homepage/hero/ad-transcreation",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 560,
+      "sha256": "2b97743cc1ffc1dea0f9563b73bc6d19c42c91fdaa7fecd86c7492cfdd2d227b"
+    },
+    {
+      "path": "homepage/hero/live-shopping/01.webm",
+      "alias": "homepage/hero/live-shopping/01.webm",
+      "category": "homepage/hero/live-shopping",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 316395,
+      "sha256": "45e057c34952c35b9159cf2e190f0dc0fe9f61a9d3c12625c7b9a9b2366f7a38"
+    },
+    {
+      "path": "homepage/hero/live-shopping/01.webp",
+      "alias": "homepage/hero/live-shopping/01.webp",
+      "category": "homepage/hero/live-shopping",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 35924,
+      "sha256": "c72bfcc7a645c6bad7e46e18eb97b160b162efbd78be1a3362da48af3e85d0ab"
+    },
+    {
+      "path": "homepage/hero/live-shopping/02.webm",
+      "alias": "homepage/hero/live-shopping/02.webm",
+      "category": "homepage/hero/live-shopping",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 373542,
+      "sha256": "59fa31727ae731e4b2ccc27717781d56c49d62de784312b5444d83942e492aba"
+    },
+    {
+      "path": "homepage/hero/live-shopping/02.webp",
+      "alias": "homepage/hero/live-shopping/02.webp",
+      "category": "homepage/hero/live-shopping",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 42620,
+      "sha256": "20407a749cbefe964469bd66a808cdd8d4e6c14d6d084176acf08837c7e81670"
+    },
+    {
+      "path": "homepage/hero/live-shopping/03.webm",
+      "alias": "homepage/hero/live-shopping/03.webm",
+      "category": "homepage/hero/live-shopping",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 260492,
+      "sha256": "e79d8c62d134a1bc856ae46ebf1ab07fb63ca2f8220a30511604e8eee43eaa17"
+    },
+    {
+      "path": "homepage/hero/live-shopping/03.webp",
+      "alias": "homepage/hero/live-shopping/03.webp",
+      "category": "homepage/hero/live-shopping",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 33908,
+      "sha256": "bf0a1375d1917102818025c38abafc17e2c4f781002c09d7cb9a3a590fffab26"
+    },
+    {
+      "path": "homepage/hero/live-shopping/04.webm",
+      "alias": "homepage/hero/live-shopping/04.webm",
+      "category": "homepage/hero/live-shopping",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 282686,
+      "sha256": "9ceb1fe68a9de55b8562849f36c40bb1f0eb0a901ffcf140240e1a9b5eef8440"
+    },
+    {
+      "path": "homepage/hero/live-shopping/04.webp",
+      "alias": "homepage/hero/live-shopping/04.webp",
+      "category": "homepage/hero/live-shopping",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 36834,
+      "sha256": "e1b7fc3aac4cfb478c1adf370e937a6332326eefd395d2b56f67cbfecb277e32"
+    },
+    {
+      "path": "homepage/hero/live-shopping/05.webm",
+      "alias": "homepage/hero/live-shopping/05.webm",
+      "category": "homepage/hero/live-shopping",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 268011,
+      "sha256": "a0a4d20e21772a265926b414c19587ace900ce985cbc75d52105b12a0486945a"
+    },
+    {
+      "path": "homepage/hero/live-shopping/05.webp",
+      "alias": "homepage/hero/live-shopping/05.webp",
+      "category": "homepage/hero/live-shopping",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 35540,
+      "sha256": "151b5a7505520c20d48aa6e624c66af7f9f3f1313038c3185c6a7092f65705c5"
+    },
+    {
+      "path": "homepage/hero/live-shopping/base.webm",
+      "alias": "homepage/hero/live-shopping/base.webm",
+      "category": "homepage/hero/live-shopping",
+      "media": "video",
+      "variant": "base",
+      "bytes": 233850,
+      "sha256": "fab95f867c6ea40c3281187b1af39749e9ff79737f2543c57d90afd8b70cc297"
+    },
+    {
+      "path": "homepage/hero/live-shopping/base.webp",
+      "alias": "homepage/hero/live-shopping/base.webp",
+      "category": "homepage/hero/live-shopping",
+      "media": "image",
+      "variant": "base",
+      "bytes": 33384,
+      "sha256": "a08f1763a39966620b6fa0a980a9a58e38abb688923c9298c277002ffe4ef74a"
+    },
+    {
+      "path": "homepage/hero/live-shopping/thumb-01.webp",
+      "alias": "homepage/hero/live-shopping/thumb-01.webp",
+      "category": "homepage/hero/live-shopping",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 490,
+      "sha256": "1a7bcc9e4af12b1627a8d19301721d555c9dd0c64da429a52a66258172c5457a"
+    },
+    {
+      "path": "homepage/hero/live-shopping/thumb-02.webp",
+      "alias": "homepage/hero/live-shopping/thumb-02.webp",
+      "category": "homepage/hero/live-shopping",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 1630,
+      "sha256": "d3418ef98155c21774be833f5c6f0ca56a3146d963e4398f616d2da38d7759e8"
+    },
+    {
+      "path": "homepage/hero/live-shopping/thumb-03.webp",
+      "alias": "homepage/hero/live-shopping/thumb-03.webp",
+      "category": "homepage/hero/live-shopping",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 558,
+      "sha256": "ac046d1fa3b20ce32c4fe5c15600e4eeaccee93e26b3d247a04e3a6b16a7b3fc"
+    },
+    {
+      "path": "homepage/hero/live-shopping/thumb-04.webp",
+      "alias": "homepage/hero/live-shopping/thumb-04.webp",
+      "category": "homepage/hero/live-shopping",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 1246,
+      "sha256": "7e1a25b51b4884b2d678b2a8953dc2f1f0823f265355c8618d1952c72a3f303a"
+    },
+    {
+      "path": "homepage/hero/live-shopping/thumb-05.webp",
+      "alias": "homepage/hero/live-shopping/thumb-05.webp",
+      "category": "homepage/hero/live-shopping",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 1630,
+      "sha256": "7eb901b8944d78c7c8211232500816665b55500639304db4d489d94cbd8c9471"
+    },
+    {
+      "path": "homepage/hero/product-replacement/01.webm",
+      "alias": "homepage/hero/product-replacement/01.webm",
+      "category": "homepage/hero/product-replacement",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 221755,
+      "sha256": "f1bc4b4900e703ffbaf05e45b5cdb24792c99c79002a6380025a43e7972b0ecd"
+    },
+    {
+      "path": "homepage/hero/product-replacement/01.webp",
+      "alias": "homepage/hero/product-replacement/01.webp",
+      "category": "homepage/hero/product-replacement",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 45286,
+      "sha256": "91d32d3e6e8ec561a7abf07ae0cf24353ec94ad83786001287f1f5e81702dad8"
+    },
+    {
+      "path": "homepage/hero/product-replacement/02.webm",
+      "alias": "homepage/hero/product-replacement/02.webm",
+      "category": "homepage/hero/product-replacement",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 234714,
+      "sha256": "d8403b55404cca30df80231b8bdc2b9edb2f7d5b2accf0e9dde09f15c62a0647"
+    },
+    {
+      "path": "homepage/hero/product-replacement/02.webp",
+      "alias": "homepage/hero/product-replacement/02.webp",
+      "category": "homepage/hero/product-replacement",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 45566,
+      "sha256": "8342030c2cff62a4d23ed7785cfbd86da37934dde26c2628d2467373f5becd9e"
+    },
+    {
+      "path": "homepage/hero/product-replacement/03.webm",
+      "alias": "homepage/hero/product-replacement/03.webm",
+      "category": "homepage/hero/product-replacement",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 285250,
+      "sha256": "f2106457a69b7cd3dfabd2a400b1f70613956c5a2c7ccb72e3dae7e018995b5e"
+    },
+    {
+      "path": "homepage/hero/product-replacement/03.webp",
+      "alias": "homepage/hero/product-replacement/03.webp",
+      "category": "homepage/hero/product-replacement",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 56736,
+      "sha256": "03a12589023cd9715612ee9849cf0236beea0b56cb43a13b87c1f9dc131a9ccd"
+    },
+    {
+      "path": "homepage/hero/product-replacement/04.webm",
+      "alias": "homepage/hero/product-replacement/04.webm",
+      "category": "homepage/hero/product-replacement",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 246184,
+      "sha256": "9a8f7cf12459dd9208d5d7f1628bf18ab0121a9ef25888a52e90c8c457ea2bde"
+    },
+    {
+      "path": "homepage/hero/product-replacement/04.webp",
+      "alias": "homepage/hero/product-replacement/04.webp",
+      "category": "homepage/hero/product-replacement",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 44930,
+      "sha256": "2667ae1869ae4cd29b747ad5304db734a70e6f9328d4134d93476f1e7cac3b7f"
+    },
+    {
+      "path": "homepage/hero/product-replacement/base.webm",
+      "alias": "homepage/hero/product-replacement/base.webm",
+      "category": "homepage/hero/product-replacement",
+      "media": "video",
+      "variant": "base",
+      "bytes": 203697,
+      "sha256": "4c1ae63c0e0c0f58e3b9ee9b40ba6cad1e43c70a88dab7c3937dc3a2c3817a40"
+    },
+    {
+      "path": "homepage/hero/product-replacement/base.webp",
+      "alias": "homepage/hero/product-replacement/base.webp",
+      "category": "homepage/hero/product-replacement",
+      "media": "image",
+      "variant": "base",
+      "bytes": 42616,
+      "sha256": "dc5deaa2c222fa6818cb211409b1438155306078902033ff999309f9ceb9b851"
+    },
+    {
+      "path": "homepage/hero/product-replacement/thumb-01.webp",
+      "alias": "homepage/hero/product-replacement/thumb-01.webp",
+      "category": "homepage/hero/product-replacement",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 796,
+      "sha256": "bb73f375b2b40279706f9b3237562f7c397ed64211a3f4e499b187f0f695602d"
+    },
+    {
+      "path": "homepage/hero/product-replacement/thumb-02.webp",
+      "alias": "homepage/hero/product-replacement/thumb-02.webp",
+      "category": "homepage/hero/product-replacement",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 978,
+      "sha256": "681ad3d835d80d76a9eb47d48fdeea17514a49a63d3528716fb5b64da6ea886e"
+    },
+    {
+      "path": "homepage/hero/product-replacement/thumb-03.webp",
+      "alias": "homepage/hero/product-replacement/thumb-03.webp",
+      "category": "homepage/hero/product-replacement",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 1508,
+      "sha256": "fb66130d155b840d6cc74a8a7176a73ba842963213ca9ffd4c7fdecee07373b5"
+    },
+    {
+      "path": "homepage/hero/product-replacement/thumb-04.webp",
+      "alias": "homepage/hero/product-replacement/thumb-04.webp",
+      "category": "homepage/hero/product-replacement",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 760,
+      "sha256": "f9d6e6dcce3738172944bdcbeb7947fb2362c74fc8fd95e065c8be3886ef4200"
+    },
+    {
+      "path": "homepage/hero/social-engagement/01.webm",
+      "alias": "homepage/hero/social-engagement/01.webm",
+      "category": "homepage/hero/social-engagement",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 859055,
+      "sha256": "0603cd039c473614732af8a07d99163e27cf9d3146fb15c6f7de5fc5fafeec7f"
+    },
+    {
+      "path": "homepage/hero/social-engagement/01.webp",
+      "alias": "homepage/hero/social-engagement/01.webp",
+      "category": "homepage/hero/social-engagement",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 37702,
+      "sha256": "d8280d72aa8fbd042b947fa2bc964fd0c003f13eab100eed218ab4a8b27b485c"
+    },
+    {
+      "path": "homepage/hero/social-engagement/02.webm",
+      "alias": "homepage/hero/social-engagement/02.webm",
+      "category": "homepage/hero/social-engagement",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 1175977,
+      "sha256": "24f67800b1993f5876041680d8969d2f9fa8da681d6f1d741dfa168128dbe743"
+    },
+    {
+      "path": "homepage/hero/social-engagement/02.webp",
+      "alias": "homepage/hero/social-engagement/02.webp",
+      "category": "homepage/hero/social-engagement",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 42558,
+      "sha256": "cf39728ac2e910a46cf72367dd0532a0f01d3ebdff0d3e20aa22384135aeadc5"
+    },
+    {
+      "path": "homepage/hero/social-engagement/03.webm",
+      "alias": "homepage/hero/social-engagement/03.webm",
+      "category": "homepage/hero/social-engagement",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 881376,
+      "sha256": "6b29430a00b801b4dc334b3a41035ef2988492bdb9c194d673159d9f44a467ee"
+    },
+    {
+      "path": "homepage/hero/social-engagement/03.webp",
+      "alias": "homepage/hero/social-engagement/03.webp",
+      "category": "homepage/hero/social-engagement",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 46220,
+      "sha256": "661b8781a7584fe0eb50cd2c8d14eeaa4fee28d8b17c55515fa6f9147de93be8"
+    },
+    {
+      "path": "homepage/hero/social-engagement/04.webm",
+      "alias": "homepage/hero/social-engagement/04.webm",
+      "category": "homepage/hero/social-engagement",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 837329,
+      "sha256": "740dfeae737ee982b40a3683f49b3c7aff4f197d79011ca19088d7cb4ab95db9"
+    },
+    {
+      "path": "homepage/hero/social-engagement/04.webp",
+      "alias": "homepage/hero/social-engagement/04.webp",
+      "category": "homepage/hero/social-engagement",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 39700,
+      "sha256": "b77023513560ca10d893ae99f1bd4d3935d8682b66ca3faa1fbfd7205560cca2"
+    },
+    {
+      "path": "homepage/hero/social-engagement/05.webm",
+      "alias": "homepage/hero/social-engagement/05.webm",
+      "category": "homepage/hero/social-engagement",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 925274,
+      "sha256": "9d8ebe779442d76ad07b30779d6b22a6a7198705c297dc5019e873e09b3d65de"
+    },
+    {
+      "path": "homepage/hero/social-engagement/05.webp",
+      "alias": "homepage/hero/social-engagement/05.webp",
+      "category": "homepage/hero/social-engagement",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 38634,
+      "sha256": "c82d4b3639fc14c6edba4e3bf3a0e0b5d6cfc26075d60d990efb83ec329cbeae"
+    },
+    {
+      "path": "homepage/hero/social-engagement/base.webm",
+      "alias": "homepage/hero/social-engagement/base.webm",
+      "category": "homepage/hero/social-engagement",
+      "media": "video",
+      "variant": "base",
+      "bytes": 839845,
+      "sha256": "5d7313012c9ccf93ed8001e2098c90a453e4f5e3e5005d6d090510bed240eec0"
+    },
+    {
+      "path": "homepage/hero/social-engagement/base.webp",
+      "alias": "homepage/hero/social-engagement/base.webp",
+      "category": "homepage/hero/social-engagement",
+      "media": "image",
+      "variant": "base",
+      "bytes": 44062,
+      "sha256": "f00f99795bf1e16f4716b5ff8d751c57de2ed55ca30f11f8f38ac9d29d47bf11"
+    },
+    {
+      "path": "homepage/hero/social-engagement/thumb-01.webp",
+      "alias": "homepage/hero/social-engagement/thumb-01.webp",
+      "category": "homepage/hero/social-engagement",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 838,
+      "sha256": "e1914aaabaf1af6ad697c437f1bfe277d70fa8c3df128b19875df3d35e5c1dd7"
+    },
+    {
+      "path": "homepage/hero/social-engagement/thumb-02.webp",
+      "alias": "homepage/hero/social-engagement/thumb-02.webp",
+      "category": "homepage/hero/social-engagement",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 826,
+      "sha256": "14498563dfe13a0a7d7fa3adf8cfaa97107cb6dd63a4ba2f3858a7f65718d18c"
+    },
+    {
+      "path": "homepage/hero/social-engagement/thumb-03.webp",
+      "alias": "homepage/hero/social-engagement/thumb-03.webp",
+      "category": "homepage/hero/social-engagement",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 952,
+      "sha256": "fdef2202ce2db69e0d41cdd7eee2c16493800be34652f81be991328f6cf6dc49"
+    },
+    {
+      "path": "homepage/hero/social-engagement/thumb-04.webp",
+      "alias": "homepage/hero/social-engagement/thumb-04.webp",
+      "category": "homepage/hero/social-engagement",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 1254,
+      "sha256": "44099f5866e724c5d6ddc5891db656ab649e3fe7fc7f9a4fb61038ffc9b363bd"
+    },
+    {
+      "path": "homepage/hero/social-engagement/thumb-05.webp",
+      "alias": "homepage/hero/social-engagement/thumb-05.webp",
+      "category": "homepage/hero/social-engagement",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 778,
+      "sha256": "4bec9ef6321b2dad04a9d7daeb9ee183f0a7a263c131945448704665cdc69038"
+    },
+    {
+      "path": "homepage/hero/space-edit/01.webm",
+      "alias": "homepage/hero/space-edit/01.webm",
+      "category": "homepage/hero/space-edit",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 1340840,
+      "sha256": "cc276a440b3b709b1371f16ef987eca6541195bcf46dcb802883e8695fc182d2"
+    },
+    {
+      "path": "homepage/hero/space-edit/01.webp",
+      "alias": "homepage/hero/space-edit/01.webp",
+      "category": "homepage/hero/space-edit",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 60034,
+      "sha256": "94abab9b69d46aa551a2fe8c672e1074645d3dc7738c242ae271a80e79b32550"
+    },
+    {
+      "path": "homepage/hero/space-edit/02.webm",
+      "alias": "homepage/hero/space-edit/02.webm",
+      "category": "homepage/hero/space-edit",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 1470218,
+      "sha256": "e98999922f0ddc3f0b58f032a68a4bf976b05a3d5033d623058a6204502c5565"
+    },
+    {
+      "path": "homepage/hero/space-edit/02.webp",
+      "alias": "homepage/hero/space-edit/02.webp",
+      "category": "homepage/hero/space-edit",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 63916,
+      "sha256": "cd2e675933768d8a2ac8695c0a8e542f2ec46b80e2fa87845760298e063b16c0"
+    },
+    {
+      "path": "homepage/hero/space-edit/03.webm",
+      "alias": "homepage/hero/space-edit/03.webm",
+      "category": "homepage/hero/space-edit",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 1533544,
+      "sha256": "cdb96a5191cfc983f23a7f4f97e822a6f9631cef370628e7532f048cd00f3836"
+    },
+    {
+      "path": "homepage/hero/space-edit/03.webp",
+      "alias": "homepage/hero/space-edit/03.webp",
+      "category": "homepage/hero/space-edit",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 64160,
+      "sha256": "ec4be037bf3813fe6cd691b7399e630a1c9900917a8388fdea0950cc72108211"
+    },
+    {
+      "path": "homepage/hero/space-edit/04.webm",
+      "alias": "homepage/hero/space-edit/04.webm",
+      "category": "homepage/hero/space-edit",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 1553566,
+      "sha256": "e921d4ffdb69a0a090b15ac547c83ef0dd28b9e1e765501b04e3aa7773656229"
+    },
+    {
+      "path": "homepage/hero/space-edit/04.webp",
+      "alias": "homepage/hero/space-edit/04.webp",
+      "category": "homepage/hero/space-edit",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 72662,
+      "sha256": "da6f712f754c9f61fde104af5abc96fb0a500d0e8a2d816374ae03283b8ee92e"
+    },
+    {
+      "path": "homepage/hero/space-edit/base.webm",
+      "alias": "homepage/hero/space-edit/base.webm",
+      "category": "homepage/hero/space-edit",
+      "media": "video",
+      "variant": "base",
+      "bytes": 1256942,
+      "sha256": "9f7e7bf1cae44d523d28b7be34e1e4fa9f800a7a896defec1e35fb6e2c8b3962"
+    },
+    {
+      "path": "homepage/hero/space-edit/base.webp",
+      "alias": "homepage/hero/space-edit/base.webp",
+      "category": "homepage/hero/space-edit",
+      "media": "image",
+      "variant": "base",
+      "bytes": 58766,
+      "sha256": "b93324886af0162c33e325365a9865c98aa14c23d06d3894d7cba69db80248f5"
+    },
+    {
+      "path": "homepage/hero/space-edit/thumb-01.webp",
+      "alias": "homepage/hero/space-edit/thumb-01.webp",
+      "category": "homepage/hero/space-edit",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 944,
+      "sha256": "70d0516f6e5179978b33d061bc612fe59dc1190a0defd7690bc1e2f411387b5a"
+    },
+    {
+      "path": "homepage/hero/space-edit/thumb-02.webp",
+      "alias": "homepage/hero/space-edit/thumb-02.webp",
+      "category": "homepage/hero/space-edit",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 762,
+      "sha256": "b240bc995cef3131e6e4d8e411a0f2c8c6b2ff5a075a1fd30df8a637c5726873"
+    },
+    {
+      "path": "homepage/hero/space-edit/thumb-03.webp",
+      "alias": "homepage/hero/space-edit/thumb-03.webp",
+      "category": "homepage/hero/space-edit",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 1728,
+      "sha256": "c0a5addf6134605712ecf498204128b9dbcfdb2b61937eafb7aef279cf00deff"
+    },
+    {
+      "path": "homepage/hero/space-edit/thumb-04.webp",
+      "alias": "homepage/hero/space-edit/thumb-04.webp",
+      "category": "homepage/hero/space-edit",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 2110,
+      "sha256": "2049831f63f338addc5d5805ffd85466a40c48c4739b12941ebf6895c8cc5d90"
+    },
+    {
+      "path": "homepage/hero/virtual-try-on/01.webm",
+      "alias": "homepage/hero/virtual-try-on/01.webm",
+      "category": "homepage/hero/virtual-try-on",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 932515,
+      "sha256": "314be8c009acffeb7efaaaaefb911050fccd5626481670a80cd4f63d28260a50"
+    },
+    {
+      "path": "homepage/hero/virtual-try-on/01.webp",
+      "alias": "homepage/hero/virtual-try-on/01.webp",
+      "category": "homepage/hero/virtual-try-on",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 94472,
+      "sha256": "0d70e29fa6229543c72060013606691d37ddf928a7be6fe1e8305807b8a99d61"
+    },
+    {
+      "path": "homepage/hero/virtual-try-on/02.webm",
+      "alias": "homepage/hero/virtual-try-on/02.webm",
+      "category": "homepage/hero/virtual-try-on",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 879260,
+      "sha256": "edbd7381f5546d5dd827c509d08f2fef6a2fed28275f9a7d962f3a15fa9098f0"
+    },
+    {
+      "path": "homepage/hero/virtual-try-on/02.webp",
+      "alias": "homepage/hero/virtual-try-on/02.webp",
+      "category": "homepage/hero/virtual-try-on",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 86542,
+      "sha256": "e0245df6b54715d8ca0503f72a825de463b12b789edaecf6f6ccae99ca9a3fcf"
+    },
+    {
+      "path": "homepage/hero/virtual-try-on/03.webm",
+      "alias": "homepage/hero/virtual-try-on/03.webm",
+      "category": "homepage/hero/virtual-try-on",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 895648,
+      "sha256": "410ac0caa00f77fc1e878a0d9f8329c1fdbab1563ca3e86c7da7ad84e6e7e21c"
+    },
+    {
+      "path": "homepage/hero/virtual-try-on/03.webp",
+      "alias": "homepage/hero/virtual-try-on/03.webp",
+      "category": "homepage/hero/virtual-try-on",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 91142,
+      "sha256": "4026c8b9ab2984fc2ec80e726d3d18084aa73948b79e9feae105d217126b2cbf"
+    },
+    {
+      "path": "homepage/hero/virtual-try-on/04.webm",
+      "alias": "homepage/hero/virtual-try-on/04.webm",
+      "category": "homepage/hero/virtual-try-on",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 844117,
+      "sha256": "51dc30c98689166320831b25c6285519eebc59d2336113442e241aaba271493f"
+    },
+    {
+      "path": "homepage/hero/virtual-try-on/04.webp",
+      "alias": "homepage/hero/virtual-try-on/04.webp",
+      "category": "homepage/hero/virtual-try-on",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 88144,
+      "sha256": "ee94ab2983b637f0846b2afa36bd8f0891cb53ec6966438b85208dead6b20740"
+    },
+    {
+      "path": "homepage/hero/virtual-try-on/05.webm",
+      "alias": "homepage/hero/virtual-try-on/05.webm",
+      "category": "homepage/hero/virtual-try-on",
+      "media": "video",
+      "variant": "variation",
+      "bytes": 889322,
+      "sha256": "4ecb4eeeb3eedcdee923b4c92f9f4c27783232881e5cb5522af993418a1f31b3"
+    },
+    {
+      "path": "homepage/hero/virtual-try-on/05.webp",
+      "alias": "homepage/hero/virtual-try-on/05.webp",
+      "category": "homepage/hero/virtual-try-on",
+      "media": "image",
+      "variant": "variation",
+      "bytes": 87846,
+      "sha256": "668999686fe66b1f8449c6a1eaf45ba5ed97ff06edbc74fea04aa6a8b6305a01"
+    },
+    {
+      "path": "homepage/hero/virtual-try-on/base.webm",
+      "alias": "homepage/hero/virtual-try-on/base.webm",
+      "category": "homepage/hero/virtual-try-on",
+      "media": "video",
+      "variant": "base",
+      "bytes": 900314,
+      "sha256": "e3692eb68695690f75fd567408e9043d6e6b1463179243af6ac328bdffe2b699"
+    },
+    {
+      "path": "homepage/hero/virtual-try-on/base.webp",
+      "alias": "homepage/hero/virtual-try-on/base.webp",
+      "category": "homepage/hero/virtual-try-on",
+      "media": "image",
+      "variant": "base",
+      "bytes": 85912,
+      "sha256": "19139caf73516441094e26a4eed3e78ea7c4bc90dac13bcc1886ab62e5c1288b"
+    },
+    {
+      "path": "homepage/hero/virtual-try-on/thumb-01.webp",
+      "alias": "homepage/hero/virtual-try-on/thumb-01.webp",
+      "category": "homepage/hero/virtual-try-on",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 2582,
+      "sha256": "e6bc30dd4582b27da9f9d01931260ea631d17bd3985d0bc7dd443089ee83083b"
+    },
+    {
+      "path": "homepage/hero/virtual-try-on/thumb-02.webp",
+      "alias": "homepage/hero/virtual-try-on/thumb-02.webp",
+      "category": "homepage/hero/virtual-try-on",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 1830,
+      "sha256": "4f7185e29970ef9b7a940a24d0c7c461b92c1ceadf25b244eeda45c0df4a5338"
+    },
+    {
+      "path": "homepage/hero/virtual-try-on/thumb-03.webp",
+      "alias": "homepage/hero/virtual-try-on/thumb-03.webp",
+      "category": "homepage/hero/virtual-try-on",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 2046,
+      "sha256": "d5c4bdd024b0b59b3ba2da402268027e3b380cc194f70cf5fca5e2c0c0cc604a"
+    },
+    {
+      "path": "homepage/hero/virtual-try-on/thumb-04.webp",
+      "alias": "homepage/hero/virtual-try-on/thumb-04.webp",
+      "category": "homepage/hero/virtual-try-on",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 1716,
+      "sha256": "c97a6d79d5a8c173d23b6f0210d1db035bf874eaceabb8a2576f82ee34898003"
+    },
+    {
+      "path": "homepage/hero/virtual-try-on/thumb-05.webp",
+      "alias": "homepage/hero/virtual-try-on/thumb-05.webp",
+      "category": "homepage/hero/virtual-try-on",
+      "media": "image",
+      "variant": "thumbnail",
+      "bytes": 1314,
+      "sha256": "20b8bf7bcda449e4f61521cf5de77af59b4e45d2bf06394dabb7ac02b9f81e69"
+    },
+    {
+      "path": "homepage/models/lucy-edit.webm",
+      "alias": "homepage/models/lucy-edit.webm",
+      "category": "homepage/models",
+      "media": "video",
+      "variant": "model-card",
+      "bytes": 705538,
+      "sha256": "d31470575cfc461232d47f43255776e54049ec196f96b5636126677b24478cb2"
+    },
+    {
+      "path": "homepage/models/lucy-edit.webp",
+      "alias": "homepage/models/lucy-edit.webp",
+      "category": "homepage/models",
+      "media": "image",
+      "variant": "model-card",
+      "bytes": 9490,
+      "sha256": "a030e70192bea43ff3d8f52405bcd331eb4039ae2b5812b38b9bc86d9ca08196"
+    },
+    {
+      "path": "homepage/models/lucy-restyle.webm",
+      "alias": "homepage/models/lucy-restyle.webm",
+      "category": "homepage/models",
+      "media": "video",
+      "variant": "model-card",
+      "bytes": 826815,
+      "sha256": "5ed39fb6a4a1f3f3c13641d3214da6423c22be946e17f8aea2289639e0cc3c97"
+    },
+    {
+      "path": "homepage/models/lucy-restyle.webp",
+      "alias": "homepage/models/lucy-restyle.webp",
+      "category": "homepage/models",
+      "media": "image",
+      "variant": "model-card",
+      "bytes": 31882,
+      "sha256": "6f8ca9149541af7552ab942fc8b6c93e5235939cbaebf9cb499ed80aaab03b7f"
+    },
+    {
+      "path": "homepage/models/lucy-vton.webm",
+      "alias": "homepage/models/lucy-vton.webm",
+      "category": "homepage/models",
+      "media": "video",
+      "variant": "model-card",
+      "bytes": 645454,
+      "sha256": "d0a9fb7095be7402de4a107c196fb66ee96a1944a87575e44dfaf8e88748f89a"
+    },
+    {
+      "path": "homepage/models/lucy-vton.webp",
+      "alias": "homepage/models/lucy-vton.webp",
+      "category": "homepage/models",
+      "media": "image",
+      "variant": "model-card",
+      "bytes": 15540,
+      "sha256": "08d76b94a7abd1242058e899dcb9741313349bc738d021d681f42b6fc898373c"
+    },
+    {
+      "path": "icons/models/v2/lucy-edit-live-hover.svg",
+      "alias": "icons/models/v2/lucy-edit-live-hover.svg",
+      "category": "misc",
+      "media": "image",
+      "variant": "other",
+      "bytes": 1592,
+      "sha256": "f1ec2a5795f81f27778e32776493b15a899e897844c0bb74953cdc07ebfd9f38"
+    },
+    {
+      "path": "icons/models/v2/lucy-edit-live.svg",
+      "alias": "icons/models/v2/lucy-edit-live.svg",
+      "category": "misc",
+      "media": "image",
+      "variant": "other",
+      "bytes": 1598,
+      "sha256": "0041f36b582d963e0445e5c0a3c34e4a76d958076cce306cc87815f2ddc6703b"
+    },
+    {
+      "path": "icons/models/v2/lucy-restyle-live-hover.svg",
+      "alias": "icons/models/v2/lucy-restyle-live-hover.svg",
+      "category": "misc",
+      "media": "image",
+      "variant": "other",
+      "bytes": 1429,
+      "sha256": "e1b1c13337c39de85831d2e1b625ed79e975c31b336a39aa86675322dfae116a"
+    },
+    {
+      "path": "icons/models/v2/lucy-restyle-live.svg",
+      "alias": "icons/models/v2/lucy-restyle-live.svg",
+      "category": "misc",
+      "media": "image",
+      "variant": "other",
+      "bytes": 1435,
+      "sha256": "7efcf7c905999d275626a31d1bb6e37feb55d7df744e92b1961528ebfcdca549"
+    },
+    {
+      "path": "icons/models/v2/lucy-vton-live-hover.svg",
+      "alias": "icons/models/v2/lucy-vton-live-hover.svg",
+      "category": "misc",
+      "media": "image",
+      "variant": "other",
+      "bytes": 1541,
+      "sha256": "4b6f4e56e1d16514eaeb124a3bc6f2beb597907a22c9e490e29a4a1cf333fd25"
+    },
+    {
+      "path": "icons/models/v2/lucy-vton-live.svg",
+      "alias": "icons/models/v2/lucy-vton-live.svg",
+      "category": "misc",
+      "media": "image",
+      "variant": "other",
+      "bytes": 1549,
+      "sha256": "4ca28a92a7764803e86e66080b1839e5d0b6648f6a821d91c97ecaa6f8266096"
+    },
+    {
+      "path": "models/about/lucy-restyle/01.mp4",
+      "alias": "models/about/lucy-restyle/01.mp4",
+      "category": "models/about/lucy-restyle",
+      "media": "video",
+      "variant": "about-clip",
+      "bytes": 1129732,
+      "sha256": "6e1236b8558feced594a8fe48171ca044556218d4977501c1d3b647e5f5a6d0b"
+    },
+    {
+      "path": "models/about/lucy-restyle/02.mp4",
+      "alias": "models/about/lucy-restyle/02.mp4",
+      "category": "models/about/lucy-restyle",
+      "media": "video",
+      "variant": "about-clip",
+      "bytes": 607181,
+      "sha256": "64cd379d1157d1995d8f706de0ecb7c254c2201b0517ce181a7a1cdb3f4bca56"
+    },
+    {
+      "path": "models/about/lucy-restyle/03.mp4",
+      "alias": "models/about/lucy-restyle/03.mp4",
+      "category": "models/about/lucy-restyle",
+      "media": "video",
+      "variant": "about-clip",
+      "bytes": 2403884,
+      "sha256": "02134ff5a013921762d3a3e7cf59d21a32106ad6129080a1835f7b0a4fcf8367"
+    },
+    {
+      "path": "models/about/lucy-vton/01.mp4",
+      "alias": "models/about/lucy-vton/01.mp4",
+      "category": "models/about/lucy-vton",
+      "media": "video",
+      "variant": "about-clip",
+      "bytes": 1081928,
+      "sha256": "adda064b6d771b7c65c672d3c02c5d98e718414653c1fbd512abc6487c136e22"
+    },
+    {
+      "path": "models/about/lucy-vton/03.mp4",
+      "alias": "models/about/lucy-vton/03.mp4",
+      "category": "models/about/lucy-vton",
+      "media": "video",
+      "variant": "about-clip",
+      "bytes": 482713,
+      "sha256": "883ac1c8fbc407dc5f801f07508da63553b966aa8bdbbe02ae9cbf030e197ca9"
+    },
+    {
+      "path": "models/about/lucy/01.mp4",
+      "alias": "models/about/lucy/01.mp4",
+      "category": "models/about/lucy",
+      "media": "video",
+      "variant": "about-clip",
+      "bytes": 355009,
+      "sha256": "2edd73fa4b1412d57628e89314456423b8ad71e051cedca66c47609bc16a2df4"
+    },
+    {
+      "path": "models/about/lucy/02.mp4",
+      "alias": "models/about/lucy/02.mp4",
+      "category": "models/about/lucy",
+      "media": "video",
+      "variant": "about-clip",
+      "bytes": 3061343,
+      "sha256": "e5095949a26410b0a355606d88cae8ea044842c68b44371eba20ab38b6d36d1a"
+    },
+    {
+      "path": "models/about/lucy/03.mp4",
+      "alias": "models/about/lucy/03.mp4",
+      "category": "models/about/lucy",
+      "media": "video",
+      "variant": "about-clip",
+      "bytes": 665604,
+      "sha256": "7218fc587837af1a75881148aa696746a8a710ad90b71a13bc112662ec273236"
+    },
+    {
+      "path": "models/realtime/lucy-restyle/01-podcast-mic.mp4",
+      "alias": "models/realtime/lucy-restyle/01-podcast-mic.mp4",
+      "category": "models/realtime/lucy-restyle",
+      "media": "video",
+      "variant": "realtime-example",
+      "bytes": 463922,
+      "sha256": "a1ff1d8305a7cde03045a4d905ef038ac02418d8582d464e49b2e074b1c521e3"
+    },
+    {
+      "path": "models/realtime/lucy-restyle/02-home-office-webcam.mp4",
+      "alias": "models/realtime/lucy-restyle/02-home-office-webcam.mp4",
+      "category": "models/realtime/lucy-restyle",
+      "media": "video",
+      "variant": "realtime-example",
+      "bytes": 574851,
+      "sha256": "5ac5307de44a82ac12a751e81b86c45f54240bbfe5e135775222af69434daedf"
+    },
+    {
+      "path": "models/realtime/lucy-restyle/03-founder-pitch.mp4",
+      "alias": "models/realtime/lucy-restyle/03-founder-pitch.mp4",
+      "category": "models/realtime/lucy-restyle",
+      "media": "video",
+      "variant": "realtime-example",
+      "bytes": 513481,
+      "sha256": "1b2a332f6a63a8709dff935a9927780f3a6bbf3624f6bb64d62d33bb66e7b27c"
+    },
+    {
+      "path": "models/realtime/lucy-vton/01-model.mp4",
+      "alias": "models/realtime/lucy-vton/01-model.mp4",
+      "category": "models/realtime/lucy-vton",
+      "media": "video",
+      "variant": "realtime-example",
+      "bytes": 439388,
+      "sha256": "e758ebd4fa0d1fd4d3087c7dd4ffca236bd792831717996a1f21cc314bf0b722"
+    },
+    {
+      "path": "models/realtime/lucy-vton/02-lecturer.mp4",
+      "alias": "models/realtime/lucy-vton/02-lecturer.mp4",
+      "category": "models/realtime/lucy-vton",
+      "media": "video",
+      "variant": "realtime-example",
+      "bytes": 450540,
+      "sha256": "63a3c2c2be95bc62b786b800902c781f2ccd13cef37f74d376a3010e9f684ec8"
+    },
+    {
+      "path": "models/realtime/lucy-vton/03-home.mp4",
+      "alias": "models/realtime/lucy-vton/03-home.mp4",
+      "category": "models/realtime/lucy-vton",
+      "media": "video",
+      "variant": "realtime-example",
+      "bytes": 392719,
+      "sha256": "920dca2e1d6593320a00102e46a1678d8f1d01f71afdbd5d2643aa98b2b63397"
+    },
+    {
+      "path": "models/realtime/lucy/01-warm-white-wall.mp4",
+      "alias": "models/realtime/lucy/01-warm-white-wall.mp4",
+      "category": "models/realtime/lucy",
+      "media": "video",
+      "variant": "realtime-example",
+      "bytes": 433805,
+      "sha256": "2e2910ba93b1545f08e803b2beb1b88a5102763435a4824f9bf24ab2f2ec562a"
+    },
+    {
+      "path": "models/realtime/lucy/02-window-shadow.mp4",
+      "alias": "models/realtime/lucy/02-window-shadow.mp4",
+      "category": "models/realtime/lucy",
+      "media": "video",
+      "variant": "realtime-example",
+      "bytes": 293980,
+      "sha256": "504ec1e0dfb41b0b60d19c678b3a3b0625d50d0c5fcefbe300ff56e45b51c6bc"
+    },
+    {
+      "path": "models/realtime/lucy/03-bare-desk.mp4",
+      "alias": "models/realtime/lucy/03-bare-desk.mp4",
+      "category": "models/realtime/lucy",
+      "media": "video",
+      "variant": "realtime-example",
+      "bytes": 677623,
+      "sha256": "e62165bbadaa896b9d7049201ed9ad4c1f4cb9f78d1e730689e93250d851c81d"
+    },
+    {
+      "path": "presets/albert-stylestein.jpeg",
+      "alias": "presets/albert-stylestein.jpeg",
+      "category": "presets",
+      "media": "image",
+      "variant": "preset-image",
+      "bytes": 158294,
+      "sha256": "8db05ba16e07b7e6c8fce2ce6c0a7b4806de7c539b6ac08582c5f25d8ea985a1"
+    },
+    {
+      "path": "presets/alien.webp",
+      "alias": "presets/alien.webp",
+      "category": "presets",
+      "media": "image",
+      "variant": "preset-image",
+      "bytes": 34814,
+      "sha256": "fdfd51c1b8e51f81e3b4c3b47f3b8654d766110d5ea0bec94ae31ebd39f459e6"
+    },
+    {
+      "path": "presets/animated.jpg",
+      "alias": "presets/animated.jpg",
+      "category": "presets",
+      "media": "image",
+      "variant": "preset-image",
+      "bytes": 353213,
+      "sha256": "94dad2ef605be1efcc37fbeddc0bebc3e03ebb4cf70c31676f0a7dc0f5b9962a"
+    },
+    {
+      "path": "presets/anime-businessman.png",
+      "alias": "presets/anime-businessman.png",
+      "category": "presets",
+      "media": "image",
+      "variant": "preset-image",
+      "bytes": 377970,
+      "sha256": "3d875ea481fa575ab5d218e670007837014308e9a8c35e198d41ff90a4872e3d"
+    },
+    {
+      "path": "presets/blonde-bob.jpg",
+      "alias": "presets/blonde-bob.jpg",
+      "category": "presets",
+      "media": "image",
+      "variant": "preset-image",
+      "bytes": 193226,
+      "sha256": "0026427bc2bd7da349f7fb943fc2ea9729ee0c63fdb9ce7b1ee1a758d501e32c"
+    },
+    {
+      "path": "presets/capybara.webp",
+      "alias": "presets/capybara.webp",
+      "category": "presets",
+      "media": "image",
+      "variant": "preset-image",
+      "bytes": 54138,
+      "sha256": "b56075a58e0324cc03071fb150092b53b6dd445877e98979abbdb7cf42248298"
+    },
+    {
+      "path": "presets/chad-fox.png",
+      "alias": "presets/chad-fox.png",
+      "category": "presets",
+      "media": "image",
+      "variant": "preset-image",
+      "bytes": 456157,
+      "sha256": "785e568722c5eb91638f52472548f7341137fe2feeb3ed00677073714439f139"
+    },
+    {
+      "path": "presets/claymation.jpg",
+      "alias": "presets/claymation.jpg",
+      "category": "presets",
+      "media": "image",
+      "variant": "preset-image",
+      "bytes": 283919,
+      "sha256": "914db41c5c5cde56cf0504793005213a1572bcccd1e6c335e3bee8df809bb3ae"
+    },
+    {
+      "path": "presets/coat.webp",
+      "alias": "presets/coat.webp",
+      "category": "presets",
+      "media": "image",
+      "variant": "preset-image",
+      "bytes": 34946,
+      "sha256": "deb47d2e367ab4e972504fde4c664a97283317b646d41705b1006f5d73f67b28"
+    },
+    {
+      "path": "presets/felix-the-cat.png",
+      "alias": "presets/felix-the-cat.png",
+      "category": "presets",
+      "media": "image",
+      "variant": "preset-image",
+      "bytes": 456446,
+      "sha256": "ecdec18c66381d45db37c830e6af0a397c78a4afa2eb7706c84cff4f013d9e38"
+    },
+    {
+      "path": "presets/fire.png",
+      "alias": "presets/fire.png",
+      "category": "presets",
+      "media": "image",
+      "variant": "preset-image",
+      "bytes": 74805,
+      "sha256": "60accd5dac6eb04796b1c78593ca0d801caf3110840a7b89b0992418c73c298e"
+    },
+    {
+      "path": "presets/garments/black-blazer.webp",
+      "alias": "presets/garments/black-blazer.webp",
+      "category": "presets/garments",
+      "media": "image",
+      "variant": "garment-reference",
+      "bytes": 13808,
+      "sha256": "e017b396407a6eee5f5f258250abdfde2f627265472bd431f69534f3f8074bc4"
+    },
+    {
+      "path": "presets/garments/denim-jacket.webp",
+      "alias": "presets/garments/denim-jacket.webp",
+      "category": "presets/garments",
+      "media": "image",
+      "variant": "garment-reference",
+      "bytes": 73200,
+      "sha256": "551649386fca3fa16927cbc056716a6fd92519751a9b73a167f8cad9a7ec5b8d"
+    },
+    {
+      "path": "presets/garments/knit-sweater.webp",
+      "alias": "presets/garments/knit-sweater.webp",
+      "category": "presets/garments",
+      "media": "image",
+      "variant": "garment-reference",
+      "bytes": 37160,
+      "sha256": "f65a52423938464482a566a9befc9ca646a40ce6951499fb3f7d6d4b25cb7805"
+    },
+    {
+      "path": "presets/garments/trench-coat.webp",
+      "alias": "presets/garments/trench-coat.webp",
+      "category": "presets/garments",
+      "media": "image",
+      "variant": "garment-reference",
+      "bytes": 12556,
+      "sha256": "033fe4ed5edd53d67d7be7eb07f5e7cca37e72eab42883eca4a49ecf2ec7f9c0"
+    },
+    {
+      "path": "presets/grandma.png",
+      "alias": "presets/grandma.png",
+      "category": "presets",
+      "media": "image",
+      "variant": "preset-image",
+      "bytes": 749685,
+      "sha256": "ac8ca6377f32e50134f7a0765b0a3d734fa156792eb2f9d5ffc39b1780513bee"
+    },
+    {
+      "path": "presets/grass-head.png",
+      "alias": "presets/grass-head.png",
+      "category": "presets",
+      "media": "image",
+      "variant": "preset-image",
+      "bytes": 680324,
+      "sha256": "62bcae2631e1a2b2c5634ae280287df72b6c98b5a476c9a7e595cd3686e9691d"
+    },
+    {
+      "path": "presets/rene-descartes.webp",
+      "alias": "presets/rene-descartes.webp",
+      "category": "presets",
+      "media": "image",
+      "variant": "preset-image",
+      "bytes": 17932,
+      "sha256": "21b908bdc5306e544288279b182bd1f74cd19c935b4ba1994ccd5919a23ce7d1"
+    },
+    {
+      "path": "presets/shoulder-parrot.jpg",
+      "alias": "presets/shoulder-parrot.jpg",
+      "category": "presets",
+      "media": "image",
+      "variant": "preset-image",
+      "bytes": 74348,
+      "sha256": "7b46a721d8014ef566c70f149338f4d670bf3a2b30c38f3483c1b79bdabf5ab8"
+    },
+    {
+      "path": "presets/slime.jpg",
+      "alias": "presets/slime.jpg",
+      "category": "presets",
+      "media": "image",
+      "variant": "preset-image",
+      "bytes": 151289,
+      "sha256": "f89ce76a6e42e2c8f6f94749f58fe5749fe1db5b009a4a5002baa959a95ab8c5"
+    },
+    {
+      "path": "presets/tuxedo.webp",
+      "alias": "presets/tuxedo.webp",
+      "category": "presets",
+      "media": "image",
+      "variant": "preset-image",
+      "bytes": 15152,
+      "sha256": "9ee565c5e2b138cf70e166aeb4b31a0a5d8b084da5fd6eb6ece2a67af3a09c8c"
+    },
+    {
+      "path": "presets/unfortunate-model.jpg",
+      "alias": "presets/unfortunate-model.jpg",
+      "category": "presets",
+      "media": "image",
+      "variant": "preset-image",
+      "bytes": 79633,
+      "sha256": "79107d07a8cac8bfb232a796c96a082e3adaa776b246b0c2c5d298b42e4e9d98"
+    }
+  ],
+  "known_absent": [
+    {
+      "path": "models/about/lucy-vton/02.mp4",
+      "label": "Try-On 02 about clip",
+      "reason": "The Try-On 02 about clip was absent in the recovered source capture. The about tab must be represented by the existing two clips (01, 03); this path must never be fabricated."
+    }
+  ],
+  "producers": {
+    "registry": "src/models/ModelRegistry.cpp",
+    "presets": "src/models/BuiltinPresets.cpp"
+  }
+}

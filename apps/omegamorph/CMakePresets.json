@@ -1,0 +1,187 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 25,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "omegamorph-base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": {
+        "BUILD_TESTING": "ON",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "OMEGAMORPH_WARNINGS_AS_ERRORS": "ON",
+        "OMEGAMORPH_ENABLE_ASAN": "OFF",
+        "OMEGAMORPH_ENABLE_UBSAN": "OFF",
+        "OMEGAMORPH_ENABLE_LSAN": "OFF",
+        "DECART_LIVEKIT_LOCAL_DIR": "$env{DECART_LIVEKIT_LOCAL_DIR}",
+        "FETCHCONTENT_FULLY_DISCONNECTED": "$env{FETCHCONTENT_FULLY_DISCONNECTED}",
+        "FETCHCONTENT_UPDATES_DISCONNECTED": "$env{FETCHCONTENT_UPDATES_DISCONNECTED}",
+        "FETCHCONTENT_SOURCE_DIR_DECART": "$env{FETCHCONTENT_SOURCE_DIR_DECART}",
+        "FETCHCONTENT_SOURCE_DIR_IXWEBSOCKET": "$env{FETCHCONTENT_SOURCE_DIR_IXWEBSOCKET}",
+        "FETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON": "$env{FETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON}"
+      }
+    },
+    {
+      "name": "debug",
+      "displayName": "Debug",
+      "inherits": "omegamorph-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "release",
+      "displayName": "Release",
+      "inherits": "omegamorph-base",
+      "binaryDir": "${sourceDir}/build-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "relwithdebinfo",
+      "displayName": "Release with Debug Info",
+      "inherits": "omegamorph-base",
+      "binaryDir": "${sourceDir}/build-relwithdeb",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+      }
+    },
+    {
+      "name": "sanitize",
+      "displayName": "Debug with ASan and UBSan",
+      "description": "Opt into AddressSanitizer and UndefinedBehaviorSanitizer with debug info; ASan includes leak detection on supported targets.",
+      "inherits": "debug",
+      "binaryDir": "${sourceDir}/build-sanitize",
+      "cacheVariables": {
+        "OMEGAMORPH_ENABLE_ASAN": "ON",
+        "OMEGAMORPH_ENABLE_UBSAN": "ON",
+        "OMEGAMORPH_ENABLE_LSAN": "OFF"
+      }
+    },
+    {
+      "name": "lsan",
+      "displayName": "Debug with LSan",
+      "description": "Opt into standalone LeakSanitizer with debug info.",
+      "inherits": "debug",
+      "binaryDir": "${sourceDir}/build-lsan",
+      "cacheVariables": {
+        "OMEGAMORPH_ENABLE_ASAN": "OFF",
+        "OMEGAMORPH_ENABLE_UBSAN": "OFF",
+        "OMEGAMORPH_ENABLE_LSAN": "ON"
+      }
+    },
+    {
+      "name": "package",
+      "displayName": "Release Package",
+      "description": "Configure a desktop install-tree package; requires local SDKs and license notices.",
+      "inherits": "release",
+      "binaryDir": "${sourceDir}/build-package",
+      "cacheVariables": {
+        "BUILD_TESTING": "OFF",
+        "OMEGAMORPH_ENABLE_CPACK": "ON",
+        "OMEGAMORPH_LIVEKIT_LICENSE_FILE": "$env{OMEGAMORPH_LIVEKIT_LICENSE_FILE}"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "debug",
+      "configurePreset": "debug",
+      "configuration": "Debug",
+      "jobs": 1
+    },
+    {
+      "name": "release",
+      "configurePreset": "release",
+      "configuration": "Release",
+      "jobs": 1
+    },
+    {
+      "name": "relwithdebinfo",
+      "configurePreset": "relwithdebinfo",
+      "configuration": "RelWithDebInfo",
+      "jobs": 1
+    },
+    {
+      "name": "sanitize",
+      "configurePreset": "sanitize",
+      "configuration": "Debug",
+      "jobs": 1
+    },
+    {
+      "name": "lsan",
+      "configurePreset": "lsan",
+      "configuration": "Debug",
+      "jobs": 1
+    },
+    {
+      "name": "package",
+      "configurePreset": "package",
+      "configuration": "Release",
+      "jobs": 1
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "omegamorph-test-base",
+      "hidden": true,
+      "environment": {
+        "QT_QPA_PLATFORM": "offscreen"
+      },
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "jobs": 1,
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "debug",
+      "configurePreset": "debug",
+      "configuration": "Debug",
+      "inherits": "omegamorph-test-base"
+    },
+    {
+      "name": "release",
+      "configurePreset": "release",
+      "configuration": "Release",
+      "inherits": "omegamorph-test-base"
+    },
+    {
+      "name": "relwithdebinfo",
+      "configurePreset": "relwithdebinfo",
+      "configuration": "RelWithDebInfo",
+      "inherits": "omegamorph-test-base"
+    },
+    {
+      "name": "sanitize",
+      "configurePreset": "sanitize",
+      "configuration": "Debug",
+      "inherits": "omegamorph-test-base"
+    },
+    {
+      "name": "lsan",
+      "configurePreset": "lsan",
+      "configuration": "Debug",
+      "inherits": "omegamorph-test-base"
+    }
+  ],
+  "packagePresets": [
+    {
+      "name": "package",
+      "displayName": "Release Desktop Package",
+      "configurePreset": "package",
+      "configurations": [
+        "Release"
+      ],
+      "packageDirectory": "${sourceDir}/dist"
+    }
+  ]
+}

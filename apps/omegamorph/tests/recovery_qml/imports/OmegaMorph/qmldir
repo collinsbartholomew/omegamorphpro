@@ -1,0 +1,17 @@
+module OmegaMorph
+singleton Colors 1.0 ../../../../qml/theme/Colors.qml
+singleton Theme 1.0 ../../../../qml/theme/Theme.qml
+singleton Metrics 1.0 ../../../../qml/theme/Metrics.qml
+singleton App 1.0 ../../../qml/imports/OmegaMorph/stubs/App.qml
+singleton Config 1.0 ../../../qml/imports/OmegaMorph/stubs/Config.qml
+singleton Platform 1.0 ../../../qml/imports/OmegaMorph/stubs/Platform.qml
+singleton Session 1.0 Session.qml
+singleton Media 1.0 Media.qml
+ConnectionPill 1.0 ../../../../qml/components/ConnectionPill.qml
+PrimaryButton 1.0 ../../../../qml/components/PrimaryButton.qml
+SecondaryButton 1.0 ../../../../qml/components/SecondaryButton.qml
+GhostButton 1.0 ../../../../qml/components/GhostButton.qml
+IconButton 1.0 ../../../../qml/components/IconButton.qml
+RealtimeControlPanel 1.0 ../../../../qml/workspace/RealtimeControlPanel.qml
+RealtimeInputPanel 1.0 ../../../../qml/workspace/RealtimeInputPanel.qml
+RealtimePromptComposer 1.0 ../../../../qml/workspace/RealtimePromptComposer.qml

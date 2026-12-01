@@ -1,0 +1,68 @@
+module OmegaMorph
+singleton Colors 1.0 ../../../../qml/theme/Colors.qml
+singleton Theme 1.0 ../../../../qml/theme/Theme.qml
+singleton Metrics 1.0 ../../../../qml/theme/Metrics.qml
+singleton App 1.0 stubs/App.qml
+singleton Auth 1.0 stubs/Auth.qml
+singleton Session 1.0 stubs/Session.qml
+singleton Config 1.0 stubs/Config.qml
+singleton Api 1.0 stubs/Api.qml
+singleton Billing 1.0 stubs/Billing.qml
+singleton Media 1.0 stubs/Media.qml
+singleton Platform 1.0 stubs/Platform.qml
+singleton Presets 1.0 stubs/Presets.qml
+singleton Usage 1.0 stubs/Usage.qml
+singleton License 1.0 stubs/License.qml
+AccountMenu 1.0 ../../../../qml/components/AccountMenu.qml
+AppHeader 1.0 ../../../../qml/components/AppHeader.qml
+Avatar 1.0 ../../../../qml/components/Avatar.qml
+Badge 1.0 ../../../../qml/components/Badge.qml
+BeforeAfterSlider 1.0 ../../../../qml/components/BeforeAfterSlider.qml
+BrandMark 1.0 ../../../../qml/components/BrandMark.qml
+Breadcrumbs 1.0 ../../../../qml/components/Breadcrumbs.qml
+BusyIndicator 1.0 ../../../../qml/components/BusyIndicator.qml
+Card 1.0 ../../../../qml/components/Card.qml
+ConfirmDialog 1.0 ../../../../qml/components/ConfirmDialog.qml
+ConnectionPill 1.0 ../../../../qml/components/ConnectionPill.qml
+ContactDialog 1.0 ../../../../qml/components/ContactDialog.qml
+CreditBalance 1.0 ../../../../qml/components/CreditBalance.qml
+DeepfakeDialog 1.0 ../../../../qml/components/DeepfakeDialog.qml
+EmptyState 1.0 ../../../../qml/components/EmptyState.qml
+EnterpriseDialog 1.0 ../../../../qml/components/EnterpriseDialog.qml
+ErrorState 1.0 ../../../../qml/components/ErrorState.qml
+FormField 1.0 ../../../../qml/components/FormField.qml
+GhostButton 1.0 ../../../../qml/components/GhostButton.qml
+Icon 1.0 ../../../../qml/components/Icon.qml
+IconButton 1.0 ../../../../qml/components/IconButton.qml
+IdleDisconnectDialog 1.0 ../../../../qml/components/IdleDisconnectDialog.qml
+InputPip 1.0 ../../../../qml/components/InputPip.qml
+InputSelector 1.0 ../../../../qml/components/InputSelector.qml
+MobileDrawer 1.0 ../../../../qml/components/MobileDrawer.qml
+NavigationItem 1.0 ../../../../qml/components/NavigationItem.qml
+PresetFolderSections 1.0 ../../../../qml/components/PresetFolderSections.qml
+PresetGrid 1.0 ../../../../qml/components/PresetGrid.qml
+PresetTile 1.0 ../../../../qml/components/PresetTile.qml
+PrimaryButton 1.0 ../../../../qml/components/PrimaryButton.qml
+ProductMultiSelect 1.0 ../../../../qml/components/ProductMultiSelect.qml
+PromptComposer 1.0 ../../../../qml/components/PromptComposer.qml
+SearchField 1.0 ../../../../qml/components/SearchField.qml
+SecondaryButton 1.0 ../../../../qml/components/SecondaryButton.qml
+SectionHeader 1.0 ../../../../qml/components/SectionHeader.qml
+SegmentedControl 1.0 ../../../../qml/components/SegmentedControl.qml
+Sidebar 1.0 ../../../../qml/components/Sidebar.qml
+StageControls 1.0 ../../../../qml/components/StageControls.qml
+StatusPill 1.0 ../../../../qml/components/StatusPill.qml
+StyledScrollBar 1.0 ../../../../qml/components/StyledScrollBar.qml
+Switch 1.0 ../../../../qml/components/Switch.qml
+TextField 1.0 ../../../../qml/components/TextField.qml
+ToastHost 1.0 ../../../../qml/components/ToastHost.qml
+Tooltip 1.0 ../../../../qml/components/Tooltip.qml
+VideoSurface 1.0 ../../../../qml/components/VideoSurface.qml
+WatermarkDialog 1.0 ../../../../qml/components/WatermarkDialog.qml
+InsufficientCreditsDialog 1.0 ../../../../qml/components/InsufficientCreditsDialog.qml
+MaintenanceView 1.0 ../../../../qml/components/MaintenanceView.qml
+UpdateDialog 1.0 ../../../../qml/components/UpdateDialog.qml
+BatchEditor 1.0 ../../../../qml/workspace/BatchEditor.qml
+LucyRegistry 1.0 ../../../../qml/workspace/LucyRegistry.qml
+RestyleRegistry 1.0 ../../../../qml/workspace/RestyleRegistry.qml
+TryOnRegistry 1.0 ../../../../qml/workspace/TryOnRegistry.qml

@@ -1,0 +1,31 @@
+#pragma once
+
+#include <QObject>
+
+#include "core/SessionController.h"
+
+class SessionControllerIntegrationTest final : public QObject
+{
+    Q_OBJECT
+
+    void establishController(SessionController &controller,
+                             SessionController::State state = SessionController::State::Generating);
+
+private slots:
+    void restCredentialReadinessAndCleanup();
+    void reconnectRotatesCredentialOnSameIntent();
+    void staleIntentAndOutOfOrderEvents();
+    void reconnectExhaustionIsTerminal();
+    void billingAndMaintenanceErrors();
+    void firstFrameWatchdog();
+    void idleAndTeardownRaces();
+    void promptReferenceValidationAndQmlApi();
+    void hiddenAndSuspendedLifecycleDiffer();
+    void startDefersUntilResumeWhenSuspended();
+    void resumeRotatesCredentialForSameIntent();
+    void suspensionCancelsPendingRestRequests();
+    void lateRestResponsesAreContained();
+    void terminalRotationErrorsDoNotRetry();
+    void idleTimeoutReentrancy();
+    void duplicateEndRequestsAreSuppressed();
+};

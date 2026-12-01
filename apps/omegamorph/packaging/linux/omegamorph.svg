@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">OmegaMorph</title>
+  <desc id="description">Two interlocking shapes changing form, representing realtime video transformation.</desc>
+  <defs>
+    <linearGradient id="accent" x1="20" y1="18" x2="110" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6d8cff"/>
+      <stop offset="0.52" stop-color="#0037ff"/>
+      <stop offset="1" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="highlight" x1="35" y1="30" x2="92" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#b9c8ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="122" height="122" rx="28" fill="#171719" stroke="#343941" stroke-width="2"/>
+  <path d="M29 48c0-13.3 10.7-24 24-24h16v14H53c-5.5 0-10 4.5-10 10v12c0 5.5 4.5 10 10 10h8v14h-8c-13.3 0-24-10.7-24-24V48Z" fill="url(#accent)"/>
+  <path d="M99 80c0 13.3-10.7 24-24 24H59V90h16c5.5 0 10-4.5 10-10V68c0-5.5-4.5-10-10-10h-8V44h8c13.3 0 24 10.7 24 24v12Z" fill="url(#highlight)"/>
+  <path d="m58 22 11-8v20l-11-8Zm12 84-11 8V92l11 8Z" fill="#ffffff"/>
+</svg>

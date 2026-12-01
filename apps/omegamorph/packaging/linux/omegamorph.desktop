@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OmegaMorph
+GenericName=Realtime AI Video Workspace
+Comment=Create and manage realtime AI video transformations
+Exec=omegamorph %u
+Icon=omegamorph
+Terminal=false
+Categories=AudioVideo;Graphics;Video;
+Keywords=AI;video;realtime;morph;restyle;try-on;
+StartupNotify=true
+StartupWMClass=OmegaMorph
+MimeType=x-scheme-handler/omegamorph;x-scheme-handler/secondary;

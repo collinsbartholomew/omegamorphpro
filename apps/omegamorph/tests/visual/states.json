@@ -1,0 +1,136 @@
+{
+  "harness": "omegamorph-stage2-visual",
+  "runner": "qmltestrunner",
+  "runnerBinary": "/usr/lib/qt6/bin/qmltestrunner",
+  "platform": "offscreen",
+  "controlsStyle": "Basic",
+  "layoutTest": "../qml/tst_visual.qml",
+  "formFactors": [
+    { "id": "desktop", "width": 1280, "height": 800, "class": "desktopBreakpoint" },
+    { "id": "tablet", "width": 834, "height": 1112, "class": "between mobileBreakpoint and desktopBreakpoint" },
+    { "id": "mobile", "width": 390, "height": 844, "class": "below mobileBreakpoint" }
+  ],
+  "states": [
+    {
+      "id": "shell-default",
+      "component": "main.qml",
+      "setup": { "route": "/" },
+      "assertions": ["sidebar visible and 198 wide on desktop/tablet", "header 48 high", "header compact on mobile"]
+    },
+    {
+      "id": "shell-sidebar-collapsed",
+      "component": "main.qml",
+      "setup": { "route": "/", "sidebarCollapsed": true },
+      "assertions": ["sidebar 48 wide", "header starts at x=48"]
+    },
+    {
+      "id": "shell-mobile-drawer",
+      "component": "main.qml",
+      "setup": { "route": "/", "width": 390, "mobileSidebarOpen": true },
+      "assertions": ["mobileLayout true", "drawer panel x=0 width 288", "scrim covers window"]
+    },
+    {
+      "id": "header-account-menu-open",
+      "component": "AppHeader",
+      "setup": { "route": "/models/lucy-vton", "authenticated": true, "profile": { "display_name": "Ada Lovelace", "email": "ada@example.com" }, "credits": 1234 },
+      "assertions": ["account menu popup 256 wide", "popup inside window bounds on every form factor"]
+    },
+    {
+      "id": "breadcrumbs-model-route",
+      "component": "Breadcrumbs",
+      "setup": { "route": "/models/lucy-vton" },
+      "assertions": ["model link visible with label Models", "current label Virtual Try-On"]
+    },
+    {
+      "id": "dialog-confirm",
+      "component": "ConfirmDialog",
+      "setup": { "message": "Delete this preset?", "destructive": true },
+      "assertions": ["width min(512, window - 2*spacing2xl)", "compactActions below 480", "fits window on every form factor"]
+    },
+    {
+      "id": "dialog-contact",
+      "component": "ContactDialog",
+      "setup": { "validationAttempted": true },
+      "assertions": ["field aliases writable", "validForm false until all validators pass"]
+    },
+    {
+      "id": "dialog-enterprise",
+      "component": "EnterpriseDialog",
+      "setup": { "validationAttempted": true },
+      "assertions": ["spend/volume/overage/models/useCase validators gate the form"]
+    },
+    {
+      "id": "dialog-deepfake",
+      "component": "DeepfakeDialog",
+      "setup": { "autoPresent": false, "acknowledged": true },
+      "assertions": ["dialogId deepfake-disclosure", "NoAutoClose policy"]
+    },
+    {
+      "id": "dialog-watermark",
+      "component": "WatermarkDialog",
+      "setup": { "acknowledged": true, "status": { "grandfathered": false, "active": true } },
+      "assertions": ["title and description non-empty", "watermarkActive true"]
+    },
+    {
+      "id": "dialog-idle-disconnect",
+      "component": "IdleDisconnectDialog",
+      "setup": { "idleConfirmationOpen": true, "idleSecondsRemaining": 7 },
+      "assertions": ["countdown text contains 7", "secondsRemaining clamped 0..30"]
+    },
+    {
+      "id": "preset-grid",
+      "component": "PresetGrid",
+      "setup": { "presets": ["6 sample presets"], "width": "content width" },
+      "assertions": ["columnCount within 1..maximumColumns", "tiles fit content width on every form factor"]
+    },
+    {
+      "id": "preset-grid-compact",
+      "component": "PresetGrid",
+      "setup": { "compact": true, "width": 360 },
+      "assertions": ["minimumTileWidth 92", "4 max columns", "3 columns at 360"]
+    },
+    {
+      "id": "preset-folders",
+      "component": "PresetFolderSections",
+      "setup": { "folders": ["f1 Favorites"], "presets": ["3 samples"] },
+      "assertions": ["General section holds unfiled presets", "empty folders hidden", "expansion toggles"]
+    },
+    {
+      "id": "segmented-toggle",
+      "component": "SegmentedControl",
+      "setup": { "model": ["all", "builtin", "mine"], "currentValue": "builtin", "variant": "toggle" },
+      "assertions": ["track 32 high in toggle variant", "activated carries the value"]
+    },
+    {
+      "id": "toast-stack",
+      "component": "ToastHost",
+      "setup": { "maxToasts": 3 },
+      "assertions": ["count capped at 3", "dismissed/actionInvoked signal ids"]
+    },
+    {
+      "id": "empty-state",
+      "component": "EmptyState",
+      "setup": { "title": "No presets yet.", "actionText": "Create a preset" },
+      "assertions": ["action button 44 high, emits action"]
+    },
+    {
+      "id": "error-state",
+      "component": "ErrorState",
+      "setup": { "message": "Upload failed" },
+      "assertions": ["retry button emits retry", "hidden when showRetry false"]
+    },
+    {
+      "id": "status-pills",
+      "component": "StatusPill",
+      "setup": { "status": ["idle", "live", "connecting", "error", "info"] },
+      "assertions": ["classification flags and accent colors per status"]
+    },
+    {
+      "id": "connection-pill",
+      "component": "ConnectionPill",
+      "setup": { "connectionState": "connected", "quality": "poor", "roundTripTimeMs": 42 },
+      "assertions": ["bar count per quality", "latency detail shows 42 ms"]
+    }
+  ],
+  "outputPattern": "<formFactor>-<state>.png"
+}

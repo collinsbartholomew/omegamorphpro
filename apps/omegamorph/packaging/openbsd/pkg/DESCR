@@ -1,0 +1,18 @@
+OmegaMorph is a native Qt Quick workspace for realtime AI video
+transformation, model presets, billing, and session management.
+
+This host-local package is created only from an existing native OpenBSD
+executable and a caller-supplied native Decart/LiveKit SDK. It is not an
+official OpenBSD port and does not establish upstream OpenBSD support.
+Qt 6.12 or newer and other system runtime dependencies matching the build
+host must be installed separately. Live media and clean-host installation
+require separate validation.
+
+The package carries no WANTLIB or LIB_DEPENDS entries, so pkg_add will
+not refuse installation on a host that lacks the libraries the build used.
+
+The desktop entry declares the x-scheme-handler/omegamorph scheme plus the
+configured product id; registering them with the desktop environment is
+left to the administrator. A configured product id that cannot be spelled
+as a URI scheme (for example one containing an underscore) is rejected by
+the helper instead of being silently dropped from URL handling.

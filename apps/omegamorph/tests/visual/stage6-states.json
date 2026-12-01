@@ -1,0 +1,143 @@
+{
+  "harness": "omegamorph-stage6-visual",
+  "runner": "OmegaMorph --shot <dir>",
+  "platform": "offscreen",
+  "controlsStyle": "Basic",
+  "expectedCount": 30,
+  "formFactors": [
+    { "id": "desktop", "width": 1280, "height": 800 },
+    { "id": "tablet", "width": 834, "height": 1112 },
+    { "id": "mobile", "width": 390, "height": 844 }
+  ],
+  "states": [
+    {
+      "id": "home",
+      "route": "/",
+      "expect": {
+        "pageFile": "HomePage.qml",
+        "pageName": "homePage",
+        "dialog": "",
+        "requiredNames": ["tryNowButton", "apiGuideButton"],
+        "routeIdentity": "HomePage.qml"
+      },
+      "assertions": ["native home page renders", "local posters and model cards are present"]
+    },
+    {
+      "id": "model-lucy",
+      "route": "/models/lucy",
+      "expect": {
+        "pageFile": "LucyModelPage.qml",
+        "pageName": "lucyModelPage",
+        "dialog": "",
+        "requiredNames": [],
+        "routeIdentity": "LucyModelPage.qml"
+      },
+      "assertions": ["Lucy workspace renders", "realtime controls remain within the viewport"]
+    },
+    {
+      "id": "model-restyle",
+      "route": "/models/lucy-restyle",
+      "expect": {
+        "pageFile": "RestyleModelPage.qml",
+        "pageName": "restyleModelPage",
+        "dialog": "",
+        "requiredNames": [],
+        "routeIdentity": "RestyleModelPage.qml"
+      },
+      "assertions": ["Restyle workspace renders", "input and output stages are visible"]
+    },
+    {
+      "id": "model-tryon",
+      "route": "/models/lucy-vton",
+      "expect": {
+        "pageFile": "TryOnModelPage.qml",
+        "pageName": "tryOnModelPage",
+        "dialog": "",
+        "requiredNames": [],
+        "routeIdentity": "TryOnModelPage.qml"
+      },
+      "assertions": ["Try-On workspace renders", "reference controls are visible"]
+    },
+    {
+      "id": "preset-studio",
+      "route": "/studio",
+      "expect": {
+        "pageFile": "PresetLibraryPage.qml",
+        "pageName": "",
+        "dialog": "",
+        "requiredNames": [],
+        "routeIdentity": "PresetLibraryPage.qml"
+      },
+      "assertions": ["preset library renders", "filters and preset content fit"]
+    },
+    {
+      "id": "access-keys",
+      "route": "/api-keys",
+      "expect": {
+        "pageFile": "AccessKeysPage.qml",
+        "pageName": "accessKeysPage",
+        "dialog": "",
+        "requiredNames": ["accessKeysRefreshButton", "accessKeysActivateButton"],
+        "routeIdentity": "AccessKeysPage.qml"
+      },
+      "assertions": ["license state renders honestly", "activation controls fit"]
+    },
+    {
+      "id": "usage",
+      "route": "/usage",
+      "expect": {
+        "pageFile": "UsagePage.qml",
+        "pageName": "usagePage",
+        "dialog": "",
+        "requiredNames": ["usageChart", "usageChartScroll"],
+        "routeIdentity": "UsagePage.qml"
+      },
+      "assertions": ["usage page renders", "chart and filters fit"]
+    },
+    {
+      "id": "billing",
+      "route": "/billing",
+      "expect": {
+        "pageFile": "BillingPage.qml",
+        "pageName": "billingPage",
+        "dialog": "",
+        "requiredNames": [],
+        "routeIdentity": "BillingPage.qml"
+      },
+      "assertions": ["billing page renders", "packages and balance fit"]
+    },
+    {
+      "id": "auth",
+      "route": "/auth",
+      "expect": {
+        "pageFile": "AuthPage.qml",
+        "pageName": "authPage",
+        "dialog": "",
+        "requiredNames": [],
+        "routeIdentity": "AuthPage.qml"
+      },
+      "assertions": ["native authentication renders", "fields remain operable"]
+    },
+    {
+      "id": "global-dialogs",
+      "route": "/",
+      "dialog": "update-available",
+      "expect": {
+        "pageFile": "HomePage.qml",
+        "pageName": "homePage",
+        "dialog": "update-available",
+        "requiredNames": ["updateDialog"],
+        "routeIdentity": "HomePage.qml"
+      },
+      "assertions": ["native update dialog is visible", "dialog fits every form factor"]
+    }
+  ],
+  "expectationsVersion": 2,
+  "outputPattern": "<formFactor>-<state>.png",
+  "limitations": [
+    "Offscreen software rendering is not a GPU or display-server screenshot comparison.",
+    "No physical camera, payment provider, or realtime Decart/LiveKit provider session is required.",
+    "PNG hashes identify the captured artifacts; they are not golden-image approvals.",
+    "The approved-defect register tracks known production defects; it never approves shipping. Human review of the 30 captures remains mandatory for final acceptance."
+  ]
+}

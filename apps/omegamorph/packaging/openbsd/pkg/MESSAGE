@@ -1,0 +1,16 @@
+This is an unsigned, host-local evaluation package, not an official port.
+Its helper does not encode a complete OpenBSD WANTLIB/dependency contract.
+Install Qt 6.12+ and the other runtime libraries used by the source build.
+
+Only shared-library resolution and isolated offscreen QML initialization
+were checked on the packaging host. No live Decart/LiveKit session, camera,
+interactive display, clean-host install, or upstream SDK support is claimed.
+The private LiveKit libraries resolve through /usr/local/bin/omegamorph,
+which prepends /usr/local/lib/omegamorph to LD_LIBRARY_PATH; no packaged
+RUNPATH trick such as $ORIGIN is relied on.
+
+The desktop entry declares the x-scheme-handler/omegamorph scheme plus the
+configured product id. Registering those handlers with the desktop
+environment (desktop-database, xdg-mime or equivalent) is left to the
+administrator and is not performed by this local package.
+Do not redistribute this local package as a production OpenBSD release.

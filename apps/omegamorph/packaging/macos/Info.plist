@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleDisplayName</key>
+    <string>${MACOSX_BUNDLE_BUNDLE_NAME}</string>
+    <key>CFBundleExecutable</key>
+    <string>${MACOSX_BUNDLE_EXECUTABLE_NAME}</string>
+    <key>CFBundleIdentifier</key>
+    <string>${MACOSX_BUNDLE_GUI_IDENTIFIER}</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>${MACOSX_BUNDLE_BUNDLE_NAME}</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>${MACOSX_BUNDLE_SHORT_VERSION_STRING}</string>
+    <key>CFBundleVersion</key>
+    <string>${MACOSX_BUNDLE_BUNDLE_VERSION}</string>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.graphics-design</string>
+    <key>NSCameraUsageDescription</key>
+    <string>OmegaMorph uses the camera to provide video for the realtime morph session you start.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>OmegaMorph uses the microphone to provide audio for the realtime morph session you start.</string>
+    <key>OmegaMorphProductIdentifier</key>
+    <string>${OMEGAMORPH_PRODUCT_ID}</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+    <key>NSSupportsAutomaticGraphicsSwitching</key>
+    <true/>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>CFBundleURLName</key>
+            <string>com.omegarevelation.omegamorph.payment</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>omegamorph</string>
+                <!-- ConfigureMacOSInfoPlist removes the product entry when it is
+                     URI-invalid or duplicates omegamorph. The resulting metadata
+                     is intentionally omegamorph-only, never a bogus handler. -->
+                <string>${OMEGAMORPH_PRODUCT_ID}</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>

@@ -1,0 +1,27 @@
+Qt 6 runtime notice
+
+OmegaMorph uses Qt 6 libraries and QML modules as dynamically linked,
+separate works. The Qt project licenses these modules under the GNU Lesser
+General Public License version 3, with the Qt GPL Exception 1.0, unless a
+different license applies to a particular module or third-party component.
+The applicable license texts and third-party attributions are included in
+the Qt directory beside this notice.
+
+You may replace the packaged Qt dynamic libraries with compatible modified
+versions for the purpose of debugging your changes. OmegaMorph does not use
+technical measures to prevent that replacement or relinking.
+
+Corresponding source code for Qt Base is available from:
+https://code.qt.io/cgit/qt/qtbase.git
+
+Corresponding source code for the other Qt modules is available from their
+repositories under:
+https://code.qt.io/cgit/qt/
+
+Build the source from the Qt version recorded in package-info.conf or in the
+package build metadata. These repository references identify where the
+corresponding upstream source is available; they are not runtime service
+dependencies of OmegaMorph.
+
+Qt is a trademark of The Qt Company and is used here only to identify the
+third-party runtime. No endorsement by The Qt Company is implied.

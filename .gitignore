@@ -1,0 +1,138 @@
+# ---- Environment files with secrets (templates below stay tracked) ----
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.production.template
+!**/.env.*.example
+!**/.env.*.template
+backend/.env
+# Kaggle deployment contains real testing secrets and must stay local.
+deploy_kaggle.py
+backend/.env.local
+backend/.env.production
+backend/.test.env
+apps/livemorph/.env
+apps/livemorph/.env.local
+# Any future frontend app under apps/ keeps its secrets local too.
+apps/*/.env
+apps/*/.env.local
+!backend/.env.example
+!backend/.env.production.template
+
+# ---- Secrets / credentials captured at runtime ----
+tools/spike-m0/token.txt
+**/token.txt
+*.pem
+*.key
+
+# ---- Build artifacts (CMake / Cargo / Qt) ----
+.build.lock
+build/
+build-*/
+**/build/
+**/build-release/
+backend/target/
+**/target/
+.crush/
+.cache/
+.ccache/
+.ruff_cache/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+*.cmake
+!apps/omegamorph/cmake/*.cmake
+!apps/omegamorph/packaging/android/ConfigureManifest.cmake
+compile_commands.json
+*.ninja
+.ninja_deps
+.ninja_log
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+*.lib
+*.gcno
+*.gcda
+*.gcov
+lcov.info
+
+# Qt generated
+*.moc
+moc_*.cpp
+qrc_*.cpp
+ui_*.h
+*.qmltypes
+
+# ---- Rust (application — Cargo.lock IS tracked on purpose) ----
+# (no Cargo.lock rule: this is a binary, lockfile belongs in git)
+
+# ---- Node ----
+node_modules/
+.pnp
+.pnp.js
+coverage/
+
+# ---- Spike / test scratch output ----
+@OMEGA_MORPH/
+tools/spike-m0/chrome.out
+tools/spike-m0/out/
+*.out
+
+# ---- Logs ----
+*.log
+logs/
+*.pid
+
+# ---- Python ----
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+
+# ---- Docker ----
+.docker/
+
+# ---- Temporary / backups ----
+*.tmp
+*.temp
+.tmp/
+temp/
+*.bak
+*.backup
+*~
+
+# ---- IDE / OS ----
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-workspace
+*.sublime-project
+.DS_Store
+Thumbs.db
+
+# ---- Distribution / packaging ----
+*.deb
+*.rpm
+*.msi
+*.dmg
+*.appimage
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.7z
+*.exe
+dist/
+package/
+@OMEGA_MORPH/

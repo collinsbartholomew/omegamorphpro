@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Configure with ConfigureManifest.cmake before the Android CMake/package step. -->
+<manifest xmlns:android="@OMEGAMORPH_ANDROID_NAMESPACE@"
+    package="org.omegamorph.app"
+    android:versionCode="1"
+    android:versionName="1.0.0">
+    <!-- Qt 6.12 supports Android API 28 through 37. -->
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="37" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- CAMERA otherwise implies a required legacy camera feature in aapt badging. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- Keep both markers: androiddeployqt merges module requirements here. -->
+    <!-- %%INSERT_PERMISSIONS -->
+    <!-- %%INSERT_FEATURES -->
+    <supports-screens
+        android:anyDensity="true"
+        android:smallScreens="true"
+        android:normalScreens="true"
+        android:largeScreens="true" />
+    <application
+        android:name="org.qtproject.qt.android.bindings.QtApplication"
+        android:label="OmegaMorph"
+        android:hardwareAccelerated="true"
+        android:extractNativeLibs="true"
+        android:usesCleartextTraffic="false"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+        <meta-data android:name="android.app.extract_android_style" android:value="minimal" />
+        <!-- Machine-readable uniform URI policy. An empty product URI scheme is
+             intentional for valid product IDs that cannot be URI schemes. -->
+        <meta-data android:name="org.omegamorph.app.configured_product_id" android:value="@OMEGAMORPH_PRODUCT_ID@" />
+        <meta-data android:name="org.omegamorph.app.product_uri_scheme" android:value="@OMEGAMORPH_PRODUCT_URI_SCHEME@" />
+        <meta-data android:name="org.omegamorph.app.product_uri_policy" android:value="@OMEGAMORPH_ANDROID_PRODUCT_URI_POLICY@" />
+        <activity
+            android:name="org.qtproject.qt.android.bindings.QtActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|uiMode|screenLayout|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|keyboard|keyboardHidden|navigation|mcc|mnc|density">
+            <meta-data android:name="android.app.lib_name" android:value="OmegaMorph" />
+            <meta-data android:name="android.app.background_running" android:value="false" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- One scheme declaration covers both host alternatives in this filter:
+                 omegamorph://payment/{orderId} and
+                 omegamorph://payments/return?reference=...&order_id=...
+                 The native parser strictly validates the delivered URI. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="omegamorph"
+                    android:host="payment"
+                    android:pathPrefix="/" />
+                <data
+                    android:host="payments"
+                    android:path="/return" />
+            </intent-filter>
+@OMEGAMORPH_ANDROID_PRODUCT_PAYMENT_FILTER@
+        </activity>
+    </application>
+</manifest>
