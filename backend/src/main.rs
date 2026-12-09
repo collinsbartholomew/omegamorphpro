@@ -510,7 +510,11 @@ async fn main() -> anyhow::Result<()> {
             .configure(routes::activation::configure)
             .configure(routes::public::configure)
             .configure(routes::user_characters::configure)
-            .configure(routes::downloads::configure);
+            .configure(routes::downloads::configure)
+            .configure(routes::presets::configure)
+            .configure(routes::user::configure)
+            .configure(routes::realtime_token::configure)
+            .configure(routes::misc::configure);
 
         App::new()
             .app_data(web::Data::new(cfg.clone()))

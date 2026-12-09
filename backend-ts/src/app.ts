@@ -59,6 +59,10 @@ import { routes as activationRoutes } from './routes/activation.js';
 import { routes as publicRoutes } from './routes/public.js';
 import { routes as userCharacterRoutes } from './routes/user-characters.js';
 import { routes as downloadsRoutes } from './routes/downloads.js';
+import { presetsRoutes } from './routes/presets.js';
+import { userRoutes } from './routes/user.js';
+import { realtimeTokenRoutes } from './routes/realtime_token.js';
+import { miscRoutes } from './routes/misc.js';
 
 /** Everything the app needs to build. `db` is null until the DB step runs. */
 export interface AppDeps {
@@ -187,6 +191,13 @@ const ROUTE_REGISTRY: readonly RouteSlot[] = [
   { name: 'public', owner: 'main.rs:513', module: publicRoutes },
   { name: 'user_characters', owner: 'main.rs:514', module: userCharacterRoutes },
   { name: 'downloads', owner: 'main.rs:515', module: downloadsRoutes },
+  // Additive routes for the decart HTML/Electron bundle's API surface (see
+  // backend-ts/docs/OMEGAMORPH_GAP_ANALYSIS.md). Same unified /api/v1 scope,
+  // product identity still only in X-Frontend-Id / X-Client-Product.
+  { name: 'presets', owner: 'main.rs:516', module: { routes: presetsRoutes } },
+  { name: 'user', owner: 'main.rs:517', module: { routes: userRoutes } },
+  { name: 'realtime_token', owner: 'main.rs:518', module: { routes: realtimeTokenRoutes } },
+  { name: 'misc', owner: 'main.rs:519', module: { routes: miscRoutes } },
 ];
 
 /** Mount one `RouteDefinition` under the unified `/api/v1` scope. */
