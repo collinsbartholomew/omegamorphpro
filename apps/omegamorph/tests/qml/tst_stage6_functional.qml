@@ -377,12 +377,16 @@ TestCase {
         Session.queueSize = 5
         compare(panel.sessionDetail, "Queue position 2 of 5")
 
-        // Recording toggle is gated on an active session and an input source.
+        // Recording toggle is gated on an active session, an input source,
+        // and the production recording capability.
         verify(Media.selectUpload("file:///tmp/audit-clip.mp4"))
+        const previousCapabilities = Config.capabilities
+        Config.capabilities = Object.assign({}, Config.capabilities, { recording: true })
         verify(panel.toggleRecording())
         verify(Media.recording)
         verify(panel.toggleRecording())
         verify(!Media.recording)
+        Config.capabilities = previousCapabilities
 
         workspace.stopSession("test-done")
         verify(!Session.active)

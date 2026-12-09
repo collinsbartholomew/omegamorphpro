@@ -24,24 +24,24 @@ Dialog {
     property Item focusReturnItem: null
     property Item previousFocusItem: null
     property bool compact: width < 560
-    property real maximumDialogHeight: (Overlay.overlay ? Overlay.overlay.height : 800) * 0.9
+    property real maximumDialogHeight: (Overlay.overlay ? Overlay.overlay.height : Metrics.windowHeight) * 0.9
     property real naturalHeight: formColumn.implicitHeight + topPadding + bottomPadding
 
     readonly property var industryOptions: [
-        "Advertising/Marketing",
-        "Gaming",
-        "Filmmaking/VFX",
-        "E-Commerce/Retail",
-        "Online/Social Media",
-        "Music",
-        "Design/Creative",
-        "AI/Technology",
-        "Education",
-        "Healthcare",
-        "Other"
+        qsTr("Advertising/Marketing"),
+        qsTr("Gaming"),
+        qsTr("Filmmaking/VFX"),
+        qsTr("E-Commerce/Retail"),
+        qsTr("Online/Social Media"),
+        qsTr("Music"),
+        qsTr("Design/Creative"),
+        qsTr("AI/Technology"),
+        qsTr("Education"),
+        qsTr("Healthcare"),
+        qsTr("Other")
     ]
     readonly property var companySizeOptions: ["1-50", "51-200", "201-1000", "1001-10000", "10001+"]
-    readonly property var productOptions: ["Lucy Image", "Lucy", "Lucy Realtime", "Lucy Restyle", "Lucy Restyle Realtime"]
+    readonly property var productOptions: [qsTr("Lucy Image"), qsTr("Lucy"), qsTr("Lucy Realtime"), qsTr("Lucy Restyle"), qsTr("Lucy Restyle Realtime")]
 
     signal enterpriseRequested()
     signal submissionSucceeded(string message)
@@ -174,15 +174,15 @@ Dialog {
         return {
             "subject": qsTr("Contact inquiry"),
             "message": [
-                "First Name: " + firstNameField.value,
-                "Last Name: " + lastNameField.value,
-                "Email: " + emailField.value,
-                "Company Name: " + companyField.value,
-                "Industry: " + industryField.value,
-                "Company Size: " + companySizeField.value + " employees",
-                "Products: " + (productsField.selectedValues.length > 0 ? productsField.selectedValues.join(", ") : "None selected"),
+                qsTr("First Name: ") + firstNameField.value,
+                qsTr("Last Name: ") + lastNameField.value,
+                qsTr("Email: ") + emailField.value,
+                qsTr("Company Name: ") + companyField.value,
+                qsTr("Industry: ") + industryField.value,
+                qsTr("Company Size: ") + companySizeField.value + qsTr(" employees"),
+                qsTr("Products: ") + (productsField.selectedValues.length > 0 ? productsField.selectedValues.join(", ") : qsTr("None selected")),
                 "",
-                "Message:",
+                qsTr("Message:"),
                 messageField.value
             ].join("\n")
         }
@@ -241,13 +241,17 @@ Dialog {
 
     modal: true
     focus: true
-    closePolicy: root.submitting ? Popup.NoAutoClose : Popup.CloseOnEscape
+    closePolicy: Popup.NoAutoClose
     anchors.centerIn: Overlay.overlay
-    width: Math.min(672, Math.max(280, (Overlay.overlay ? Overlay.overlay.width : 1024) - 32))
+    width: Math.min(Metrics.dialogWidthLarge, Math.max(280, (Overlay.overlay ? Overlay.overlay.width : 1024) - 32))
     height: Math.min(root.maximumDialogHeight, root.naturalHeight)
     padding: Metrics.spacingXl
     title: qsTr("Contact us")
     header: null
+
+    Overlay.modal: Rectangle {
+        color: Colors.scrimSoft
+    }
 
     onAccountEmailChanged: {
         if (root.accountEmail.length > 0)
@@ -276,6 +280,8 @@ Dialog {
         root.previousFocusItem = null
         if (item) {
             Qt.callLater(function() {
+                if (App.activeDialog.length > 0)
+                    return;
                 if (item && item.visible && item.enabled)
                     item.forceActiveFocus()
             })
@@ -308,7 +314,7 @@ Dialog {
     background: Rectangle {
         color: Colors.popover
         border.color: Colors.border
-        border.width: 1
+        border.width: Metrics.borderWidth
         radius: Metrics.radiusBase
         clip: true
     }
@@ -319,6 +325,10 @@ Dialog {
         function announceError(message) {
             if (message.length > 0)
                 Accessible.announce(message, Accessible.Assertive)
+        }
+
+        Keys.onEscapePressed: function (event) {
+            event.accepted = true;
         }
 
         implicitHeight: formColumn.implicitHeight
@@ -344,8 +354,8 @@ Dialog {
                 spacing: Metrics.spacingMd
 
                 Rectangle {
-                    Layout.preferredWidth: 34
-                    Layout.preferredHeight: 34
+                    Layout.preferredWidth: Metrics.accentDotSize
+                    Layout.preferredHeight: Metrics.accentDotSize
                     radius: Metrics.radiusFull
                     color: Colors.accent
                     Accessible.ignored: true
@@ -371,8 +381,8 @@ Dialog {
                     textOnly: true
                     enabled: !root.submitting
                     Accessible.name: qsTr("Close contact form")
-                    Layout.preferredWidth: Platform.mobile ? Metrics.minimumTouchTarget : 36
-                    Layout.preferredHeight: Platform.mobile ? Metrics.minimumTouchTarget : 36
+                    Layout.preferredWidth: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.inputHeightCompact
+                    Layout.preferredHeight: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.inputHeightCompact
                     onClicked: root.close()
                 }
             }
@@ -383,7 +393,7 @@ Dialog {
                 color: Colors.mutedForeground
                 font: Theme.fontBody
                 wrapMode: Text.WordWrap
-                lineHeight: 1.35
+                lineHeight: Theme.leadingNormal
                 Accessible.ignored: true
             }
 
@@ -398,7 +408,7 @@ Dialog {
 
                     Layout.fillWidth: true
                     label: qsTr("First Name")
-                    placeholder: "John"
+                    placeholder: qsTr("John")
                     errorText: root.validationAttempted ? root.nameError(value, qsTr("First name")) : ""
                     onAccepted: root.submit()
                 }
@@ -408,7 +418,7 @@ Dialog {
 
                     Layout.fillWidth: true
                     label: qsTr("Last Name")
-                    placeholder: "Doe"
+                    placeholder: qsTr("Doe")
                     errorText: root.validationAttempted ? root.nameError(value, qsTr("Last name")) : ""
                     onAccepted: root.submit()
                 }
@@ -419,7 +429,7 @@ Dialog {
 
                 width: parent.width
                 label: qsTr("Email")
-                placeholder: "john@company.com"
+                placeholder: qsTr("john@company.com")
                 emailInput: true
                 errorText: root.validationAttempted ? root.emailError(value) : ""
                 onAccepted: root.submit()
@@ -436,7 +446,7 @@ Dialog {
 
                     Layout.fillWidth: true
                     label: qsTr("Company Name")
-                    placeholder: "Acme Inc."
+                    placeholder: qsTr("Acme Inc.")
                     errorText: root.validationAttempted ? root.companyError(value) : ""
                     onAccepted: root.submit()
                 }
@@ -557,7 +567,7 @@ Dialog {
         property bool textOnly: false
 
         implicitWidth: textOnly ? buttonLabel.implicitWidth + Metrics.spacingMd : 104
-        implicitHeight: Platform.mobile ? Metrics.minimumTouchTarget : 40
+        implicitHeight: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.buttonHeight
         padding: Metrics.spacingMd
         focusPolicy: Qt.StrongFocus
         hoverEnabled: true
@@ -570,10 +580,9 @@ Dialog {
 
             text: button.text
             color: !button.enabled ? Colors.mutedForeground : button.primary ? Colors.textOnPrimary : Colors.foreground
-            font.family: Theme.fontBody.family
-            font.pixelSize: Theme.fontBody.pixelSize
-            font.weight: Theme.fontBody.weight
-            font.underline: button.textOnly && !button.primary
+            font: Qt.font({ family: Theme.fontButton.family, pixelSize: Theme.fontButton.pixelSize,
+                            weight: Theme.fontButton.weight,
+                            underline: button.textOnly && !button.primary })
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
@@ -582,9 +591,9 @@ Dialog {
         background: Rectangle {
             visible: !button.textOnly
             color: !button.enabled ? Colors.secondary : button.primary ? button.pressed ? Colors.mutedForeground : Colors.primary : button.hovered ? Colors.secondary : Colors.card
-            border.width: button.primary ? 0 : 1
+            border.width: button.primary ? 0 : Metrics.borderWidth
             border.color: button.activeFocus ? Colors.accent : Colors.inputBorder
-            radius: Metrics.radiusMd
+            radius: Metrics.radiusFull
         }
     }
 }

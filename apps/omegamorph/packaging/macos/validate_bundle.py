@@ -24,10 +24,16 @@ LIVEKIT_LIBRARIES = ("liblivekit.dylib", "liblivekit_ffi.dylib")
 PRODUCT_IDENTIFIER_PATTERN = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,63}")
 URI_SCHEME_PATTERN = re.compile(r"[a-z][a-z0-9+.-]{0,62}")
 PRIMARY_PRODUCT_IDENTIFIERS = {"livemorph", "lm", "morph", "live-morph"}
+# The QML deployment closure the Linux runtime validator requires, plus the
+# Basic control style (which both packagers' offscreen QML verification forces
+# with QT_QUICK_CONTROLS_STYLE=Basic). macdeployqt deploys this same
+# qmlimportscanner closure as linuxdeployqt, so the proven Linux set is the
+# static contract for the unverified targets too.
 REQUIRED_QML_DIRECTORIES = (
-    "QtQml", "QtQuick", "QtQuick/Window", "QtQuick/Controls",
-    "QtQuick/Controls/Basic", "QtQuick/Dialogs", "QtQuick/Layouts",
-    "QtQuick/Shapes", "QtMultimedia",
+    "QtCore", "QtQml", "QtQml/Models", "QtQml/WorkerScript",
+    "QtQuick", "QtQuick/Window", "QtQuick/Controls", "QtQuick/Controls/Basic",
+    "QtQuick/Templates", "QtQuick/Layouts", "QtQuick/Dialogs", "QtQuick/Shapes",
+    "QtMultimedia",
 )
 SYSTEM_PREFIXES = ("/usr/lib/", "/System/Library/")
 STRIPPED_ENVIRONMENT = (
@@ -332,6 +338,7 @@ def validate_qt_configuration(app, qt_conf):
         fail(f"Qt configuration lacks its [Paths] section: {qt_conf}")
 
     contents = app / "Contents"
+    paths = parser["Paths"]
 
     def resolve_path(key, value):
         value = value.strip()
@@ -344,28 +351,36 @@ def validate_qt_configuration(app, qt_conf):
             fail(f"Qt configuration Paths/{key} escapes the app: {value}")
         return resolved
 
-    prefix = resolve_path("Prefix", parser["Paths"].get("Prefix", "."))
+    prefix = resolve_path("Prefix", paths.get("Prefix", paths.get("prefix", ".")))
     if prefix != contents:
         fail(f"Qt configuration Prefix must resolve to the bundle Contents directory, got {prefix}")
-    for key, value in parser["Paths"].items():
-        if key == "prefix":
+    # Qt reads Prefix, Plugins, Imports, and QmlImports (with the deprecated
+    # Qml2Imports spelling as a fallback). Keys are compared case-insensitively
+    # so no decoy spelling of the QML import path can reach a deployed bundle.
+    qml_import_keys = {"imports", "qmlimports", "qml2imports"}
+    for key, value in paths.items():
+        normalized = key.lower()
+        if normalized == "prefix":
             continue
         resolved = resolve_path(key, value)
-        if key == "plugins" and resolved != contents / "PlugIns":
+        if normalized == "plugins" and resolved != contents / "PlugIns":
             fail(f"Qt configuration Paths/{key} does not select Contents/PlugIns: {value}")
-        if key in ("imports", "qml2imports") and resolved != contents / "Resources" / "qml":
+        if normalized in qml_import_keys and resolved != contents / "Resources" / "qml":
             fail(f"Qt configuration Paths/{key} does not select Contents/Resources/qml: {value}")
 
 
 def validate_qt_layout(app):
-    required_files = (
-        app / "Contents" / "PlugIns" / "platforms" / "libqcocoa.dylib",
-        app / "Contents" / "Resources" / "qt.conf",
-    )
-    for path in required_files:
-        if not path.is_file():
-            fail(f"macdeployqt layout is incomplete; missing {path}")
-    validate_qt_configuration(app, required_files[1])
+    platform_plugin = app / "Contents" / "PlugIns" / "platforms" / "libqcocoa.dylib"
+    if not platform_plugin.is_file():
+        fail(f"macdeployqt layout is incomplete; missing {platform_plugin}")
+    # Qt 6.12 macdeployqt no longer writes a qt.conf into the bundle: the
+    # bundle-aware QLibraryInfo resolves Contents/PlugIns, Contents/Frameworks,
+    # and Contents/Resources/qml directly. A qt.conf is therefore optional, but
+    # when one is present (Qt 6.11 or older kits, or a hand-deployed bundle) it
+    # must still be relocatable rather than build-host dependent.
+    qt_conf = app / "Contents" / "Resources" / "qt.conf"
+    if qt_conf.is_file():
+        validate_qt_configuration(app, qt_conf)
     qml_root = app / "Contents" / "Resources" / "qml"
     for relative in REQUIRED_QML_DIRECTORIES:
         path = qml_root / relative

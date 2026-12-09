@@ -24,7 +24,9 @@ ColumnLayout {
     property string referenceName: qsTr("Reference image")
     property bool referenceLoading: false
     property string placeholderText: qsTr("Describe how you want to edit the video…")
-    readonly property bool hasReference: Session.referenceImage.length > 0
+    readonly property bool hasReference: String(Session.referenceImage).length > 0
+    readonly property bool canSubmit: !root.disabled && !root.referenceLoading && (root.draft.trim().length > 0 || root.hasReference)
+    readonly property string activeCharacterId: Session.characterId !== undefined ? String(Session.characterId) : ""
 
     signal submitted(string prompt, bool accepted)
     signal referenceSelected(url sourceUrl)
@@ -44,11 +46,18 @@ ColumnLayout {
     }
 
     function submit() {
+        if (!root.canSubmit)
+            return false
         const value = root.draft.trim()
         Session.setPrompt(value)
         const accepted = Session.submitPrompt()
         root.submitted(value, accepted)
         return accepted
+    }
+
+    function clearCharacter() {
+        if (typeof Session.setCharacterId === "function")
+            Session.setCharacterId("")
     }
 
     function chooseReference(sourceUrl) {
@@ -73,6 +82,7 @@ ColumnLayout {
         root.pendingReference = ""
         root.referencePreviewUrl = ""
         root.referenceName = qsTr("Reference image")
+        referenceImage.source = ""
         root.referenceFailed(message)
         App.notify(message, "error")
     }
@@ -104,7 +114,7 @@ ColumnLayout {
         root.referenceLoading = false
         root.pendingReference = ""
         referenceImage.source = ""
-        if (Session.referenceImage.length === 0 || (Session.errorCode !== undefined && Session.errorCode === "invalid_reference")) {
+        if (String(Session.referenceImage).length === 0 || (Session.errorCode !== undefined && Session.errorCode === "invalid_reference")) {
             root.referenceFailure(Session.lastError.length > 0 ? Session.lastError : qsTr("The reference image was rejected"))
             return
         }
@@ -159,6 +169,7 @@ ColumnLayout {
                 font: Theme.fontBody
                 background: null
                 selectByMouse: true
+                Accessible.role: Accessible.EditableText
                 Accessible.name: qsTr("Prompt")
                 Accessible.description: qsTr("Enter submits the prompt. Shift and Enter adds a new line. Prompts are limited to %1 characters.").arg(root.maximumPromptCharacters)
                 onTextEdited: {
@@ -176,7 +187,8 @@ ColumnLayout {
                         return
                     }
                     event.accepted = true
-                    root.submit()
+                    if (root.canSubmit)
+                        root.submit()
                 }
                 Keys.onEnterPressed: function(event) {
                     if (event.modifiers & Qt.ShiftModifier) {
@@ -184,7 +196,8 @@ ColumnLayout {
                         return
                     }
                     event.accepted = true
-                    root.submit()
+                    if (root.canSubmit)
+                        root.submit()
                 }
             }
 
@@ -204,7 +217,7 @@ ColumnLayout {
                 text: qsTr("Send")
                 compact: true
                 implicitHeight: root.actionHeight
-                enabled: !root.disabled && !root.referenceLoading && (root.draft.trim().length > 0 || root.hasReference)
+                enabled: root.canSubmit
                 accessibleName: qsTr("Send prompt")
                 accessibleDescription: Session.active ? qsTr("Send the current prompt to the realtime session") : qsTr("Save the prompt for the next session")
                 onClicked: root.submit()
@@ -230,13 +243,13 @@ ColumnLayout {
         Row {
             visible: root.hasReference
             spacing: Metrics.spacingXs
-            width: root.compact ? root.width : Math.min(root.width, referenceNameText.contentWidth + removeReferenceButton.implicitWidth + spacing)
+            width: Math.min(root.width, referenceNameText.implicitWidth + removeReferenceButton.implicitWidth + spacing)
             height: root.actionHeight
 
             Text {
                 id: referenceNameText
 
-                width: root.compact ? Math.max(0, parent.width - removeReferenceButton.width - parent.spacing) : contentWidth
+                width: root.compact ? Math.max(0, parent.width - removeReferenceButton.width - parent.spacing) : referenceNameText.implicitWidth
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.referenceName
                 color: Colors.mutedForeground
@@ -256,12 +269,40 @@ ColumnLayout {
             }
         }
 
+        Row {
+            visible: root.activeCharacterId.length > 0
+            spacing: Metrics.spacingXs
+            height: root.actionHeight
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Character: %1").arg(root.activeCharacterId)
+                color: Colors.mutedForeground
+                font: Theme.fontSmall
+                elide: Text.ElideRight
+                textFormat: Text.PlainText
+            }
+
+            SecondaryButton {
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Remove")
+                compact: true
+                implicitHeight: root.actionHeight
+                accessibleName: qsTr("Remove active character")
+                accessibleDescription: qsTr("Clear the synchronized character used by the realtime session")
+                onClicked: root.clearCharacter()
+            }
+        }
+
         Controls.CheckBox {
             visible: root.allowToggleEnhance
             text: root.compact ? qsTr("Enhance") : qsTr("Enhance prompt")
             checked: Session.enhancePrompt
             font: Theme.fontSmall
             implicitHeight: root.actionHeight
+            Accessible.role: Accessible.CheckBox
+            Accessible.checkable: true
+            Accessible.checked: Session.enhancePrompt
             Accessible.name: qsTr("Enhance prompt")
             Accessible.description: qsTr("Let the model expand the submitted prompt")
             onClicked: Session.setEnhancePrompt(checked)
@@ -274,6 +315,9 @@ ColumnLayout {
             enabled: !Session.active && !root.disabled
             font: Theme.fontSmall
             implicitHeight: root.actionHeight
+            Accessible.role: Accessible.CheckBox
+            Accessible.checkable: true
+            Accessible.checked: Session.fastHd
             Accessible.name: qsTr("Fast HD mode")
             Accessible.description: Session.active ? qsTr("Disconnect to change speed") : qsTr("Use the HD billing tier with lower latency and higher throughput")
             onClicked: Session.setFastHd(checked)
@@ -312,8 +356,8 @@ ColumnLayout {
             id: referenceCanvas
 
             visible: false
-            width: 1
-            height: 1
+            width: Metrics.dividerHeight
+            height: Metrics.dividerHeight
             renderTarget: Canvas.Image
         }
     }

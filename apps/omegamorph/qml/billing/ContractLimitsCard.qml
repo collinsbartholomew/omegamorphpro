@@ -15,13 +15,13 @@ Card {
         },
         {
             "title": qsTr("Hosted invoices"),
-            "reason": qsTr("Hosted invoices are not available with this billing service."),
-            "visible": true
+            "reason": qsTr("Hosted invoices and receipts are not available with this billing service."),
+            "visible": !root.billing.receiptsSupported
         },
         {
-            "title": qsTr("Stripe billing portal and receipts"),
+            "title": qsTr("Hosted billing portal"),
             "reason": root.billing.billingPortalUnavailableReason,
-            "visible": !root.billing.billingPortalSupported || !root.billing.receiptsSupported
+            "visible": !root.billing.billingPortalSupported
         },
         {
             "title": qsTr("Self-service refunds"),

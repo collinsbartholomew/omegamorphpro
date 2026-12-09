@@ -14,7 +14,7 @@ FocusScope {
     property bool selection: false
     property bool multiline: false
     property bool emailInput: false
-    property int controlHeight: multiline ? 120 : Platform.mobile ? Metrics.minimumTouchTarget : 40
+    property int controlHeight: multiline ? 120 : Platform.mobile ? Metrics.minimumTouchTarget : Metrics.inputHeight
     property string errorText: ""
 
     signal edited(string value)
@@ -36,7 +36,7 @@ FocusScope {
             textField.forceActiveFocus()
     }
 
-    implicitWidth: 220
+    implicitWidth: Metrics.fieldWidth
     implicitHeight: column.implicitHeight
 
     Column {
@@ -49,7 +49,7 @@ FocusScope {
             width: parent.width
             text: root.label
             color: Colors.foreground
-            font: Theme.fontBody
+            font: Theme.fontLabel
             wrapMode: Text.WordWrap
             Accessible.ignored: true
         }
@@ -61,41 +61,29 @@ FocusScope {
             TextField {
                 id: textField
 
+                objectName: "textInput"
                 anchors.fill: parent
                 visible: !root.selection && !root.multiline
                 enabled: root.enabled
                 text: root.value
                 placeholderText: root.placeholder
-                placeholderTextColor: Colors.mutedForeground
-                color: Colors.foreground
-                selectionColor: Colors.accent
-                selectedTextColor: Colors.textOnAccent
-                selectByMouse: true
-                font: Theme.fontBody
-                leftPadding: Metrics.spacingMd
-                rightPadding: Metrics.spacingMd
-                verticalAlignment: TextInput.AlignVCenter
                 inputMethodHints: root.emailInput ? Qt.ImhEmailCharactersOnly : Qt.ImhNone
+                error: root.errorText.length > 0
                 Accessible.role: Accessible.EditableText
                 Accessible.name: root.label
                 Accessible.description: root.errorText
                 onTextEdited: root.updateValue(text)
                 onAccepted: root.accepted()
-
-                background: Rectangle {
-                    color: Colors.card
-                    border.width: 1
-                    border.color: root.errorText.length > 0 ? Colors.destructive : textField.activeFocus ? Colors.focusRingStrong : Colors.inputBorder
-                    radius: Metrics.radiusMd
-                }
             }
 
             ScrollView {
                 id: areaScroll
 
+                objectName: "areaScroll"
                 anchors.fill: parent
                 visible: root.multiline
                 enabled: root.enabled
+                hoverEnabled: true
                 clip: true
                 contentWidth: width
                 contentHeight: textArea.height
@@ -103,27 +91,35 @@ FocusScope {
                 ScrollBar.vertical: StyledScrollBar {}
 
                 background: Rectangle {
-                    color: Colors.card
-                    border.width: 1
-                    border.color: root.errorText.length > 0 ? Colors.destructive : textArea.activeFocus ? Colors.focusRingStrong : Colors.inputBorder
-                    radius: Metrics.radiusMd
+                    color: !root.enabled ? Colors.surfaceDisabled
+                            : textArea.activeFocus ? Colors.surfaceFocus
+                            : areaScroll.hovered ? Colors.surfaceHover
+                            : Colors.card
+                    border.width: Metrics.borderWidth
+                    border.color: !root.enabled ? Colors.disabledBorder
+                                : root.errorText.length > 0 ? Colors.destructive
+                                : textArea.activeFocus ? Colors.focusRingStrong
+                                : areaScroll.hovered ? Colors.borderStrong
+                                : Colors.inputBorder
+                    radius: Metrics.radiusField
                 }
 
                 TextArea {
                     id: textArea
 
+                    objectName: "textArea"
                     width: areaScroll.width
                     height: Math.max(areaScroll.availableHeight, implicitHeight)
                     text: root.value
                     placeholderText: ""
-                    color: Colors.foreground
-                    selectionColor: Colors.accent
-                    selectedTextColor: Colors.textOnAccent
+                    color: root.enabled ? Colors.foreground : Colors.textDisabled
+                    selectionColor: Colors.selectionBackground
+                    selectedTextColor: Colors.selectionForeground
                     selectByMouse: true
                     wrapMode: TextArea.Wrap
                     font: Theme.fontBody
                     padding: Metrics.spacingMd
-                    rightPadding: Metrics.spacingMd + 12
+                    rightPadding: Metrics.spacingMd + Metrics.scrollBarSize
                     background: Item {
                         Text {
                             x: textArea.leftPadding
@@ -141,16 +137,31 @@ FocusScope {
                     Accessible.role: Accessible.EditableText
                     Accessible.name: root.label
                     Accessible.description: root.errorText
+                    Accessible.editable: root.enabled && !textArea.readOnly
+                    Accessible.readOnly: textArea.readOnly
                     onTextEdited: root.updateValue(text)
                 }
+            }
+
+            Rectangle {
+                anchors.centerIn: areaScroll
+                width: areaScroll.width + 2 * Metrics.focusRingOffset + Metrics.focusRingWidth
+                height: areaScroll.height + 2 * Metrics.focusRingOffset + Metrics.focusRingWidth
+                radius: Metrics.radiusField + Metrics.focusRingOffset + Metrics.focusRingWidth
+                color: Colors.transparent
+                border.width: Metrics.focusRingWidth
+                border.color: Colors.focusRingStrong
+                visible: root.multiline && textArea.activeFocus && root.enabled
             }
 
             ComboBox {
                 id: combo
 
+                objectName: "combo"
                 anchors.fill: parent
                 visible: root.selection
                 enabled: root.enabled
+                hoverEnabled: true
                 model: root.options
                 currentIndex: root.options.indexOf(root.value)
                 displayText: root.value.length > 0 ? root.value + root.optionSuffix : root.placeholder
@@ -163,7 +174,8 @@ FocusScope {
                     leftPadding: Metrics.spacingMd
                     rightPadding: Metrics.spacing3xl
                     text: combo.displayText
-                    color: root.value.length > 0 ? Colors.foreground : Colors.mutedForeground
+                    color: !combo.enabled ? Colors.textDisabled
+                            : root.value.length > 0 ? Colors.foreground : Colors.mutedForeground
                     font: Theme.fontBody
                     verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
@@ -173,15 +185,22 @@ FocusScope {
                     x: combo.width - width - Metrics.spacingMd
                     anchors.verticalCenter: parent.verticalCenter
                     text: "▾"
-                    color: Colors.mutedForeground
+                    color: combo.enabled ? Colors.mutedForeground : Colors.textDisabled
                     font: Theme.fontBody
                 }
 
                 background: Rectangle {
-                    color: Colors.card
-                    border.width: 1
-                    border.color: root.errorText.length > 0 ? Colors.destructive : combo.activeFocus ? Colors.focusRingStrong : Colors.inputBorder
-                    radius: Metrics.radiusMd
+                    color: !combo.enabled ? Colors.surfaceDisabled
+                            : combo.activeFocus ? Colors.surfaceFocus
+                            : combo.hovered ? Colors.surfaceHover
+                            : Colors.card
+                    border.width: Metrics.borderWidth
+                    border.color: !combo.enabled ? Colors.disabledBorder
+                                : root.errorText.length > 0 ? Colors.destructive
+                                : combo.activeFocus ? Colors.focusRingStrong
+                                : combo.hovered ? Colors.borderStrong
+                                : Colors.inputBorder
+                    radius: Metrics.radiusField
                 }
 
                 delegate: ItemDelegate {
@@ -191,7 +210,7 @@ FocusScope {
                     required property int index
 
                     width: combo.width - Metrics.spacingSm * 2
-                    height: Platform.mobile ? Metrics.minimumTouchTarget : 38
+                    height: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.rowHeightCompact
                     highlighted: combo.highlightedIndex === index
 
                     contentItem: Text {
@@ -213,6 +232,7 @@ FocusScope {
 
                     y: combo.height + Metrics.spacingXs
                     width: combo.width
+                    // No popupMaxHeight token exists yet; the cap stays literal.
                     implicitHeight: Math.min(contentItem.implicitHeight + topPadding + bottomPadding, 280)
                     padding: Metrics.spacingXs
 
@@ -227,10 +247,22 @@ FocusScope {
                     background: Rectangle {
                         color: Colors.popover
                         border.color: Colors.border
-                        border.width: 1
+                        border.width: Metrics.borderWidth
                         radius: Metrics.radiusMd
                     }
                 }
+            }
+
+            Rectangle {
+                objectName: "comboFocusRing"
+                anchors.centerIn: combo
+                width: combo.width + 2 * Metrics.focusRingOffset + Metrics.focusRingWidth
+                height: combo.height + 2 * Metrics.focusRingOffset + Metrics.focusRingWidth
+                radius: Metrics.radiusField + Metrics.focusRingOffset + Metrics.focusRingWidth
+                color: Colors.transparent
+                border.width: Metrics.focusRingWidth
+                border.color: Colors.focusRingStrong
+                visible: root.selection && combo.activeFocus && root.enabled
             }
         }
 

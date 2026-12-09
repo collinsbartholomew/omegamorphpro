@@ -27,6 +27,10 @@ Item {
     readonly property url currentSource: root.activeClip.source
     readonly property url currentPoster: root.activeClip.poster
     readonly property int variationCount: Math.max(0, root.activeUseCase.clips.length - 1)
+    readonly property bool mediaUnavailable: root.sourceFailed(root.currentSource)
+    readonly property string clipLabel: root.currentClip === 0
+        ? qsTr("base clip")
+        : qsTr("variation %1 of %2").arg(root.currentClip).arg(root.variationCount)
     readonly property real showcaseAspectRatio: 590.0 / 315.0
     readonly property int tabButtonHeight: root.compact ? Metrics.minimumTouchTarget : Metrics.controlHeightSm
     readonly property int tabTrackHeight: root.tabButtonHeight + 2 * Metrics.spacingXs
@@ -296,16 +300,18 @@ Item {
 
             Layout.fillWidth: true
             Layout.preferredHeight: width / root.showcaseAspectRatio
-            color: Colors.card
+            color: Colors.background
             radius: Metrics.radiusLg
+            border.width: Metrics.borderWidth
+            border.color: Colors.border
             clip: true
 
             Accessible.role: Accessible.StaticText
-            Accessible.name: qsTr("%1, %2, variation %3 of %4")
+            Accessible.name: qsTr("%1, %2, %3")
                 .arg(root.activeUseCase.label)
                 .arg(root.playing ? qsTr("playing") : qsTr("paused"))
-                .arg(root.currentClip)
-                .arg(root.variationCount)
+                .arg(root.mediaUnavailable ? qsTr("preview unavailable") : root.clipLabel)
+            Accessible.description: qsTr("Hero media for the selected use case")
 
             Image {
                 anchors.fill: parent
@@ -354,7 +360,10 @@ Item {
                 width: variationRow.implicitWidth + 2 * Metrics.spacingXs + Metrics.spacingSm
                 height: variationRow.implicitHeight + 2 * Metrics.spacingXs
                 radius: Metrics.radiusBase
-                color: Colors.primaryHover
+                color: Colors.scrim
+                border.width: Metrics.borderWidth
+                border.color: Colors.border
+                visible: root.variationCount > 0
                 z: Theme.zRaised
 
                 Row {
@@ -384,6 +393,38 @@ Item {
                 }
 
                 Accessible.ignored: true
+            }
+
+            Rectangle {
+                id: mediaUnavailablePill
+
+                objectName: "heroMediaErrorPill"
+                visible: root.mediaUnavailable
+                anchors.left: parent.left
+                anchors.bottom: parent.bottom
+                anchors.leftMargin: Metrics.spacingMd
+                anchors.bottomMargin: Metrics.spacingMd
+                width: mediaUnavailableLabel.implicitWidth + 2 * Metrics.spacingMd
+                height: mediaUnavailableLabel.implicitHeight + 2 * Metrics.spacingXs
+                radius: Metrics.radiusFull
+                color: Colors.errorMuted
+                border.width: Metrics.borderWidth
+                border.color: Colors.error
+                z: Theme.zSticky
+                Accessible.ignored: true
+
+                Text {
+                    id: mediaUnavailableLabel
+
+                    anchors.centerIn: parent
+                    text: qsTr("Preview unavailable")
+                    color: Colors.error
+                    font.family: Theme.fontMono.family
+                    font.pixelSize: Theme.fontMonoSmall.pixelSize
+                    font.letterSpacing: Theme.trackingWide
+                    textFormat: Text.PlainText
+                    Accessible.ignored: true
+                }
             }
 
             IconButton {
@@ -484,6 +525,16 @@ Item {
                             Accessible.description: qsTr("Use case %1 of %2").arg(index + 1).arg(root.useCases.length)
                             Accessible.selected: root.currentUseCase === index
                             onClicked: root.selectUseCase(index)
+                            Keys.onReturnPressed: function(event) {
+                                if (!event.isAutoRepeat && useCaseButton.enabled)
+                                    useCaseButton.clicked();
+                                event.accepted = useCaseButton.enabled;
+                            }
+                            Keys.onEnterPressed: function(event) {
+                                if (!event.isAutoRepeat && useCaseButton.enabled)
+                                    useCaseButton.clicked();
+                                event.accepted = useCaseButton.enabled;
+                            }
                             Keys.onPressed: function(event) {
                                 switch (event.key) {
                                 case Qt.Key_Left:
@@ -517,7 +568,7 @@ Item {
 
                             background: Rectangle {
                                 radius: Metrics.radiusFull
-                                color: root.currentUseCase === useCaseButton.index ? Colors.border
+                                color: root.currentUseCase === useCaseButton.index ? Colors.primary
                                                                                    : useCaseButton.down ? Colors.secondary
                                                                                                         : useCaseButton.hovered ? Colors.mutedSurface
                                                                                                                                 : Colors.transparent
@@ -528,9 +579,12 @@ Item {
                             contentItem: Text {
                                 id: tabLabel
 
+                                readonly property bool isActive: root.currentUseCase === useCaseButton.index
+
                                 text: useCaseButton.modelData.label
-                                color: root.currentUseCase === useCaseButton.index || useCaseButton.hovered
-                                       ? Colors.foreground : Colors.mutedForeground
+                                color: tabLabel.isActive ? Colors.primaryForeground
+                                                        : useCaseButton.hovered ? Colors.foreground
+                                                                               : Colors.mutedForeground
                                 font.family: Theme.fontBody.family
                                 font.pixelSize: Theme.fontBody.pixelSize
                                 font.weight: root.currentUseCase === useCaseButton.index

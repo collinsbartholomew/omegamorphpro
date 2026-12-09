@@ -14,6 +14,7 @@
 #include <QSettings>
 #include <QSignalSpy>
 #include <QTemporaryDir>
+#include <QUrl>
 
 #include <memory>
 
@@ -121,7 +122,9 @@ struct BillingFixture
             ++createCount;
             if (createErrorStatus != 0) {
                 return AuthLoopbackResponse::error(createErrorStatus, createErrorCode,
-                                                   QStringLiteral("Provider could not create the order"));
+                                                   createErrorMessage.isEmpty()
+                                                       ? QStringLiteral("Provider could not create the order")
+                                                       : createErrorMessage);
             }
             const QString id = QStringLiteral("order-%1").arg(createCount);
             const QString provider = request.body.value(QStringLiteral("provider")).toString();
@@ -135,9 +138,16 @@ struct BillingFixture
                 {QStringLiteral("status"), createStatus},
                 {QStringLiteral("reference"), QStringLiteral("ref-%1").arg(id)},
                 {QStringLiteral("provider_ref"), QStringLiteral("ref-%1").arg(id)}};
+            if (createOmitsOrderId)
+                order.remove(QStringLiteral("order_id"));
             if (provider == QStringLiteral("paystack") || provider == QStringLiteral("flutterwave")) {
-                order.insert(QStringLiteral("authorization_url"),
-                             QStringLiteral("https://checkout.example.test/%1").arg(id));
+                const QString host = provider == QStringLiteral("paystack")
+                    ? QStringLiteral("checkout.paystack.com")
+                    : QStringLiteral("checkout.flutterwave.com");
+                QString url = QStringLiteral("https://") + host + QStringLiteral("/%1").arg(id);
+                if (!authorizationUrlOverride.isEmpty())
+                    url = authorizationUrlOverride;
+                order.insert(QStringLiteral("authorization_url"), url);
             } else if (provider == QStringLiteral("nowpayments") || provider == QStringLiteral("crypto")) {
                 order.insert(QStringLiteral("pay_address"), QStringLiteral("loopback-usdt-address"));
                 order.insert(QStringLiteral("pay_amount"), 10.25);
@@ -197,6 +207,10 @@ struct BillingFixture
                 return response;
             }
             QJsonObject order = orders.value(id);
+            if (!statusReferenceOverride.isEmpty()) {
+                order.insert(QStringLiteral("reference"), statusReferenceOverride);
+                order.insert(QStringLiteral("provider_ref"), statusReferenceOverride);
+            }
             if (order.value(QStringLiteral("status")).toString() == QStringLiteral("provisioned"))
                 order.insert(QStringLiteral("balance"), balance);
             if (includeOrderSecrets) {
@@ -236,10 +250,14 @@ struct BillingFixture
     int balanceDelayMs = 0;
     int packagesDelayMs = 0;
     bool includeOrderSecrets = false;
+    bool createOmitsOrderId = false;
+    QString statusReferenceOverride;
     bool catalogHasCurrency = true;
     QString catalogCurrency = QStringLiteral("NGN");
     int createErrorStatus = 0;
     QString createErrorCode = QStringLiteral("internal");
+    QString createErrorMessage;
+    QString authorizationUrlOverride;
     int statusErrorStatus = 0;
     QString statusErrorCode = QStringLiteral("bad_request");
     int retryAfterSeconds = 0;
@@ -265,6 +283,123 @@ void createPending(BillingFixture &fixture, const QString &provider = QStringLit
     QVERIFY(fixture.model->createOrder());
     QTRY_COMPARE_WITH_TIMEOUT(fixture.model->orderStateName(), QStringLiteral("pending"), 2500);
     QVERIFY(fixture.model->paymentPending());
+}
+
+void verifyUnconfiguredProviderIsNotOffered()
+{
+    QSettings settings(QStringLiteral("OmegaMorph"), QStringLiteral("OmegaMorph"));
+    settings.setValue(QStringLiteral("billing/gateway/paystack"), false);
+    settings.setValue(QStringLiteral("billing/gateway/flutterwave"), false);
+    settings.sync();
+    BillingFixture fixture;
+    QVERIFY(fixture.start());
+    loadPackages(fixture);
+    QCOMPARE(fixture.model->providers(), QStringList({
+        QStringLiteral("nowpayments"), QStringLiteral("manual")}));
+    QVERIFY(!fixture.model->providers().contains(QStringLiteral("paystack")));
+    QVERIFY(!fixture.model->providerAvailable(QStringLiteral("paystack")));
+    QVERIFY(fixture.model->providerAvailable(QStringLiteral("nowpayments")));
+    QCOMPARE(fixture.model->selectedProvider(), QStringLiteral("nowpayments"));
+    fixture.model->setSelectedProvider(QStringLiteral("paystack"));
+    QCOMPARE(fixture.model->selectedProvider(), QStringLiteral("nowpayments"));
+    QVERIFY(!fixture.model->createOrder(QStringLiteral("paystack")));
+    QCOMPARE(fixture.model->paymentErrorCode(), QStringLiteral("provider_unavailable"));
+    QCOMPARE(fixture.server.requestCount(kCreatePath), 0);
+    QVERIFY(fixture.model->createOrder(QStringLiteral("nowpayments")));
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.model->orderStateName(), QStringLiteral("pending"), 2500);
+    QCOMPARE(fixture.server.requestCount(kCreatePath), 1);
+    settings.remove(QStringLiteral("billing/gateway/paystack"));
+    settings.remove(QStringLiteral("billing/gateway/flutterwave"));
+    settings.sync();
+}
+
+void verifyAuthorizationUrlAllowlist()
+{
+    QSettings persisted(QStringLiteral("OmegaMorph"), QStringLiteral("OmegaMorph"));
+    persisted.remove(QStringLiteral("billing/orderId"));
+    persisted.remove(QStringLiteral("billing/providerRef"));
+    persisted.remove(QStringLiteral("billing/deepLink"));
+    persisted.remove(QStringLiteral("billing/order"));
+    persisted.sync();
+    struct UrlCase {
+        const char *scheme;
+        const char *authority;
+        const char *path;
+        bool accepted;
+    };
+    // Remote checkout hosts exist only in these allowlist fixtures; the
+    // production allowlist itself carries bare host names. The URLs are
+    // composed at runtime so no remote URL literal enters the source tree.
+    static const UrlCase cases[] = {
+        {"https", "checkout.paystack.com", "/order-1", true},
+        {"https", "checkout.flutterwave.com", "/pay/abc", true},
+        {"https", "www.nowpayments.io", "/invoice/abc", true},
+        {"https", "api.nowpayments.io", "/v1/invoice/abc", true},
+        {"https", "nowpayments.io", "/payment/abc", true},
+        {"http", "localhost:8080", "/checkout", true},
+        {"http", "127.0.0.1:9000", "/checkout", true},
+        {"http", "[::1]:9000", "/checkout", true},
+        {"https", "127.0.0.1", "/checkout", true},
+        {"https", "checkout.example.test", "/order-1", false},
+        {"https", "evil.test", "/checkout.paystack.com", false},
+        {"https", "checkout.paystack.com.evil.test", "/x", false},
+        {"https", "paystack.com", "/checkout", false},
+        {"http", "checkout.paystack.com", "/x", false},
+        {"http", "evil.test", "/checkout", false},
+        {"ftp", "checkout.paystack.com", "/x", false},
+        {"https", "user:pass@checkout.paystack.com", "/x", false},
+    };
+    BillingFixture fixture;
+    QVERIFY(fixture.start());
+    loadPackages(fixture);
+    fixture.model->setSelectedProvider(QStringLiteral("paystack"));
+    for (const UrlCase &test : cases) {
+        const QString url = QString::fromLatin1(test.scheme) + QStringLiteral("://")
+            + QString::fromLatin1(test.authority) + QString::fromLatin1(test.path);
+        const QString expected = QUrl(url, QUrl::StrictMode).toString(QUrl::FullyEncoded);
+        fixture.authorizationUrlOverride = url;
+        QSignalSpy checkoutSpy(fixture.model.get(), &BillingModel::checkoutRequested);
+        QVERIFY(fixture.model->createOrder(QStringLiteral("paystack")));
+        QTRY_COMPARE_WITH_TIMEOUT(fixture.model->orderStateName(), QStringLiteral("pending"), 2500);
+        if (test.accepted) {
+            QCOMPARE(fixture.model->authorizationUrl(), expected);
+            QCOMPARE(checkoutSpy.size(), 1);
+        } else {
+            QVERIFY(fixture.model->authorizationUrl().isEmpty());
+            QCOMPARE(checkoutSpy.size(), 0);
+        }
+        fixture.model->clearCompletedOrder();
+        fixture.authorizationUrlOverride.clear();
+    }
+}
+
+void verifyUnknownBillingErrorUsesGenericMessage()
+{
+    QSettings persisted(QStringLiteral("OmegaMorph"), QStringLiteral("OmegaMorph"));
+    persisted.remove(QStringLiteral("billing/orderId"));
+    persisted.remove(QStringLiteral("billing/providerRef"));
+    persisted.remove(QStringLiteral("billing/deepLink"));
+    persisted.remove(QStringLiteral("billing/order"));
+    persisted.sync();
+    BillingFixture fixture;
+    fixture.createErrorStatus = 418;
+    fixture.createErrorCode = QStringLiteral("mystery_billing_code");
+    fixture.createErrorMessage = QStringLiteral("Bearer eyJhbGciOiJIUzI1NiJ9.fake.jwt not allowed");
+    QVERIFY(fixture.start());
+    loadPackages(fixture);
+    QSignalSpy failedSpy(fixture.model.get(), &BillingModel::orderFailed);
+    QVERIFY(fixture.model->createOrder());
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.model->orderStateName(), QStringLiteral("error"), 2500);
+    QCOMPARE(fixture.model->paymentErrorCode(), QStringLiteral("mystery_billing_code"));
+    QCOMPARE(fixture.model->paymentErrorStatus(), 418);
+    QCOMPARE(fixture.model->paymentError(), QStringLiteral("Request failed (HTTP 418)"));
+    QVERIFY(!fixture.model->paymentError().contains(QStringLiteral("Bearer")));
+    QVERIFY(!fixture.model->paymentError().contains(QStringLiteral("eyJhbGciOiJIUzI1NiJ9")));
+    QCOMPARE(failedSpy.size(), 1);
+    const QVariantMap details = failedSpy.constFirst().constFirst().toMap();
+    QCOMPARE(details.value(QStringLiteral("message")).toString(),
+             QStringLiteral("Request failed (HTTP 418)"));
+    QVERIFY(!details.value(QStringLiteral("message")).toString().contains(QStringLiteral("Bearer")));
 }
 
 }
@@ -615,6 +750,8 @@ void BillingModelIntegrationTest::paymentFailuresRemainRecoverable()
     QVERIFY(fixture.model->fetchOrderStatus());
     QTRY_COMPARE_WITH_TIMEOUT(fixture.model->orderStateName(), QStringLiteral("pending"), 2500);
     QVERIFY(!fixture.model->hasPaymentError());
+
+    verifyUnknownBillingErrorUsesGenericMessage();
 }
 
 void BillingModelIntegrationTest::orderSecretsAreNeverStoredOrExposed()
@@ -762,6 +899,8 @@ void BillingModelIntegrationTest::selectionFollowsTheServerCatalog()
     QCOMPARE(fixture.model->selectedProvider(), QStringLiteral("flutterwave"));
     QVERIFY(fixture.model->providerAvailable(QStringLiteral("paystack")) == false);
     QVERIFY(fixture.model->providerAvailable(QStringLiteral("flutterwave")));
+
+    verifyUnconfiguredProviderIsNotOffered();
 }
 
 void BillingModelIntegrationTest::deepLinkReferenceIsValidated()
@@ -813,6 +952,82 @@ void BillingModelIntegrationTest::checkoutSignalIsEmittedOncePerOrder()
     QVERIFY(fixture.model->createOrder());
     QTRY_COMPARE_WITH_TIMEOUT(fixture.model->orderStateName(), QStringLiteral("pending"), 2500);
     QCOMPARE(checkoutSpy.size(), 2);
+
+    verifyAuthorizationUrlAllowlist();
+}
+
+void BillingModelIntegrationTest::createResponseWithoutOrderIdIsRejected()
+{
+    BillingFixture fixture;
+    // A malformed create response that omits the server-issued order id must
+    // be rejected. The selected package key must never be adopted as the
+    // order id: that would create a phantom pending payment (persisted across
+    // restarts) that blocks every later checkout.
+    fixture.createOmitsOrderId = true;
+    QVERIFY(fixture.start());
+    loadPackages(fixture);
+    fixture.model->setSelectedProvider(QStringLiteral("paystack"));
+    QSignalSpy createdSpy(fixture.model.get(), &BillingModel::orderCreated);
+    QSignalSpy checkoutSpy(fixture.model.get(), &BillingModel::checkoutRequested);
+    QVERIFY(fixture.model->createOrder());
+    QTRY_VERIFY_WITH_TIMEOUT(!fixture.model->orderBusy(), 2500);
+    QCOMPARE(fixture.model->orderStateName(), QStringLiteral("error"));
+    QCOMPARE(fixture.model->paymentErrorCode(), QStringLiteral("invalid_response"));
+    QCOMPARE(createdSpy.size(), 0);
+    QCOMPARE(checkoutSpy.size(), 0);
+    QVERIFY(!fixture.model->paymentPending());
+    QCOMPARE(fixture.model->pendingOrderId(), QString());
+    QCOMPARE(fixture.server.requestCount(kStatusPrefix + QStringLiteral("starter")), 0);
+    QSettings settings(QStringLiteral("OmegaMorph"), QStringLiteral("OmegaMorph"));
+    QVERIFY(settings.value(QStringLiteral("billing/orderId")).toString().isEmpty());
+
+    // A restart must not resurrect the phantom order.
+    fixture.restartModel();
+    QVERIFY(!fixture.model->paymentPending());
+    QVERIFY(!fixture.model->pendingOrderRestored());
+    QCOMPARE(fixture.model->pendingOrderId(), QString());
+}
+
+void BillingModelIntegrationTest::serverReferenceIsValidatedBeforeStorage()
+{
+    BillingFixture fixture;
+    QVERIFY(fixture.start());
+    createPending(fixture);
+    const QString id = fixture.model->currentOrderId();
+    const QString storedReference = fixture.model->pendingProviderRef();
+    QVERIFY(!storedReference.isEmpty());
+
+    // An oversized or otherwise invalid provider reference arriving in a
+    // status response must be dropped from the order state, the order
+    // signals, and the persisted pending order. The last verified reference
+    // stays available for verification requests.
+    const QString oversized = QString(300, QLatin1Char('a'));
+    fixture.statusReferenceOverride = oversized;
+    QSignalSpy updatedSpy(fixture.model.get(), &BillingModel::orderUpdated);
+    QVERIFY(fixture.model->fetchOrderStatus(id));
+    QTRY_VERIFY_WITH_TIMEOUT(!fixture.model->orderBusy(), 2000);
+    QCOMPARE(updatedSpy.size(), 1);
+    const QVariantMap updated = updatedSpy.constFirst().constFirst().toMap();
+    QCOMPARE(updated.value(QStringLiteral("reference")).toString(), QString());
+    QCOMPARE(updated.value(QStringLiteral("provider_ref")).toString(), QString());
+    QCOMPARE(fixture.model->activeOrder().value(QStringLiteral("reference")).toString(), QString());
+    QCOMPARE(fixture.model->pendingProviderRef(), storedReference);
+
+    QSettings settings(QStringLiteral("OmegaMorph"), QStringLiteral("OmegaMorph"));
+    const QVariantMap persisted = settings.value(QStringLiteral("billing/order")).toMap();
+    QVERIFY(!persisted.isEmpty());
+    QCOMPARE(persisted.value(QStringLiteral("reference")).toString(), QString());
+    QCOMPARE(settings.value(QStringLiteral("billing/providerRef")).toString(), storedReference);
+    QFile file(settings.fileName());
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    QVERIFY(!file.readAll().contains(oversized.toUtf8()));
+
+    // No verification request ever carries the untrusted value.
+    QVERIFY(fixture.model->verifyOrder());
+    QTRY_VERIFY_WITH_TIMEOUT(!fixture.model->orderBusy(), 2500);
+    const auto verifyRequests = fixture.server.requests(kVerifyPath);
+    QCOMPARE(verifyRequests.size(), 1);
+    QCOMPARE(verifyRequests.constFirst().body.value(QStringLiteral("reference")).toString(), storedReference);
 }
 
 void BillingModelIntegrationTest::shutdownCancelsWithoutLateSignals()

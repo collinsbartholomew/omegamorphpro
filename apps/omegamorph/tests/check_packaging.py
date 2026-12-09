@@ -22,7 +22,16 @@ MACOS_PLIST = "packaging/macos/Info.plist"
 LINUX_DESKTOP = "packaging/linux/omegamorph.desktop"
 OPENBSD_DESKTOP = "packaging/openbsd/omegamorph.desktop"
 LINUX_DESKTOP_INSTALLER = "packaging/linux/install-desktop.sh"
+WINDOWS_VALIDATOR = "packaging/windows/validate-package.ps1"
 LICENSES = ("Decart.txt", "LiveKit.txt", "Qt.txt", "OpenSSL.txt", "ICU.txt", "nlohmann_json.txt", "IXWebSocket.txt")
+# The QML deployment closure the Linux runtime validator requires, plus the
+# Basic control style the Windows validator forces during its QML verification.
+WINDOWS_REQUIRED_QML_MODULES = (
+    "QtCore", "QtQml", "QtQml\\Models", "QtQml\\WorkerScript", "QtQuick",
+    "QtQuick\\Controls", "QtQuick\\Controls\\Basic", "QtQuick\\Templates",
+    "QtQuick\\Layouts", "QtQuick\\Window", "QtQuick\\Dialogs",
+    "QtQuick\\Shapes", "QtMultimedia",
+)
 ANDROID_NS = "{" + "http:" + "//schemas.android.com/apk/res/android}"
 SCHEME_PATTERN = re.compile(r"^[a-z][a-z0-9+.-]{0,62}$")
 PRODUCT_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{0,63}$")
@@ -133,17 +142,23 @@ def validate_android(root, schemes, violations):
         if permission not in permissions:
             violations.append(f"{ANDROID}: missing {permission!r}")
 
+    # The packaged manifest declares the OmegaMorphActivity subclass, which
+    # extends QtActivity in packaging/android/src and forwards warm VIEW
+    # intents to the native JNI receiver. Accept the stock class name as well
+    # so this shared gate stays valid for minimal manifest fixtures.
+    packaged_activity = "org.omegamorph.app.OmegaMorphActivity"
     activities = [
         activity
         for activity in android.findall("./application/activity")
-        if activity.get(ANDROID_NS + "name") == "org.qtproject.qt.android.bindings.QtActivity"
+        if activity.get(ANDROID_NS + "name")
+        in {"org.qtproject.qt.android.bindings.QtActivity", packaged_activity}
     ]
     if len(activities) != 1:
-        violations.append(f"{ANDROID}: expected exactly one QtActivity")
+        violations.append(f"{ANDROID}: expected exactly one QtActivity or {packaged_activity}")
         return
     activity = activities[0]
     if activity.get(ANDROID_NS + "exported") != "true":
-        violations.append(f"{ANDROID}: QtActivity must be exported for URL delivery")
+        violations.append(f"{ANDROID}: the packaged activity must be exported for URL delivery")
 
     declared = []
     payment_filters = 0
@@ -278,6 +293,44 @@ def validate_linux_desktop_installer(root, schemes, violations):
         )
 
 
+def linked_qt_components(root):
+    """Return the Qt components the build links, or None when unreadable."""
+    cmake = read(root, "CMakeLists.txt") or ""
+    match = re.search(r"set\(OMEGAMORPH_QT_COMPONENTS\s+(.*?)\)", cmake, re.S)
+    if not match:
+        return None
+    components = [token for token in match.group(1).split() if re.fullmatch(r"[A-Za-z0-9]+", token)]
+    return components or None
+
+
+def validate_windows_declarations(root, violations):
+    """Keep the Windows runtime declarations complete for the linked build.
+
+    The validator is the only static gate for a windeployqt failure, so every
+    component DLL the build links and every QML module the runtime needs must
+    be declared there.
+    """
+    script = read(root, WINDOWS_VALIDATOR)
+    if script is None:
+        violations.append(f"missing {WINDOWS_VALIDATOR}")
+        return
+    components = linked_qt_components(root)
+    if components is None:
+        violations.append("CMakeLists.txt: OMEGAMORPH_QT_COMPONENTS could not be read")
+        return
+    for component in components:
+        entry = f'"Qt6{component}.dll"'
+        if entry not in script:
+            violations.append(
+                f"{WINDOWS_VALIDATOR}: missing required runtime declaration {entry} "
+                "(CMake links this component; a partial windeployqt must not pass)"
+            )
+    for module in WINDOWS_REQUIRED_QML_MODULES:
+        entry = f'"qml\\{module}"'
+        if entry not in script:
+            violations.append(f"{WINDOWS_VALIDATOR}: missing deployed QML module declaration {entry}")
+
+
 def validate(root, product_id=None):
     root = root.resolve()
     violations = []
@@ -357,6 +410,7 @@ def validate(root, product_id=None):
                 violations.append(f"{platform}: missing or truncated Qt notice {qt_notice}")
 
     linux_packager = read(root, "packaging/linux/package.sh") or ""
+    validate_windows_declarations(root, violations)
     for needle in ("patchelf", "$ORIGIN/../lib", "$PACKAGE_ROOT/libexec/OmegaMorph"):
         if needle not in linux_packager:
             violations.append(
@@ -420,6 +474,15 @@ def selftest(project_root, product_id=None):
         ("missing-microphone", replace(ANDROID, "android.permission.RECORD_AUDIO", "android.permission.REMOVED"), "RECORD_AUDIO"),
         ("placeholder", lambda fixture: (fixture / "packaging/windows/package.ps1").write_text(
             (fixture / "packaging/windows/package.ps1").read_text(encoding="utf-8") + "\nTODO\n", encoding="utf-8"), "TODO"),
+        ("windows-undeclared-qt-component", lambda fixture: (fixture / WINDOWS_VALIDATOR).write_text(
+            (fixture / WINDOWS_VALIDATOR).read_text(encoding="utf-8").replace(
+                '"Qt6Concurrent.dll",', '"Qt6ConcurrentREMOVED.dll",', 1), encoding="utf-8"),
+         "missing required runtime declaration \"Qt6Concurrent.dll\""),
+        ("windows-undeclared-qml-module", lambda fixture: (fixture / WINDOWS_VALIDATOR).write_text(
+            (fixture / WINDOWS_VALIDATOR).read_text(encoding="utf-8").replace(
+                '"qml\\QtQuick\\Controls\\Basic",', '"qml\\QtQuick\\Controls\\BasicREMOVED",', 1),
+            encoding="utf-8"),
+         "missing deployed QML module declaration \"qml\\QtQuick\\Controls\\Basic\""),
         ("truncated-license", lambda fixture: (fixture / "packaging/linux/licenses/Decart.txt").write_text("short", encoding="utf-8"), "truncated license"),
         ("missing-qt-notice", lambda fixture: (fixture / "packaging/linux/licenses/Qt/LGPL-3.0-only.txt").unlink(), "missing or truncated Qt notice"),
         ("malformed-plist", lambda fixture: (fixture / APPLE).write_text("not xml", encoding="utf-8"), "invalid property list"),

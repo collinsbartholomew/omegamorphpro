@@ -49,6 +49,8 @@ TestCase {
         App.currentVersion = "lucy-2.6"
         App.tenantValidated = false
         App.allowedModelIds = []
+        App.billingCreditsPerSecond = 0.0
+        App.billingHdMultiplier = 0.0
         App.activeDialog = ""
         App.mobileSidebarOpen = false
         App.maintenanceMode = false
@@ -81,6 +83,10 @@ TestCase {
     function createRouteWindow(width, height) {
         const comp = Qt.createComponent("../../qml/main.qml")
         compare(comp.status, Component.Ready, String(comp.errorString()))
+        // The shell synchronizes App.windowWidth/Height on every resize; the
+        // form-factor windows must do the same or pages render the wrong layout.
+        App.windowWidth = width
+        App.windowHeight = height
         const win = createTemporaryObject(comp, null, {
             minimumWidth: 0,
             minimumHeight: 0,
@@ -174,6 +180,7 @@ TestCase {
     }
 
     Component { id: lucyComp; LucyRegistry {} }
+    Component { id: pricingComp; ModelPricingTable {} }
     Component { id: restyleComp; RestyleRegistry {} }
     Component { id: tryonComp; TryOnRegistry {} }
     Component { id: batchComp; BatchEditor {} }
@@ -704,11 +711,12 @@ TestCase {
             compare(workspace.aboutItem, null, family.route)
             verify(workspace.realtimeItem !== null, family.route + ": realtime surface missing")
             compare(workspace.realtimeItem.splitControls,
-                    workspace.realtimeItem.width >= Metrics.desktopBreakpoint,
+                    App.windowWidth >= Metrics.desktopBreakpoint,
                     family.route + ": responsive workspace columns")
 
+            const firstRealtime = workspace.realtimeItem
             verify(workspace.selectSurface("batch"), family.route + ": batch surface switch")
-            compare(workspace.realtimeItem, null, family.route + ": realtime surface must be disposed")
+            compare(workspace.realtimeItem, firstRealtime, family.route + ": realtime surface must be retained")
             const batch = workspace.batchItem
             verify(batch !== null, family.route + ": batch editor missing")
             compare(batch.generationState, "unavailable", family.route)
@@ -717,12 +725,13 @@ TestCase {
             compare(batch.inputReady, false, family.route)
 
             verify(workspace.selectSurface("api"), family.route + ": api surface switch")
-            compare(workspace.batchItem, null, family.route + ": batch surface must be disposed")
+            compare(workspace.batchItem, batch, family.route + ": batch surface must be retained")
             verify(workspace.documentationItem !== null, family.route + ": documentation surface missing")
             compare(workspace.documentationItem.objectName, family.panel, family.route)
+            const firstDocumentation = workspace.documentationItem
 
             verify(workspace.selectSurface("about"), family.route + ": about surface switch")
-            compare(workspace.documentationItem, null, family.route + ": documentation surface must be disposed")
+            compare(workspace.documentationItem, firstDocumentation, family.route + ": documentation surface must be retained")
             verify(workspace.aboutItem !== null, family.route + ": about surface missing")
             compare(workspace.aboutItem.objectName, family.panel, family.route)
         }
@@ -772,7 +781,49 @@ TestCase {
             assertPageTouchTargetsAndContainment(page, surface, Metrics.desktopTargetMin,
                                                  "desktop " + spec.route)
         }
-        win.destroy()
-        wait(50)
+    }
+
+    function collectRateRows(table) {
+        let standardRow = null
+        let fastRow = null
+        for (const row of table.rows) {
+            if (row.fast === true)
+                fastRow = row
+            else
+                standardRow = row
+        }
+        return { standard: standardRow, fast: fastRow }
+    }
+
+    function test_pricing_rates_follow_backend_bootstrap() {
+        const lucy = createTemporaryObject(lucyComp, root)
+        verify(lucy !== null)
+        let version = null
+        for (const candidate of lucy.registry.versions) {
+            if (candidate.key === "lucy-2.6|realtime")
+                version = candidate
+        }
+        verify(version !== null)
+        const fallback = createTemporaryObject(pricingComp, root, { modelVersion: version })
+        verify(fallback !== null)
+        let rows = collectRateRows(fallback)
+        verify(rows.standard !== null)
+        verify(rows.fast !== null)
+        compare(rows.standard.credits, 2, "registry fallback before bootstrap")
+        compare(rows.fast.credits, 4, "registry fallback before bootstrap")
+
+        App.billingCreditsPerSecond = 6.0
+        App.billingHdMultiplier = 1.5
+        rows = collectRateRows(fallback)
+        compare(rows.standard.credits, 6, "backend credits per second")
+        compare(rows.fast.credits, 9, "backend hd multiplier applied")
+
+        App.billingCreditsPerSecond = 0.0
+        App.billingHdMultiplier = 0.0
+        rows = collectRateRows(fallback)
+        compare(rows.standard.credits, 2, "registry values return without bootstrap")
+        compare(rows.fast.credits, 4, "registry values return without bootstrap")
+        fallback.destroy()
+        lucy.destroy()
     }
 }

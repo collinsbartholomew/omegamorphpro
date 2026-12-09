@@ -72,7 +72,7 @@ TestCase {
             compare(win.mobileLayout, expectMobile, ff.id)
             compare(win.sidebarItem.visible, !expectMobile, ff.id)
             compare(win.headerItem.height, Metrics.headerHeight, ff.id)
-            compare(win.headerItem.compact, expectMobile, ff.id)
+            compare(win.headerItem.compact, win.headerItem.width < Metrics.mobileBreakpoint, ff.id)
             const sidebar = win.sidebarItem
             if (!expectMobile) {
                 compare(sidebar.x, 0, ff.id)

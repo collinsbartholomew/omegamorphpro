@@ -76,6 +76,7 @@ FocusScope {
         ComboBox {
             id: combo
 
+            objectName: "usageFilterCombo"
             width: parent.width
             implicitHeight: Metrics.inputHeight
             model: root.options

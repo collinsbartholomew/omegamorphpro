@@ -108,6 +108,7 @@ Controls.Dialog {
     height: Math.max(0, Math.min(implicitHeight, maximumHeight))
     padding: Metrics.spacingXl
     standardButtons: Controls.Dialog.NoButton
+    header: null
     onAboutToShow: {
         previousFocusItem = focusReturnItem
         root.errorText = ""
@@ -148,7 +149,7 @@ Controls.Dialog {
     }
 
     background: Rectangle {
-        color: Colors.background
+        color: Colors.popover
         border.color: Colors.border
         border.width: Metrics.borderWidth
         radius: Metrics.radiusBase
@@ -180,6 +181,31 @@ Controls.Dialog {
             boundsBehavior: Flickable.StopAtBounds
             flickableDirection: Flickable.VerticalFlick
             interactive: contentHeight > height
+            activeFocusOnTab: interactive
+            focusPolicy: activeFocusOnTab ? Qt.StrongFocus : Qt.NoFocus
+
+            Accessible.role: Accessible.LayeredPane
+            Accessible.focusable: activeFocusOnTab
+
+            Keys.onUpPressed: function(event) {
+                contentY = Math.max(0, contentY - Metrics.minimumTouchTarget)
+                event.accepted = interactive
+            }
+            Keys.onDownPressed: function(event) {
+                contentY = Math.max(0, Math.min(contentHeight - height, contentY + Metrics.minimumTouchTarget))
+                event.accepted = interactive
+            }
+            Keys.onPressed: function(event) {
+                if (event.key === Qt.Key_Home) {
+                    contentY = 0
+                    event.accepted = interactive
+                } else if (event.key === Qt.Key_End) {
+                    contentY = Math.max(0, contentHeight - height)
+                    event.accepted = interactive
+                } else {
+                    event.accepted = false
+                }
+            }
 
             ColumnLayout {
                 id: contentColumn
@@ -245,7 +271,7 @@ Controls.Dialog {
                         echoMode: TextInput.Password
                         readOnly: root.busy || root.succeeded
                         inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText | Qt.ImhSensitiveData
-                        KeyNavigation.tab: copyButton
+                        KeyNavigation.tab: cancelButton
                         KeyNavigation.backtab: closeButton
                         onAccepted: root.submit()
                         onTextChanged: {
@@ -305,11 +331,12 @@ Controls.Dialog {
                         objectName: "accessKeysCopyButton"
                         Layout.fillWidth: true
                         Layout.minimumHeight: Metrics.minimumTouchTarget
+                        visible: root.succeeded
                         text: qsTr("Copy key")
                         enabled: root.succeeded && root.licenseController.activationSecretAvailable
                         accessibleDescription: qsTr("Copy the license key with the native system clipboard service")
-                        KeyNavigation.tab: root.succeeded ? doneButton : activateButton
-                        KeyNavigation.backtab: secretField
+                        KeyNavigation.tab: doneButton
+                        KeyNavigation.backtab: closeButton
                         onClicked: root.copySecret()
                     }
                 }
@@ -337,13 +364,14 @@ Controls.Dialog {
                     SecondaryButton {
                         id: cancelButton
 
+                        objectName: "accessKeysCancelButton"
                         Layout.fillWidth: root.compact
                         Layout.minimumHeight: Metrics.minimumTouchTarget
                         visible: !root.succeeded
                         text: qsTr("Cancel")
                         enabled: !root.busy
-                        KeyNavigation.tab: closeButton
-                        KeyNavigation.backtab: activateButton
+                        KeyNavigation.tab: activateButton
+                        KeyNavigation.backtab: secretField
                         onClicked: root.reject()
                     }
 
@@ -357,8 +385,8 @@ Controls.Dialog {
                         text: qsTr("Activate license")
                         busy: root.busy
                         accessibleDescription: qsTr("Validate and bind this license with the product API")
-                        KeyNavigation.tab: cancelButton
-                        KeyNavigation.backtab: copyButton
+                        KeyNavigation.tab: closeButton
+                        KeyNavigation.backtab: cancelButton
                         onClicked: root.submit()
                     }
 
@@ -382,6 +410,7 @@ Controls.Dialog {
         IconButton {
             id: closeButton
 
+            objectName: "accessKeysCloseButton"
             anchors.top: parent.top
             anchors.right: parent.right
             anchors.topMargin: -Metrics.spacingSm
@@ -393,8 +422,8 @@ Controls.Dialog {
             enabled: !root.busy
             accessibleName: qsTr("Close activation dialog")
             accessibleDescription: qsTr("Close and clear the license key")
-            KeyNavigation.tab: secretField
-            KeyNavigation.backtab: root.succeeded ? doneButton : cancelButton
+            KeyNavigation.tab: root.succeeded ? copyButton : secretField
+            KeyNavigation.backtab: root.succeeded ? doneButton : activateButton
             onClicked: root.reject()
         }
     }

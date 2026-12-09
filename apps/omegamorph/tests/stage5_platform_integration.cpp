@@ -1,5 +1,6 @@
 #include "core/AppController.h"
 #include "core/PlatformServices.h"
+#include "core/Settings.h"
 
 #include <QtTest/QtTest>
 
@@ -14,6 +15,7 @@
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include <QWindow>
 #include <QXmlStreamReader>
 
 #include <memory>
@@ -97,10 +99,14 @@ private slots:
     void protectedHistorySurvivesSignedOutBackNavigation();
     void shutdownStopsFurtherNavigation();
     void safeAreaInsetsAreBoundedAndObservable();
+    void windowSafeAreaMarginsOverrideScreenFallback();
+    void paymentReturnsNavigateOnceThroughApplicationPath();
+    void nativeUrlPostingUsesFrameOpenEventPipeline();
     void mobileCapabilityProfileIsHonest();
     void appDeepLinksReachTheController();
     void backendPaymentReturnDeepLinksAreValidated();
     void canonicalProductSchemeIsAccepted();
+    void paymentReturnSchemeSetterRegistersRuntimeScheme();
     void nativeSchemeRegistrationTracksOwnershipAndLifetime();
     void nativeHandlerOwnershipIsExclusiveAndNeverResurrected();
     void paymentFormsShareStrictValidationBoundaries();
@@ -112,6 +118,7 @@ private slots:
     void sidebarStateIgnoresSettingsFallbacks();
     void externalUrlValidationAcceptsIpv6Loopback();
     void bootstrapTenantValidationRejectsForeignProduct();
+    void bootstrapFeatureClampKeepsUnsupportedAuthFlowsOff();
     void rejectedModelsAreNotOffered();
     void mobilePackagingMetadataIsComplete();
 };
@@ -308,6 +315,109 @@ void Stage5PlatformIntegrationTest::safeAreaInsetsAreBoundedAndObservable()
                                       Q_ARG(QRect, primary->geometry())));
     QCOMPARE(changed.count(), 5);
     QCOMPARE(platform.safeAreaInsets(), insets);
+}
+
+void Stage5PlatformIntegrationTest::windowSafeAreaMarginsOverrideScreenFallback()
+{
+    // Bounded conversion is independently deterministic: negative margins are
+    // clamped, and horizontal/vertical margins cannot exceed the window bound.
+    QCOMPARE(PlatformServices::safeAreaInsetsForMargins(QMargins(-5, 12, 100, 200),
+                                                         QSize(80, 100)),
+             QVariantMap({
+                {QStringLiteral("top"), 12},
+                {QStringLiteral("right"), 80},
+                {QStringLiteral("bottom"), 100},
+                {QStringLiteral("left"), 0},
+             }));
+
+    PlatformServices platform;
+    QSignalSpy changed(&platform, &PlatformServices::safeAreaInsetsChanged);
+    QWindow window;
+    window.create();
+    platform.setSafeAreaWindow(&window);
+    QCOMPARE(changed.count(), 1);
+    QCOMPARE(platform.safeAreaInsets(),
+             PlatformServices::safeAreaInsetsForMargins(window.safeAreaMargins(),
+                                                         window.size()));
+
+    QVERIFY(QMetaObject::invokeMethod(&window, "safeAreaMarginsChanged", Qt::DirectConnection,
+                                      Q_ARG(QMargins, QMargins(1, 2, 3, 4))));
+    QCOMPARE(changed.count(), 2);
+
+    // Releasing the window restores the bounded screen fallback without leaving
+    // stale window signals attached to this service.
+    platform.setSafeAreaWindow(nullptr);
+    QCOMPARE(changed.count(), 3);
+    for (const char *key : {"top", "right", "bottom", "left"})
+        QVERIFY(platform.safeAreaInsets().value(QString::fromLatin1(key)).toInt() >= 0);
+
+    // The destroyed window no longer emits updates through the service.
+    platform.setSafeAreaWindow(&window);
+    QCOMPARE(changed.count(), 4);
+}
+
+void Stage5PlatformIntegrationTest::paymentReturnsNavigateOnceThroughApplicationPath()
+{
+    QObject auth;
+    auth.setProperty("authenticated", true);
+    auth.setProperty("ready", true);
+    AppController controller(&auth);
+    PlatformServices platform;
+    const QStringList schemes{QStringLiteral("omegamorph"), QStringLiteral("secondary")};
+    controller.setDeepLinkSchemes(schemes);
+    platform.setDeepLinkSchemes(schemes);
+    // This is the wiring main.cpp now uses: the application owns navigation and
+    // emits one payment request instead of a platform signal bypassing routing.
+    QObject::connect(&platform, &PlatformServices::paymentReturnReceived,
+                     &controller, &AppController::handlePaymentReturn);
+    QSignalSpy requested(&controller, &AppController::paymentReturnRequested);
+    QSignalSpy notifications(&controller, &AppController::notification);
+
+    QVERIFY(platform.handleDeepLink(
+        QStringLiteral("secondary://payments/return?reference=ref-1&order_id=order-1")));
+    QCOMPARE(controller.currentRoute(), QStringLiteral("/billing"));
+    QCOMPARE(requested.count(), 1);
+    QCOMPARE(requested.constFirst().constFirst().toString(), QStringLiteral("order-1"));
+    QCOMPARE(requested.constFirst().constLast().toString(), QStringLiteral("ref-1"));
+    QVERIFY(notifications.isEmpty());
+
+    QVERIFY(platform.handleDeepLink(QStringLiteral("omegamorph://payment/ORDER-42")));
+    QCOMPARE(controller.currentRoute(), QStringLiteral("/billing"));
+    QCOMPARE(requested.count(), 2);
+    QCOMPARE(requested.constLast().constFirst().toString(), QStringLiteral("ORDER-42"));
+    QVERIFY(requested.constLast().constLast().toString().isEmpty());
+
+    // A platform payment signal after application shutdown is still parsed,
+    // but the application gate consumes it instead of emitting to BillingModel.
+    controller.prepareForShutdown();
+    QVERIFY(platform.handleDeepLink(QStringLiteral("omegamorph://payment/ORDER-43")));
+    QCOMPARE(requested.count(), 2);
+}
+
+void Stage5PlatformIntegrationTest::nativeUrlPostingUsesFrameOpenEventPipeline()
+{
+    PlatformServices platform;
+    QSignalSpy payments(&platform, &PlatformServices::paymentReturnReceived);
+    QSignalSpy rejected(&platform, &PlatformServices::deepLinkRejected);
+
+    // Native adapters get one thread-safe, validated intake. Empty and relative
+    // values never reach the Qt event queue.
+    QVERIFY(!PlatformServices::postNativeUrl(QUrl()));
+    QVERIFY(!PlatformServices::postNativeUrl(QUrl(QStringLiteral("/relative"))));
+    QVERIFY(PlatformServices::postNativeUrl(
+        QUrl(QStringLiteral("omegamorph://payments/return?order_id=native-post"))));
+    QCoreApplication::processEvents(QEventLoop::AllEvents);
+    QCOMPARE(payments.count(), 1);
+    QCOMPARE(payments.constFirst().constFirst().toString(), QStringLiteral("native-post"));
+    QCOMPARE(rejected.count(), 0);
+
+    // A second posted event is delivered exactly once; the queued path is not
+    // a direct, synchronous dispatch through the adapter return value.
+    QVERIFY(PlatformServices::postNativeUrl(
+        QUrl(QStringLiteral("omegamorph://payment/native-post-2"))));
+    QCoreApplication::processEvents(QEventLoop::AllEvents);
+    QCOMPARE(payments.count(), 2);
+    QCOMPARE(payments.constLast().constFirst().toString(), QStringLiteral("native-post-2"));
 }
 
 void Stage5PlatformIntegrationTest::mobileCapabilityProfileIsHonest()
@@ -608,6 +718,76 @@ void Stage5PlatformIntegrationTest::canonicalProductSchemeIsAccepted()
     QCOMPARE(requested.count(), 1);
     QCOMPARE(requested.constFirst().constFirst().toString(), QStringLiteral("65f0c1a2b3"));
     QCOMPARE(requested.constFirst().constLast().toString(), QStringLiteral("p2_ref-1"));
+}
+
+void Stage5PlatformIntegrationTest::paymentReturnSchemeSetterRegistersRuntimeScheme()
+{
+    PlatformServices platform;
+    QSignalSpy payments(&platform, &PlatformServices::paymentReturnReceived);
+    QSignalSpy rejected(&platform, &PlatformServices::deepLinkRejected);
+
+    QCOMPARE(platform.deepLinkSchemes(), QStringList{QStringLiteral("omegamorph")});
+    QVERIFY(!platform.handleDeepLink(
+        QStringLiteral("slot-a://payments/return?order_id=before-registration")));
+    QCOMPARE(rejected.count(), 1);
+    QVERIFY(!platform.handleDeepLink(QStringLiteral("slot-a://payment/ORDER-42")));
+    QCOMPARE(rejected.count(), 2);
+
+    QVERIFY(platform.setPaymentReturnScheme(QStringLiteral("  SLOT-A ")));
+    QCOMPARE(platform.deepLinkSchemes(),
+             QStringList({QStringLiteral("omegamorph"), QStringLiteral("slot-a")}));
+    QVERIFY(platform.handleDeepLink(
+        QStringLiteral("slot-a://payments/return?reference=r1&order_id=order-1")));
+    QCOMPARE(payments.count(), 1);
+    QCOMPARE(payments.constFirst().constFirst().toString(), QStringLiteral("order-1"));
+    QCOMPARE(payments.constFirst().constLast().toString(), QStringLiteral("r1"));
+    QCOMPARE(rejected.count(), 2);
+
+    QVERIFY(platform.handleDeepLink(QStringLiteral("omegamorph://payment/ORDER-42")));
+    QCOMPARE(payments.count(), 2);
+    QVERIFY(platform.handleDeepLink(
+        QStringLiteral("omegamorph://payments/return?order_id=order-3")));
+    QCOMPARE(payments.count(), 3);
+
+    QVERIFY(!platform.handleDeepLink(
+        QStringLiteral("slot-b://payments/return?order_id=unconfigured")));
+    QCOMPARE(rejected.count(), 3);
+    QCOMPARE(payments.count(), 3);
+
+    QVERIFY(platform.setPaymentReturnScheme(QStringLiteral("slot-b")));
+    QCOMPARE(platform.deepLinkSchemes(),
+             QStringList({QStringLiteral("omegamorph"), QStringLiteral("slot-b")}));
+    QVERIFY(platform.handleDeepLink(
+        QStringLiteral("slot-b://payments/return?order_id=order-4")));
+    QCOMPARE(payments.count(), 4);
+    QVERIFY(!platform.handleDeepLink(
+        QStringLiteral("slot-a://payments/return?order_id=replaced")));
+    QCOMPARE(rejected.count(), 4);
+    QCOMPARE(payments.count(), 4);
+
+    QVERIFY(platform.setPaymentReturnScheme(QStringLiteral("omegamorph")));
+    QCOMPARE(platform.deepLinkSchemes(), QStringList{QStringLiteral("omegamorph")});
+
+    const QString tooLong(64, QLatin1Char('a'));
+    const QStringList malformed{
+        QString(),
+        QStringLiteral("   "),
+        QStringLiteral("https"),
+        QStringLiteral("file"),
+        QStringLiteral("mailto"),
+        QStringLiteral("9lives"),
+        QStringLiteral("my_product"),
+        QStringLiteral("has space"),
+        QStringLiteral("colon:inside"),
+        QStringLiteral("slash/inside"),
+        tooLong,
+    };
+    for (const QString &scheme : malformed) {
+        QVERIFY2(!platform.setPaymentReturnScheme(scheme), qPrintable(scheme));
+        QCOMPARE(platform.deepLinkSchemes(), QStringList{QStringLiteral("omegamorph")});
+    }
+    QCOMPARE(payments.count(), 4);
+    QCOMPARE(rejected.count(), 4);
 }
 
 void Stage5PlatformIntegrationTest::nativeSchemeRegistrationTracksOwnershipAndLifetime()
@@ -1194,6 +1374,24 @@ void Stage5PlatformIntegrationTest::bootstrapTenantValidationRejectsForeignProdu
     QVERIFY(!controller.isTenantValidated());
     controller.setTenantValidated(true);
     QVERIFY(controller.isTenantValidated());
+}
+
+void Stage5PlatformIntegrationTest::bootstrapFeatureClampKeepsUnsupportedAuthFlowsOff()
+{
+    Settings settings;
+    settings.applyBootstrapFeatures({
+        {QStringLiteral("google_oauth"), true},
+        {QStringLiteral("otp_auth"), true},
+        {QStringLiteral("catalog"), true},
+        {QStringLiteral("buy_credits_packs"), true},
+    });
+    QVERIFY(!settings.hasFeature(QStringLiteral("google_oauth")));
+    QVERIFY(!settings.hasFeature(QStringLiteral("otp_auth")));
+    QCOMPARE(settings.features().value(QStringLiteral("google_oauth")).toBool(), false);
+    QCOMPARE(settings.features().value(QStringLiteral("otp_auth")).toBool(), false);
+    QVERIFY(settings.hasFeature(QStringLiteral("catalog")));
+    QVERIFY(settings.hasFeature(QStringLiteral("buy_credits_packs")));
+    QVERIFY(settings.hasFeature(QStringLiteral("password_auth")));
 }
 
 void Stage5PlatformIntegrationTest::rejectedModelsAreNotOffered()

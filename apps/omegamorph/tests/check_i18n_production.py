@@ -15,6 +15,12 @@ The only translation peer is a loopback HTTP server started inside the harness,
 so the regression never touches an external network.  The translation cache is
 written below the scratch directory; the repository is never modified.
 
+The harness also covers the stale-cache and cache-containment semantics of the
+production manager: a TTL-expired cache commits the language instantly and
+triggers exactly one background refresh; a poisoned cache renders as plain text
+(tags stripped); a structurally unusable cache is refused and the manager falls
+back to an online translation.
+
 Nothing in the production build system has to change for this gate: the
 harness is compiled on demand by this script.
 

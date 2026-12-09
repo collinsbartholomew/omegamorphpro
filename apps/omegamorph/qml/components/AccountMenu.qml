@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import OmegaMorph
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Layouts
 import QtQuick.Shapes
 import QtQuick.Window
 
@@ -11,26 +12,41 @@ Button {
     property var profile: Auth.profile
     property real credits: Billing.totalCredits
     property bool restoreFocusOnClose: false
-    property bool compact: Platform.mobile
+    property bool compact: App.windowWidth < Metrics.mobileBreakpoint
     readonly property string profileName: valueFromProfile(["display_name", "displayName", "name", "full_name"])
     readonly property string profileEmail: valueFromProfile(["email"])
     readonly property string displayName: root.profileName.length > 0 ? root.profileName : qsTr("User")
     readonly property string accountDetail: root.profileEmail.length > 0 ? root.profileEmail : qsTr("Personal")
+    readonly property string tierText: {
+        const tier = String(Auth.tier || "").trim()
+        return (tier.length > 0 ? tier : "free").toUpperCase()
+    }
 
     objectName: "accountMenu"
-    implicitWidth: 48
+    implicitWidth: Metrics.touchTargetSize
     implicitHeight: root.compact ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
     width: implicitWidth
     height: implicitHeight
     padding: 0
-    rightPadding: 4
+    rightPadding: Metrics.spacingXs
     focusPolicy: Qt.StrongFocus
     hoverEnabled: true
 
+    Accessible.role: Accessible.Button
     Accessible.name: qsTr("Account menu for %1").arg(root.displayName)
     Accessible.description: qsTr("Opens personal account, credits, usage, API keys, billing, and sign-out actions")
     Accessible.expandable: true
     Accessible.expanded: accountMenuPopup.opened
+    Keys.onReturnPressed: function(event) {
+        if (!event.isAutoRepeat && root.enabled)
+            root.openMenu(false);
+        event.accepted = root.enabled;
+    }
+    Keys.onEnterPressed: function(event) {
+        if (!event.isAutoRepeat && root.enabled)
+            root.openMenu(false);
+        event.accepted = root.enabled;
+    }
 
     function valueFromProfile(keys) {
         if (root.profile === null || root.profile === undefined)
@@ -63,6 +79,11 @@ Button {
     function openBilling() {
         accountMenuPopup.close();
         App.openBilling();
+    }
+
+    function openCredits() {
+        accountMenuPopup.close();
+        App.openDialog("add-credits");
     }
 
     function openPersonalAccount() {
@@ -99,8 +120,8 @@ Button {
         property color iconColor: Colors.foreground
         property real pathScale: 2 / 3
 
-        width: 16
-        height: 16
+        width: Metrics.iconSm
+        height: Metrics.iconSm
         transform: Scale {
             xScale: actionIcon.pathScale
             yScale: actionIcon.pathScale
@@ -110,7 +131,7 @@ Button {
 
         ShapePath {
             strokeColor: actionIcon.iconColor
-            strokeWidth: 2
+            strokeWidth: Metrics.iconStrokeStrong
             fillColor: Colors.transparent
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
@@ -126,7 +147,7 @@ Button {
         property string iconName: ""
         property color contentColor: Colors.foreground
 
-        spacing: 8
+        spacing: Metrics.spacingSm
 
         ActionIcon {
             kind: parent.iconName
@@ -135,7 +156,7 @@ Button {
         }
 
         Text {
-            width: Math.max(0, parent.width - 24)
+            width: Math.max(0, parent.width - Metrics.iconSm - Metrics.spacingSm)
             anchors.verticalCenter: parent.verticalCenter
             text: parent.label
             color: parent.contentColor
@@ -147,13 +168,13 @@ Button {
     }
 
     contentItem: Row {
-        spacing: 4
+        spacing: Metrics.spacingXs
 
         Avatar {
             id: triggerAvatar
 
-            width: 28
-            height: 28
+            width: Metrics.avatarSizeTrigger
+            height: Metrics.avatarSizeTrigger
             anchors.verticalCenter: parent.verticalCenter
             profile: root.profile
         }
@@ -162,17 +183,17 @@ Button {
             kind: "chevron"
             iconColor: Colors.mutedForeground
             pathScale: 0.5
-            width: 12
-            height: 12
+            width: Metrics.iconXs
+            height: Metrics.iconXs
             anchors.verticalCenter: parent.verticalCenter
         }
     }
 
     background: Rectangle {
-        radius: root.height / 2
+        radius: Metrics.radiusPill
         color: accountMenuPopup.opened || root.hovered || root.activeFocus ? Colors.secondary : Colors.transparent
         border.color: Colors.accent
-        border.width: root.activeFocus ? 2 : 0
+        border.width: root.activeFocus ? Metrics.borderWidthStrong : Metrics.spacingNone
     }
 
     onClicked: root.openMenu(false)
@@ -198,12 +219,13 @@ Button {
         id: accountMenuPopup
 
         parent: root
-        readonly property real windowWidth: root.Window.window ? root.Window.window.width : Number.MAX_SAFE_INTEGER
-        readonly property real windowHeight: root.Window.window ? root.Window.window.height : Number.MAX_SAFE_INTEGER
+        readonly property real windowWidth: Window.window ? Window.window.width : Number.MAX_SAFE_INTEGER
+        readonly property real windowHeight: Window.window ? Window.window.height : Number.MAX_SAFE_INTEGER
+        readonly property real globalTop: root.mapToItem(null, 0, 0).y
         x: Math.max(Metrics.spacingSm - root.mapToItem(null, 0, 0).x, root.width - width)
-        y: Math.min(root.height + Metrics.spacingXs, Math.max(Metrics.spacingSm, windowHeight - height - Metrics.spacingSm))
-        width: 256
-        padding: 4
+        y: Math.min(root.height + Metrics.spacingXs, Math.max(Metrics.spacingSm, windowHeight - globalTop - height - Metrics.spacingSm))
+        width: Metrics.menuWidth
+        padding: Metrics.spacingXs
         focus: true
         modal: false
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
@@ -216,9 +238,9 @@ Button {
 
         background: Rectangle {
             color: Colors.popover
-            radius: Metrics.radiusMd
+            radius: Metrics.radiusBase
             border.color: Colors.border
-            border.width: 1
+            border.width: Metrics.borderWidth
         }
 
         MenuItem {
@@ -226,41 +248,39 @@ Button {
 
             objectName: "accountProfile"
             enabled: false
-            implicitHeight: 56
-            padding: 8
+            implicitHeight: Metrics.menuItemHeight
+            padding: Metrics.spacingSm
             background: null
 
             Accessible.name: qsTr("%1, %2").arg(root.displayName).arg(root.accountDetail)
 
-            contentItem: Row {
-                spacing: 8
+            contentItem: RowLayout {
+                spacing: Metrics.spacingSm
 
                 Avatar {
-                    width: 32
-                    height: 32
-                    anchors.verticalCenter: parent.verticalCenter
+                    Layout.preferredWidth: Metrics.avatarSizeMd
+                    Layout.preferredHeight: Metrics.avatarSizeMd
                     profile: root.profile
                 }
 
-                Column {
-                    width: Math.max(0, parent.width - 40)
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 2
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: Metrics.spacing2xs
 
                     Text {
-                        width: parent.width
+                        Layout.fillWidth: true
                         text: root.displayName
                         color: Colors.foreground
                         font.family: Theme.fontFamilyBody
-                        font.pixelSize: 14
-                        font.weight: Font.Medium
+                        font.pixelSize: Theme.fontSizeBody
+                        font.weight: Theme.fontWeightMedium
                         elide: Text.ElideRight
 
                         Accessible.ignored: true
                     }
 
                     Text {
-                        width: parent.width
+                        Layout.fillWidth: true
                         text: root.accountDetail
                         color: Colors.mutedForeground
                         font: Theme.fontSmall
@@ -269,14 +289,21 @@ Button {
                         Accessible.ignored: true
                     }
                 }
+
+                Badge {
+                    Layout.alignment: Qt.AlignTop
+                    text: root.tierText
+                    variant: "secondary"
+                    maxWidth: Metrics.contentWidthNarrow / 4
+                }
             }
         }
 
         MenuSeparator {
             padding: 0
-            implicitHeight: 5
+            implicitHeight: Metrics.spacingXs + Metrics.borderWidth
             contentItem: Rectangle {
-                implicitHeight: 1
+                implicitHeight: Metrics.dividerHeight
                 color: Colors.border
             }
         }
@@ -287,12 +314,13 @@ Button {
             objectName: "personalAccountMenuItem"
             text: qsTr("Personal")
             implicitHeight: root.compact ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
-            leftPadding: 8
-            rightPadding: 8
-            topPadding: 4
-            bottomPadding: 4
+            leftPadding: Metrics.spacingSm
+            rightPadding: Metrics.spacingSm
+            topPadding: Metrics.spacingXs
+            bottomPadding: Metrics.spacingXs
 
             Accessible.name: text
+            Accessible.role: Accessible.MenuItem
             Accessible.description: qsTr("Open the personal account home")
 
             contentItem: ActionContent {
@@ -310,9 +338,9 @@ Button {
 
         MenuSeparator {
             padding: 0
-            implicitHeight: 5
+            implicitHeight: Metrics.spacingXs + Metrics.borderWidth
             contentItem: Rectangle {
-                implicitHeight: 1
+                implicitHeight: Metrics.dividerHeight
                 color: Colors.border
             }
         }
@@ -321,13 +349,12 @@ Button {
             id: creditsLabel
 
             objectName: "accountCredits"
-            enabled: false
-            implicitHeight: 28
-            padding: 8
-            background: null
+            implicitHeight: root.compact ? Metrics.minimumTouchTarget : Metrics.chipHeight + Metrics.spacingSm
+            padding: Metrics.spacingSm
 
-            Accessible.role: Accessible.StaticText
-            Accessible.name: menuCredits.Accessible.name
+            Accessible.role: Accessible.MenuItem
+            Accessible.name: qsTr("Credits balance: %1. Activate to top up.").arg(menuCredits.Accessible.name)
+            Accessible.description: qsTr("Opens the credit top-up flow")
 
             contentItem: CreditBalance {
                 id: menuCredits
@@ -335,15 +362,22 @@ Button {
                 objectName: "menuCreditBalance"
                 credits: root.credits
                 showLabel: true
-                maxWidth: 224
+                maxWidth: accountMenuPopup.width - 2 * Metrics.spacingXs - 2 * creditsLabel.padding
             }
+
+            background: Rectangle {
+                radius: Metrics.radiusSm
+                color: creditsLabel.highlighted || creditsLabel.hovered ? Colors.secondary : Colors.transparent
+            }
+
+            onTriggered: root.openCredits()
         }
 
         MenuSeparator {
             padding: 0
-            implicitHeight: 5
+            implicitHeight: Metrics.spacingXs + Metrics.borderWidth
             contentItem: Rectangle {
-                implicitHeight: 1
+                implicitHeight: Metrics.dividerHeight
                 color: Colors.border
             }
         }
@@ -354,11 +388,12 @@ Button {
             objectName: "usageMenuItem"
             text: qsTr("Usage")
             implicitHeight: root.compact ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
-            leftPadding: 8
-            rightPadding: 8
-            topPadding: 4
-            bottomPadding: 4
+            leftPadding: Metrics.spacingSm
+            rightPadding: Metrics.spacingSm
+            topPadding: Metrics.spacingXs
+            bottomPadding: Metrics.spacingXs
 
+            Accessible.role: Accessible.MenuItem
             Accessible.name: text
 
             contentItem: ActionContent {
@@ -380,11 +415,12 @@ Button {
             objectName: "apiKeysMenuItem"
             text: qsTr("API Keys")
             implicitHeight: root.compact ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
-            leftPadding: 8
-            rightPadding: 8
-            topPadding: 4
-            bottomPadding: 4
+            leftPadding: Metrics.spacingSm
+            rightPadding: Metrics.spacingSm
+            topPadding: Metrics.spacingXs
+            bottomPadding: Metrics.spacingXs
 
+            Accessible.role: Accessible.MenuItem
             Accessible.name: text
 
             contentItem: ActionContent {
@@ -406,11 +442,12 @@ Button {
             objectName: "billingMenuItem"
             text: qsTr("Billing")
             implicitHeight: root.compact ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
-            leftPadding: 8
-            rightPadding: 8
-            topPadding: 4
-            bottomPadding: 4
+            leftPadding: Metrics.spacingSm
+            rightPadding: Metrics.spacingSm
+            topPadding: Metrics.spacingXs
+            bottomPadding: Metrics.spacingXs
 
+            Accessible.role: Accessible.MenuItem
             Accessible.name: text
 
             contentItem: ActionContent {
@@ -428,9 +465,9 @@ Button {
 
         MenuSeparator {
             padding: 0
-            implicitHeight: 5
+            implicitHeight: Metrics.spacingXs + Metrics.borderWidth
             contentItem: Rectangle {
-                implicitHeight: 1
+                implicitHeight: Metrics.dividerHeight
                 color: Colors.border
             }
         }
@@ -441,11 +478,12 @@ Button {
             objectName: "signOutMenuItem"
             text: qsTr("Sign out")
             implicitHeight: root.compact ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
-            leftPadding: 8
-            rightPadding: 8
-            topPadding: 4
-            bottomPadding: 4
+            leftPadding: Metrics.spacingSm
+            rightPadding: Metrics.spacingSm
+            topPadding: Metrics.spacingXs
+            bottomPadding: Metrics.spacingXs
 
+            Accessible.role: Accessible.MenuItem
             Accessible.name: text
 
             contentItem: ActionContent {

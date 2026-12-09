@@ -1,7 +1,9 @@
 #include "services/BalanceWebSocketClient.h"
 
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QList>
 #include <QPointer>
 #include <QSignalSpy>
 #include <QTest>
@@ -24,6 +26,23 @@ BalanceWebSocketTiming testTiming()
     timing.reconnectBaseDelayMs = 40;
     timing.reconnectMaxDelayMs = 80;
     timing.reconnectJitterRatio = 0.0;
+#if defined(__SANITIZE_THREAD__) || defined(__has_feature)
+#if defined(__has_feature)
+#if __has_feature(thread_sanitizer)
+    timing.helloTimeoutMs = 2000;
+    timing.pingIntervalMs = 500;
+    timing.pongTimeoutMs = 4000;
+    timing.reconnectBaseDelayMs = 200;
+    timing.reconnectMaxDelayMs = 400;
+#endif
+#else
+    timing.helloTimeoutMs = 2000;
+    timing.pingIntervalMs = 500;
+    timing.pongTimeoutMs = 4000;
+    timing.reconnectBaseDelayMs = 200;
+    timing.reconnectMaxDelayMs = 400;
+#endif
+#endif
     return timing;
 }
 
@@ -115,10 +134,19 @@ public:
             socket->sendTextMessage(text);
     }
 
-    void sendHello(QWebSocket *socket)
+    void closeAt(int index, QWebSocketProtocol::CloseCode code, const QString &reason)
+    {
+        QVERIFY(index >= 0 && index < sockets.size());
+        QWebSocket *socket = sockets.at(index);
+        if (socket && socket->state() == QAbstractSocket::ConnectedState)
+            socket->close(code, reason);
+    }
+
+    void sendHello(QWebSocket *socket, const QString &revision = QStringLiteral("1.8.0"))
     {
         auto hello = message(QStringLiteral("hello"));
-        hello.insert(QStringLiteral("config_revision"), 7);
+        if (!revision.isNull())
+            hello.insert(QStringLiteral("config_revision"), revision);
         hello.insert(QStringLiteral("public_base_url"), QStringLiteral("https://unit.test"));
         send(socket, hello);
     }
@@ -177,6 +205,9 @@ private slots:
     void reconnectFromConnectingKeepsSingleSocket();
     void deletionFromConnectingDoesNotOpenOrLeakSocket();
     void observerTeardownDoesNotResurrectLifecycle();
+    void configRevisionAcceptsBackendStringAndNumberForms();
+    void policyRevocationCloseLatchesUntilExplicitRearm();
+    void revocationCloseMatchesReasonAndPolicyCode();
 };
 
 void BalanceWebSocketIntegrationTest::handshakeHelloBalanceAndPingPong()
@@ -199,7 +230,7 @@ void BalanceWebSocketIntegrationTest::handshakeHelloBalanceAndPingPong()
     QCOMPARE(server.connectionCount(), 1);
     QCOMPARE(client.userId(), QStringLiteral("user-1"));
     QCOMPARE(hello.size(), 1);
-    QCOMPARE(hello.constFirst().at(0).toLongLong(), 7);
+    QCOMPARE(hello.constFirst().at(0).toString(), QStringLiteral("1.8.0"));
     QCOMPARE(hello.constFirst().at(1).toString(), QStringLiteral("https://unit.test"));
     QCOMPARE(bootstrap.size(), 1);
 
@@ -318,11 +349,11 @@ void BalanceWebSocketIntegrationTest::malformedAndOutOfOrderMessagesAreRejected(
     QVERIFY(warnings.size() >= warningCount + 6);
 
     auto config = message(QStringLiteral("config_update"));
-    config.insert(QStringLiteral("config_revision"), 9);
+    config.insert(QStringLiteral("config_revision"), QStringLiteral("1.9.0"));
     config.insert(QStringLiteral("action"), QStringLiteral("refetch_bootstrap"));
     server.sendAt(0, config);
     QTRY_COMPARE_WITH_TIMEOUT(configs.size(), 1, kWaitMs);
-    QCOMPARE(configs.constFirst().at(0).toLongLong(), 9);
+    QCOMPARE(configs.constFirst().at(0).toString(), QStringLiteral("1.9.0"));
     QCOMPARE(configs.constFirst().at(1).toString(), QStringLiteral("refetch_bootstrap"));
     server.sendAt(0, balanceMessage());
     QTRY_COMPARE_WITH_TIMEOUT(balances.size(), 1, kWaitMs);
@@ -383,12 +414,13 @@ void BalanceWebSocketIntegrationTest::timeoutBackoffAndTeardownAreDeterministic(
     QTRY_VERIFY_WITH_TIMEOUT(client.lastErrorCode() == QLatin1String("hello_timeout"), kWaitMs);
     QTRY_COMPARE_WITH_TIMEOUT(server.connectionCount(), 2, kWaitMs);
     QTRY_VERIFY_WITH_TIMEOUT(retries.size() >= 1, kWaitMs);
+    const BalanceWebSocketTiming timing = testTiming();
     QCOMPARE(retries.at(0).at(0).toInt(), 1);
-    QCOMPARE(retries.at(0).at(1).toInt(), 40);
+    QCOMPARE(retries.at(0).at(1).toInt(), timing.reconnectBaseDelayMs);
 
     QTRY_VERIFY_WITH_TIMEOUT(retries.size() >= 2, kWaitMs);
     QCOMPARE(retries.at(1).at(0).toInt(), 2);
-    QCOMPARE(retries.at(1).at(1).toInt(), 80);
+    QCOMPARE(retries.at(1).at(1).toInt(), timing.reconnectMaxDelayMs);
     server.autoHello = true;
     QTRY_COMPARE_WITH_TIMEOUT(server.connectionCount(), 3, kWaitMs);
     QTRY_VERIFY_WITH_TIMEOUT(client.isReady(), kWaitMs);
@@ -416,7 +448,8 @@ void BalanceWebSocketIntegrationTest::pongTimeoutAndConfigurationValidation()
     QVERIFY(server.listen());
     BalanceWebSocketClient client;
     startReady(client, server);
-    QTRY_VERIFY_WITH_TIMEOUT(client.lastErrorCode() == QLatin1String("pong_timeout"), kWaitMs);
+    QTRY_VERIFY_WITH_TIMEOUT(client.lastErrorCode() == QLatin1String("pong_timeout"),
+                             testTiming().pongTimeoutMs * 2);
     client.stop();
 
     QVERIFY(!client.start(QUrl(QStringLiteral("ws://example.com")), QStringLiteral("secondary"),
@@ -565,6 +598,176 @@ void BalanceWebSocketIntegrationTest::observerTeardownDoesNotResurrectLifecycle(
         QCOMPARE(client.connectionState(), QStringLiteral("disconnected"));
         QTest::qWait(120);
         QCOMPARE(server.connectionCount(), 1);
+    }
+}
+
+void BalanceWebSocketIntegrationTest::configRevisionAcceptsBackendStringAndNumberForms()
+{
+    {
+        LoopbackBalanceServer server;
+        QVERIFY(server.listen());
+        BalanceWebSocketClient client;
+        QVERIFY(client.setTiming(testTiming()));
+        QSignalSpy hello(&client, &BalanceWebSocketClient::helloReceived);
+        QSignalSpy bootstrap(&client, &BalanceWebSocketClient::bootstrapRefreshRequested);
+        QVERIFY(client.start(server.baseUrl(), QStringLiteral("secondary"), QStringLiteral("jwt-one")));
+        QTRY_VERIFY_WITH_TIMEOUT(client.isReady(), kWaitMs);
+        QCOMPARE(hello.size(), 1);
+        QCOMPARE(hello.constFirst().at(0).toString(), QStringLiteral("1.8.0"));
+        QCOMPARE(bootstrap.size(), 1);
+        client.stop();
+    }
+    {
+        LoopbackBalanceServer server;
+        server.autoHello = false;
+        QVERIFY(server.listen());
+        BalanceWebSocketClient client;
+        QVERIFY(client.setTiming(testTiming()));
+        QSignalSpy hello(&client, &BalanceWebSocketClient::helloReceived);
+        QVERIFY(client.start(server.baseUrl(), QStringLiteral("secondary"), QStringLiteral("jwt-one")));
+        QTRY_VERIFY_WITH_TIMEOUT(client.isConnected(), kWaitMs);
+        auto numeric = message(QStringLiteral("hello"));
+        numeric.insert(QStringLiteral("config_revision"), 7);
+        server.sendAt(0, numeric);
+        QTRY_VERIFY_WITH_TIMEOUT(client.isReady(), kWaitMs);
+        QCOMPARE(hello.size(), 1);
+        QCOMPARE(hello.constFirst().at(0).toString(), QStringLiteral("7"));
+        client.stop();
+    }
+    {
+        LoopbackBalanceServer server;
+        server.autoHello = false;
+        QVERIFY(server.listen());
+        BalanceWebSocketClient client;
+        QVERIFY(client.setTiming(testTiming()));
+        QSignalSpy hello(&client, &BalanceWebSocketClient::helloReceived);
+        QSignalSpy configs(&client, &BalanceWebSocketClient::configUpdateReceived);
+        QSignalSpy warnings(&client, &BalanceWebSocketClient::protocolWarning);
+        QVERIFY(client.start(server.baseUrl(), QStringLiteral("secondary"), QStringLiteral("jwt-one")));
+        QTRY_VERIFY_WITH_TIMEOUT(client.isConnected(), kWaitMs);
+        server.sendHello(server.sockets.at(0), QString());
+        QTRY_VERIFY_WITH_TIMEOUT(client.isReady(), kWaitMs);
+        QCOMPARE(hello.size(), 1);
+        QVERIFY(hello.constFirst().at(0).toString().isEmpty());
+
+        server.sendAt(0, message(QStringLiteral("config_update")));
+        QTest::qWait(80);
+        QCOMPARE(configs.size(), 0);
+        QVERIFY(warnings.size() >= 1);
+
+        auto emptyRevision = message(QStringLiteral("config_update"));
+        emptyRevision.insert(QStringLiteral("config_revision"), QString());
+        server.sendAt(0, emptyRevision);
+        const QList<QJsonValue> invalidRevisions{QJsonValue(true), QJsonValue(QJsonArray()),
+                                                 QJsonValue(QJsonObject()),
+                                                 QJsonValue(QString(257, QLatin1Char('r')))};
+        for (const auto &revision : invalidRevisions) {
+            auto invalid = message(QStringLiteral("config_update"));
+            invalid.insert(QStringLiteral("config_revision"), revision);
+            server.sendAt(0, invalid);
+        }
+        QTest::qWait(150);
+        QCOMPARE(configs.size(), 0);
+
+        auto valid = message(QStringLiteral("config_update"));
+        valid.insert(QStringLiteral("config_revision"), QStringLiteral("sha256:abcdef"));
+        server.sendAt(0, valid);
+        QTRY_COMPARE_WITH_TIMEOUT(configs.size(), 1, kWaitMs);
+        QCOMPARE(configs.constFirst().at(0).toString(), QStringLiteral("sha256:abcdef"));
+        QCOMPARE(configs.constFirst().at(1).toString(), QStringLiteral("refetch_bootstrap"));
+        client.stop();
+    }
+}
+
+void BalanceWebSocketIntegrationTest::policyRevocationCloseLatchesUntilExplicitRearm()
+{
+    LoopbackBalanceServer server;
+    QVERIFY(server.listen());
+    BalanceWebSocketClient client;
+    startReady(client, server);
+    QSignalSpy forced(&client, &BalanceWebSocketClient::forceDisconnectReceived);
+    QSignalSpy errors(&client, &BalanceWebSocketClient::errorOccurred);
+    QSignalSpy warnings(&client, &BalanceWebSocketClient::protocolWarning);
+    QSignalSpy retries(&client, &BalanceWebSocketClient::reconnecting);
+
+    server.closeAt(0, QWebSocketProtocol::CloseCodePolicyViolated, QStringLiteral("session revoked"));
+    QTRY_COMPARE_WITH_TIMEOUT(forced.size(), 1, kWaitMs);
+    QCOMPARE(forced.constFirst().constFirst().toString(), QStringLiteral("session revoked"));
+    QCOMPARE(client.forceDisconnectReason(), QStringLiteral("session revoked"));
+    QCOMPARE(client.connectionState(), QStringLiteral("force_disconnected"));
+    QVERIFY(!client.isConnected());
+    QVERIFY(!client.isReady());
+    QCOMPARE(client.lastErrorCode(), QStringLiteral("session_revoked"));
+    QVERIFY(warnings.size() >= 1);
+    QCOMPARE(warnings.constFirst().constFirst().toString(), QStringLiteral("session_revoked"));
+    QVERIFY(errors.size() >= 1);
+    QCOMPARE(errors.constFirst().at(1).toString(), QStringLiteral("session_revoked"));
+    QTest::qWait(200);
+    QCOMPARE(server.connectionCount(), 1);
+    QCOMPARE(retries.size(), 0);
+
+    client.reconnect();
+    QTRY_COMPARE_WITH_TIMEOUT(server.connectionCount(), 2, kWaitMs);
+    QTRY_VERIFY_WITH_TIMEOUT(client.isReady(), kWaitMs);
+    QVERIFY(client.forceDisconnectReason().isEmpty());
+    QCOMPARE(client.connectionState(), QStringLiteral("connected"));
+
+    server.closeAt(1, QWebSocketProtocol::CloseCodePolicyViolated, QStringLiteral("session revoked"));
+    QTRY_COMPARE_WITH_TIMEOUT(forced.size(), 2, kWaitMs);
+    client.setAccessToken(QStringLiteral("jwt-two"));
+    QTRY_COMPARE_WITH_TIMEOUT(server.connectionCount(), 3, kWaitMs);
+    QTRY_VERIFY_WITH_TIMEOUT(client.isReady(), kWaitMs);
+    QCOMPARE(server.records.at(2).authorization, QByteArrayLiteral("Bearer jwt-two"));
+    QVERIFY(client.forceDisconnectReason().isEmpty());
+    client.stop();
+}
+
+void BalanceWebSocketIntegrationTest::revocationCloseMatchesReasonAndPolicyCode()
+{
+    {
+        LoopbackBalanceServer server;
+        QVERIFY(server.listen());
+        BalanceWebSocketClient client;
+        startReady(client, server);
+        QSignalSpy retries(&client, &BalanceWebSocketClient::reconnecting);
+
+        server.closeAt(0, QWebSocketProtocol::CloseCodeNormal, QStringLiteral("session revoked"));
+        QTRY_COMPARE_WITH_TIMEOUT(client.forceDisconnectReason(),
+                                  QStringLiteral("session revoked"), kWaitMs);
+        QCOMPARE(client.connectionState(), QStringLiteral("force_disconnected"));
+        QTest::qWait(200);
+        QCOMPARE(server.connectionCount(), 1);
+        QCOMPARE(retries.size(), 0);
+        client.stop();
+    }
+    {
+        LoopbackBalanceServer server;
+        QVERIFY(server.listen());
+        BalanceWebSocketClient client;
+        startReady(client, server);
+        QSignalSpy retries(&client, &BalanceWebSocketClient::reconnecting);
+
+        server.closeAt(0, QWebSocketProtocol::CloseCodePolicyViolated, QString());
+        QTRY_COMPARE_WITH_TIMEOUT(client.forceDisconnectReason(),
+                                  QStringLiteral("session_revoked"), kWaitMs);
+        QCOMPARE(client.connectionState(), QStringLiteral("force_disconnected"));
+        QTest::qWait(200);
+        QCOMPARE(server.connectionCount(), 1);
+        QCOMPARE(retries.size(), 0);
+        client.stop();
+    }
+    {
+        LoopbackBalanceServer server;
+        QVERIFY(server.listen());
+        BalanceWebSocketClient client;
+        startReady(client, server);
+
+        server.closeAt(0, QWebSocketProtocol::CloseCodeGoingAway, QStringLiteral("bye"));
+        QTRY_COMPARE_WITH_TIMEOUT(server.connectionCount(), 2, kWaitMs);
+        QTRY_VERIFY_WITH_TIMEOUT(client.isReady(), kWaitMs);
+        QVERIFY(client.forceDisconnectReason().isEmpty());
+        QCOMPARE(client.connectionState(), QStringLiteral("connected"));
+        client.stop();
     }
 }
 

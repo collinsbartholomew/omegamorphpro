@@ -21,7 +21,8 @@ Item {
     property string successMessage: ""
     property string noticeMessage: ""
     property string noticeKind: "info"
-    readonly property bool compact: width < Metrics.breakpointSm
+    property var appController: App
+    readonly property bool windowCompact: App.windowWidth < Metrics.mobileBreakpoint
     readonly property string resolvedName: {
         const name = root.accountName.trim()
         if (name.length > 0)
@@ -32,7 +33,16 @@ Item {
 
     signal refreshRequested()
     signal logoutRequested()
-    signal logoutAllRequested()
+
+    function requestLogoutAll() {
+        appController.openDialog("logout-all", {
+            title: qsTr("Sign out on all devices?"),
+            message: qsTr("This ends every active session for your account, including this one. You will need your password to sign in again."),
+            confirmText: qsTr("Sign out everywhere"),
+            cancelText: qsTr("Keep sessions"),
+            destructive: true
+        })
+    }
 
     function formattedCredits(value) {
         const number = Number(value)
@@ -79,7 +89,7 @@ Item {
 
         Card {
             Layout.fillWidth: true
-            contentPadding: root.compact ? Metrics.cardPaddingCompact : Metrics.cardPadding
+            contentPadding: root.windowCompact ? Metrics.cardPaddingCompact : Metrics.cardPadding
             implicitHeight: profileLayout.implicitHeight + contentPadding * 2
 
             ColumnLayout {
@@ -96,7 +106,6 @@ Item {
                     Avatar {
                         Layout.preferredWidth: Metrics.spacing4xl
                         Layout.preferredHeight: Metrics.spacing4xl
-                        profile: null
                         name: root.resolvedName
                         email: root.email
                     }
@@ -141,7 +150,7 @@ Item {
 
         Card {
             Layout.fillWidth: true
-            contentPadding: root.compact ? Metrics.cardPaddingCompact : Metrics.cardPadding
+            contentPadding: root.windowCompact ? Metrics.cardPaddingCompact : Metrics.cardPadding
             implicitHeight: detailsLayout.implicitHeight + contentPadding * 2
 
             ColumnLayout {
@@ -159,7 +168,7 @@ Item {
 
                 GridLayout {
                     Layout.fillWidth: true
-                    columns: root.compact ? 1 : 2
+                    columns: root.windowCompact ? 1 : 2
                     columnSpacing: Metrics.spacingXl
                     rowSpacing: Metrics.spacingLg
 
@@ -216,7 +225,7 @@ Item {
 
         Card {
             Layout.fillWidth: true
-            contentPadding: root.compact ? Metrics.cardPaddingCompact : Metrics.cardPadding
+            contentPadding: root.windowCompact ? Metrics.cardPaddingCompact : Metrics.cardPadding
             implicitHeight: sessionLayout.implicitHeight + contentPadding * 2
 
             ColumnLayout {
@@ -275,7 +284,7 @@ Item {
 
         Card {
             Layout.fillWidth: true
-            contentPadding: root.compact ? Metrics.cardPaddingCompact : Metrics.cardPadding
+            contentPadding: root.windowCompact ? Metrics.cardPaddingCompact : Metrics.cardPadding
             implicitHeight: signOutLayout.implicitHeight + contentPadding * 2
 
             ColumnLayout {
@@ -293,7 +302,7 @@ Item {
 
                 GridLayout {
                     Layout.fillWidth: true
-                    columns: root.compact ? 1 : 2
+                    columns: root.windowCompact ? 1 : 2
                     columnSpacing: Metrics.spacingMd
                     rowSpacing: Metrics.spacingMd
 
@@ -320,22 +329,10 @@ Item {
                         hoveredForegroundColor: Colors.destructive
                         selectionBorder: false
                         accessibleName: qsTr("Sign out on all devices")
-                        onClicked: logoutAllDialog.open()
+                        onClicked: root.requestLogoutAll()
                     }
                 }
             }
         }
-    }
-
-    ConfirmDialog {
-        id: logoutAllDialog
-
-        title: qsTr("Sign out on all devices?")
-        message: qsTr("This ends every active session for your account, including this one. You will need your password to sign in again.")
-        confirmText: qsTr("Sign out everywhere")
-        cancelText: qsTr("Keep sessions")
-        destructive: true
-        busy: root.pendingAction === "logout-all"
-        onConfirmed: root.logoutAllRequested()
     }
 }

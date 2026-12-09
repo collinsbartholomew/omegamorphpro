@@ -23,6 +23,14 @@ ColumnLayout {
     property bool statusLoading: false
     property var recordRows: []
 
+    property real totalCredits: Billing.totalCredits
+    property int lowCreditThreshold: Billing.lowCreditThreshold
+    property int criticalCreditThreshold: Billing.criticalCreditThreshold
+    readonly property color totalCreditsColor: root.creditsAvailable
+            && root.totalCredits <= root.criticalCreditThreshold ? Colors.statusError
+            : root.creditsAvailable && root.totalCredits < root.lowCreditThreshold ? Colors.statusWarning
+            : Colors.foreground
+
     signal revalidateRequested()
 
     readonly property bool compact: width < Metrics.mobileBreakpoint
@@ -137,9 +145,11 @@ ColumnLayout {
                         spacing: Metrics.spacingSm
 
                         Text {
+                            objectName: "licenseTotalCredits"
+
                             Layout.fillWidth: true
                             text: root.creditsAvailable ? root.totalCreditsText : "—"
-                            color: Colors.foreground
+                            color: root.totalCreditsColor
                             font: Theme.fontTitle
                             elide: Text.ElideRight
                             textFormat: Text.PlainText
@@ -162,6 +172,19 @@ ColumnLayout {
                         visible: root.creditsAvailable
                         text: qsTr("%1 purchased · %2 bonus").arg(root.purchasedCreditsText).arg(root.bonusCreditsText)
                         color: Colors.mutedForeground
+                        font: Theme.fontSmall
+                        wrapMode: Text.WordWrap
+                        textFormat: Text.PlainText
+                        Accessible.ignored: true
+                    }
+
+                    Text {
+                        objectName: "licenseOutOfCreditsNudge"
+
+                        Layout.fillWidth: true
+                        visible: root.creditsAvailable && root.totalCredits <= 0
+                        text: qsTr("You're out of credits — top up to keep morphing.")
+                        color: Colors.statusWarning
                         font: Theme.fontSmall
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText

@@ -1,6 +1,7 @@
 #include "services/DecartLiveKitSession.h"
 #ifdef OMEGAMORPH_WITH_DECART
 #include "services/DecartCppDriver.h"
+#include <livekit/livekit.h>
 #endif
 
 #include <QtTest/QtTest>
@@ -14,11 +15,13 @@
 #include <QSemaphore>
 #include <QSignalSpy>
 #include <QThread>
+#include <QUrl>
 #include <QVideoFrameFormat>
 
 #include <atomic>
 #include <memory>
 #include <mutex>
+#include <stdexcept>
 #include <vector>
 
 namespace {
@@ -114,7 +117,18 @@ public:
         ++m_disconnectCount;
     }
 
-    void setPrompt(const QString &, bool) override {}
+    void setPrompt(const QString &, bool) override
+    {
+        QString failure;
+        {
+            std::lock_guard lock(m_mutex);
+            if (!m_failNextPrompt)
+                return;
+            m_failNextPrompt = false;
+            failure = m_promptFailure;
+        }
+        throw std::runtime_error(failure.toStdString());
+    }
     void setImage(const QString &, const QString &, bool) override
     {
         std::lock_guard lock(m_mutex);
@@ -189,6 +203,12 @@ public:
 
     void blockNextConnect() { m_blockConnect.store(true); }
     void blockNextCapture() { m_blockCapture.store(true); }
+    void failNextPrompt(const QString &message)
+    {
+        std::lock_guard lock(m_mutex);
+        m_failNextPrompt = true;
+        m_promptFailure = message;
+    }
 
     QSemaphore connectEntered;
     QSemaphore releaseConnect;
@@ -205,6 +225,8 @@ private:
     bool m_disconnected = false;
     int m_disconnectCount = 0;
     int m_imageCallCount = 0;
+    bool m_failNextPrompt = false;
+    QString m_promptFailure;
     std::atomic<bool> m_blockConnect{false};
     std::atomic<bool> m_blockCapture{false};
 };
@@ -689,6 +711,169 @@ private slots:
         }
     }
 
+    void emptyCredentialProviderNeverFallsBackToUserJwt()
+    {
+        DecartLiveKitSession session;
+        auto driver = std::make_shared<FakeDecartDriver>();
+        session.setDriverFactory([driver] { return driver; });
+        int providerCalls = 0;
+        session.setTokenProvider([&providerCalls] {
+            ++providerCalls;
+            return QString();
+        });
+        QSignalSpy errors(&session, &DecartLiveKitSession::errorOccurred);
+
+        session.connectToProxy(QStringLiteral("wss://unit.test/realtime"),
+                               QStringLiteral("user-jwt-must-never-reach-decart"),
+                               QStringLiteral("lucy-2.6"), QStringLiteral("standard"),
+                               QStringLiteral("credential-failure-intent"));
+
+        QCOMPARE(providerCalls, 1);
+        QCOMPARE(driver->connectionCount(), 0);
+        QCOMPARE(errors.count(), 1);
+        QCOMPARE(errors.constFirst().at(1).toString(), QStringLiteral("missing_credentials"));
+        QVERIFY(!session.isRunning());
+        QVERIFY(!session.isConnected());
+    }
+
+    void transportErrorsAndAcknowledgementsRedactCredentials()
+    {
+        DecartLiveKitSession session;
+        auto driver = std::make_shared<FakeDecartDriver>();
+        session.setDriverFactory([driver] { return driver; });
+        const QString credential = QStringLiteral("rest/control ?=&%");
+        const QString encoded = QString::fromLatin1(QUrl::toPercentEncoding(credential));
+        const QString roomSecret = QStringLiteral("separate-livekit-room-secret");
+        session.connectToProxy(QStringLiteral("wss://unit.test/realtime"), credential,
+                               QStringLiteral("lucy-2.6"));
+        QTRY_VERIFY_WITH_TIMEOUT(session.isConnected(), kWaitMs);
+        const DecartDriverCallbacks callbacks = driver->callbacks();
+        QSignalSpy generationEnds(&session, &DecartLiveKitSession::generationEnded);
+        QSignalSpy promptAcks(&session, &DecartLiveKitSession::promptAck);
+        QSignalSpy errors(&session, &DecartLiveKitSession::errorOccurred);
+        const QString secrets = QStringLiteral(" credential=%1 wss://unit.test/v1/stream?api_key=%2&token=%3")
+                                    .arg(credential, encoded, roomSecret);
+
+        callbacks.onGenerationEnded(1.25, QStringLiteral("ended") + secrets);
+        QTRY_COMPARE_WITH_TIMEOUT(generationEnds.count(), 1, kWaitMs);
+        const QString safeReason = generationEnds.constFirst().at(1).toString();
+        QVERIFY(!safeReason.contains(credential));
+        QVERIFY(!safeReason.contains(encoded));
+        QVERIFY(!safeReason.contains(roomSecret));
+        QVERIFY(safeReason.contains(QStringLiteral("api_key=<redacted>")));
+        QVERIFY(safeReason.contains(QStringLiteral("token=<redacted>")));
+
+        driver->failNextPrompt(QStringLiteral("rejected") + secrets);
+        session.sendPrompt(QStringLiteral("replacement prompt"), false);
+        QTRY_COMPARE_WITH_TIMEOUT(promptAcks.count(), 1, kWaitMs);
+        QVERIFY(!promptAcks.constFirst().constFirst().toBool());
+        const QString safeAck = promptAcks.constFirst().at(1).toString();
+        QVERIFY(!safeAck.contains(credential));
+        QVERIFY(!safeAck.contains(encoded));
+        QVERIFY(!safeAck.contains(roomSecret));
+
+        callbacks.onError(QStringLiteral("terminal") + secrets, QStringLiteral("WEBRTC_SERVER_ERROR"));
+        QTRY_COMPARE_WITH_TIMEOUT(errors.count(), 1, kWaitMs);
+        const QString safeError = errors.constFirst().constFirst().toString();
+        QVERIFY(!safeError.contains(credential));
+        QVERIFY(!safeError.contains(encoded));
+        QVERIFY(!safeError.contains(roomSecret));
+        QVERIFY(!session.lastError().contains(credential));
+        QVERIFY(!session.lastError().contains(encoded));
+        QVERIFY(!session.lastError().contains(roomSecret));
+        QTRY_COMPARE_WITH_TIMEOUT(driver->disconnectCount(), 1, kWaitMs);
+    }
+
+    void mediaErrorFatalityAndTerminalCallbackFencingMatchSdk()
+    {
+        DecartLiveKitSession session;
+        auto driver = std::make_shared<FakeDecartDriver>();
+        session.setDriverFactory([driver] { return driver; });
+        session.connectToProxy(QStringLiteral("wss://unit.test/realtime"),
+                               QStringLiteral("rest-control"), QStringLiteral("lucy-2.6"));
+        QTRY_VERIFY_WITH_TIMEOUT(session.isConnected(), kWaitMs);
+        const DecartDriverCallbacks callbacks = driver->callbacks();
+        QSignalSpy errors(&session, &DecartLiveKitSession::errorOccurred);
+        QSignalSpy frames(&session, &DecartLiveKitSession::frameReady);
+        QSignalSpy ticks(&session, &DecartLiveKitSession::generationTick);
+
+        callbacks.onError(QStringLiteral("Track subscription failed: temporary"),
+                          QStringLiteral("WEBRTC_MEDIA_ERROR"));
+        QTRY_COMPARE_WITH_TIMEOUT(errors.count(), 1, kWaitMs);
+        QVERIFY(session.isRunning());
+        QVERIFY(session.isConnected());
+        QCOMPARE(session.connectionState(), QStringLiteral("connected"));
+        const int capturesBefore = driver->frameCount();
+        session.pushFrame(QVideoFrame(solidImage(QColor(21, 42, 63))));
+        QTRY_VERIFY_WITH_TIMEOUT(driver->frameCount() > capturesBefore, kWaitMs);
+        QCOMPARE(driver->disconnectCount(), 0);
+
+        // This is the pinned SDK's terminal ordering: Disconnected first, then
+        // its matching media error. Everything queued after that error is dead.
+        const QColor lateColor(201, 3, 4);
+        callbacks.onState(QStringLiteral("disconnected"));
+        callbacks.onError(QStringLiteral("LiveKit room disconnected"),
+                          QStringLiteral("WEBRTC_MEDIA_ERROR"));
+        callbacks.onFrame(solidImage(lateColor));
+        callbacks.onState(QStringLiteral("connected"));
+        callbacks.onGenerationTick(99.0);
+        callbacks.onSessionId(QStringLiteral("late-room-session"));
+        QTRY_COMPARE_WITH_TIMEOUT(errors.count(), 2, kWaitMs);
+        QTest::qWait(75);
+        QVERIFY(!session.isRunning());
+        QVERIFY(!session.isConnected());
+        QCOMPARE(session.connectionState(), QStringLiteral("disconnected"));
+        QCOMPARE(ticks.count(), 0);
+        QVERIFY(session.sessionId().isEmpty());
+        for (const auto &args : frames)
+            QVERIFY(qvariant_cast<QImage>(args.constFirst()).pixelColor(0, 0) != lateColor);
+        QVERIFY(!session.videoSink()->videoFrame().isValid()
+                || session.videoSink()->videoFrame().toImage().pixelColor(0, 0) != lateColor);
+        QTRY_COMPARE_WITH_TIMEOUT(driver->disconnectCount(), 1, kWaitMs);
+    }
+
+    void reentrantReconnectDropsTheRestOfOldRemoteFanout()
+    {
+        DecartLiveKitSession session;
+        auto first = std::make_shared<FakeDecartDriver>();
+        auto second = std::make_shared<FakeDecartDriver>();
+        int factoryCalls = 0;
+        session.setDriverFactory([&first, &second, &factoryCalls] {
+            return factoryCalls++ == 0 ? first : second;
+        });
+        session.connectToProxy(QStringLiteral("wss://unit.test/realtime"),
+                               QStringLiteral("rest-control-one"), QStringLiteral("lucy-2.6"));
+        QTRY_VERIFY_WITH_TIMEOUT(session.isConnected(), kWaitMs);
+        QVideoSink auxiliary;
+        session.addAuxSink(&auxiliary);
+        QSignalSpy frames(&session, &DecartLiveKitSession::frameReady);
+        const QColor oldColor(201, 3, 4);
+        const QColor currentColor(5, 106, 207);
+        bool switched = false;
+        connect(session.videoSink(), &QVideoSink::videoFrameChanged, &session, [&] {
+            if (switched)
+                return;
+            switched = true;
+            session.connectToProxy(QStringLiteral("wss://unit.test/realtime"),
+                                   QStringLiteral("rest-control-two"), QStringLiteral("lucy-2.6"),
+                                   QStringLiteral("standard"), QStringLiteral("replacement-intent"));
+        });
+
+        first->callbacks().onFrame(solidImage(oldColor));
+        QTRY_VERIFY_WITH_TIMEOUT(switched && second->connectionCount() == 1, kWaitMs);
+        QTRY_VERIFY_WITH_TIMEOUT(session.isConnected(), kWaitMs);
+        QTest::qWait(50);
+        QCOMPARE(frames.count(), 0);
+        QVERIFY(!auxiliary.videoFrame().isValid());
+
+        second->callbacks().onFrame(solidImage(currentColor));
+        QTRY_COMPARE_WITH_TIMEOUT(frames.count(), 1, kWaitMs);
+        QCOMPARE(qvariant_cast<QImage>(frames.constFirst().constFirst()).pixelColor(0, 0), currentColor);
+        QCOMPARE(auxiliary.videoFrame().toImage().pixelColor(0, 0), currentColor);
+        session.stop();
+        QTRY_COMPARE_WITH_TIMEOUT(second->disconnectCount(), 1, kWaitMs);
+    }
+
     void nativeNormalizationCopiesPaddedRgbaRows()
     {
 #ifdef OMEGAMORPH_WITH_DECART
@@ -717,6 +902,29 @@ private slots:
         QCOMPARE(normalized.pixelColor(0, 0), QColor(12, 34, 56, 255));
         QVERIFY(DecartCppDriver::normalizeFrame(QImage(), 3, 2).isNull());
         QVERIFY(DecartCppDriver::normalizeFrame(input, 0, 2).isNull());
+
+        livekit::VideoFrame remote(2, 1, livekit::VideoBufferType::RGBA,
+                                   std::vector<std::uint8_t>{12, 34, 56, 255, 98, 76, 54, 255});
+        const QImage copied = DecartCppDriver::copyRemoteFrame(remote);
+        QCOMPARE(copied.size(), QSize(2, 1));
+        QCOMPARE(copied.format(), QImage::Format_RGBA8888);
+        QCOMPARE(copied.pixelColor(0, 0), QColor(12, 34, 56, 255));
+        QCOMPARE(copied.pixelColor(1, 0), QColor(98, 76, 54, 255));
+        QVERIFY(copied.constBits() != remote.data());
+        remote.data()[0] = 1;
+        QCOMPARE(copied.pixelColor(0, 0), QColor(12, 34, 56, 255));
+        bool undersizedRejected = false;
+        try {
+            const livekit::VideoFrame undersized(2, 2, livekit::VideoBufferType::RGBA,
+                                                 std::vector<std::uint8_t>(4, 0));
+            Q_UNUSED(undersized);
+        } catch (const std::invalid_argument &) {
+            undersizedRejected = true;
+        }
+        QVERIFY(undersizedRejected);
+        const livekit::VideoFrame wrongFormat(2, 1, livekit::VideoBufferType::I420,
+                                              std::vector<std::uint8_t>(8, 0));
+        QVERIFY(DecartCppDriver::copyRemoteFrame(wrongFormat).isNull());
 #else
         QSKIP("The real Decart/LiveKit driver is not part of this build");
 #endif

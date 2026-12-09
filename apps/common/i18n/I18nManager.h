@@ -77,6 +77,7 @@ public:
                          const QString &appName,
                          const QString &catalogResource,
                          QObject *parent = nullptr);
+    ~I18nManager() override;
 
     QString language() const { return m_language; }
     QStringList availableLanguages() const;

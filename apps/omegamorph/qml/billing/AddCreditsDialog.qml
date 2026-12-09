@@ -36,6 +36,12 @@ Controls.Dialog {
         root.billing.createOrder()
     }
 
+    function retryPaymentRequest() {
+        if (root.billing.paymentPending && root.billing.canVerify)
+            return root.billing.verifyOrder()
+        return root.createOrder()
+    }
+
     function pollOrder() {
         if (!root.billing.paymentPending || root.billing.orderBusy)
             return false
@@ -55,6 +61,7 @@ Controls.Dialog {
                     : qsTr("The system browser could not open the validated checkout address.")
             return false
         }
+        App.notify(qsTr("Checkout opened in your system browser. Return here to verify or check the payment status."), "info")
         return true
     }
 
@@ -95,6 +102,8 @@ Controls.Dialog {
         previousFocusItem = null
         if (item)
             Qt.callLater(function() {
+                if (App.activeDialog.length > 0)
+                    return;
                 if (item && item.visible && item.enabled)
                     item.forceActiveFocus()
             })
@@ -203,6 +212,7 @@ Controls.Dialog {
                 onVerifyRequested: root.billing.verifyOrder()
                 onPollRequested: root.pollOrder()
                 onCancelRequested: root.billing.cancelOrder()
+                onRetryRequested: root.retryPaymentRequest()
                 onDismissRequested: root.dismissOrder()
             }
 

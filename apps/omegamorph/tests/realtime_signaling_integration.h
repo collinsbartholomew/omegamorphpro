@@ -9,6 +9,7 @@ class RealtimeSignalingIntegrationTest : public QObject
 private slots:
     void connectForwardsCredentialModelDimensionsAndState();
     void promptAndImageUseLiveKitDriver();
+    void promptAndClearPreserveSdkInitialStateAcrossRotation();
     void captureAndRemoteFramesAreLatestWins();
     void captureContinuesWhilePromptIsBlocked();
     void staleDriverCallbacksAreSuppressed();

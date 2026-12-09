@@ -29,14 +29,17 @@ grep -q '^Exec=omegamorph %u$' "$ROOT/share/applications/omegamorph.desktop" || 
 grep -q '^Icon=omegamorph$' "$ROOT/share/applications/omegamorph.desktop" || fail "desktop entry has an unexpected Icon field"
 
 PACKAGE_LIVEKIT=""
+PACKAGE_LIBSECRET=""
 PACKAGE_PRODUCT_ID=""
 while IFS='=' read -r key value; do
   case "$key" in
     OMEGAMORPH_LIVEKIT_REQUIRED) PACKAGE_LIVEKIT="$value" ;;
+    OMEGAMORPH_LIBSECRET_REQUIRED) PACKAGE_LIBSECRET="$value" ;;
     OMEGAMORPH_PRODUCT_ID) PACKAGE_PRODUCT_ID="$value" ;;
   esac
 done < "$ROOT/share/omegamorph/package-info.conf"
 [[ "$PACKAGE_LIVEKIT" == "0" || "$PACKAGE_LIVEKIT" == "1" ]] || fail "package manifest does not declare LiveKit requirements"
+[[ "$PACKAGE_LIBSECRET" == "0" || "$PACKAGE_LIBSECRET" == "1" ]] || fail "package manifest does not declare libsecret linkage"
 # The manifest product id must satisfy the CMake product-id rules and must not
 # name the primary product. When its lowercase form is a valid URI scheme it
 # must be declared next to omegamorph; a URI-invalid id requires explicit
@@ -135,6 +138,19 @@ else
   fi
   for notice in Decart.txt LiveKit.txt nlohmann_json.txt IXWebSocket.txt; do
     [[ ! -e "$ROOT/share/licenses/omegamorph/$notice" ]] || fail "non-LiveKit package contains an inapplicable notice: $notice"
+  done
+fi
+if [[ "$PACKAGE_LIBSECRET" -eq 1 ]]; then
+  compgen -G "$ROOT/lib/libsecret-1.so*" >/dev/null || fail "manifest requires the linked libsecret runtime"
+  for notice in Libsecret.txt Libgcrypt.txt Libgpg-error.txt; do
+    [[ -f "$ROOT/share/licenses/omegamorph/$notice" ]] || fail "libsecret license notice missing: $notice"
+  done
+else
+  if compgen -G "$ROOT/lib/libsecret-1.so*" >/dev/null; then
+    fail "package without libsecret linkage unexpectedly contains libsecret"
+  fi
+  for notice in Libsecret.txt Libgcrypt.txt Libgpg-error.txt; do
+    [[ ! -e "$ROOT/share/licenses/omegamorph/$notice" ]] || fail "package without libsecret contains an inapplicable notice: $notice"
   done
 fi
 if compgen -G "$ROOT/lib/libQt6WebEngine*.so*" >/dev/null || [[ -d "$ROOT/qml/QtWebEngine" ]]; then

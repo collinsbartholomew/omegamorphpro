@@ -2329,7 +2329,7 @@ Item {
                                 }
                                 Image {
                                     anchors.centerIn: parent
-                                    source: ":/assets/livemorph-icon.png"
+                                    source: "qrc:/assets/livemorph-icon.png"
                                     sourceSize.width: 128
                                     sourceSize.height: 128
                                     width: 40

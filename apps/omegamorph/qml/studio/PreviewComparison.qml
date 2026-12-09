@@ -102,6 +102,7 @@ Dialog {
     padding: Metrics.spacingXl
     title: qsTr("Compare preview")
     standardButtons: Dialog.NoButton
+    header: null
 
     Overlay.modal: Rectangle {
         color: Colors.scrimSoft
@@ -110,7 +111,7 @@ Dialog {
     background: Rectangle {
         color: Colors.popover
         border.color: Colors.border
-        border.width: 1
+        border.width: Metrics.borderWidth
         radius: Metrics.radiusBase
         clip: true
     }
@@ -259,7 +260,7 @@ Dialog {
                         Layout.preferredHeight: Math.min(160, beforeTextLabel.implicitHeight + Metrics.spacingMd * 2)
                         radius: Metrics.radiusSm
                         color: Colors.card
-                        border.width: beforeTextFlickable.activeFocus ? 2 : 1
+                        border.width: beforeTextFlickable.activeFocus ? Metrics.focusRingWidth : Metrics.borderWidth
                         border.color: beforeTextFlickable.activeFocus ? Colors.foreground : Colors.border
                         clip: true
 
@@ -309,7 +310,7 @@ Dialog {
                         Layout.preferredHeight: Math.min(160, afterTextLabel.implicitHeight + Metrics.spacingMd * 2)
                         radius: Metrics.radiusSm
                         color: Colors.card
-                        border.width: afterTextFlickable.activeFocus ? 2 : 1
+                        border.width: afterTextFlickable.activeFocus ? Metrics.focusRingWidth : Metrics.borderWidth
                         border.color: afterTextFlickable.activeFocus ? Colors.foreground : Colors.border
                         clip: true
 

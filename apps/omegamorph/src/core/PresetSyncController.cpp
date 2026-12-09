@@ -34,6 +34,8 @@ PresetSyncController::PresetSyncController(ApiClient *apiClient, PresetModel *pr
                 [this](const QString &) { cancelAll(); });
         connect(m_api, &ApiClient::productChanged, this,
                 [this](const QString &) { cancelAll(); });
+        connect(m_api, &QObject::destroyed, this,
+                [this](QObject *) { cancelAll(); });
     }
     if (m_model) {
         connect(m_model, &PresetModel::characterCreateRequested, this,
@@ -48,6 +50,8 @@ PresetSyncController::PresetSyncController(ApiClient *apiClient, PresetModel *pr
                 [this](const QString &localId, const QString &serverId) {
             deleteRequested(localId, serverId);
         });
+        connect(m_model, &QObject::destroyed, this,
+                [this](QObject *) { cancelAll(); });
     }
 }
 
@@ -213,6 +217,11 @@ void PresetSyncController::dispatch(const QString &key)
     if (m_shuttingDown || !m_api || !m_jobs.contains(key))
         return;
     Job job = m_jobs.value(key);
+    if (!m_model) {
+        finishFailure(job, {}, QStringLiteral("model_unavailable"),
+                      tr("The preset library is no longer available"));
+        return;
+    }
     if (job.retryWaiting)
         return;
     if (!m_activeKey.isEmpty() && m_activeKey != key)
@@ -287,8 +296,11 @@ bool PresetSyncController::current(const Job &job, const ApiResult &result) cons
 
 void PresetSyncController::finishSuccess(const Job &job, const ApiResult &result)
 {
-    if (!m_model)
+    if (!m_model) {
+        finishFailure(job, {}, QStringLiteral("model_unavailable"),
+                      tr("The preset library is no longer available"));
         return;
+    }
     switch (job.kind) {
     case Kind::Refresh: {
         QVariantList characters = result.items;
@@ -301,8 +313,15 @@ void PresetSyncController::finishSuccess(const Job &job, const ApiResult &result
         // Only a response that actually carries a list is a complete snapshot; an
         // empty payload must not mark every linked character as missing.
         if (!characters.isEmpty() || result.data.contains(QStringLiteral("characters"))
-            || result.data.contains(QStringLiteral("items")))
-            m_model->reconcileServerCharacters(characters);
+            || result.data.contains(QStringLiteral("items"))) {
+            const QVariantMap summary = m_model->reconcileServerCharacters(characters);
+            if (!summary.value(QStringLiteral("persisted")).toBool()) {
+                const QString message = m_model->lastError().isEmpty()
+                    ? tr("The refreshed characters could not be persisted") : m_model->lastError();
+                finishFailure(job, {}, QStringLiteral("persistence_failed"), message);
+                return;
+            }
+        }
         emit refreshFinished(true);
         break;
     }
@@ -325,8 +344,19 @@ void PresetSyncController::finishSuccess(const Job &job, const ApiResult &result
             break;
         }
         QVariantMap character = characterRecord(result.data);
-        if (character.value(QStringLiteral("id")).toString().trimmed().isEmpty()
-            && character.value(QStringLiteral("_id")).toString().trimmed().isEmpty())
+        QString responseServerId = character.value(QStringLiteral("id")).toString().trimmed();
+        if (responseServerId.isEmpty())
+            responseServerId = character.value(QStringLiteral("_id")).toString().trimmed();
+        if (!responseServerId.isEmpty() && responseServerId != job.serverId) {
+            // Reject the envelope before reconciliation. Upserting first could
+            // overwrite the preset linked to the response's unrelated id.
+            setError(QStringLiteral("invalid_response"),
+                     tr("The server character response id did not match the update"));
+            emit syncFinished(job.localId, false);
+            remove(key(job), job.serial);
+            return;
+        }
+        if (responseServerId.isEmpty())
             character.insert(QStringLiteral("id"), job.serverId);
         const QString reconciled = m_model->upsertServerCharacter(character);
         if (reconciled != job.localId) {
@@ -338,7 +368,13 @@ void PresetSyncController::finishSuccess(const Job &job, const ApiResult &result
         break;
     }
     case Kind::Delete:
-        m_model->confirmServerCharacterDeleted(job.serverId);
+        if (!m_model->confirmServerCharacterDeleted(job.serverId)) {
+            const QString message = m_model->lastError().isEmpty()
+                ? tr("The deleted server character could not be unlinked locally")
+                : m_model->lastError();
+            finishFailure(job, {}, QStringLiteral("persistence_failed"), message);
+            return;
+        }
         emit syncFinished(job.localId, true);
         break;
     }

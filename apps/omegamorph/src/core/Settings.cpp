@@ -47,9 +47,7 @@ constexpr qsizetype kMaximumGenericValueBytes = 64 * 1024;
 constexpr int kMaximumGenericContainerDepth = 8;
 constexpr int kMaximumGenericContainerElements = 256;
 constexpr bool kRtcBuildEnabled = OMEGAMORPH_ENABLE_RTC != 0;
-constexpr bool kStreamServerBuildEnabled = OMEGAMORPH_ENABLE_STREAM_SERVER != 0;
 constexpr bool kRecordingBuildEnabled = OMEGAMORPH_ENABLE_RECORDING != 0;
-constexpr bool kGlobalShortcutsBuildEnabled = OMEGAMORPH_ENABLE_GLOBAL_SHORTCUTS != 0;
 
 bool containsUnsafeUrlCharacters(const QString &value)
 {
@@ -479,6 +477,9 @@ void Settings::applyBootstrapFeatures(const QVariantMap &features)
         updated.insert(iterator.key(), iterator.value());
     }
 
+    updated.insert(QStringLiteral("google_oauth"), false);
+    updated.insert(QStringLiteral("otp_auth"), false);
+
     if (updated == m_features)
         return;
     m_features = updated;
@@ -514,26 +515,27 @@ QVariantMap Settings::capabilityProfile(bool desktop, bool mobile, bool systemBr
                                         bool clipboard, bool revealFiles)
 {
     const bool rtc = rtcEnabled();
+    const bool desktopOnly = desktop && !mobile;
     return {
         {QStringLiteral("desktop"), desktop},
         {QStringLiteral("mobile"), mobile},
         {QStringLiteral("rtc"), rtc},
-        {QStringLiteral("obs_mjpeg"), desktop && rtc && kStreamServerBuildEnabled},
+        {QStringLiteral("obs_mjpeg"), false},
         {QStringLiteral("recording"), kRecordingBuildEnabled},
         {QStringLiteral("native_window"), desktop},
-        {QStringLiteral("global_shortcuts"), desktop && kGlobalShortcutsBuildEnabled},
+        {QStringLiteral("global_shortcuts"), false},
         {QStringLiteral("rich_camera_controls"), desktop && rtc},
         {QStringLiteral("safe_area"), mobile},
         // QtQuick.Dialogs uses the host dialog on desktop and its QML fallback
         // on Android/iOS. Mobile native picker forwarding is not implemented.
-        {QStringLiteral("native_file_pickers"), desktop},
+        {QStringLiteral("native_file_pickers"), desktopOnly},
         {QStringLiteral("background_suspension"), mobile},
         {QStringLiteral("system_browser"), systemBrowser},
         // Desktop delivery is wired. Android VIEW/onNewIntent and a custom
         // iOS application delegate are not, so mobile delivery is not claimed.
-        {QStringLiteral("deep_links"), desktop},
+        {QStringLiteral("deep_links"), desktopOnly},
         {QStringLiteral("clipboard"), clipboard},
-        {QStringLiteral("reveal_files"), revealFiles},
+        {QStringLiteral("reveal_files"), revealFiles && desktopOnly},
     };
 }
 

@@ -85,7 +85,7 @@ Fast/HD is presented as an HD billing tier, not as an undocumented upstream spee
 | Operation | Route |
 |---|---|
 | List server characters | `GET /characters/mine` |
-| Create | `POST /characters/mine` `{name,prompt,image_url?}`; prompt required, max 50 |
+| Create | `POST /characters/mine` `{name,prompt,image_url?}`; prompt required, server truncates at 4000 chars (`backend/src/routes/user_characters.rs:85`) |
 | Read | `GET /characters/mine/{id}` |
 | Update | `PUT /characters/mine/{id}` with changed name/prompt/favorite/image_url |
 | Delete | `DELETE /characters/mine/{id}` |

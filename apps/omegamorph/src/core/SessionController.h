@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QDateTime>
 #include <QJsonObject>
 #include <QObject>
 #include <QPointer>
@@ -114,6 +115,9 @@ public:
     void setAccessToken(const QString &token);
 
 public slots:
+    // Live balance push from the authenticated balance channel. The session
+    // gates its local insufficient-credit state on this value.
+    void setAvailableCredits(double credits);
     // Platform bootstrap snapshot used to authorize and canonicalize realtime
     // session-start and same-intent credential rotation requests.
     void setBootstrap(const QVariantMap &bootstrap) { m_bootstrap = bootstrap; }
@@ -200,6 +204,7 @@ private slots:
     void onMediaStats(const QVariantMap &stats);
     void onFirstFrameTimeout();
     void onConnectTimeout();
+    void onHandshakeRotationTimeout();
 
 private:
     static QString nameForState(State state);
@@ -224,6 +229,8 @@ private:
     void rejectRealtimeSelection(const QString &modelId, bool fastHd, const QString &reason);
     bool requestInitialCredential();
     void requestCredentialRotation();
+    void scheduleHandshakeRotation(const QDateTime &expiry);
+    void stopHandshakeRotation();
     void cancelStartRequest();
     void endIntent(const QString &sessionId, const QString &reason);
     void discardSupersededIntent(const ApiResult &result);
@@ -252,6 +259,7 @@ private:
     bool m_sessionAnnounced = false;
     bool m_targetsDirty = true;
     bool m_startPending = false;
+    bool m_starting = false;
     bool m_canReconnectNow = false;
     bool m_dialActive = false;
     bool m_ignoreSignalingDisconnect = false;
@@ -290,18 +298,24 @@ private:
     QString m_lastError;
     QString m_errorCode;
 
+    QDateTime m_handshakeExpiry;
     QTimer m_reconnectTimer;
     QTimer m_firstFrameTimer;
     QTimer m_framesChangedTimer;
     QTimer m_connectTimer;
     QTimer m_idleTimer;
     QTimer m_promptTimer;
+    QTimer m_handshakeTimer;
 
     static constexpr int kFirstFrameTimeoutMs = 35000;
     static constexpr int kFramesChangedIntervalMs = 100;
     static constexpr int kConnectTimeoutMs = 30000;
     static constexpr int kIdleTimeoutSeconds = 30;
     static constexpr int kPromptDebounceMs = 500;
+    static constexpr int kHandshakeRotationPercent = 80;
+    static constexpr int kHandshakeDeferMs = 1000;
+    static constexpr int kMinimumHandshakeRotationMs = 50;
+    static constexpr int kMaximumHandshakeRotationMs = 600000;
     static constexpr int kMaxPromptCharacters = 3500;
     static constexpr int kMaxReferenceCharacters = 6 * 1024 * 1024;
 };

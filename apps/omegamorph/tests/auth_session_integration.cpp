@@ -29,14 +29,28 @@ const QString kLoginPath = QStringLiteral("/api/v1/auth/login");
 const QString kRefreshPath = QStringLiteral("/api/v1/auth/refresh");
 const QString kMePath = QStringLiteral("/api/v1/auth/me");
 
-QString opaqueToken(const QString &label)
+QString opaqueToken(const QString &label, const QString &audience = QStringLiteral("secondary"))
 {
     static quint64 serial = 0;
     ++serial;
     const QByteArray input = label.toUtf8() + QByteArray::number(serial)
         + QUuid::createUuid().toByteArray(QUuid::WithoutBraces);
-    return QString::fromLatin1(QCryptographicHash::hash(input, QCryptographicHash::Sha256)
-                               .toHex().left(48));
+    const QByteArray seed = QCryptographicHash::hash(input, QCryptographicHash::Sha256).toHex();
+    QJsonObject payload {
+        {QStringLiteral("sub"), QString::fromLatin1(seed.left(24))},
+        {QStringLiteral("email"), QStringLiteral("user@example.com")},
+        {QStringLiteral("typ"), QStringLiteral("access")},
+        {QStringLiteral("aud"), audience},
+    };
+    const auto encode = [](const QJsonObject &object) {
+        return QJsonDocument(object).toJson(QJsonDocument::Compact)
+            .toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
+    };
+    const QByteArray header = encode({{QStringLiteral("alg"), QStringLiteral("HS256")},
+                                      {QStringLiteral("typ"), QStringLiteral("JWT")}});
+    const QByteArray body = encode(payload);
+    return QString::fromLatin1(header) + QLatin1Char('.') + QString::fromLatin1(body)
+        + QLatin1Char('.') + QString::fromLatin1(seed.left(43));
 }
 
 QJsonObject profileJson(const QString &id, const QString &email,
@@ -337,7 +351,8 @@ private slots:
             QStringLiteral("login(QString,QString)"), QStringLiteral("restoreSession()"),
             QStringLiteral("refreshSession()"), QStringLiteral("requestPasswordReset(QString)"),
             QStringLiteral("resetPassword(QString,QString,QString)"), QStringLiteral("logout()"),
-            QStringLiteral("logoutAll()"), QStringLiteral("clearError()"), QStringLiteral("shutdown()")
+            QStringLiteral("logoutAll()"), QStringLiteral("clearError()"), QStringLiteral("shutdown()"),
+            QStringLiteral("rejectTenantMismatch(QString)")
         };
         for (const QString &slot : requiredSlots)
             QVERIFY(AuthSession::staticMetaObject.indexOfSlot(slot.toUtf8().constData()) >= 0);
@@ -353,6 +368,8 @@ private slots:
 
     void restoreUsesCacheAndRotates()
     {
+        if (!SecureStore::isOsBacked())
+            QSKIP("Automatic restore is deliberately closed without OS-backed storage");
         const QString oldRefresh = opaqueToken(QStringLiteral("stored-refresh"));
         const QString newAccess = opaqueToken(QStringLiteral("restored-access"));
         const QString newRefresh = opaqueToken(QStringLiteral("restored-refresh"));
@@ -411,6 +428,8 @@ private slots:
 
     void restoreIgnoresOrganizationFallbackProfile()
     {
+        if (!SecureStore::isOsBacked())
+            QSKIP("Automatic restore is deliberately closed without OS-backed storage");
         const QString oldRefresh = opaqueToken(QStringLiteral("fallback-stored-refresh"));
         const QString newAccess = opaqueToken(QStringLiteral("fallback-restored-access"));
         const QString newRefresh = opaqueToken(QStringLiteral("fallback-restored-refresh"));
@@ -754,7 +773,7 @@ private slots:
         QVERIFY(fixture.session->isAuthenticated());
     }
 
-    void refreshFailureKeepsOrExpiresSession()
+    void ambiguousRefreshFailureIsTerminal()
     {
         const QString access = opaqueToken(QStringLiteral("failure-access"));
         const QString refresh = opaqueToken(QStringLiteral("failure-refresh"));
@@ -764,7 +783,6 @@ private slots:
         const QString jwt = QStringLiteral("eyJ") + opaqueToken(QStringLiteral("jwt-header")).left(8)
             + QLatin1Char('.') + opaqueToken(QStringLiteral("jwt-payload"))
             + QLatin1Char('.') + opaqueToken(QStringLiteral("jwt-signature"));
-        int failureStatus = 418;
         AuthFixture fixture;
         QVERIFY(fixture.server.listen());
         fixture.server.setHandler([&](const AuthLoopbackRequest &request) {
@@ -780,8 +798,7 @@ private slots:
             }
             if (request.path == kRefreshPath) {
                 AuthLoopbackResponse response = AuthLoopbackResponse::error(
-                    failureStatus, failureStatus == 401 ? QStringLiteral("refresh_revoked")
-                                                        : QStringLiteral("bad code"),
+                    418, QStringLiteral("bad code"),
                     QStringLiteral("refresh_token=%1 Bearer %2 password=hunter2 token=%3 jwt=%4")
                         .arg(refresh, access, refresh, jwt));
                 response.headers.insert(QByteArray("Retry-After"), QByteArray("5"));
@@ -795,41 +812,84 @@ private slots:
 
         QSignalSpy finished(&fixture.api, &ApiClient::requestFinished);
         QSignalSpy refreshed(fixture.session.get(), &AuthSession::refreshCompleted);
+        QSignalSpy expired(fixture.session.get(), &AuthSession::sessionExpired);
         const quint64 balance = fixture.api.fetchCreditsBalance();
         QTRY_COMPARE_WITH_TIMEOUT(refreshed.size(), 1, 4000);
         QVERIFY(!refreshed.constFirst().constFirst().toBool());
         const auto protectedResult = takeApiResult(finished, balance);
         QVERIFY(protectedResult.has_value());
         QVERIFY(!protectedResult->ok);
-        QVERIFY(fixture.session->isAuthenticated());
-        QCOMPARE(fixture.session->accessToken(), access);
-        QCOMPARE(storedRefreshToken(), refresh);
-        QCOMPARE(fixture.session->creditBalance(), 19.0);
+        QVERIFY(!fixture.session->isAuthenticated());
+        QVERIFY(fixture.session->accessToken().isEmpty());
+        QVERIFY(fixture.session->profile().isEmpty());
+        QCOMPARE(expired.size(), 1);
         QCOMPARE(fixture.session->errorCode(), QStringLiteral("request_failed"));
         const QString safeError = fixture.session->errorMessage();
         QVERIFY(!safeError.contains(access));
         QVERIFY(!safeError.contains(refresh));
         QVERIFY(!safeError.contains(jwt));
         QVERIFY(!safeError.contains(QStringLiteral("hunter2")));
-        QVERIFY(safeError.contains(QStringLiteral("[redacted]")));
         QVERIFY(!safeError.contains(QLatin1Char('\n')));
         QVERIFY(!safeError.contains(QLatin1Char('\r')));
         QVERIFY(safeError.size() <= 512);
-
-        failureStatus = 401;
-        QSignalSpy expired(fixture.session.get(), &AuthSession::sessionExpired);
-        const quint64 terminal = fixture.session->refreshSession();
-        QVERIFY(terminal != 0);
-        QTRY_COMPARE_WITH_TIMEOUT(refreshed.size(), 2, 3000);
-        QVERIFY(!refreshed.at(1).constFirst().toBool());
-        QCOMPARE(expired.size(), 1);
-        QVERIFY(!fixture.session->isAuthenticated());
-        QVERIFY(fixture.session->accessToken().isEmpty());
-        QVERIFY(fixture.session->profile().isEmpty());
         SecureStore::ReadStatus status = SecureStore::ReadStatus::Unavailable;
         QVERIFY(storedRefreshToken(&status).isEmpty());
         QCOMPARE(status, SecureStore::ReadStatus::NotFound);
         QVERIFY(!fixture.session->errorMessage().contains(refresh));
+
+        QCOMPARE(fixture.session->refreshSession(), quint64{0});
+        QVERIFY(storedRefreshToken().isEmpty());
+        // The server advertised Retry-After: 5. Waiting past that window
+        // proves the ambiguous failure never schedules a replay of the old
+        // refresh token.
+        QTest::qWait(5600);
+        QCOMPARE(fixture.server.requestCount(kRefreshPath), 1);
+        QVERIFY(storedRefreshToken().isEmpty());
+    }
+
+    void definitiveRefreshRejectionIsTerminal()
+    {
+        const QString access = opaqueToken(QStringLiteral("rejected-access"));
+        const QString refresh = opaqueToken(QStringLiteral("rejected-refresh"));
+        const QJsonObject user = profileJson(QStringLiteral("rejected-user"),
+                                             QStringLiteral("user@example.com"),
+                                             QStringLiteral("Rejected User"));
+        AuthFixture fixture;
+        QVERIFY(fixture.server.listen());
+        fixture.server.setHandler([&](const AuthLoopbackRequest &request) {
+            if (request.path == kLoginPath)
+                return AuthLoopbackResponse::json(authJson(access, refresh, user));
+            if (request.path == kMePath)
+                return AuthLoopbackResponse::json(user);
+            if (request.path == QStringLiteral("/api/v1/credits/balance"))
+                return AuthLoopbackResponse::error(401, QStringLiteral("unauthorized"),
+                                                   QStringLiteral("expired"));
+            if (request.path == kRefreshPath)
+                return AuthLoopbackResponse::error(401, QStringLiteral("refresh_revoked"),
+                                                   QStringLiteral("refresh token revoked"));
+            return AuthLoopbackResponse::error(404, QStringLiteral("not_found"), QStringLiteral("missing"));
+        });
+        fixture.start();
+        QTRY_VERIFY_WITH_TIMEOUT(fixture.session->isReady(), 2000);
+        QVERIFY(signIn(fixture).ok);
+
+        QSignalSpy finished(&fixture.api, &ApiClient::requestFinished);
+        QSignalSpy refreshed(fixture.session.get(), &AuthSession::refreshCompleted);
+        QSignalSpy expired(fixture.session.get(), &AuthSession::sessionExpired);
+        const quint64 balance = fixture.api.fetchCreditsBalance();
+        QTRY_COMPARE_WITH_TIMEOUT(refreshed.size(), 1, 4000);
+        QVERIFY(!refreshed.constFirst().constFirst().toBool());
+        const auto protectedResult = takeApiResult(finished, balance);
+        QVERIFY(protectedResult.has_value());
+        QVERIFY(!protectedResult->ok);
+        QCOMPARE(expired.size(), 1);
+        QVERIFY(!fixture.session->isAuthenticated());
+        QVERIFY(fixture.session->accessToken().isEmpty());
+        SecureStore::ReadStatus status = SecureStore::ReadStatus::Unavailable;
+        QVERIFY(storedRefreshToken(&status).isEmpty());
+        QCOMPARE(status, SecureStore::ReadStatus::NotFound);
+        QTest::qWait(400);
+        QCOMPARE(fixture.server.requestCount(kRefreshPath), 1);
     }
 
     void staleCredentialRefreshAndProfileResponses()
@@ -964,17 +1024,22 @@ private slots:
         QVERIFY(operation != 0);
         QTRY_COMPARE_WITH_TIMEOUT(refreshed.size(), 1, 3000);
         QVERIFY(!refreshed.constFirst().constFirst().toBool());
-        QCOMPARE(fixture.session->userId(), QStringLiteral("identity-one"));
-        QCOMPARE(fixture.session->accessToken(), access1);
-        QCOMPARE(storedRefreshToken(), refresh1);
-        QVERIFY(fixture.session->isAuthenticated());
+        QVERIFY(!fixture.session->isAuthenticated());
+        QVERIFY(fixture.session->accessToken().isEmpty());
+        QVERIFY(fixture.session->userId().isEmpty());
+        QVERIFY(fixture.session->profile().isEmpty());
         QCOMPARE(fixture.session->errorCode(), QStringLiteral("invalid_response"));
+        SecureStore::ReadStatus status = SecureStore::ReadStatus::Unavailable;
+        QVERIFY(storedRefreshToken(&status).isEmpty());
+        QCOMPARE(status, SecureStore::ReadStatus::NotFound);
+        QTest::qWait(400);
+        QCOMPARE(fixture.server.requestCount(kRefreshPath), 1);
     }
 
     void secureReadOutageOffersRetryAndRecovers()
     {
-        if (!isFileBackend())
-            QSKIP("This outage case targets the DPAPI/OpenSSL file vault");
+        if (!SecureStore::isOsBacked() || !isFileBackend())
+            QSKIP("This native-outage case requires an OS-backed file vault backend");
 
         const QString oldRefresh = opaqueToken(QStringLiteral("outage-old-refresh"));
         const QString restoredAccess = opaqueToken(QStringLiteral("outage-restored-access"));
@@ -1029,10 +1094,10 @@ private slots:
         QCOMPARE(requests.constFirst().body.value(QStringLiteral("refresh_token")).toString(), oldRefresh);
     }
 
-    void failedCredentialWriteKeepsRecoverableSession()
+    void failedCredentialWriteClearsStoredSession()
     {
-        if (!isFileBackend())
-            QSKIP("This outage case targets the DPAPI/OpenSSL file vault");
+        if (!SecureStore::isOsBacked() || !isFileBackend())
+            QSKIP("This native-write-outage case requires an OS-backed file vault backend");
 
         const QString previousRefresh = opaqueToken(QStringLiteral("write-outage-previous-refresh"));
         const QString loginAccess = opaqueToken(QStringLiteral("write-outage-login-access"));
@@ -1099,17 +1164,23 @@ private slots:
         // Restore crypto access before asserting so a failure cannot leave the
         // shared test vault unusable for cleanup or later cases.
         QVERIFY(writeTestFile(destinationKey, masterKey));
-        QVERIFY(previousCredentialRetained);
-        QCOMPARE(storedRefreshToken(), previousRefresh);
+        QVERIFY(!previousCredentialRetained);
+        SecureStore::ReadStatus withdrawStatus = SecureStore::ReadStatus::Unavailable;
+        QVERIFY(storedRefreshToken(&withdrawStatus).isEmpty());
+        QCOMPARE(withdrawStatus, SecureStore::ReadStatus::NotFound);
 
         fixture.session->shutdown();
         fixture.session = std::make_unique<AuthSession>(&fixture.api);
-        QTRY_COMPARE_WITH_TIMEOUT(fixture.session->accessToken(), restoredAccess, 3000);
+        QTRY_VERIFY_WITH_TIMEOUT(fixture.session->isReady(), 2000);
+        QVERIFY(!fixture.session->isAuthenticated());
+        QVERIFY(fixture.session->accessToken().isEmpty());
+        SecureStore::ReadStatus status = SecureStore::ReadStatus::Unavailable;
+        QVERIFY(storedRefreshToken(&status).isEmpty());
+        QCOMPARE(status, SecureStore::ReadStatus::NotFound);
+        QCOMPARE(fixture.server.requestCount(kRefreshPath), 0);
+        QVERIFY(signIn(fixture).ok);
         QVERIFY(fixture.session->isAuthenticated());
-        QCOMPARE(storedRefreshToken(), restoredRefresh);
-        const auto refreshes = fixture.server.requests(kRefreshPath);
-        QCOMPARE(refreshes.size(), 1);
-        QCOMPARE(refreshes.constFirst().body.value(QStringLiteral("refresh_token")).toString(), previousRefresh);
+        QCOMPARE(storedRefreshToken(), loginRefresh);
     }
 
     void credentialFailuresNeverEchoPasswords()
@@ -1350,6 +1421,8 @@ private slots:
     {
         const QString access = opaqueToken(QStringLiteral("shutdown-access"));
         const QString refresh = opaqueToken(QStringLiteral("shutdown-refresh"));
+        const QString lateAccess = opaqueToken(QStringLiteral("late-access"));
+        const QString lateRefresh = opaqueToken(QStringLiteral("late-refresh"));
         const QJsonObject user = profileJson(QStringLiteral("shutdown-user"),
                                              QStringLiteral("user@example.com"),
                                              QStringLiteral("Shutdown User"));
@@ -1360,13 +1433,15 @@ private slots:
                 return AuthLoopbackResponse::json(authJson(access, refresh, user));
             if (request.path == kMePath)
                 return AuthLoopbackResponse::json(user);
-            if (request.path == QStringLiteral("/api/v1/credits/balance"))
-                return AuthLoopbackResponse::error(401, QStringLiteral("unauthorized"),
-                                                   QStringLiteral("expired"));
+            if (request.path == QStringLiteral("/api/v1/credits/balance")) {
+                if (request.header("authorization") == QByteArray("Bearer ") + access.toUtf8())
+                    return AuthLoopbackResponse::error(401, QStringLiteral("unauthorized"),
+                                                       QStringLiteral("expired"));
+                return AuthLoopbackResponse::json(QJsonObject{{QStringLiteral("credit_balance"), 7.0}});
+            }
             if (request.path == kRefreshPath) {
                 AuthLoopbackResponse response = AuthLoopbackResponse::json(
-                    authJson(opaqueToken(QStringLiteral("late-access")),
-                             opaqueToken(QStringLiteral("late-refresh")), user));
+                    authJson(lateAccess, lateRefresh, user));
                 response.delayMs = 1000;
                 return response;
             }
@@ -1389,11 +1464,15 @@ private slots:
         QVERIFY(!fixture.api.hasBearerToken());
         QVERIFY(fixture.session->accessToken().isEmpty());
         QVERIFY(fixture.session->tokenProvider()().isEmpty());
-        QCOMPARE(storedRefreshToken(), refresh);
+        QCOMPARE(storedRefreshToken(), lateRefresh);
         QVERIFY(!fixture.session->profile().isEmpty());
         const auto protectedResult = takeApiResult(finished, balance);
         QVERIFY(protectedResult.has_value());
-        QVERIFY(!protectedResult->ok);
+        // The drained rotation can let the protected request settle inside the
+        // drain window; what must never happen is a session resurrection.
+        QVERIFY(!fixture.session->isAuthenticated());
+        QVERIFY(fixture.session->accessToken().isEmpty());
+        QVERIFY(!fixture.api.hasBearerToken());
 
         QCOMPARE(fixture.session->login(QStringLiteral("user@example.com"),
                                         QStringLiteral("correct-horse-42")), quint64{0});
@@ -1406,6 +1485,404 @@ private slots:
         const int requestsAfterShutdown = fixture.server.requests().size();
         QTest::qWait(75);
         QCOMPARE(fixture.server.requests().size(), requestsAfterShutdown);
+    }
+
+    void shutdownRemovesStoredTokenWhenRefreshOutcomeIsUnknown()
+    {
+        const QString access = opaqueToken(QStringLiteral("hang-access"));
+        const QString refresh = opaqueToken(QStringLiteral("hang-refresh"));
+        const QJsonObject user = profileJson(QStringLiteral("hang-user"),
+                                             QStringLiteral("user@example.com"),
+                                             QStringLiteral("Hang User"));
+        AuthFixture fixture;
+        QVERIFY(fixture.server.listen());
+        fixture.server.setHandler([&](const AuthLoopbackRequest &request) {
+            if (request.path == kLoginPath)
+                return AuthLoopbackResponse::json(authJson(access, refresh, user));
+            if (request.path == kMePath)
+                return AuthLoopbackResponse::json(user);
+            if (request.path == QStringLiteral("/api/v1/credits/balance"))
+                return AuthLoopbackResponse::error(401, QStringLiteral("unauthorized"),
+                                                   QStringLiteral("expired"));
+            if (request.path == kRefreshPath) {
+                AuthLoopbackResponse response = AuthLoopbackResponse::json(
+                    authJson(opaqueToken(QStringLiteral("hang-late-access")),
+                             opaqueToken(QStringLiteral("hang-late-refresh")), user));
+                response.delayMs = 30000;
+                return response;
+            }
+            return AuthLoopbackResponse::error(404, QStringLiteral("not_found"), QStringLiteral("missing"));
+        });
+        fixture.start();
+        QTRY_VERIFY_WITH_TIMEOUT(fixture.session->isReady(), 2000);
+        QVERIFY(signIn(fixture).ok);
+
+        const quint64 balance = fixture.api.fetchCreditsBalance();
+        QVERIFY(balance != 0);
+        QTRY_VERIFY_WITH_TIMEOUT(fixture.session->refreshInFlight(), 2000);
+        QTRY_COMPARE_WITH_TIMEOUT(fixture.server.requestCount(kRefreshPath), 1, 2000);
+
+        QElapsedTimer shutdownTimer;
+        shutdownTimer.start();
+        fixture.session->shutdown();
+        QVERIFY(shutdownTimer.elapsed() < 6000);
+        QVERIFY(!fixture.session->refreshInFlight());
+        QVERIFY(!fixture.session->hasStoredSession());
+        SecureStore::ReadStatus status = SecureStore::ReadStatus::Unavailable;
+        QVERIFY(storedRefreshToken(&status).isEmpty());
+        QCOMPARE(status, SecureStore::ReadStatus::NotFound);
+
+        fixture.session = std::make_unique<AuthSession>(&fixture.api);
+        QTRY_VERIFY_WITH_TIMEOUT(fixture.session->isReady(), 3000);
+        QVERIFY(!fixture.session->isAuthenticated());
+        QTRY_COMPARE_WITH_TIMEOUT(fixture.server.requestCount(kRefreshPath), 1, 2000);
+    }
+
+    void restoreRefusesWhenSecureStorageIsNotOsBacked()
+    {
+        if (SecureStore::isOsBacked())
+            QSKIP("OS-backed storage is compiled in; this case needs a store without it");
+
+        const QString stored = opaqueToken(QStringLiteral("non-os-backed-refresh"));
+        QVERIFY(SecureStore::write(kRefreshKey, stored));
+        AuthFixture fixture;
+        QVERIFY(fixture.server.listen());
+        fixture.server.setHandler([](const AuthLoopbackRequest &) {
+            return AuthLoopbackResponse::error(404, QStringLiteral("not_found"),
+                                               QStringLiteral("No loopback route"));
+        });
+        fixture.start();
+        QTRY_VERIFY_WITH_TIMEOUT(fixture.session->isReady(), 2000);
+        QVERIFY(!fixture.session->isAuthenticated());
+        QVERIFY(!fixture.session->hasStoredSession());
+        QVERIFY(!fixture.session->isRestoring());
+        QCOMPARE(fixture.session->errorCode(), QStringLiteral("storage_not_os_backed"));
+        QCOMPARE(fixture.server.requestCount(kRefreshPath), 0);
+        SecureStore::ReadStatus status = SecureStore::ReadStatus::Unavailable;
+        QVERIFY(storedRefreshToken(&status).isEmpty());
+        QCOMPARE(status, SecureStore::ReadStatus::NotFound);
+        QCOMPARE(fixture.session->restoreSession(), quint64{0});
+        QTest::qWait(100);
+        QCOMPARE(fixture.server.requestCount(kRefreshPath), 0);
+        QVERIFY(!fixture.session->isAuthenticated());
+    }
+
+    void audienceMismatchRejectsSession()
+    {
+        const QString goodAccess = opaqueToken(QStringLiteral("audience-good-access"));
+        const QString goodRefresh = opaqueToken(QStringLiteral("audience-good-refresh"));
+        const QString foreignAccess = opaqueToken(QStringLiteral("audience-foreign-access"),
+                                                 QStringLiteral("livemorph"));
+        const QString refresh = opaqueToken(QStringLiteral("audience-refresh"));
+        const QJsonObject user = profileJson(QStringLiteral("audience-user"),
+                                             QStringLiteral("user@example.com"),
+                                             QStringLiteral("Audience User"));
+        int logins = 0;
+        int refreshes = 0;
+        AuthFixture fixture;
+        QVERIFY(fixture.server.listen());
+        fixture.server.setHandler([&](const AuthLoopbackRequest &request) {
+            if (request.path == kLoginPath) {
+                ++logins;
+                return AuthLoopbackResponse::json(logins == 1
+                    ? authJson(foreignAccess, refresh, user)
+                    : authJson(goodAccess, goodRefresh, user));
+            }
+            if (request.path == kMePath)
+                return AuthLoopbackResponse::json(user);
+            if (request.path == kRefreshPath) {
+                ++refreshes;
+                return AuthLoopbackResponse::json(refreshes == 1
+                    ? authJson(foreignAccess, refresh, user)
+                    : authJson(goodAccess, goodRefresh, user));
+            }
+            return AuthLoopbackResponse::error(404, QStringLiteral("not_found"), QStringLiteral("missing"));
+        });
+        fixture.start();
+        QTRY_VERIFY_WITH_TIMEOUT(fixture.session->isReady(), 2000);
+
+        QSignalSpy finished(&fixture.api, &ApiClient::requestFinished);
+        QSignalSpy signedIn(fixture.session.get(), &AuthSession::signedIn);
+        const quint64 login = fixture.session->login(QStringLiteral("user@example.com"),
+                                                     QStringLiteral("correct-horse-42"));
+        QVERIFY(login != 0);
+        const auto loginResult = takeApiResult(finished, login);
+        QVERIFY(loginResult.has_value());
+        QVERIFY(loginResult->ok);
+        QVERIFY(!fixture.session->isAuthenticated());
+        QCOMPARE(signedIn.size(), 0);
+        QCOMPARE(fixture.session->errorCode(), QStringLiteral("invalid_token_audience"));
+        QCOMPARE(fixture.server.requestCount(kMePath), 0);
+        SecureStore::ReadStatus status = SecureStore::ReadStatus::Unavailable;
+        QVERIFY(storedRefreshToken(&status).isEmpty());
+        QCOMPARE(status, SecureStore::ReadStatus::NotFound);
+        QCOMPARE(fixture.session->refreshSession(), quint64{0});
+
+        QVERIFY(signIn(fixture).ok);
+        QVERIFY(fixture.session->isAuthenticated());
+        QSignalSpy refreshed(fixture.session.get(), &AuthSession::refreshCompleted);
+        QSignalSpy expired(fixture.session.get(), &AuthSession::sessionExpired);
+        const quint64 operation = fixture.session->refreshSession();
+        QVERIFY(operation != 0);
+        QTRY_COMPARE_WITH_TIMEOUT(refreshed.size(), 1, 3000);
+        QVERIFY(!refreshed.constFirst().constFirst().toBool());
+        QCOMPARE(expired.size(), 1);
+        QVERIFY(!fixture.session->isAuthenticated());
+        QVERIFY(fixture.session->accessToken().isEmpty());
+        QCOMPARE(fixture.session->errorCode(), QStringLiteral("invalid_token_audience"));
+        QVERIFY(storedRefreshToken(&status).isEmpty());
+        QCOMPARE(status, SecureStore::ReadStatus::NotFound);
+    }
+
+    void productMismatchRejectsSession()
+    {
+        const QString access = opaqueToken(QStringLiteral("product-access"));
+        const QString refresh = opaqueToken(QStringLiteral("product-refresh"));
+        const QJsonObject foreignUser = profileJson(QStringLiteral("product-user"),
+                                                    QStringLiteral("user@example.com"),
+                                                    QStringLiteral("Product User"));
+        QJsonObject mismatchedUser = foreignUser;
+        mismatchedUser.insert(QStringLiteral("product"), QStringLiteral("livemorph"));
+        QJsonObject productlessUser = foreignUser;
+        productlessUser.remove(QStringLiteral("product"));
+        int logins = 0;
+        AuthFixture fixture;
+        QVERIFY(fixture.server.listen());
+        fixture.server.setHandler([&](const AuthLoopbackRequest &request) {
+            if (request.path == kLoginPath) {
+                ++logins;
+                return AuthLoopbackResponse::json(authJson(access, refresh,
+                    logins == 1 ? mismatchedUser : productlessUser));
+            }
+            if (request.path == kMePath)
+                return AuthLoopbackResponse::json(productlessUser);
+            return AuthLoopbackResponse::error(404, QStringLiteral("not_found"), QStringLiteral("missing"));
+        });
+        fixture.start();
+        QTRY_VERIFY_WITH_TIMEOUT(fixture.session->isReady(), 2000);
+
+        QSignalSpy finished(&fixture.api, &ApiClient::requestFinished);
+        const quint64 login = fixture.session->login(QStringLiteral("user@example.com"),
+                                                     QStringLiteral("correct-horse-42"));
+        QVERIFY(login != 0);
+        const auto loginResult = takeApiResult(finished, login);
+        QVERIFY(loginResult.has_value());
+        QVERIFY(loginResult->ok);
+        QVERIFY(!fixture.session->isAuthenticated());
+        QCOMPARE(fixture.session->errorCode(), QStringLiteral("invalid_token_product"));
+        QVERIFY(fixture.session->profile().isEmpty());
+        SecureStore::ReadStatus status = SecureStore::ReadStatus::Unavailable;
+        QVERIFY(storedRefreshToken(&status).isEmpty());
+        QCOMPARE(status, SecureStore::ReadStatus::NotFound);
+        QCOMPARE(fixture.server.requestCount(kMePath), 0);
+
+        QVERIFY(signIn(fixture).ok);
+        QVERIFY(fixture.session->isAuthenticated());
+        QCOMPARE(fixture.session->accessToken(), access);
+        QCOMPARE(storedRefreshToken(), refresh);
+    }
+
+    void rejectTenantMismatchKeepsSessionReusable()
+    {
+        const QString access = opaqueToken(QStringLiteral("tenant-access"));
+        const QString refresh = opaqueToken(QStringLiteral("tenant-refresh"));
+        const QJsonObject user = profileJson(QStringLiteral("tenant-user"),
+                                             QStringLiteral("user@example.com"),
+                                             QStringLiteral("Tenant User"));
+        AuthFixture fixture;
+        QVERIFY(fixture.server.listen());
+        fixture.server.setHandler([&](const AuthLoopbackRequest &request) {
+            if (request.path == kLoginPath)
+                return AuthLoopbackResponse::json(authJson(access, refresh, user));
+            if (request.path == kMePath)
+                return AuthLoopbackResponse::json(user);
+            return AuthLoopbackResponse::error(404, QStringLiteral("not_found"), QStringLiteral("missing"));
+        });
+        fixture.start();
+        QTRY_VERIFY_WITH_TIMEOUT(fixture.session->isReady(), 2000);
+        QVERIFY(signIn(fixture).ok);
+
+        QSignalSpy expired(fixture.session.get(), &AuthSession::sessionExpired);
+        QSignalSpy signedOut(fixture.session.get(), &AuthSession::signedOut);
+        const QString reason = QStringLiteral("This account belongs to another product.");
+        fixture.session->rejectTenantMismatch(reason);
+        QVERIFY(!fixture.session->isAuthenticated());
+        QVERIFY(!fixture.session->hasStoredSession());
+        QVERIFY(fixture.session->accessToken().isEmpty());
+        QVERIFY(fixture.session->tokenProvider()().isEmpty());
+        QVERIFY(!fixture.api.hasBearerToken());
+        QVERIFY(fixture.session->profile().isEmpty());
+        QVERIFY(fixture.session->userId().isEmpty());
+        QCOMPARE(fixture.session->errorCode(), QStringLiteral("tenant_mismatch"));
+        QCOMPARE(fixture.session->errorMessage(), reason);
+        QCOMPARE(expired.size(), 1);
+        QCOMPARE(signedOut.size(), 0);
+        SecureStore::ReadStatus status = SecureStore::ReadStatus::Unavailable;
+        QVERIFY(storedRefreshToken(&status).isEmpty());
+        QCOMPARE(status, SecureStore::ReadStatus::NotFound);
+
+        QVERIFY(fixture.session->isReady());
+        const ApiResult second = signIn(fixture);
+        QVERIFY(second.ok);
+        QVERIFY(fixture.session->isAuthenticated());
+        QCOMPARE(fixture.session->accessToken(), access);
+        QCOMPARE(storedRefreshToken(), refresh);
+        QVERIFY(fixture.session->errorMessage().isEmpty());
+        QCOMPARE(expired.size(), 1);
+        QCOMPARE(signedOut.size(), 0);
+    }
+
+    void otpCodeRequestAndVerifySignsIn()
+    {
+        const QString accessOtp = opaqueToken(QStringLiteral("access-otp"));
+        const QString refreshOtp = opaqueToken(QStringLiteral("refresh-otp"));
+        QString issuedCode;
+        bool secondRequestRejected = false;
+        AuthFixture fixture;
+        QVERIFY(fixture.server.listen());
+        fixture.server.setHandler([&](const AuthLoopbackRequest &request) {
+            if (request.path == QStringLiteral("/api/v1/auth/otp/request")) {
+                if (issuedCode.isEmpty())
+                    issuedCode = QStringLiteral("246810");
+                else
+                    secondRequestRejected = true;
+                return AuthLoopbackResponse::json({{QStringLiteral("ok"), true},
+                                                   {QStringLiteral("email"), QStringLiteral("user@example.com")},
+                                                   {QStringLiteral("expires_in"), 600}});
+            }
+            if (request.path == QStringLiteral("/api/v1/auth/otp/verify")) {
+                const QString submitted = request.body.value(QStringLiteral("code")).toString();
+                if (submitted != QStringLiteral("246810") || secondRequestRejected)
+                    return AuthLoopbackResponse::error(400, QStringLiteral("invalid_code"),
+                                                       QStringLiteral("the code is wrong"));
+                return AuthLoopbackResponse::json(authJson(accessOtp, refreshOtp,
+                    profileJson(QStringLiteral("user-otp"), QStringLiteral("user@example.com"),
+                                QStringLiteral("Code Name"), 18.0)));
+            }
+            return AuthLoopbackResponse::error(404, QStringLiteral("not_found"), QStringLiteral("missing"));
+        });
+        fixture.start();
+        QTRY_VERIFY_WITH_TIMEOUT(fixture.session->isReady(), 2000);
+
+        QSignalSpy requested(fixture.session.get(), &AuthSession::otpCodeRequested);
+        QSignalSpy verified(fixture.session.get(), &AuthSession::otpCodeVerified);
+        QSignalSpy finished(&fixture.api, &ApiClient::requestFinished);
+
+        // Validation happens before any request leaves the client.
+        QCOMPARE(fixture.session->requestOtpCode(QStringLiteral("not-an-email")), 0ULL);
+        QCOMPARE(requested.size(), 0);
+        QCOMPARE(fixture.session->errorCode(), QStringLiteral("invalid_email"));
+
+        const quint64 request = fixture.session->requestOtpCode(QStringLiteral("User@Example.com"));
+        QVERIFY(request != 0);
+
+        // A single-flight guard collapses a duplicate while one is in flight.
+        QSignalSpy requestedAgain(fixture.session.get(), &AuthSession::otpCodeRequested);
+        QCOMPARE(fixture.session->requestOtpCode(QStringLiteral("user@example.com")), request);
+        QCOMPARE(requestedAgain.size(), 0);
+
+        QVERIFY(takeApiResult(finished, request).has_value());
+        QCOMPARE(requested.size(), 1);
+        QCOMPARE(requested.first().first().toString(), QStringLiteral("user@example.com"));
+        QVERIFY(fixture.session->isOtpCodeSent());
+        QCOMPARE(fixture.session->pendingOtpEmail(), QStringLiteral("user@example.com"));
+
+        // A wrong code fails through the mapped error, not server text.
+        QCOMPARE(fixture.session->verifyOtpCode(QStringLiteral(""), QStringLiteral("246810")), 0ULL);
+        const quint64 wrong = fixture.session->verifyOtpCode(QStringLiteral("user@example.com"),
+                                                             QStringLiteral("111111"));
+        QVERIFY(wrong != 0);
+        const auto wrongResult = takeApiResult(finished, wrong);
+        QVERIFY(wrongResult.has_value());
+        QVERIFY(!wrongResult->ok);
+        QCOMPARE(fixture.session->errorCode(), QStringLiteral("invalid_code"));
+        QVERIFY(!fixture.session->isAuthenticated());
+
+        // The correct code signs in through the shared credential completion
+        // path; pasted spacing is normalized client-side.
+        const quint64 verify = fixture.session->verifyOtpCode(QStringLiteral("User@Example.com"),
+                                                              QStringLiteral(" 246 810 "));
+        QVERIFY(verify != 0);
+        const auto verifyResult = takeApiResult(finished, verify);
+        QVERIFY(verifyResult.has_value());
+        QVERIFY(verifyResult->ok);
+        QCOMPARE(verified.size(), 1);
+        QVERIFY(fixture.session->isAuthenticated());
+        QCOMPARE(fixture.session->accessToken(), accessOtp);
+        QCOMPARE(storedRefreshToken(), refreshOtp);
+        QVERIFY(!fixture.session->isOtpCodeSent());
+        QVERIFY(fixture.session->pendingOtpEmail().isEmpty());
+    }
+
+    void googleAuthStatusStartPollAndExchange()
+    {
+        const QString accessGoogle = opaqueToken(QStringLiteral("access-google"));
+        const QString refreshGoogle = opaqueToken(QStringLiteral("refresh-google"));
+        int pollCount = 0;
+        AuthFixture fixture;
+        QVERIFY(fixture.server.listen());
+        fixture.server.setHandler([&](const AuthLoopbackRequest &request) {
+            if (request.path == QStringLiteral("/api/v1/auth/oauth/google/status"))
+                return AuthLoopbackResponse::json({{QStringLiteral("enabled"), true},
+                                                   {QStringLiteral("provider"), QStringLiteral("google")}});
+            if (request.path == QStringLiteral("/api/v1/auth/oauth/google/start")) {
+                QJsonObject start;
+                start.insert(QStringLiteral("authorization_url"),
+                             QStringLiteral("https://accounts.example.test/oauth"));
+                start.insert(QStringLiteral("state"), QStringLiteral("state-123"));
+                start.insert(QStringLiteral("code_verifier"), QStringLiteral("verifier-123"));
+                start.insert(QStringLiteral("provider"), QStringLiteral("google"));
+                return AuthLoopbackResponse::json(start);
+            }
+            if (request.path.startsWith(QStringLiteral("/api/v1/auth/oauth/google/poll"))) {
+                ++pollCount;
+                QJsonObject polled;
+                polled.insert(QStringLiteral("ticket"),
+                              pollCount < 2 ? QString() : QStringLiteral("ticket-123"));
+                return AuthLoopbackResponse::json(polled);
+            }
+            if (request.path == QStringLiteral("/api/v1/auth/oauth/google/exchange")) {
+                if (request.body.value(QStringLiteral("ticket")).toString() != QStringLiteral("ticket-123")
+                    || request.body.value(QStringLiteral("verifier")).toString() != QStringLiteral("verifier-123"))
+                    return AuthLoopbackResponse::error(400, QStringLiteral("bad_ticket"),
+                                                       QStringLiteral("wrong"));
+                return AuthLoopbackResponse::json(authJson(accessGoogle, refreshGoogle,
+                    profileJson(QStringLiteral("user-google"), QStringLiteral("user@example.com"),
+                                QStringLiteral("Google Name"), 22.0)));
+            }
+            return AuthLoopbackResponse::error(404, QStringLiteral("not_found"), QStringLiteral("missing"));
+        });
+        fixture.start();
+        QTRY_VERIFY_WITH_TIMEOUT(fixture.session->isReady(), 2000);
+
+        QSignalSpy availability(fixture.session.get(), &AuthSession::googleAuthAvailabilityChanged);
+        QSignalSpy pending(fixture.session.get(), &AuthSession::googleAuthPendingChanged);
+        QSignalSpy urlSpy(fixture.session.get(), &AuthSession::googleAuthUrlReceived);
+        QSignalSpy signedIn(fixture.session.get(), &AuthSession::signedIn);
+        QSignalSpy finished(&fixture.api, &ApiClient::requestFinished);
+
+        const quint64 status = fixture.session->refreshGoogleAuthAvailability();
+        QVERIFY(status != 0);
+        QVERIFY(takeApiResult(finished, status).has_value());
+        QCOMPARE(availability.size(), 1);
+        QVERIFY(fixture.session->isGoogleAuthAvailable());
+
+        const quint64 start = fixture.session->startGoogleAuth();
+        QVERIFY(start != 0);
+        QVERIFY(takeApiResult(finished, start).has_value());
+        QCOMPARE(urlSpy.size(), 1);
+        QCOMPARE(urlSpy.first().first().toUrl(), QUrl(QStringLiteral("https://accounts.example.test/oauth")));
+        QVERIFY(fixture.session->isGoogleAuthPending());
+        QCOMPARE(pending.size(), 1);
+
+        // The client polls until the browser callback lands a ticket, then exchanges it.
+        QTRY_VERIFY_WITH_TIMEOUT(pollCount >= 1, 4000);
+        QTRY_VERIFY_WITH_TIMEOUT(!fixture.session->isGoogleAuthPending(), 8000);
+        QVERIFY(fixture.session->isAuthenticated());
+        QCOMPARE(fixture.session->accessToken(), accessGoogle);
+        QCOMPARE(storedRefreshToken(), refreshGoogle);
+        QCOMPARE(signedIn.size(), 1);
+        QCOMPARE(pending.size(), 2);
     }
 };
 

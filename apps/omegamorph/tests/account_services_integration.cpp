@@ -189,4 +189,3 @@ void AccountServicesIntegrationTest::failures_and_stale_results()
 }
 
 QTEST_GUILESS_MAIN(AccountServicesIntegrationTest)
-#include "account_services_integration.moc"

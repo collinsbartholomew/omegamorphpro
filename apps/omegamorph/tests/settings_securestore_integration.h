@@ -41,6 +41,7 @@ private slots:
     void nativeOutageFallbackRecoveryAndIsolation();
     void nativeOnlyStoreChurnWithBlockedFileStorage();
     void nativeOutageRepeatedCycles();
+    void nativeRemoveFailureDeletesFallbackAndRequiresRetry();
 #endif
     void productIdentityMatchesApiClientContract();
     void cleanupTestCase();

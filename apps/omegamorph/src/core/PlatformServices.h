@@ -1,7 +1,9 @@
 #pragma once
 
+#include <QMargins>
 #include <QObject>
 #include <QPointer>
+#include <QSize>
 #include <QString>
 #include <QStringList>
 #include <QUrl>
@@ -9,6 +11,7 @@
 
 class QGuiApplication;
 class QScreen;
+class QWindow;
 
 class PlatformServices final : public QObject
 {
@@ -38,6 +41,11 @@ public:
     static QVariantMap capabilityProfile(bool desktop, bool mobile, bool systemBrowser,
                                          bool clipboard, bool revealFiles);
     QVariantMap safeAreaInsets() const;
+    // Bind insets to the application content window. QWindow safe-area margins
+    // include per-window display cutouts that QScreen work areas cannot describe.
+    void setSafeAreaWindow(QWindow *window);
+    static QVariantMap safeAreaInsetsForMargins(const QMargins &margins,
+                                                const QSize &windowSize);
     Q_INVOKABLE bool hasCapability(const QString &name) const;
     Q_INVOKABLE QString capabilityUnavailableReason(const QString &name) const;
 
@@ -58,7 +66,11 @@ public:
     Q_INVOKABLE bool openBrowser(const QString &url);
     Q_INVOKABLE bool openTrustedUrl(const QString &url, const QStringList &allowedHosts);
     Q_INVOKABLE bool handleDeepLink(const QString &url);
+    // Thread-safe native adapter entry point. Delivery is queued through the
+    // same QFileOpenEvent path used by Qt's Apple platform integration.
+    static bool postNativeUrl(const QUrl &url);
     void setDeepLinkSchemes(const QStringList &schemes);
+    bool setPaymentReturnScheme(const QString &scheme);
     QStringList deepLinkSchemes() const;
     Q_INVOKABLE bool copyText(const QString &text);
     Q_INVOKABLE bool copyToClipboard(const QString &text);
@@ -94,10 +106,16 @@ private:
     void setSafeAreaScreen(QScreen *screen);
 
     QPointer<QGuiApplication> m_application;
+    QPointer<QWindow> m_safeAreaWindow;
     QPointer<QScreen> m_safeAreaScreen;
+    QMetaObject::Connection m_safeAreaMarginsConnection;
+    QMetaObject::Connection m_safeAreaWindowScreenConnection;
+    QMetaObject::Connection m_safeAreaWindowWidthConnection;
+    QMetaObject::Connection m_safeAreaWindowHeightConnection;
     QMetaObject::Connection m_safeAreaGeometryConnection;
     QMetaObject::Connection m_safeAreaAvailableGeometryConnection;
     QString m_lastError;
+    QString m_paymentReturnScheme;
     QStringList m_deepLinkSchemes{QStringLiteral("omegamorph")};
     QStringList m_registeredUrlSchemes;
 };

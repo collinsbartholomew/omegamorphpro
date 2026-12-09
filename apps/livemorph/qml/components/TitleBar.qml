@@ -50,7 +50,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         spacing: Theme.gapCard
 
-        // Brand mark: layered hex monogram (shared BrandMark component)
+        // Brand mark: the approved emblem (shared BrandMark component)
         BrandMark {
             size: 24
             letter: "LM"

@@ -163,8 +163,8 @@ bool isRefund(const UsageLedgerEntry &entry)
 QString chartColor(int index)
 {
     static const QStringList colors = {
-        QStringLiteral("#92c5ff"), QStringLiteral("#3a81f6"), QStringLiteral("#2563ef"),
-        QStringLiteral("#1a4eda"), QStringLiteral("#1f3fad")
+        QStringLiteral("#ffffff"), QStringLiteral("#d4d4d4"), QStringLiteral("#a8a8a8"),
+        QStringLiteral("#8a8a8a"), QStringLiteral("#6e6e6e")
     };
     return colors.at(index % colors.size());
 }
@@ -645,11 +645,11 @@ UsageAggregate UsageModel::aggregate(const QList<UsageLedgerEntry> &input, const
         result.chartSeries = result.modelSeries;
         if (showUnattributed) {
             result.chartSeries.append(seriesDescriptor(kUnattributed, QStringLiteral("Unattributed"),
-                                                       unattributedKey, QStringLiteral("#78838e"), true));
+                                                       unattributedKey, QStringLiteral("#8c8c8c"), true));
         }
     } else {
         result.chartSeries.append(seriesDescriptor(QStringLiteral("value"), QStringLiteral("Value"),
-                                                   QStringLiteral("value"), QStringLiteral("#0037ff"), false));
+                                                   QStringLiteral("value"), QStringLiteral("#ffffff"), false));
     }
 
     for (auto iterator = buckets.cbegin(); iterator != buckets.cend(); ++iterator) {

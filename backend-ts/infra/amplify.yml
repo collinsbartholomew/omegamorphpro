@@ -1,0 +1,75 @@
+# Amplify app manifest for the LiveMorph TypeScript backend.
+#
+# This is the second of the two filenames Amplify accepts (it reads
+# `amplify.yml` or `amplify.yaml`, preferring `amplify.yml`). It is the same
+# content as `infra/amplify.yaml`, kept deliberately in sync, because some
+# tooling in this repo greps for `amplify.yml` and the console's "Deploy without
+# a Git provider" path requires the `.yml` spelling.
+#
+# See infra/amplify.yaml for the full explanation of why the compute target is
+# ECS Fargate and Amplify is the front door.
+
+version: 2
+
+phases:
+  preBuild:
+    commands:
+      - node --version
+      - curl -fsSL https://bun.sh/install | bash
+      - export BUN_INSTALL="$HOME/.bun"
+      - export PATH="$BUN_INSTALL/bin:$PATH"
+      - bun --version
+      - cd backend-ts
+      - bun install --frozen-lockfile
+  build:
+    commands:
+      - bun run typecheck
+      - bun run lint
+      - bun test
+      - bun run build
+      - test -f dist/index.js
+  postBuild:
+    commands:
+      - du -sh dist
+
+artifacts:
+  baseDirectory: backend-ts/dist
+  files:
+    - '**/*'
+
+cache:
+  paths:
+    - backend-ts/node_modules/**/*
+
+env:
+  variables:
+    LIVE_MORPH_DEPLOY_TARGET: "morph.omegarevelation.com"
+    LIVE_MORPH_RUNTIME_TARGET: "ecs-fargate"
+
+# ---------------------------------------------------------------------------
+# customRules — read this carefully before editing.
+#
+# These rules apply ONLY when this Amplify app owns a hostname in the request
+# path. Under the recommended deployment (Option C) `morph.omegarevelation.com`
+# is a Route 53 ALIAS straight to the ALB, so the Amplify app is NOT in the
+# request path for the API at all and these rules never fire. That is deliberate
+# and correct: an Amplify `customRules` entry CANNOT proxy `/api/*` to the ALB,
+# and a rule that points at a different origin would silently break every route.
+#
+# Where an Amplify app legitimately owns a hostname here is the OPTIONAL apex
+# landing page (Option D): Amplify serves `omegarevelation.com` statically while
+# Route 53 sends only `morph.` to the ALB. The rules below are for that case.
+# ---------------------------------------------------------------------------
+customRules:
+  # A request that reaches Amplify for an API path is a misconfiguration: say so
+  # loudly rather than 404-ing on CloudFront, which looks like a working deploy.
+  - source: "/api/**"
+    target: "/api-unavailable.html"
+    status: "404"
+  - source: "/health"
+    target: "/api-unavailable.html"
+    status: "404"
+  # The landing page itself.
+  - source: "/<**>"
+    target: "/index.html"
+    status: "200"

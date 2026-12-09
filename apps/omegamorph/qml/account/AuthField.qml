@@ -65,8 +65,9 @@ FocusScope {
                 maximumLength: root.effectiveMaximumLength
                 leftPadding: Metrics.fieldPaddingHorizontal
                 rightPadding: root.password ? Metrics.spacing5xl : Metrics.fieldPaddingHorizontal
-                accessibleName: root.accessibleName.length > 0 ? root.accessibleName : root.label
-                accessibleDescription: root.errorText.length > 0 ? root.errorText : root.accessibleDescription
+                Accessible.name: root.accessibleName.length > 0 ? root.accessibleName : root.label
+                Accessible.description: root.errorText.length > 0 ? root.errorText : root.accessibleDescription
+                Accessible.passwordEdit: false
                 onTextEdited: root.edited(text)
                 onAccepted: root.accepted()
             }
@@ -95,7 +96,7 @@ FocusScope {
             font: Theme.fontSmall
             wrapMode: Text.WordWrap
             textFormat: Text.PlainText
-            Accessible.role: Accessible.StaticText
+            Accessible.role: Accessible.AlertMessage
             Accessible.name: root.errorText
         }
     }

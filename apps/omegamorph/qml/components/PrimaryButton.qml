@@ -10,36 +10,45 @@ Controls.Button {
     property bool busy: false
     property bool compact: false
     property string iconText: ""
-    property int iconSize: Metrics.spacingLg
+    property int iconSize: Metrics.iconSm
     property string accessibleName: ""
     property string accessibleDescription: ""
     property alias selected: control.checked
     property color normalBackground: Colors.accent
-    property color hoveredBackground: Qt.alpha(Colors.accent, 0.9)
-    property color pressedBackground: control.hoveredBackground
+    property color hoveredBackground: Colors.accentHover
+    property color pressedBackground: Colors.accentPressed
+    property color disabledBackground: Colors.surfaceDisabled
     property color selectedBackground: control.normalBackground
     property color foregroundColor: Colors.textOnAccent
     property color hoveredForegroundColor: control.foregroundColor
     property color selectedForegroundColor: control.foregroundColor
+    property color disabledForegroundColor: Colors.disabledForeground
     property color selectedBorderColor: Colors.textOnAccent
     property bool selectionBorder: true
+    property bool quiet: false
     readonly property bool hasIcon: String(control.icon.source).length > 0 || control.iconText.length > 0
-    readonly property color contentColor: control.selected ? control.selectedForegroundColor
-                                                         : (control.hovered || control.pressed) && control.enabled ? control.hoveredForegroundColor
-                                                                                                                   : control.foregroundColor
+    // Ghost surfaces carry no resting fill, so hover adds the hairline instead.
+    readonly property bool transparentFill: control.normalBackground.a === 0
+    readonly property bool hairlineVisible: control.quiet
+        || (control.hovered && control.enabled && control.transparentFill)
+        || (control.selected && control.selectionBorder)
+    readonly property color contentColor: !control.enabled ? control.disabledForegroundColor
+                                                         : control.selected ? control.selectedForegroundColor
+                                                                           : (control.hovered || control.pressed) ? control.hoveredForegroundColor
+                                                                                                                 : control.foregroundColor
 
     enabled: !control.busy
-    implicitHeight: Platform.mobile ? Metrics.minimumTouchTarget : control.compact ? Metrics.desktopTargetMin : 36
+    implicitHeight: Platform.mobile ? Metrics.minimumTouchTarget : control.compact ? Metrics.desktopTargetMin : Metrics.buttonHeight
     implicitWidth: Math.max(Platform.mobile ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin,
                             contentRow.implicitWidth + control.leftPadding + control.rightPadding)
     leftPadding: control.compact || control.hasIcon || control.busy ? Metrics.spacingMd : Metrics.spacingLg
     rightPadding: control.compact || control.hasIcon || control.busy ? Metrics.spacingMd : Metrics.spacingLg
     topPadding: Metrics.spacingSm
     bottomPadding: Metrics.spacingSm
-    font: Qt.font({ family: Theme.fontFamilyBody, pixelSize: Theme.fontBody.pixelSize, weight: Theme.fontWeightMedium })
+    font: Theme.fontButton
     focusPolicy: Qt.StrongFocus
     hoverEnabled: true
-    opacity: control.enabled ? 1.0 : 0.5
+    opacity: control.enabled ? 1.0 : Theme.disabledOpacity
 
     Accessible.role: Accessible.Button
     Accessible.name: control.accessibleName.length > 0 ? control.accessibleName
@@ -83,23 +92,26 @@ Controls.Button {
             id: surface
 
             anchors.fill: parent
-            radius: Metrics.radiusFull
-            color: !control.enabled ? control.normalBackground
+            radius: Metrics.radiusMd
+            color: !control.enabled ? control.disabledBackground
                                     : control.selected ? control.selectedBackground
                                                        : control.pressed ? control.pressedBackground
                                                                          : control.hovered ? control.hoveredBackground
                                                                                            : control.normalBackground
-            border.width: control.selected && control.selectionBorder ? 1 : 0
-            border.color: control.visualFocus ? Colors.textOnAccent : control.selectedBorderColor
+            border.width: control.hairlineVisible ? Metrics.borderWidth : 0
+            border.color: !control.enabled ? Colors.borderSubtle
+                          : control.selected && control.selectionBorder && !control.hovered ? control.selectedBorderColor
+                          : (control.visualFocus || (control.hovered && control.enabled)) ? Colors.borderStrong
+                          : Colors.border
         }
 
         Rectangle {
             anchors.centerIn: parent
-            width: parent.width + 6
-            height: parent.height + 6
-            radius: Metrics.radiusFull
+            width: parent.width + 2 * (Metrics.focusRingOffset + Metrics.focusRingWidth)
+            height: parent.height + 2 * (Metrics.focusRingOffset + Metrics.focusRingWidth)
+            radius: Metrics.radiusMd + Metrics.focusRingOffset
             color: Colors.transparent
-            border.width: 3
+            border.width: Metrics.focusRingWidth
             border.color: Colors.focusRingStrong
             visible: control.visualFocus
         }
@@ -108,7 +120,7 @@ Controls.Button {
     contentItem: RowLayout {
         id: contentRow
 
-        spacing: control.compact ? Metrics.spacingXs + Metrics.radiusXs : Metrics.spacingSm
+        spacing: control.compact ? Metrics.spacingXs : Metrics.spacingSm
         Accessible.ignored: true
 
         Image {
@@ -144,14 +156,14 @@ Controls.Button {
 
             Row {
                 anchors.centerIn: parent
-                spacing: Metrics.radiusXs
+                spacing: Metrics.spacing2xs
 
                 Repeater {
                     model: 3
 
                     Rectangle {
-                        width: Metrics.radiusXs
-                        height: Metrics.radiusXs
+                        width: Metrics.spacingXs
+                        height: Metrics.spacingXs
                         radius: Metrics.radiusFull
                         color: control.contentColor
                     }

@@ -12,13 +12,13 @@ Rectangle {
     readonly property bool outlined: variant === "outline"
 
     implicitWidth: Math.min(maxWidth, label.implicitWidth + 2 * Metrics.spacingSm + 2 * border.width)
-    implicitHeight: label.implicitHeight + Metrics.spacingXs + 2 * border.width
+    implicitHeight: Math.max(Metrics.badgeHeight, label.implicitHeight + Metrics.spacingXs + 2 * border.width)
     width: implicitWidth
     height: implicitHeight
     color: secondary ? Colors.secondary
-            : destructive ? Qt.alpha(Colors.destructive, 0.6)
+            : destructive ? Colors.errorMuted
             : outlined ? Colors.transparent : Colors.primary
-    border.width: 1
+    border.width: Metrics.borderWidth
     border.color: outlined ? Colors.border : Colors.transparent
     radius: Metrics.radiusFull
     clip: true
@@ -33,7 +33,8 @@ Rectangle {
         width: Math.min(implicitWidth, Math.max(0, Math.min(root.maxWidth, root.width) - 2 * Metrics.spacingSm - 2 * root.border.width))
         text: root.text
         textFormat: Text.PlainText
-        color: root.secondary || root.destructive || root.outlined ? Colors.foreground : Colors.textOnPrimary
+        color: root.destructive ? Colors.error
+                : root.secondary || root.outlined ? Colors.foreground : Colors.textOnPrimary
         font.family: Theme.fontSmall.family
         font.pixelSize: Theme.fontSmall.pixelSize
         font.weight: Theme.fontWeightMedium

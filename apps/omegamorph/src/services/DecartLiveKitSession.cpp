@@ -2,7 +2,9 @@
 #include "DecartCppDriver.h"
 
 #include <QCryptographicHash>
+#include <QRegularExpression>
 #include <QScopeGuard>
+#include <QUrl>
 
 #include <algorithm>
 #include <array>
@@ -10,6 +12,21 @@
 #include <stdexcept>
 
 namespace {
+QString redactTransportError(QString message, const QString &credential)
+{
+    if (!credential.isEmpty()) {
+        message.replace(credential, QStringLiteral("<redacted>"));
+        const QString encoded = QString::fromLatin1(QUrl::toPercentEncoding(credential));
+        if (encoded != credential)
+            message.replace(encoded, QStringLiteral("<redacted>"));
+    }
+    static const QRegularExpression querySecret(
+        QStringLiteral("(\\b(?:api_key|token)=)([^&\\s#\"'<>]+)"),
+        QRegularExpression::CaseInsensitiveOption);
+    message.replace(querySecret, QStringLiteral("\\1<redacted>"));
+    return message;
+}
+
 QByteArray remoteFrameDigest(const QImage &image)
 {
     const std::array<qint64, 4> metadata{
@@ -84,6 +101,7 @@ struct DecartLiveKitSession::ThreadState {
     std::shared_ptr<CallbackLifetime> callbackLifetime;
     std::atomic<bool> connected{false};
     std::atomic<bool> running{false};
+    std::atomic<bool> callbackActive{false};
     std::atomic<bool> generating{false};
     std::atomic<double> generationSeconds{0.0};
     std::atomic<quint64> generation{0};
@@ -105,6 +123,7 @@ struct DecartLiveKitSession::ThreadState {
     std::mutex captureMutex;
     std::condition_variable captureCondition;
     QVideoFrame captureFrame;
+    quint64 captureFrameGeneration = 0;
     quint64 captureGeneration = 0;
     bool captureStop = false;
     bool captureRunning = false;
@@ -165,6 +184,7 @@ double DecartLiveKitSession::generationSeconds() const
 
 void DecartLiveKitSession::beginShutdown()
 {
+    m_threadState->callbackActive.store(false);
     m_threadState->shuttingDown.store(true);
 }
 
@@ -211,6 +231,7 @@ void DecartLiveKitSession::start()
     }
 
     const quint64 generation = state->generation.fetch_add(1) + 1;
+    state->callbackActive.store(true);
     requestCaptureStop(generation);
     DriverFactory factory;
     {
@@ -241,22 +262,12 @@ void DecartLiveKitSession::stop()
     QPointer<DecartLiveKitSession> self(this);
     const auto state = m_threadState;
     const quint64 generation = state->generation.fetch_add(1) + 1;
+    state->callbackActive.store(false);
     state->running.store(false);
     state->connected.store(false);
     state->generating.store(false);
     requestCaptureStop(generation);
-    {
-        std::lock_guard lock(state->captureMutex);
-        state->captureFrame = QVideoFrame();
-    }
-    {
-        std::lock_guard lock(m_remoteFrameMutex);
-        m_remoteFrame = QImage();
-        m_remoteFrameDigest.clear();
-        m_pendingRemoteFrameDigest.clear();
-        m_remoteFrameGeneration = generation;
-        m_remoteFramePending = false;
-    }
+    clearPendingFrames(generation);
     setState(QStringLiteral("disconnected"), generation);
     if (!self)
         return;
@@ -292,7 +303,7 @@ void DecartLiveKitSession::postLifecycle(quint64 generation, Job job)
         state->outboundJobs.erase(
             std::remove_if(state->outboundJobs.begin(), state->outboundJobs.end(),
                            [generation](const OutboundJob &outbound) {
-                               return outbound.queued.generation < generation;
+                               return outbound.queued.generation <= generation;
                            }),
             state->outboundJobs.end());
     }
@@ -304,7 +315,7 @@ void DecartLiveKitSession::postOutbound(OutboundKind kind, quint64 generation, J
     const auto state = m_threadState;
     {
         std::lock_guard lock(state->jobMutex);
-        if (state->workerStop || state->shuttingDown.load()
+        if (state->workerStop || state->shuttingDown.load() || !state->callbackActive.load()
             || generation != state->generation.load())
             return;
 
@@ -392,42 +403,63 @@ void DecartLiveKitSession::connectDriver(const std::shared_ptr<ThreadState> &sta
     }
 
     auto connectFailed = std::make_shared<std::atomic<bool>>(false);
+    auto connectionClosed = std::make_shared<std::atomic<bool>>(false);
     const auto lifetime = state->callbackLifetime;
     DecartDriverCallbacks callbacks;
-    callbacks.onState = [lifetime, generation](const QString &connectionState) {
+    callbacks.onState = [state, lifetime, generation, connectionClosed](const QString &connectionState) {
+        if (!state->callbackActive.load())
+            return;
+        connectionClosed->store(connectionState == QLatin1String("disconnected"));
         if (!lifetime->enter())
             return;
         const auto leave = qScopeGuard([&lifetime] { lifetime->leave(); });
         QPointer<DecartLiveKitSession> guard = lifetime->guard;
         if (!guard)
             return;
-        QMetaObject::invokeMethod(guard, [guard, generation, connectionState]() {
-            if (guard && generation == guard->m_threadState->generation.load())
+        QMetaObject::invokeMethod(guard, [guard, state, generation, connectionState]() {
+            if (guard && generation == state->generation.load() && state->callbackActive.load()
+                && state->running.load())
                 guard->setState(connectionState, generation);
         }, Qt::QueuedConnection);
     };
-    callbacks.onError = [lifetime, generation, connectFailed](const QString &message, const QString &code) {
+    callbacks.onError = [state, lifetime, generation, connectFailed, connectionClosed](
+                            const QString &message, const QString &code) {
+        // The pinned SDK documents onError as non-fatal. Its recoverable track
+        // subscription failure is WEBRTC_MEDIA_ERROR while still connected;
+        // WEBRTC_SERVER_ERROR/WEBRTC_WEBSOCKET_ERROR are terminal, and a media
+        // error following Disconnected is terminal as well.
+        const bool mediaError = code.compare(QLatin1String("WEBRTC_MEDIA_ERROR"),
+                                             Qt::CaseInsensitive) == 0;
+        const bool terminal = connectionClosed->load() || !mediaError;
+        if (terminal) {
+            connectFailed->store(true);
+            if (generation != state->generation.load() || !state->callbackActive.exchange(false))
+                return;
+        } else if (!state->callbackActive.load()) {
+            return;
+        }
         if (!lifetime->enter())
             return;
         const auto leave = qScopeGuard([&lifetime] { lifetime->leave(); });
-        connectFailed->store(true);
         QPointer<DecartLiveKitSession> guard = lifetime->guard;
         if (!guard)
             return;
-        QMetaObject::invokeMethod(guard, [guard, generation, message, code]() {
-            if (guard && generation == guard->m_threadState->generation.load())
-                guard->setError(message, code, generation);
+        QMetaObject::invokeMethod(guard, [guard, state, generation, message, code, terminal]() {
+            if (guard && generation == state->generation.load()
+                && (terminal || state->callbackActive.load()))
+                guard->setError(message, code, generation, terminal);
         }, Qt::QueuedConnection);
     };
-    callbacks.onSessionId = [lifetime, generation](const QString &sessionId) {
-        if (!lifetime->enter())
+    callbacks.onSessionId = [state, lifetime, generation](const QString &sessionId) {
+        if (!state->callbackActive.load() || !state->running.load() || !lifetime->enter())
             return;
         const auto leave = qScopeGuard([&lifetime] { lifetime->leave(); });
         QPointer<DecartLiveKitSession> guard = lifetime->guard;
         if (!guard)
             return;
-        QMetaObject::invokeMethod(guard, [guard, generation, sessionId]() {
-            if (!guard || generation != guard->m_threadState->generation.load())
+        QMetaObject::invokeMethod(guard, [guard, state, generation, sessionId]() {
+            if (!guard || generation != state->generation.load() || !state->callbackActive.load()
+                || !state->running.load())
                 return;
             guard->m_sessionId = sessionId;
             emit guard->sessionIdChanged();
@@ -441,39 +473,42 @@ void DecartLiveKitSession::connectDriver(const std::shared_ptr<ThreadState> &sta
         if (guard)
             guard->deliverFrame(image, generation);
     };
-    callbacks.onQueuePosition = [lifetime, generation](int position, int queueSize) {
-        if (!lifetime->enter())
+    callbacks.onQueuePosition = [state, lifetime, generation](int position, int queueSize) {
+        if (!state->callbackActive.load() || !state->running.load() || !lifetime->enter())
             return;
         const auto leave = qScopeGuard([&lifetime] { lifetime->leave(); });
         QPointer<DecartLiveKitSession> guard = lifetime->guard;
         if (!guard)
             return;
-        QMetaObject::invokeMethod(guard, [guard, generation, position, queueSize]() {
-            if (guard && generation == guard->m_threadState->generation.load())
+        QMetaObject::invokeMethod(guard, [guard, state, generation, position, queueSize]() {
+            if (guard && generation == state->generation.load() && state->callbackActive.load()
+                && state->running.load())
                 emit guard->queuePositionChanged(position, queueSize);
         }, Qt::QueuedConnection);
     };
-    callbacks.onGenerationStarted = [lifetime, generation]() {
-        if (!lifetime->enter())
+    callbacks.onGenerationStarted = [state, lifetime, generation]() {
+        if (!state->callbackActive.load() || !state->running.load() || !lifetime->enter())
             return;
         const auto leave = qScopeGuard([&lifetime] { lifetime->leave(); });
         QPointer<DecartLiveKitSession> guard = lifetime->guard;
         if (!guard)
             return;
-        QMetaObject::invokeMethod(guard, [guard, generation]() {
-            if (guard && generation == guard->m_threadState->generation.load())
+        QMetaObject::invokeMethod(guard, [guard, state, generation]() {
+            if (guard && generation == state->generation.load() && state->callbackActive.load()
+                && state->running.load())
                 emit guard->generationStarted();
         }, Qt::QueuedConnection);
     };
-    callbacks.onGenerationTick = [lifetime, generation](double seconds) {
-        if (!lifetime->enter())
+    callbacks.onGenerationTick = [state, lifetime, generation](double seconds) {
+        if (!state->callbackActive.load() || !state->running.load() || !lifetime->enter())
             return;
         const auto leave = qScopeGuard([&lifetime] { lifetime->leave(); });
         QPointer<DecartLiveKitSession> guard = lifetime->guard;
         if (!guard)
             return;
-        QMetaObject::invokeMethod(guard, [guard, generation, seconds]() {
-            if (!guard || generation != guard->m_threadState->generation.load())
+        QMetaObject::invokeMethod(guard, [guard, state, generation, seconds]() {
+            if (!guard || generation != state->generation.load() || !state->callbackActive.load()
+                || !state->running.load())
                 return;
             guard->m_threadState->generationSeconds.store(seconds);
             guard->m_threadState->generating.store(true);
@@ -486,19 +521,20 @@ void DecartLiveKitSession::connectDriver(const std::shared_ptr<ThreadState> &sta
             emit guard->generatingChanged();
         }, Qt::QueuedConnection);
     };
-    callbacks.onGenerationEnded = [lifetime, generation](double seconds, const QString &reason) {
-        if (!lifetime->enter())
+    callbacks.onGenerationEnded = [state, lifetime, generation](double seconds, const QString &reason) {
+        if (!state->callbackActive.load() || !state->running.load() || !lifetime->enter())
             return;
         const auto leave = qScopeGuard([&lifetime] { lifetime->leave(); });
         QPointer<DecartLiveKitSession> guard = lifetime->guard;
         if (!guard)
             return;
-        QMetaObject::invokeMethod(guard, [guard, generation, seconds, reason]() {
-            if (!guard || generation != guard->m_threadState->generation.load())
+        QMetaObject::invokeMethod(guard, [guard, state, generation, seconds, reason]() {
+            if (!guard || generation != state->generation.load() || !state->callbackActive.load()
+                || !state->running.load())
                 return;
             guard->m_threadState->generationSeconds.store(seconds);
             guard->m_threadState->generating.store(false);
-            emit guard->generationEnded(seconds, reason);
+            emit guard->generationEnded(seconds, redactTransportError(reason, guard->m_config.credential));
             if (!guard)
                 return;
             emit guard->generationSecondsChanged();
@@ -541,11 +577,11 @@ void DecartLiveKitSession::connectToProxy(const QString &wsBaseUrl, const QStrin
     DecartConnectConfig config = m_config;
     config.baseUrl = wsBaseUrl;
     const auto provider = m_tokenProvider;
+    // An installed provider is the credential boundary: an empty rotation must
+    // fail closed rather than sending the caller's user JWT or stale credential.
     config.credential = provider ? provider() : token;
     if (!self || state->generation.load() != lifecycle || state->shuttingDown.load())
         return;
-    if (config.credential.isEmpty())
-        config.credential = token;
     config.model = model;
     config.tier = tier;
     config.intentId = intentSessionId;
@@ -612,12 +648,15 @@ void DecartLiveKitSession::sendPrompt(const QString &prompt, bool enhancePrompt)
     const auto state = m_threadState;
     if (state->shuttingDown.load())
         return;
-    const bool unchanged = prompt == m_pendingPrompt && enhancePrompt == m_pendingEnhance;
+    const bool previousEnhance = m_pendingImage.isEmpty() ? m_pendingEnhance : m_pendingImageEnhance;
+    const bool unchanged = prompt == m_pendingPrompt && enhancePrompt == previousEnhance;
     if (!unchanged)
         m_promptRevision = ++m_revision;
     m_pendingPrompt = prompt;
     m_pendingEnhance = enhancePrompt;
-    m_pendingImage.clear();
+    if (!m_pendingImage.isEmpty())
+        m_pendingImageEnhance = enhancePrompt;
+    // RealtimeSession::setPrompt preserves the active reference image.
     const quint64 revision = m_promptRevision;
     if (!state->connected.load()
         || (unchanged && state->completedPromptRevision.load() == revision))
@@ -642,7 +681,7 @@ void DecartLiveKitSession::sendPrompt(const QString &prompt, bool enhancePrompt)
             const QString message = QString::fromUtf8(error.what());
             QMetaObject::invokeMethod(guard, [guard, state, generation, message]() {
                 if (guard && generation == state->generation.load())
-                    emit guard->promptAck(false, message);
+                    emit guard->promptAck(false, redactTransportError(message, guard->m_config.credential));
             }, Qt::QueuedConnection);
         }
     });
@@ -658,16 +697,20 @@ void DecartLiveKitSession::sendSetImage(const QString &base64Image, const QStrin
         setError(QStringLiteral("Reference image too large — not sent"), QStringLiteral("outbound_backpressure"));
         return;
     }
+    const bool preservePrompt = prompt.isEmpty();
+    const QString nextPrompt = preservePrompt ? m_pendingPrompt : prompt;
     const bool previousEnhance = m_pendingImage.isEmpty() ? m_pendingEnhance : m_pendingImageEnhance;
-    const bool promptUnchanged = prompt == m_pendingPrompt && enhancePrompt == previousEnhance;
+    const bool nextEnhance = preservePrompt ? previousEnhance : enhancePrompt;
+    const bool promptUnchanged = nextPrompt == m_pendingPrompt && nextEnhance == previousEnhance;
     const bool unchanged = base64Image == m_pendingImage && promptUnchanged;
     if (!promptUnchanged)
         m_promptRevision = ++m_revision;
     if (!unchanged)
         m_imageRevision = ++m_revision;
     m_pendingImage = base64Image;
-    m_pendingPrompt = prompt;
-    m_pendingImageEnhance = enhancePrompt;
+    m_pendingPrompt = nextPrompt;
+    m_pendingEnhance = nextEnhance;
+    m_pendingImageEnhance = nextEnhance;
     const quint64 promptRevision = m_promptRevision;
     const quint64 imageRevision = m_imageRevision;
     if (!state->connected.load()
@@ -695,7 +738,7 @@ void DecartLiveKitSession::sendSetImage(const QString &base64Image, const QStrin
             const QString message = QString::fromUtf8(error.what());
             QMetaObject::invokeMethod(guard, [guard, state, generation, message]() {
                 if (guard && generation == state->generation.load())
-                    emit guard->setImageAck(false, message);
+                    emit guard->setImageAck(false, redactTransportError(message, guard->m_config.credential));
             }, Qt::QueuedConnection);
         }
     });
@@ -706,11 +749,13 @@ void DecartLiveKitSession::sendClearImage()
     const auto state = m_threadState;
     if (state->shuttingDown.load())
         return;
+    if (!m_pendingImage.isEmpty())
+        m_pendingEnhance = m_pendingImageEnhance;
     m_pendingImage.clear();
-    m_pendingPrompt.clear();
-    m_promptRevision = ++m_revision;
+    m_pendingImageEnhance = m_pendingEnhance;
     m_imageRevision = ++m_revision;
-    state->completedPromptRevision.store(0);
+    // RealtimeSession::setImage(std::nullopt) clears only the image, not the
+    // active prompt or its enhance option.
     state->completedImageRevision.store(0);
     if (!state->connected.load())
         return;
@@ -735,7 +780,7 @@ void DecartLiveKitSession::sendClearImage()
             const QString message = QString::fromUtf8(error.what());
             QMetaObject::invokeMethod(guard, [guard, state, generation, message]() {
                 if (guard && generation == state->generation.load())
-                    emit guard->setImageAck(false, message);
+                    emit guard->setImageAck(false, redactTransportError(message, guard->m_config.credential));
             }, Qt::QueuedConnection);
         }
     });
@@ -744,11 +789,18 @@ void DecartLiveKitSession::sendClearImage()
 void DecartLiveKitSession::pushFrame(const QVideoFrame &frame)
 {
     const auto state = m_threadState;
-    if (state->shuttingDown.load() || !state->running.load())
+    const quint64 generation = state->generation.load();
+    if (state->shuttingDown.load() || !state->running.load() || !state->callbackActive.load())
         return;
     {
         std::lock_guard lock(state->captureMutex);
+        // Recheck under the mailbox lock: stop() may have invalidated and
+        // cleared the previous generation after the first cheap check.
+        if (state->shuttingDown.load() || !state->running.load() || !state->callbackActive.load()
+            || generation != state->generation.load())
+            return;
         state->captureFrame = frame;
+        state->captureFrameGeneration = generation;
     }
     state->captureCondition.notify_all();
 }
@@ -765,6 +817,10 @@ void DecartLiveKitSession::startCapture(const std::shared_ptr<ThreadState> &stat
         if (generation != state->generation.load() || !state->running.load()
             || state->shuttingDown.load())
             return;
+        if (state->captureFrameGeneration != generation) {
+            state->captureFrame = QVideoFrame();
+            state->captureFrameGeneration = generation;
+        }
         state->captureGeneration = generation;
         state->captureStop = false;
         state->captureRunning = true;
@@ -807,7 +863,12 @@ void DecartLiveKitSession::captureMain(std::shared_ptr<ThreadState> state,
                 };
                 if (state->captureCondition.wait_until(lock, nextCapture, stopped) || stopped())
                     break;
-                frame = state->captureFrame;
+                if (state->captureFrameGeneration == generation) {
+                    frame = state->captureFrame;
+                } else {
+                    state->captureFrame = QVideoFrame();
+                    frame = QVideoFrame();
+                }
             }
             if (generation != state->generation.load() || !state->running.load()
                 || state->shuttingDown.load())
@@ -906,6 +967,9 @@ void DecartLiveKitSession::reportError(const std::shared_ptr<ThreadState> &state
                                        const QString &message, const QString &code,
                                        quint64 generation)
 {
+    if (generation != state->generation.load())
+        return;
+    state->callbackActive.store(false);
     const auto lifetime = state->callbackLifetime;
     if (!lifetime->enter())
         return;
@@ -921,12 +985,15 @@ void DecartLiveKitSession::reportError(const std::shared_ptr<ThreadState> &state
 
 void DecartLiveKitSession::deliverFrame(const QImage &image, quint64 generation)
 {
-    if (image.isNull())
+    const auto state = m_threadState;
+    if (image.isNull() || generation != state->generation.load() || !state->callbackActive.load()
+        || !state->running.load())
         return;
     const QByteArray digest = remoteFrameDigest(image);
     {
         std::lock_guard lock(m_remoteFrameMutex);
-        if (generation != m_threadState->generation.load() || generation < m_remoteFrameGeneration)
+        if (generation != state->generation.load() || generation < m_remoteFrameGeneration
+            || !state->callbackActive.load() || !state->running.load())
             return;
         if (generation > m_remoteFrameGeneration) {
             m_remoteFrameDigest.clear();
@@ -958,6 +1025,7 @@ void DecartLiveKitSession::deliverFrame(const QImage &image, quint64 generation)
 void DecartLiveKitSession::flushRemoteFrame()
 {
     QPointer<DecartLiveKitSession> guard(this);
+    const auto state = m_threadState;
     QImage image;
     quint64 generation = 0;
     {
@@ -976,49 +1044,81 @@ void DecartLiveKitSession::flushRemoteFrame()
         // submitted reentrantly is delivered by one trailing flush, never by a
         // nested flush that could reverse main/auxiliary sink ordering.
     }
-    if (generation == m_threadState->generation.load()) {
-        const QVideoFrame frame(image);
-        QPointer<QVideoSink> mainSink = m_sink;
-        if (mainSink)
-            mainSink->setVideoFrame(frame);
+
+    // Every exit after an external callback must release or trail the mailbox.
+    // Otherwise a reentrant stop/reconnect could leave the next generation
+    // waiting on a queue flag owned by this stale flush.
+    const auto finalize = qScopeGuard([guard]() {
         if (!guard)
             return;
-
-        QList<QPointer<QVideoSink>> sinks;
+        bool queueTrailingFlush = false;
         {
-            std::lock_guard lock(m_sinkMutex);
-            m_auxSinks.erase(std::remove_if(m_auxSinks.begin(), m_auxSinks.end(),
-                                            [](const QPointer<QVideoSink> &entry) {
-                                                return entry.isNull();
-                                            }),
-                             m_auxSinks.end());
-            sinks = m_auxSinks;
+            std::lock_guard lock(guard->m_remoteFrameMutex);
+            queueTrailingFlush = guard->m_remoteFramePending;
+            if (!queueTrailingFlush)
+                guard->m_remoteFrameQueued = false;
         }
-        // Sink notifications can synchronously add/remove/destroy sinks or the
-        // session itself. Never hold the list mutex across external callbacks.
-        for (const auto &sink : sinks) {
-            if (sink)
-                sink->setVideoFrame(frame);
-            if (!guard)
-                return;
+        if (queueTrailingFlush) {
+            QMetaObject::invokeMethod(guard, [guard]() {
+                if (guard)
+                    guard->flushRemoteFrame();
+            }, Qt::QueuedConnection);
         }
-        emit frameReady(image);
-        if (!guard)
+    });
+    const auto valid = [&guard, &state, generation] {
+        return guard && generation == state->generation.load() && state->callbackActive.load()
+            && state->running.load();
+    };
+    if (!valid())
+        return;
+
+    const QVideoFrame frame(image);
+    QPointer<QVideoSink> mainSink = m_sink;
+    if (mainSink)
+        mainSink->setVideoFrame(frame);
+    if (!valid())
+        return;
+
+    QList<QPointer<QVideoSink>> sinks;
+    {
+        std::lock_guard lock(m_sinkMutex);
+        m_auxSinks.erase(std::remove_if(m_auxSinks.begin(), m_auxSinks.end(),
+                                        [](const QPointer<QVideoSink> &entry) {
+                                            return entry.isNull();
+                                        }),
+                         m_auxSinks.end());
+        sinks = m_auxSinks;
+    }
+    // Sink notifications can synchronously add/remove/destroy sinks, stop or
+    // reconnect the session, or destroy the session itself. Never hold the list
+    // mutex across external callbacks, and never continue an old generation's
+    // fanout after such a lifecycle transition.
+    for (const auto &sink : sinks) {
+        if (sink)
+            sink->setVideoFrame(frame);
+        if (!valid())
             return;
     }
+    if (!valid())
+        return;
+    emit frameReady(image);
+}
 
-    bool queueTrailingFlush = false;
+void DecartLiveKitSession::clearPendingFrames(quint64 generation)
+{
+    const auto state = m_threadState;
+    {
+        std::lock_guard lock(state->captureMutex);
+        state->captureFrame = QVideoFrame();
+        state->captureFrameGeneration = generation;
+    }
     {
         std::lock_guard lock(m_remoteFrameMutex);
-        queueTrailingFlush = m_remoteFramePending;
-        if (!queueTrailingFlush)
-            m_remoteFrameQueued = false;
-    }
-    if (queueTrailingFlush) {
-        QMetaObject::invokeMethod(guard, [guard]() {
-            if (guard)
-                guard->flushRemoteFrame();
-        }, Qt::QueuedConnection);
+        m_remoteFrame = QImage();
+        m_remoteFrameDigest.clear();
+        m_pendingRemoteFrameDigest.clear();
+        m_remoteFrameGeneration = generation;
+        m_remoteFramePending = false;
     }
 }
 
@@ -1031,8 +1131,10 @@ void DecartLiveKitSession::setState(const QString &state, quint64 generation)
     };
     if (!valid())
         return;
-    if (state == QLatin1String("disconnected"))
+    if (state == QLatin1String("disconnected")) {
         requestCaptureStop(generation == 0 ? 0 : generation + 1);
+        clearPendingFrames(generation == 0 ? threadState->generation.load() : generation);
+    }
     if (threadState->shuttingDown.load()) {
         m_state = state;
         threadState->connected.store(false);
@@ -1060,30 +1162,59 @@ void DecartLiveKitSession::setState(const QString &state, quint64 generation)
 }
 
 void DecartLiveKitSession::setError(const QString &message, const QString &code,
-                                    quint64 generation)
+                                    quint64 generation, bool terminal)
 {
     QPointer<DecartLiveKitSession> self(this);
     const auto threadState = m_threadState;
-    const auto valid = [&self, &threadState, generation] {
-        return self && (generation == 0 || generation == threadState->generation.load());
+    const quint64 actualGeneration = threadState->generation.load();
+    const auto valid = [&self, &threadState, generation, actualGeneration] {
+        const quint64 expected = generation == 0 ? actualGeneration : generation;
+        return self && expected == threadState->generation.load();
     };
     if (!valid())
         return;
+    const QString safeMessage = redactTransportError(message, m_config.credential);
+    if (!terminal && !threadState->shuttingDown.load()) {
+        // ConnectOptions::onError also reports recoverable media subscription
+        // failures. Surface those without stopping capture or tearing down the
+        // otherwise healthy SDK session.
+        m_lastError = safeMessage;
+        emit errorOccurred(safeMessage, code);
+        return;
+    }
+
+    threadState->callbackActive.store(false);
     requestCaptureStop(generation == 0 ? 0 : generation + 1);
+    clearPendingFrames(actualGeneration);
     if (threadState->shuttingDown.load()) {
-        m_lastError = message;
+        m_lastError = safeMessage;
         threadState->connected.store(false);
         threadState->generating.store(false);
         threadState->running.store(false);
         m_state = QStringLiteral("disconnected");
         return;
     }
-    m_lastError = message;
+    m_lastError = safeMessage;
     threadState->connected.store(false);
     threadState->generating.store(false);
     threadState->running.store(false);
     m_state = QStringLiteral("disconnected");
-    emit errorOccurred(message, code);
+
+    bool workerAvailable = false;
+    {
+        std::lock_guard lock(threadState->jobMutex);
+        workerAvailable = threadState->workerStarted && !threadState->workerStop;
+    }
+    if (workerAvailable) {
+        postLifecycle(actualGeneration, [threadState, actualGeneration]() {
+            if (actualGeneration != threadState->generation.load())
+                return;
+            stopCapture(threadState);
+            disconnectDriver(takeDriver(threadState), false);
+        });
+    }
+
+    emit errorOccurred(safeMessage, code);
     if (!valid())
         return;
     emit connectedChanged();

@@ -12,7 +12,9 @@ Item {
     property int sequence: 0
     property var callbacks: ({})
     readonly property int count: toastModel.count
+    readonly property bool compact: parent ? parent.width < Metrics.mobileBreakpoint : false
     readonly property int edgeOffset: parent && parent.width < Metrics.mobileBreakpoint ? Metrics.spacingLg : Metrics.spacingXl
+    readonly property int dismissAllHeight: dismissAll.visible ? dismissAll.height + Metrics.spacingMd : Metrics.spacingNone
     readonly property real availableHeight: Math.max(0, (parent ? parent.height : Metrics.windowHeight) - edgeOffset * 2)
 
     signal dismissed(int toastId)
@@ -22,8 +24,8 @@ Item {
     anchors.bottom: parent.bottom
     anchors.rightMargin: edgeOffset
     anchors.bottomMargin: edgeOffset
-    width: Math.min(356, Math.max(0, (parent ? parent.width : 356) - edgeOffset * 2))
-    height: Math.min(Math.max(0, stack.contentHeight), availableHeight)
+    width: Math.min(Metrics.toastWidth, Math.max(0, (parent ? parent.width : Metrics.toastWidth) - edgeOffset * 2))
+    height: Math.min(Math.max(0, stack.contentHeight + dismissAllHeight), availableHeight)
     clip: true
     z: Theme.zToast
 
@@ -40,15 +42,15 @@ Item {
 
         anchors.bottom: parent.bottom
         width: parent.width
-        height: parent.height
-        spacing: 14
+        height: Math.max(0, parent.height - root.dismissAllHeight)
+        spacing: Metrics.spacingMd
         interactive: contentHeight > height
         boundsBehavior: Flickable.StopAtBounds
         activeFocusOnTab: interactive
         model: toastModel
         onCountChanged: Qt.callLater(function() {
-            if (count > 0)
-                positionViewAtEnd()
+            if (root.count > 0)
+                stack.positionViewAtEnd()
         })
 
         Accessible.role: Accessible.List
@@ -88,7 +90,7 @@ Item {
             width: stack.width
             implicitHeight: toastRow.implicitHeight + Metrics.spacing2xl
             height: implicitHeight
-            color: Colors.background
+            color: Colors.card
             border.color: activeFocus ? Colors.focusRingStrong : Colors.border
             border.width: activeFocus ? Metrics.focusRingWidth : Metrics.borderWidth
             radius: Metrics.radiusMd
@@ -107,9 +109,10 @@ Item {
                 anchors.fill: parent
                 acceptedButtons: Qt.NoButton
                 hoverEnabled: true
+                Accessible.ignored: true
                 onEntered: card.model.hovered = true
-                onExited: card.model.hovered = false
-            }
+                    onExited: card.model.hovered = false
+                }
 
             RowLayout {
                 id: toastRow
@@ -118,11 +121,11 @@ Item {
                 anchors.right: parent.right
                 anchors.top: parent.top
                 anchors.margins: Metrics.spacingLg
-                spacing: 6
+                spacing: Metrics.spacingSm
 
                 Item {
-                    Layout.preferredWidth: 16
-                    Layout.preferredHeight: 16
+                    Layout.preferredWidth: Metrics.iconSm
+                    Layout.preferredHeight: Metrics.iconSm
                     Layout.alignment: Qt.AlignTop
                     Accessible.ignored: true
 
@@ -137,8 +140,8 @@ Item {
                     BusyIndicator {
                         anchors.centerIn: parent
                         visible: card.model.type === "loading"
-                        size: 16
-                        strokeWidth: 2
+                        size: Metrics.iconSm
+                        strokeWidth: Metrics.iconStrokeStrong
                         color: card.severityColor
                         trackColor: Colors.border
                         Accessible.ignored: true
@@ -148,14 +151,14 @@ Item {
                 ColumnLayout {
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
-                    spacing: 2
+                    spacing: Metrics.spacing2xs
 
                     Text {
                         Layout.fillWidth: true
                         text: card.model.message
                         color: Colors.foreground
                         font.family: Theme.fontBody.family
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fontSizeMono
                         font.weight: Theme.fontWeightMedium
                         lineHeight: 1.5
                         wrapMode: Text.Wrap
@@ -169,7 +172,7 @@ Item {
                         text: card.model.detail
                         color: Colors.mutedForeground
                         font.family: Theme.fontBody.family
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fontSizeMono
                         font.weight: Theme.fontWeightRegular
                         lineHeight: 1.4
                         wrapMode: Text.Wrap
@@ -190,6 +193,16 @@ Item {
                     focusPolicy: Qt.StrongFocus
                     Accessible.role: Accessible.Button
                     Accessible.name: card.model.actionText
+                    Keys.onReturnPressed: function(event) {
+                        if (!event.isAutoRepeat && toastAction.enabled)
+                            toastAction.clicked();
+                        event.accepted = toastAction.enabled;
+                    }
+                    Keys.onEnterPressed: function(event) {
+                        if (!event.isAutoRepeat && toastAction.enabled)
+                            toastAction.clicked();
+                        event.accepted = toastAction.enabled;
+                    }
                     onActiveFocusChanged: card.model.focused = activeFocus
 
                     background: Rectangle {
@@ -225,6 +238,16 @@ Item {
                     focusPolicy: Qt.StrongFocus
                     Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Close notification")
+                    Keys.onReturnPressed: function(event) {
+                        if (!event.isAutoRepeat && closeToast.enabled)
+                            closeToast.clicked();
+                        event.accepted = closeToast.enabled;
+                    }
+                    Keys.onEnterPressed: function(event) {
+                        if (!event.isAutoRepeat && closeToast.enabled)
+                            closeToast.clicked();
+                        event.accepted = closeToast.enabled;
+                    }
                     onActiveFocusChanged: card.model.focused = activeFocus
 
                     background: Rectangle {
@@ -235,14 +258,14 @@ Item {
                     }
 
                     contentItem: Item {
-                        implicitWidth: 16
-                        implicitHeight: 16
+                        implicitWidth: Metrics.iconSm
+                        implicitHeight: Metrics.iconSm
                         Accessible.ignored: true
 
                         Rectangle {
                             anchors.centerIn: parent
-                            width: 16
-                            height: 2
+                            width: Metrics.iconSm
+                            height: Metrics.borderWidthStrong
                             radius: Metrics.radiusXs
                             rotation: 45
                             color: Colors.foreground
@@ -250,8 +273,8 @@ Item {
 
                         Rectangle {
                             anchors.centerIn: parent
-                            width: 16
-                            height: 2
+                            width: Metrics.iconSm
+                            height: Metrics.borderWidthStrong
                             radius: Metrics.radiusXs
                             rotation: -45
                             color: Colors.foreground
@@ -261,6 +284,79 @@ Item {
                     onClicked: root.removeById(card.model.toastId)
                 }
             }
+
+            Item {
+                id: countdown
+
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.leftMargin: Metrics.spacingSm
+                anchors.rightMargin: Metrics.spacingSm
+                height: Metrics.borderWidth
+                visible: card.model.total > 0
+                Accessible.ignored: true
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: Metrics.radiusXs
+                    color: Colors.border
+                    Accessible.ignored: true
+                }
+
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    width: countdown.width * Math.max(0, Math.min(1, card.model.remaining / Math.max(1, card.model.total)))
+                    radius: Metrics.radiusXs
+                    color: card.severityColor
+                    opacity: Theme.inactiveOpacity
+                    Accessible.ignored: true
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        id: dismissAll
+
+        anchors.top: parent.top
+        anchors.right: parent.right
+        visible: toastModel.count > 1
+        implicitWidth: Math.min(root.width, Math.max(root.compact ? Metrics.minimumTouchTarget : Metrics.chipHeight,
+                dismissAllLabel.implicitWidth + Metrics.spacingLg))
+        implicitHeight: root.compact ? Metrics.minimumTouchTarget : Metrics.chipHeight
+        width: implicitWidth
+        height: implicitHeight
+        radius: Metrics.radiusSm
+        color: dismissAllHover.containsMouse || dismissAll.activeFocus ? Colors.secondary : Colors.card
+        border.color: dismissAll.activeFocus ? Colors.foreground : Colors.border
+        border.width: dismissAll.activeFocus ? Metrics.focusRingWidth : Metrics.borderWidth
+        activeFocusOnTab: visible
+        focusPolicy: Qt.StrongFocus
+        Accessible.role: Accessible.Button
+        Accessible.name: qsTr("Dismiss all notifications")
+        Keys.onReturnPressed: root.dismiss()
+        Keys.onSpacePressed: root.dismiss()
+
+        Text {
+            id: dismissAllLabel
+
+            anchors.centerIn: parent
+            text: qsTr("Dismiss all")
+            color: Colors.textSecondary
+            font: Theme.fontSmall
+            Accessible.ignored: true
+        }
+
+        MouseArea {
+            id: dismissAllHover
+
+            anchors.fill: parent
+            hoverEnabled: true
+            Accessible.ignored: true
+            onClicked: root.dismiss()
         }
     }
 
@@ -281,7 +377,15 @@ Item {
     function lifetime(type, requestedDuration) {
         if (requestedDuration !== undefined && requestedDuration !== null)
             return Math.max(0, Number(requestedDuration) || 0)
-        return type === "loading" ? 0 : Math.max(0, defaultDuration)
+        if (type === "loading" || type === "error")
+            return 0
+        return Math.max(0, defaultDuration)
+    }
+
+    function isSticky(type, actionText, requestedDuration) {
+        if (requestedDuration !== undefined && requestedDuration !== null)
+            return false
+        return type === "error" || type === "loading" || String(actionText || "").length > 0
     }
 
     function show(message, type, detail, actionText, callback, requestedDuration) {
@@ -292,17 +396,21 @@ Item {
         if (text.length === 0 && description.length === 0)
             return -1
         var total = lifetime(kind, requestedDuration)
+        if (isSticky(kind, action, requestedDuration))
+            total = 0
         for (let index = 0; index < toastModel.count; ++index) {
             const existing = toastModel.get(index)
             if (existing.message === text && existing.type === kind) {
                 const existingId = existing.toastId
+                const mergedAction = action.length > 0 ? action : existing.actionText
+                const mergedTotal = isSticky(kind, mergedAction, requestedDuration) ? 0 : lifetime(kind, requestedDuration)
                 if (typeof callback === "function")
                     callbacks[existingId] = callback
                 toastModel.set(index, {
                     "detail": description,
-                    "actionText": action,
-                    "remaining": total,
-                    "total": total,
+                    "actionText": mergedAction,
+                    "remaining": mergedTotal,
+                    "total": mergedTotal,
                     "hovered": existing.hovered,
                     "focused": existing.focused
                 })
@@ -330,8 +438,26 @@ Item {
     }
 
     function trim() {
-        while (toastModel.count > Math.max(1, maxToasts))
-            removeByIndex(0)
+        while (toastModel.count > Math.max(1, maxToasts)) {
+            let drop = -1
+            for (let index = 0; index < toastModel.count; ++index) {
+                if (toastModel.get(index).total > 0) {
+                    drop = index
+                    break
+                }
+            }
+            if (drop < 0) {
+                for (let index = 0; index < toastModel.count; ++index) {
+                    if (toastModel.get(index).type === "info") {
+                        drop = index
+                        break
+                    }
+                }
+                if (drop < 0)
+                    drop = 0
+            }
+            removeByIndex(drop)
+        }
     }
 
     function removeByIndex(index) {

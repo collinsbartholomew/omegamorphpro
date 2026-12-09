@@ -202,34 +202,55 @@ fn otp_html(code: &str, ttl_minutes: u32, unsub: &str) -> String {
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{BRAND} Sign-In Code</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<title>{BRAND} — Your sign-in code</title>
 </head>
-<body style="margin:0;padding:0;background:#0a0a0f;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-<table width="100%" cellpadding="0" cellspacing="0" style="background:#0a0a0f;padding:40px 0;">
+<body style="margin:0;padding:0;background:#000000;">
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;color:#000000;">
+  Your {BRAND} sign-in code is {code}. It expires in {ttl_minutes} minute(s).
+</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#000000;padding:40px 20px;">
 <tr><td align="center">
-<table width="480" cellpadding="0" cellspacing="0" style="background:#14141c;border-radius:12px;overflow:hidden;">
-  <tr><td style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);padding:32px;text-align:center;">
-    <h1 style="color:#fff;margin:0;font-size:24px;font-weight:600;">{BRAND}</h1>
-    <p style="color:rgba(255,255,255,0.8);margin:8px 0 0;font-size:14px;">Sign-In Verification</p>
-  </td></tr>
-  <tr><td style="padding:40px 32px;">
-    <p style="color:#b0b0c0;font-size:15px;margin:0 0 24px;">Your one-time sign-in code is:</p>
-    <div style="background:#1e1e2e;border:2px solid #8b5cf6;border-radius:8px;padding:20px;text-align:center;margin:0 0 24px;">
-      <span style="font-size:32px;font-weight:700;letter-spacing:8px;color:#ed5bf0;font-family:monospace;">{code}</span>
-    </div>
-    <p style="color:#888;font-size:13px;margin:0 0 8px;">This code expires in <strong style="color:#b0b0c0;">{ttl_minutes} minute(s)</strong>.</p>
-    <p style="color:#666;font-size:12px;margin:0;">If you did not request this, you can safely ignore this email.</p>
-  </td></tr>
-  <tr><td style="background:#0e0e14;padding:24px 32px;text-align:center;">
-    <p style="color:#555;font-size:11px;margin:0;">{BRAND} &mdash; AI-Powered Live Effects</p>
-    <p style="color:#444;font-size:10px;margin:8px 0 0;">
-      <a href="https://livemorph.com" style="color:#8b5cf6;text-decoration:none;">livemorph.com</a>
-      &nbsp;|&nbsp;
-      <a href="mailto:{unsub}?subject=unsubscribe" style="color:#555;text-decoration:none;">Unsubscribe</a>
-    </p>
-  </td></tr>
-</table>
+  <table role="presentation" width="520" cellpadding="0" cellspacing="0" style="background:#0a0a0a;border:1px solid #262626;border-radius:4px;">
+    <tr>
+      <td style="padding:32px 32px 24px;border-bottom:1px solid #262626;">
+        <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+          <td style="font-family:'SF Mono',ui-monospace,Consolas,monospace;font-size:20px;font-weight:600;letter-spacing:4px;color:#ffffff;">LIVEMORPH</td>
+        </tr></table>
+        <p style="margin:10px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#8a8a8a;">Sign-in verification</p>
+      </td>
+    </tr>
+    <tr><td style="padding:32px;">
+      <p style="margin:0 0 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#d4d4d4;">Hello,</p>
+      <p style="margin:0 0 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#d4d4d4;">
+        Use the code below to finish signing in to your {BRAND} account. Enter it on the sign-in screen you already have open.
+      </p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;background:#111111;border:1px solid #ffffff;border-radius:4px;">
+        <tr><td align="center" style="padding:26px 16px;">
+          <span style="font-family:'SF Mono',ui-monospace,Consolas,monospace;font-size:34px;font-weight:600;letter-spacing:10px;color:#ffffff;">{code}</span>
+        </td></tr>
+      </table>
+      <p style="margin:0 0 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#8a8a8a;">
+        This code expires in <strong style="color:#ffffff;font-weight:500;">{ttl_minutes} minute(s)</strong> and can only be used once. If you did not request it, no action is needed — you can safely delete this email and your account stays untouched.
+      </p>
+      <p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#8a8a8a;">
+        Never share this code with anyone, including anyone claiming to be {BRAND} support. {BRAND} will never ask you for it.
+      </p>
+    </td></tr>
+    <tr><td style="padding:24px 32px;border-top:1px solid #262626;">
+      <p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#737373;">
+        {BRAND} — AI-powered live effects.<br>
+        <a href="https://morph.omegarevelation.com" style="color:#ffffff;text-decoration:none;">morph.omegarevelation.com</a>
+        <span style="color:#404040;">&nbsp;·&nbsp;</span>
+        <a href="mailto:{unsub}?subject=unsubscribe" style="color:#8a8a8a;text-decoration:none;">Unsubscribe</a>
+      </p>
+      <p style="margin:12px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:11px;line-height:1.6;color:#525252;">
+        You received this because a sign-in was requested for this address. This is an automated message; replies are not monitored.
+      </p>
+    </td></tr>
+  </table>
 </td></tr>
 </table>
 </body>
@@ -243,34 +264,55 @@ fn password_reset_html(token: &str, unsub: &str) -> String {
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{BRAND} Password Reset</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<title>{BRAND} — Password reset</title>
 </head>
-<body style="margin:0;padding:0;background:#0a0a0f;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-<table width="100%" cellpadding="0" cellspacing="0" style="background:#0a0a0f;padding:40px 0;">
+<body style="margin:0;padding:0;background:#000000;">
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;color:#000000;">
+  Your {BRAND} password reset code is {token}. It expires in 30 minutes.
+</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#000000;padding:40px 20px;">
 <tr><td align="center">
-<table width="480" cellpadding="0" cellspacing="0" style="background:#14141c;border-radius:12px;overflow:hidden;">
-  <tr><td style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);padding:32px;text-align:center;">
-    <h1 style="color:#fff;margin:0;font-size:24px;font-weight:600;">{BRAND}</h1>
-    <p style="color:rgba(255,255,255,0.8);margin:8px 0 0;font-size:14px;">Password Reset</p>
-  </td></tr>
-  <tr><td style="padding:40px 32px;">
-    <p style="color:#b0b0c0;font-size:15px;margin:0 0 24px;">Your password reset code is:</p>
-    <div style="background:#1e1e2e;border:2px solid #8b5cf6;border-radius:8px;padding:20px;text-align:center;margin:0 0 24px;">
-      <span style="font-size:28px;font-weight:700;letter-spacing:6px;color:#ed5bf0;font-family:monospace;">{token}</span>
-    </div>
-    <p style="color:#888;font-size:13px;margin:0 0 8px;">This code expires in <strong style="color:#b0b0c0;">30 minutes</strong>.</p>
-    <p style="color:#666;font-size:12px;margin:0;">If you did not request this, you can safely ignore this email.</p>
-  </td></tr>
-  <tr><td style="background:#0e0e14;padding:24px 32px;text-align:center;">
-    <p style="color:#555;font-size:11px;margin:0;">{BRAND} &mdash; AI-Powered Live Effects</p>
-    <p style="color:#444;font-size:10px;margin:8px 0 0;">
-      <a href="https://livemorph.com" style="color:#8b5cf6;text-decoration:none;">livemorph.com</a>
-      &nbsp;|&nbsp;
-      <a href="mailto:{unsub}?subject=unsubscribe" style="color:#555;text-decoration:none;">Unsubscribe</a>
-    </p>
-  </td></tr>
-</table>
+  <table role="presentation" width="520" cellpadding="0" cellspacing="0" style="background:#0a0a0a;border:1px solid #262626;border-radius:4px;">
+    <tr>
+      <td style="padding:32px 32px 24px;border-bottom:1px solid #262626;">
+        <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+          <td style="font-family:'SF Mono',ui-monospace,Consolas,monospace;font-size:20px;font-weight:600;letter-spacing:4px;color:#ffffff;">LIVEMORPH</td>
+        </tr></table>
+        <p style="margin:10px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#8a8a8a;">Password reset</p>
+      </td>
+    </tr>
+    <tr><td style="padding:32px;">
+      <p style="margin:0 0 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#d4d4d4;">Hello,</p>
+      <p style="margin:0 0 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#d4d4d4;">
+        We received a request to reset the password for your {BRAND} account. Enter this code on the password-reset screen to choose a new password.
+      </p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;background:#111111;border:1px solid #ffffff;border-radius:4px;">
+        <tr><td align="center" style="padding:26px 16px;">
+          <span style="font-family:'SF Mono',ui-monospace,Consolas,monospace;font-size:30px;font-weight:600;letter-spacing:6px;color:#ffffff;">{token}</span>
+        </td></tr>
+      </table>
+      <p style="margin:0 0 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#8a8a8a;">
+        This code expires in <strong style="color:#ffffff;font-weight:500;">30 minutes</strong> and can only be used once. If you did not request a reset, no action is needed — your current password keeps working and nothing about your account changes.
+      </p>
+      <p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#8a8a8a;">
+        Never share this code with anyone, including anyone claiming to be {BRAND} support. {BRAND} will never ask you for it. If you did not make this request, treat it as a sign to review your account security.
+      </p>
+    </td></tr>
+    <tr><td style="padding:24px 32px;border-top:1px solid #262626;">
+      <p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#737373;">
+        {BRAND} — AI-powered live effects.<br>
+        <a href="https://morph.omegarevelation.com" style="color:#ffffff;text-decoration:none;">morph.omegarevelation.com</a>
+        <span style="color:#404040;">&nbsp;·&nbsp;</span>
+        <a href="mailto:{unsub}?subject=unsubscribe" style="color:#8a8a8a;text-decoration:none;">Unsubscribe</a>
+      </p>
+      <p style="margin:12px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:11px;line-height:1.6;color:#525252;">
+        You received this because a password reset was requested for this address. This is an automated message; replies are not monitored.
+      </p>
+    </td></tr>
+  </table>
 </td></tr>
 </table>
 </body>

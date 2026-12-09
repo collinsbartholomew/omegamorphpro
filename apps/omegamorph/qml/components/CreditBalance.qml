@@ -7,14 +7,23 @@ Control {
     id: root
 
     property real credits: Billing.totalCredits
+    property int lowCreditThreshold: Billing.lowCreditThreshold
+    property int criticalCreditThreshold: Billing.criticalCreditThreshold
     property bool showLabel: false
     property bool showIcon: !root.showLabel
     property real maxWidth: 260
+    // A phone build is a touch surface even when its window reports a wide
+    // width, so the form factor comes from the platform as well as the shell.
+    property bool compact: Platform.mobile || App.windowWidth < Metrics.mobileBreakpoint
     readonly property string formattedCredits: formatCredits(root.credits)
+    readonly property bool outOfCredits: root.credits <= 0
+    readonly property color creditsColor: root.credits <= root.criticalCreditThreshold ? Colors.statusError
+            : root.credits < root.lowCreditThreshold ? Colors.statusWarning
+            : root.showLabel ? Colors.mutedForeground : Colors.foreground
 
     objectName: "creditBalance"
     implicitWidth: Math.min(root.maxWidth, contentRow.implicitWidth)
-    implicitHeight: Metrics.badgeHeight
+    implicitHeight: root.compact ? Metrics.minimumTouchTarget : Metrics.badgeHeight
     padding: 0
     focusPolicy: Qt.NoFocus
     hoverEnabled: false
@@ -77,14 +86,17 @@ Control {
         }
 
         Text {
+            objectName: "creditBalanceValue"
+
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, Math.max(0, Math.min(root.width, root.maxWidth)
                     - (creditIcon.visible ? creditIcon.width + contentRow.spacing : 0)))
-            text: root.showLabel ? qsTr("Credits: %1").arg(root.formattedCredits) : root.formattedCredits
-            color: root.showLabel ? Colors.mutedForeground : Colors.foreground
+            text: root.outOfCredits ? qsTr("You're out of credits — top up to keep morphing.")
+                    : root.showLabel ? qsTr("Credits: %1").arg(root.formattedCredits) : root.formattedCredits
+            color: root.creditsColor
             font.family: Theme.fontFamilyBody
             font.pixelSize: root.showLabel ? Theme.fontSizeSmall : Theme.fontSizeBody
-            font.weight: root.showLabel ? Font.Normal : Font.Medium
+            font.weight: root.showLabel ? Theme.fontWeightRegular : Theme.fontWeightMedium
             elide: Text.ElideRight
             textFormat: Text.PlainText
 

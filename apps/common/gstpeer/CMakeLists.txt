@@ -15,4 +15,4 @@ target_link_libraries(GstRtcPeer PUBLIC
     ${GST_LIBRARIES}
 )
 target_include_directories(GstRtcPeer PUBLIC ${GST_INCLUDE_DIRS})
-target_link_directories(GstRtcPeer PRIVATE ${GST_LIBRARY_DIRS})
+target_link_directories(GstRtcPeer PUBLIC ${GST_LIBRARY_DIRS})

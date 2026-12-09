@@ -13,6 +13,11 @@
 //     parses that catalog and requests exactly the catalog's source strings,
 //   * a *real* production QML component (``qml/components/ErrorState.qml``)
 //     renders the translated strings, in a non-English language,
+//   * a stale (TTL-expired) cache still commits the language instantly while
+//     exactly one background refresh repopulates it,
+//   * a poisoned on-disk cache can only contribute plain text (tags are
+//     stripped at the install choke point) and a structurally unusable cache
+//     never commits a language,
 //   * the translation arrives either from a hermetic on-disk cache or from a
 //     hermetic loopback HTTP endpoint -- never from an external network.
 //
@@ -298,6 +303,21 @@ bool waitForText(QObject *item, const QString &expected, int timeoutMs = 8000)
         QThread::msleep(5);
     }
     return textOf(item) == expected;
+}
+
+// Pump the event loop until the manager is no longer translating (used to wait
+// for a background cache refresh to finish).
+bool waitForNotTranslating(I18nManager *mgr, int timeoutMs = 60000)
+{
+    QElapsedTimer timer;
+    timer.start();
+    while (timer.elapsed() < timeoutMs) {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+        if (!mgr->isTranslating())
+            return true;
+        QThread::msleep(5);
+    }
+    return !mgr->isTranslating();
 }
 
 QJsonObject buildCacheJson(const QList<CatalogEntry> &entries)
@@ -589,6 +609,130 @@ int main(int argc, char **argv)
           QStringLiteral("requests before=%1 after=%2")
                   .arg(requestsBefore).arg(server.requestCount()));
     delete reloaded;
+
+    // -- scenario D: a stale cache installs instantly and refreshes -------------
+    // A cache older than the TTL must be used immediately (the UI never blocks
+    // on the network) while exactly one background refresh repopulates it.
+    {
+        QFile aged(cachePath);
+        const QDateTime thirtyDaysAgo =
+                QDateTime::currentDateTime().addDays(-30);
+        const bool opened = aged.open(QIODevice::ReadOnly);
+        check(opened && aged.setFileTime(thirtyDaysAgo,
+                                         QFileDevice::FileModificationTime),
+              "STALE-CACHE-AGED the on-disk cache was aged beyond the TTL",
+              cachePath);
+        aged.close();
+
+        I18nManager *stale = new I18nManager(&engine,
+                                             QStringLiteral("OmegaMorph"),
+                                             QStringLiteral(":/i18n/omegamorph_en.ts"));
+        const int requestsBeforeRefresh = server.requestCount();
+        stale->setLanguage(QStringLiteral("es"));
+        // Committed synchronously from the stale cache, translation in flight.
+        check(stale->language() == QLatin1String("es") && stale->isTranslating(),
+              "STALE-CACHE-STALE-FALLBACK the stale cache commits the language "
+              "immediately and starts a background refresh",
+              QStringLiteral("language=%1 translating=%2")
+                      .arg(stale->language())
+                      .arg(stale->isTranslating() ? "yes" : "no"));
+        const bool staleTitle = waitForText(titleItem, QStringLiteral("Algo salió mal"));
+        const bool staleRetry = waitForText(retryItem, QStringLiteral("Reintentar"));
+        check(staleTitle && staleRetry,
+              "STALE-CACHE-RENDER the UI renders from the stale cache while the "
+              "refresh is still running",
+              QStringLiteral("title='%1' retry='%2'")
+                      .arg(textOf(titleItem), textOf(retryItem)));
+        const bool refreshed = waitForNotTranslating(stale);
+        check(refreshed && stale->language() == QLatin1String("es"),
+              "STALE-CACHE-REFRESHED the background refresh finished and the "
+              "language stayed committed",
+              QStringLiteral("language=%1 translating=%2")
+                      .arg(stale->language())
+                      .arg(stale->isTranslating() ? "yes" : "no"));
+        check(server.requestCount() > requestsBeforeRefresh,
+              "STALE-CACHE-REFRESH-REQUESTS the stale cache triggered a "
+              "background translation over the loopback endpoint",
+              QStringLiteral("requests before=%1 after=%2")
+                      .arg(requestsBeforeRefresh).arg(server.requestCount()));
+        // The refresh rewrote the cache, so its modification time is fresh.
+        QFileInfo agedInfo(cachePath);
+        check(agedInfo.exists()
+                      && agedInfo.lastModified().daysTo(
+                             QDateTime::currentDateTime()) <= 0,
+              "STALE-CACHE-REWRITTEN the refresh persisted a fresh cache",
+              cachePath);
+        delete stale;
+        engine.retranslate();
+        waitForText(titleItem, QStringLiteral("Something went wrong"));
+    }
+
+    // -- scenario E: a poisoned cache cannot inject markup ----------------------
+    // A hostile on-disk cache (or endpoint response) may only contribute plain
+    // text: every installed value is stripped of tags at the install choke
+    // point, so a tracking pixel can never reach the QML Text renderer.
+    {
+        QJsonObject poisoned = buildCacheJson(catalog);
+        QJsonObject poisonedContext = poisoned.value(QStringLiteral("ErrorState"))
+                                              .toObject();
+        poisonedContext.insert(QStringLiteral("Something went wrong"),
+                               QStringLiteral("<img src=\"https://tracker.example/p.gif\">Algo salió mal"));
+        poisoned.insert(QStringLiteral("ErrorState"), poisonedContext);
+        check(writeJsonFile(cachePath, poisoned),
+              "CACHE-POISONED-WRITTEN a cache carrying markup in a translation "
+              "value was written",
+              cachePath);
+
+        I18nManager *poisonedManager = new I18nManager(
+                &engine, QStringLiteral("OmegaMorph"),
+                QStringLiteral(":/i18n/omegamorph_en.ts"));
+        poisonedManager->setLanguage(QStringLiteral("es"));
+        const bool poisonTitle = waitForText(titleItem, QStringLiteral("Algo salió mal"));
+        check(poisonTitle,
+              "CACHE-CONTAINMENT the poisoned translation rendered as plain "
+              "text (tags stripped, no markup injection)",
+              QStringLiteral("title='%1'").arg(textOf(titleItem)));
+        delete poisonedManager;
+        engine.retranslate();
+        waitForText(titleItem, QStringLiteral("Something went wrong"));
+    }
+
+    // -- scenario F: a structurally unusable cache is refused --------------------
+    // A cache whose values are not strings (or that carries no usable
+    // translation at all) must not commit a language, otherwise the UI would
+    // switch with every string still falling back to English.
+    {
+        QJsonObject unusable;
+        QJsonObject brokenContext;
+        brokenContext.insert(QStringLiteral("Something went wrong"), 42);
+        unusable.insert(QStringLiteral("ErrorState"), brokenContext);
+        check(writeJsonFile(cachePath, unusable),
+              "CACHE-UNUSABLE-WRITTEN a cache with non-string values was "
+              "written",
+              cachePath);
+
+        I18nManager *rejecting = new I18nManager(
+                &engine, QStringLiteral("OmegaMorph"),
+                QStringLiteral(":/i18n/omegamorph_en.ts"));
+        rejecting->setLanguage(QStringLiteral("es"));
+        check(rejecting->language() == QLatin1String("en")
+                      && rejecting->isTranslating(),
+              "CACHE-UNUSABLE-REJECTED the unusable cache did not commit the "
+              "language; the manager fell back to an online translation",
+              QStringLiteral("language=%1 translating=%2")
+                      .arg(rejecting->language())
+                      .arg(rejecting->isTranslating() ? "yes" : "no"));
+        const bool recovered = waitForNotTranslating(rejecting);
+        check(recovered && rejecting->language() == QLatin1String("es"),
+              "CACHE-UNUSABLE-RECOVERED the online translation committed the "
+              "language after the unusable cache was refused",
+              QStringLiteral("language=%1 translating=%2")
+                      .arg(rejecting->language())
+                      .arg(rejecting->isTranslating() ? "yes" : "no"));
+        delete rejecting;
+        engine.retranslate();
+        waitForText(titleItem, QStringLiteral("Something went wrong"));
+    }
 
     out() << QStringLiteral("SUMMARY checks=%1 failures=%2").arg(g_checks).arg(g_failures)
           << "\n";

@@ -8,7 +8,7 @@ Item {
     property string name: "circle"
     property int size: 18
     property color color: Colors.foreground
-    property real strokeWidth: emphasis ? 2.75 : 2
+    property real strokeWidth: emphasis ? Metrics.iconStrokeStrong : Metrics.iconStroke
     property bool emphasis: false
     property bool filled: false
 
@@ -49,6 +49,27 @@ Item {
         "circle": "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0z"
     })
 
+    // Bracket lookup alone also resolves Object.prototype members, so only own
+    // string values are accepted as SVG path data.
+    function pathFor(iconName, pathTable) {
+        if (!pathTable)
+            return ""
+        const ownsPath = Object.prototype.hasOwnProperty.call(pathTable, iconName)
+        const candidate = ownsPath ? pathTable[iconName] : undefined
+        if (typeof candidate === "string")
+            return candidate
+        if (iconName.length > 0)
+            console.warn("Icon: unknown icon name '" + iconName + "' — falling back to 'circle'")
+        const ownsCircle = Object.prototype.hasOwnProperty.call(pathTable, "circle")
+        const circle = ownsCircle ? pathTable["circle"] : undefined
+        return typeof circle === "string" ? circle : ""
+    }
+
+    readonly property string resolvedPath:
+        (typeof pathFor === "function")
+            ? pathFor(root.name.length > 0 ? root.name : "circle", root.paths)
+            : ""
+
     Shape {
         anchors.fill: parent
         Accessible.ignored: true
@@ -62,16 +83,13 @@ Item {
         ShapePath {
             strokeColor: root.color
             fillColor: root.filled ? root.color : Colors.transparent
+            // The Shape is scaled by size/24 below; compensate so the visual
+            // stroke stays at root.strokeWidth px at any icon size.
             strokeWidth: root.size > 0 ? root.strokeWidth * 24 / root.size : root.strokeWidth
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
             PathSvg {
-                path: {
-                    const p = root.paths[root.name]
-                    if (p === undefined && root.name.length > 0)
-                        console.warn("Icon: unknown icon name '" + root.name + "'")
-                    return p || root.paths["circle"]
-                }
+                path: root.resolvedPath
             }
         }
     }

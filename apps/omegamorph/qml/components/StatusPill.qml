@@ -70,8 +70,15 @@ Rectangle {
             : active ? Colors.statusSuccessMuted
             : pending ? Colors.statusWarningMuted
             : informative ? Colors.accentMuted
-            : Qt.rgba(Colors.mutedForeground.r, Colors.mutedForeground.g, Colors.mutedForeground.b, 0.2)
-    border.width: 0
+            : Colors.secondary
+    border.width: Metrics.borderWidth
+    border.color: normalizedStatus === "idle" || normalizedStatus === "neutral" || normalizedStatus.length === 0
+            ? Colors.border
+            : error ? Colors.statusErrorMuted
+            : active ? Colors.statusSuccessMuted
+            : pending ? Colors.statusWarningMuted
+            : informative ? Colors.accentMuted
+            : Colors.border
     radius: Metrics.radiusFull
 
     Accessible.role: Accessible.StatusBar
@@ -103,6 +110,8 @@ Rectangle {
             font.family: Theme.fontSmall.family
             font.pixelSize: Theme.fontSmall.pixelSize
             font.weight: Theme.fontWeightMedium
+            font.capitalization: Font.AllUppercase
+            font.letterSpacing: Theme.trackingWide
             elide: Text.ElideRight
             anchors.verticalCenter: parent.verticalCenter
             Accessible.ignored: true

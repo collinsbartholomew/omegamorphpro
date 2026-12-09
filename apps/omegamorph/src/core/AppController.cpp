@@ -12,6 +12,7 @@
 #include <QUrlQuery>
 
 #include <algorithm>
+#include <cmath>
 #include <utility>
 
 #ifndef OMEGAMORPH_API_BASE_URL
@@ -391,6 +392,47 @@ bool AppController::isTenantValidated() const
 QStringList AppController::allowedModelIds() const
 {
     return m_allowedModelIds;
+}
+
+void AppController::setWindowWidth(int width)
+{
+    const int normalized = width > 0 ? width : 0;
+    if (m_windowWidth == normalized)
+        return;
+    m_windowWidth = normalized;
+    emit windowGeometryChanged();
+}
+
+void AppController::setWindowHeight(int height)
+{
+    const int normalized = height > 0 ? height : 0;
+    if (m_windowHeight == normalized)
+        return;
+    m_windowHeight = normalized;
+    emit windowGeometryChanged();
+}
+
+double AppController::billingCreditsPerSecond() const
+{
+    return m_billingCreditsPerSecond;
+}
+
+double AppController::billingHdMultiplier() const
+{
+    return m_billingHdMultiplier;
+}
+
+void AppController::setBillingRates(double creditsPerSecond, double hdMultiplier)
+{
+    if (!std::isfinite(creditsPerSecond) || creditsPerSecond <= 0.0
+        || !std::isfinite(hdMultiplier) || hdMultiplier <= 0.0)
+        return;
+    if (qFuzzyCompare(m_billingCreditsPerSecond, creditsPerSecond)
+        && qFuzzyCompare(m_billingHdMultiplier, hdMultiplier))
+        return;
+    m_billingCreditsPerSecond = creditsPerSecond;
+    m_billingHdMultiplier = hdMultiplier;
+    emit billingRatesChanged();
 }
 
 bool AppController::bootstrapTenantMatches(const QString &requestedProductId,
@@ -916,13 +958,8 @@ void AppController::handleDeepLink(const QString &url)
     // exactly the same rules.
     const QVariantMap payment = PlatformServices::parseDeepLink(raw, m_deepLinkSchemes);
     if (payment.value(QStringLiteral("valid"), false).toBool()) {
-        const QString orderId = payment.value(QStringLiteral("orderId")).toString();
-        if (!validOrderId(orderId)) {
-            notify(tr("The payment return link is incomplete."), QStringLiteral("warning"));
-            return;
-        }
-        openBilling();
-        emit paymentReturnRequested(orderId, payment.value(QStringLiteral("reference")).toString());
+        handlePaymentReturn(payment.value(QStringLiteral("orderId")).toString(),
+                            payment.value(QStringLiteral("reference")).toString());
         return;
     }
 
@@ -962,8 +999,7 @@ void AppController::handleDeepLink(const QString &url)
             notify(tr("The payment return link is incomplete."), QStringLiteral("warning"));
             return;
         }
-        openBilling();
-        emit paymentReturnRequested(orderId, QString());
+        handlePaymentReturn(orderId, QString());
         return;
     }
 
@@ -993,6 +1029,20 @@ void AppController::handleDeepLink(const QString &url)
         return;
     }
     activateLocation(target, HistoryMode::Push, true);
+}
+
+void AppController::handlePaymentReturn(const QString &orderId, const QString &reference)
+{
+    if (m_shuttingDown)
+        return;
+    if (!validOrderId(orderId)) {
+        notify(tr("The payment return link is incomplete."), QStringLiteral("warning"));
+        return;
+    }
+    openBilling();
+    if (m_shuttingDown)
+        return;
+    emit paymentReturnRequested(orderId, reference);
 }
 
 void AppController::setDeepLinkSchemes(const QStringList &schemes)

@@ -17,7 +17,26 @@ Item {
                                  && root.modelVersion.creditRates !== undefined && root.modelVersion.creditRates !== null
                                  && typeof root.modelVersion.creditRates.length === "number"
                                  ? root.modelVersion.creditRates : []
-    readonly property var sourceRows: root.list(root.pricing).length > 0 ? root.rawRows() : root.versionRows()
+    // The backend bootstrap is the only source of truth for billing rates.
+    // Until a snapshot arrives the registry values remain the fallback.
+    readonly property double serverCreditsPerSecond: {
+        const value = Number(App.billingCreditsPerSecond)
+        return isFinite(value) && value > 0 ? value : 0
+    }
+    readonly property double serverHdMultiplier: {
+        const value = Number(App.billingHdMultiplier)
+        return isFinite(value) && value > 0 ? value : 0
+    }
+    function serverRate(fast) {
+        if (root.serverCreditsPerSecond <= 0)
+            return null
+        if (!fast)
+            return root.serverCreditsPerSecond
+        if (root.serverHdMultiplier <= 0)
+            return null
+        return root.serverCreditsPerSecond * root.serverHdMultiplier
+    }
+    readonly property var sourceRows: root.list(root.versionRates).length > 0 ? root.versionRows() : root.rawRows()
     readonly property var rows: root.sourceRows
     readonly property string surfaceKey: root.modelVersion !== null && root.modelVersion !== undefined
                                          && root.modelVersion.surface !== undefined && root.modelVersion.surface !== null
@@ -79,20 +98,22 @@ Item {
             const resolution = root.resolutionLabel(rate.resolution)
             const standard = root.numberOrNull(rate.standardCreditsPerSecond)
             if (standard !== null) {
+                const serverStandard = root.serverRate(false)
                 rows.push({
                     mode: root.surfaceLabel,
                     resolution: resolution,
-                    credits: standard,
+                    credits: serverStandard !== null ? serverStandard : standard,
                     unit: qsTr("credits/sec"),
                     fast: false
                 })
             }
             const fast = root.numberOrNull(rate.fastCreditsPerSecond)
             if (fast !== null) {
+                const serverFast = root.serverRate(true)
                 rows.push({
                     mode: qsTr("%1 · %2").arg(root.surfaceLabel.length > 0 ? root.surfaceLabel : qsTr("Realtime"), qsTr("Fast mode")),
                     resolution: resolution,
-                    credits: fast,
+                    credits: serverFast !== null ? serverFast : fast,
                     unit: qsTr("credits/sec"),
                     fast: true
                 })
@@ -107,15 +128,16 @@ Item {
             const item = root.list(root.pricing)[i]
             if (item === null || typeof item !== "object")
                 continue
+            const rawMode = root.text(item.mode, root.surfaceLabel)
+            const fast = rawMode.toLowerCase().indexOf(qsTr("Fast mode").toLowerCase()) >= 0
             const credits = root.numberOrNull(item.credits !== undefined ? item.credits : item.standardCreditsPerSecond)
             if (credits === null)
                 continue
-            const rawMode = root.text(item.mode, root.surfaceLabel)
-            const fast = rawMode.toLowerCase().indexOf(qsTr("Fast mode").toLowerCase()) >= 0
+            const serverCredits = root.serverRate(fast)
             rows.push({
                 mode: fast ? qsTr("%1 · %2").arg(root.surfaceLabel.length > 0 ? root.surfaceLabel : qsTr("Realtime"), qsTr("Fast mode")) : rawMode,
                 resolution: root.resolutionLabel(item.resolution),
-                credits: credits,
+                credits: serverCredits !== null ? serverCredits : credits,
                 unit: root.text(item.unit, qsTr("per 1s")),
                 fast: fast
             })
@@ -156,7 +178,7 @@ Item {
             Layout.fillWidth: true
             Layout.minimumWidth: 0
             visible: root.rows.length > 0
-            spacing: 0
+            spacing: Metrics.spacingNone
 
             Repeater {
                 model: root.rows

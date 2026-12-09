@@ -2,11 +2,10 @@ import QtQuick
 import LiveMorph
 
 /**
- * BrandMark — the Obsidian Hex monogram: a layered hex cell (outer outline +
- * inner solid hex + letter glyph). This is THE brand mark used in the title
- * bar, auth screen, lock screen, maintenance overlay and empty states —
- * always this component, never an inline hex+text copy.
- * API: size (outer hex width), letter ("LM"), plus color overrides.
+ * BrandMark — the application emblem shared by the title bar, auth screen,
+ * maintenance overlay and empty states. This is THE brand mark; never inline
+ * a copy of the asset. The historical letter/color properties remain API for
+ * existing callers, while the approved emblem is the visual source of truth.
  * Static geometry, no animation (motion banned project-wide).
  */
 Item {
@@ -20,32 +19,19 @@ Item {
     property real lineWidth: 1.5
 
     width: size
-    height: size * Math.sqrt(3) / 2 + lineWidth
+    height: size
     implicitWidth: width
     implicitHeight: height
 
-    // Outer outline cell
-    Hexagon {
+    Image {
         anchors.centerIn: parent
-        size: root.size
-        lineWidth: root.lineWidth
-        lineColor: root.lineColor
-        fillColor: Colors.transparent
-    }
-    // Inner solid cell (86% — leaves a crisp gap ring)
-    Hexagon {
-        anchors.centerIn: parent
-        size: root.size * 0.86
-        lineWidth: 0
-        fillColor: root.fillColor
-    }
-    Text {
-        anchors.centerIn: parent
-        text: root.letter
-        color: root.letterColor
-        font.family: Theme.fontUi.family
-        font.pixelSize: Math.max(8, root.size * 0.3)
-        font.weight: Font.Bold
-        font.letterSpacing: root.size * 0.02
+        source: "qrc:/assets/livemorph-icon.png"
+        sourceSize.width: Math.max(16, root.size * 2)
+        sourceSize.height: Math.max(16, root.size * 2)
+        width: root.size
+        height: root.size
+        fillMode: Image.PreserveAspectFit
+        smooth: true
+        mipmap: true
     }
 }

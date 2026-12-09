@@ -144,9 +144,9 @@ Controls.Dialog {
         Text {
             Layout.fillWidth: true
             text: section.body
-            color: Colors.textSecondary
+            color: Colors.mutedForeground
             font: Theme.fontBody
-            lineHeight: 1.4
+            lineHeight: Theme.leadingNormal
             wrapMode: Text.WordWrap
             textFormat: Text.PlainText
             Accessible.ignored: true
@@ -251,9 +251,9 @@ Controls.Dialog {
             Text {
                 Layout.fillWidth: true
                 text: qsTr("This guide is stored in the app and uses only your native configuration. Use the API origin already configured on this device; every path below is relative to that origin. Product ID: %1.").arg(Config.productId)
-                color: Colors.textSecondary
+                color: Colors.mutedForeground
                 font: Theme.fontBody
-                lineHeight: 1.4
+                lineHeight: Theme.leadingNormal
                 wrapMode: Text.WordWrap
                 textFormat: Text.PlainText
                 Accessible.ignored: true

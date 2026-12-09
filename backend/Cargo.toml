@@ -1,6 +1,6 @@
 [package]
 name = "livemorph-backend"
-version = "1.8.0"
+version = "1.0.0"
 edition = "2021"
 description = "LiveMorph production API — auth, credits, catalog, Decart WS signaling proxy, payments"
 license = "Proprietary"

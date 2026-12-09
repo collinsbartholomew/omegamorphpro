@@ -23,6 +23,15 @@ Item {
     Accessible.role: Accessible.Grouping
     Accessible.name: qsTr("Footer")
 
+    Rectangle {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        height: Metrics.dividerHeight
+        color: Colors.borderSubtle
+        Accessible.ignored: true
+    }
+
     GridLayout {
         id: footerLayout
 
@@ -33,15 +42,28 @@ Item {
         columnSpacing: Metrics.spacingLg
         rowSpacing: Metrics.spacingMd
 
-        Text {
+        RowLayout {
             Layout.fillWidth: true
-            text: qsTr("© 2026 OmegaMorph. Powered by cutting-edge AI technology.")
-            color: Colors.textDim
-            font: Theme.fontSmall
-            horizontalAlignment: root.compact ? Text.AlignHCenter : Text.AlignLeft
-            wrapMode: Text.WordWrap
-            textFormat: Text.PlainText
-            Accessible.name: text
+            spacing: Metrics.spacingSm
+
+            BrandMark {
+                Layout.preferredWidth: Metrics.iconSm
+                Layout.preferredHeight: Metrics.iconSm
+                Layout.alignment: Qt.AlignVCenter
+                size: Metrics.iconSm
+                letter: "OM"
+            }
+
+            Text {
+                Layout.fillWidth: true
+                text: qsTr("© 2026 OmegaMorph. Powered by cutting-edge AI technology.")
+                color: Colors.mutedForeground
+                font: Theme.fontSmall
+                horizontalAlignment: root.compact ? Text.AlignHCenter : Text.AlignLeft
+                wrapMode: Text.WordWrap
+                textFormat: Text.PlainText
+                Accessible.name: text
+            }
         }
 
         GridLayout {

@@ -28,6 +28,8 @@ Dialog {
         onTriggered: {
             const item = targetItem;
             targetItem = null;
+            if (App.activeDialog.length > 0)
+                return;
             if (item && item.visible && item.enabled && item.Window.window)
                 item.forceActiveFocus();
         }
@@ -108,10 +110,11 @@ Dialog {
     }
 
     background: Rectangle {
-        color: Colors.background
+        color: Colors.popover
         border.color: Colors.border
-        border.width: 1
-        radius: Metrics.radiusMd
+        border.width: Metrics.borderWidth
+        radius: Metrics.radiusBase
+        clip: true
     }
 
     contentItem: Item {
@@ -156,16 +159,14 @@ Dialog {
 
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: 8
+                        spacing: Metrics.spacingSm
 
                         Text {
                             Layout.fillWidth: true
                             text: qsTr("Are you still there?")
                             color: Colors.foreground
-                            font.family: Theme.fontTitle.family
-                            font.pixelSize: 18
-                            font.weight: Font.DemiBold
-                            lineHeight: 1
+                                font: Theme.fontTitle
+                            lineHeight: Theme.leadingNormal
                             wrapMode: Text.WrapAnywhere
                             Accessible.role: Accessible.Heading
                             Accessible.name: text
@@ -174,11 +175,11 @@ Dialog {
                         Flow {
                             Layout.fillWidth: true
                             Layout.preferredHeight: implicitHeight
-                            spacing: 0
+                            spacing: Metrics.spacingNone
 
                             Text {
                                 width: Math.min(implicitWidth, parent.width)
-                                height: Math.max(20, implicitHeight)
+                                height: Math.max(Metrics.badgeHeight, implicitHeight)
                                 text: qsTr("Your session will disconnect in ")
                                 color: Colors.mutedForeground
                                 font: Theme.fontBody
@@ -188,19 +189,19 @@ Dialog {
 
                             Text {
                                 width: Math.min(implicitWidth, parent.width)
-                                height: Math.max(20, implicitHeight)
+                                height: Math.max(Metrics.badgeHeight, implicitHeight)
                                 text: root.secondsRemaining
                                 color: Colors.mutedForeground
                                 font.family: Theme.fontBody.family
                                 font.pixelSize: Theme.fontBody.pixelSize
-                                font.weight: Font.DemiBold
+                                font.weight: Theme.fontWeightSemibold
                                 verticalAlignment: Text.AlignVCenter
                                 wrapMode: Text.WordWrap
                             }
 
                             Text {
                                 width: Math.min(implicitWidth, parent.width)
-                                height: Math.max(20, implicitHeight)
+                                height: Math.max(Metrics.badgeHeight, implicitHeight)
                                 text: qsTr(" seconds due to inactivity. ")
                                 color: Colors.mutedForeground
                                 font: Theme.fontBody
@@ -210,7 +211,7 @@ Dialog {
 
                             Text {
                                 width: Math.min(implicitWidth, parent.width)
-                                height: Math.max(20, implicitHeight)
+                                height: Math.max(Metrics.badgeHeight, implicitHeight)
                                 text: qsTr("This helps prevent unnecessary credit usage.")
                                 color: Colors.mutedForeground
                                 font: Theme.fontBody
@@ -238,13 +239,23 @@ Dialog {
                     Accessible.description: root.countdownText
                     KeyNavigation.tab: stayActiveButton
                     KeyNavigation.backtab: stayActiveButton
+                    Keys.onReturnPressed: function(event) {
+                        if (!event.isAutoRepeat && stayActiveButton.enabled)
+                            stayActiveButton.clicked();
+                        event.accepted = stayActiveButton.enabled;
+                    }
+                    Keys.onEnterPressed: function(event) {
+                        if (!event.isAutoRepeat && stayActiveButton.enabled)
+                            stayActiveButton.clicked();
+                        event.accepted = stayActiveButton.enabled;
+                    }
                     onClicked: root.stayActive()
 
                     background: Rectangle {
                         radius: Metrics.radiusFull
-                        color: stayActiveButton.pressed ? Colors.accent : (stayActiveButton.hovered ? Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.9) : Colors.accent)
+                        color: stayActiveButton.pressed ? Colors.accent : (stayActiveButton.hovered ? Colors.whiteMuted : Colors.accent)
                         border.color: stayActiveButton.activeFocus ? Colors.foreground : Colors.accent
-                        border.width: stayActiveButton.activeFocus ? 3 : 0
+                        border.width: stayActiveButton.activeFocus ? Metrics.borderWidthStrong2 : 0
                     }
 
                     contentItem: Text {
@@ -253,7 +264,7 @@ Dialog {
                         color: Colors.textOnAccent
                         font.family: Theme.fontBody.family
                         font.pixelSize: Theme.fontBody.pixelSize
-                        font.weight: Font.Medium
+                        font.weight: Theme.fontWeightMedium
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight

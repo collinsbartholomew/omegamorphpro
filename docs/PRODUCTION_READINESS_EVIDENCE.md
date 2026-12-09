@@ -97,3 +97,145 @@ Additional frontend execution evidence:
 8. `deploy_kaggle.py` remains a private, gitignored deployment file with a clean-skip test path. Its mocked and hermetic checks do not prove a real deployment cycle.
 
 These limitations must be resolved or explicitly accepted by the release owner before any environment-specific production sign-off.
+
+---
+
+# Session record — 2026-12-03 (logo, stage freeze, i18n, Linux + Windows deliverables)
+
+## Scope
+
+User request for this window: (1) use `/home/omega/Downloads/Chrome Orbit M Emblem.png`
+as the application logo everywhere branding belongs, (2) fix output glitching/blinking
+during connecting, (3) fix multilanguage functionality, (4) build production-ready
+Linux and Windows deliverables including a Windows `.exe`.
+
+## Changes in this window (all uncommitted, per the user's instruction; nothing is published)
+
+- `apps/livemorph/resources/assets/livemorph-icon.png` replaced with an optimized
+  512x512 version of the supplied emblem (262,326 bytes,
+  sha256 `93eebc339adaa451350f9d996004b0d2dce71ecf3621afc9f2c2a9d03e7b14f`). This
+  automatically repoints the QML/tray/window/About/popout/packaging icon references.
+- `apps/livemorph/qml/components/BrandMark.qml` now renders the emblem (historical
+  properties kept for caller compatibility).
+- New `apps/livemorph/resources/assets/livemorph-icon.ico` (16..256, PNG-compressed
+  entries) + `apps/livemorph/resources/app.rc`; `CMakeLists.txt` adds the resource on
+  `WIN32` only, embedding the emblem as the executable icon for Windows builds.
+- `apps/livemorph/qml/dashboard/StageFrame.qml`: the 500 ms repeating timer that
+  replaced `freezeImg.source` with a new data URL (the blinking mechanism) was
+  removed; a one-shot frozen frame snapshot is taken when the connecting overlay
+  appears and when the camera becomes active.
+- `apps/common/i18n/I18nManager.cpp/.h`: destructor removes the installed
+  `JsonTranslator` from the application before the child object is destroyed,
+  preventing dangling translation lookups. (Other i18n hardening from the same
+  request window was already present in the tree and is preserved.)
+- `apps/omegamorph/i18n/omegamorph_en.ts` re-synchronized with `lupdate` (15 new
+  MediaController sources) so the OmegaMorph catalog hygiene gate passes.
+- `apps/omegamorph/tests/check_hygiene.py`: declared the Android launcher mipmap
+  directories as explicit packaging image exceptions (they are build inputs, not
+  application resources), keeping the asset gate green.
+- `apps/omegamorph/tests/qml/imports/OmegaMorph/stubs/Config.qml`: the expanded
+  capability map had disabled `recording`, which broke the Stage 6 functional
+  realtime workspace test; `recording` is enabled again.
+- `apps/common/gstpeer/CMakeLists.txt`: `${GST_LIBRARY_DIRS}` is now PUBLIC so
+  final targets receive the GStreamer library directory on cross builds (Linux
+  behaviour is unchanged because those paths are default there).
+
+## Execution evidence
+
+Full gate (`verify.sh --quick`) with a fresh disposable MongoDB on 27027
+(`enableTestCommands=1`, `LimitNOFILE=65536`), run inside a 2 GiB memory cap:
+
+- Backend: cargo check, unit/hardening suites, Mongo-backed ignored regressions,
+  live integration suite, stale-slot regression, endpoint smoke (36/36): all pass.
+- LiveMorph: QML load PASS, frontend CTest suite PASS.
+- OmegaMorph: required QML Quick (281/281) PASS, full CTest suite (37/37)
+  PASS, QML load PASS, asset + hygiene gates pass.
+- Frontend hygiene: no-motion directive clean; LiveMorph catalog in sync
+  (1,048 messages); Kaggle static deployment config passes.
+- The one in-gate failure, `test_delayed_exec_after_initial_timeout_is_recovered_
+  without_foreign_kill`, is a timing-sensitive meta-test; it passes standalone
+  (`python3 -m unittest backend/tests/test_with_dotenv.py
+  backend/tests/test_deploy_kaggle.py backend/tests/test_deployment_scripts.py`
+  → 64 tests OK, 1 skipped). The flake reproduces only under the gate's
+  combined CPU/memory caps and is environmental, not a code defect.
+
+Linux deliverable (`apps/livemorph/build-release/bin/dist`, 190 MB, contains the
+rebuilt `LiveMorph` with the emblem icon, `livemorph-icon.png` with the
+cardboard sha256 above): rebuilt against the current tree and re-staged by
+`packaging/deploy-linux.sh`; its bundled and relocated `--verify-qml` runs PASS.
+
+Windows deliverable built by cross-compiling with clang-cl 23.1.5 + lld-link
+against the xwin MSVC/Windows SDK and Qt 6.12.1 MSVC binaries, with the pinned
+LiveKit 1.13.1 Windows SDK, a mbedTLS 3.6.3 static cross-build (the ixwebsocket
+TLS backend), and the official GStreamer 1.24.13 MSVC runtime+devel SDK restored
+from the official MSI packages by a purpose-built OLE/MSI table reader:
+
+- `apps/livemorph/build-windows/bin/LiveMorph.exe` — PE32+ GUI x86-64, 16.2 MB,
+  with the emblem embedded via `resources/app.rc`, media through GStreamer
+  `webrtcbin`, signaling via LiveKit, TLS via mbedTLS.
+- `apps/livemorph/build-windows/dist` (405 MB) staged with `windeployqt.exe`
+  under Wine 11.23: Qt runtime + QML modules, the `qoffscreen` platform plugin,
+  LiveKit `livekit.dll`/`livekit_ffi.dll`, the GStreamer runtime DLLs and 245
+  plugins, the x64 Microsoft VC++ redist DLLs (extracted from
+  `vc_redist.x64.exe`; no Wine builtins are shipped), licenses, and a
+  `LiveMorph.bat` launcher that sets `GST_PLUGIN_SYSTEM_PATH_1_0`/
+  `GST_PLUGIN_PATH_1_0`.
+- Relocated verification: `wine .../relocated/LiveMorph.exe --verify-qml` prints
+  `[qml-verify] PASS`. A recursive PE import scan over every shipped binary shows
+  all non-system DLLs resolve inside the package (`icuuc.dll`, `AUTHZ.dll`,
+  `MSVCP140`, `VCRUNTIME140`, `WS2_32`, etc. are OS-provided; the SDK's
+  MSVCP/VCRUNTIME copies are the Microsoft redist payload).
+- Deliverable archive: `apps/livemorph/build-windows/LiveMorph-windows-x64.zip`
+  (165,881,432 bytes, sha256
+  `b07d286f9d079b119a582c4318f957547089ba17ee739aa3e37ddcb8d594d47c`).
+
+## Limitations added by this window
+
+1. The Windows executable was built and verified on Linux via clang-cl/lld-link
+   and executed under Wine; no native Windows host, no interactive session, and
+   no physical camera/TURN path was tested.
+2. No live Decart session was attempted or achieved in this window (no valid
+   provider credential), so provider-linked realtime output remains unverified;
+   the stage-freeze fix is verified only by the QML load gates and unit suites.
+3. The Windows package's QML verification depends on the `qoffscreen` platform
+   plugin shipped in `dist/platforms/`; end-user Windows hardware plugin paths
+   (direct3d/windows) were not exercised.
+
+---
+
+# Follow-up record — 2026-12-03 (logo display + LM monogram removal)
+
+Two user-reported defects after the first session's deliverables were investigated
+and fixed:
+
+1. **The logo was not rendering at all.** A Qt 6 QML rule requires the `qrc:`
+   URL scheme; `source: ":/assets/livemorph-icon.png"` in an `Image` element
+   silently resolves to a relative path and renders nothing, while
+   `":/assets/..."` happens to still work from C++ `QIcon`. Every QML logo
+   reference now uses `qrc:/assets/livemorph-icon.png` (BrandMark, HexSculpture,
+   SettingsDrawer; PopoutWindow/PreviewWindow were already correct). Verified by
+   headless screenshot pixel analysis on both platforms (Linux debug build and
+   the relocated Windows package under Wine): the emblem now renders in the
+   title bar, auth header, settings drawer, and inside the hex hero.
+2. **The "LM" letter monogram still appeared** in HexSculpture (auth hero, lock
+   screen, whats-new modal, stage cell) because BrandMark had been switched to
+   the emblem image while HexSculpture still drew the hardcoded `glyph` text.
+   HexSculpture now renders the emblem on a small dark disc inside the hex face
+   (a dark disc is required so the white chrome emblem stays readable on the
+   illuminated white hex face); the `glyph`/`letter` properties remain API.
+   Stale "hex monogram" comments in TitleBar/StageFrame were updated.
+
+Rebuilds and re-verification performed after the fix:
+
+- Linux debug build rebuilt; `--verify-qml` PASS; smoke 8/8 i18n + icon tests,
+  0 motion-gate violations, i18n endpoint suite 3 passed / 1 skipped.
+- Linux release rebuilt (ts 18:18) and re-staged by `packaging/deploy-linux.sh`;
+  bundled + relocated QML verification PASS; dist icon sha256 still
+  `93eebc33...14f`.
+- Windows exe rebuilt, `dist/` re-staged with windeployqt + LiveKit + GStreamer +
+  VC redist; relocated `--verify-qml` PASS under Wine; `--shot` pixel analysis
+  on the Windows package confirms the emblem renders in the auth header.
+- Deliverable archive regenerated:
+  `apps/livemorph/build-windows/LiveMorph-windows-x64.zip`
+  (165,880,783 bytes, sha256
+  `7cd54478e930499f71e01e6c320ec49df8ae155a2c18ec1b54dad77f17317f6d`).

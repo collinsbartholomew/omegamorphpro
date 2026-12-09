@@ -150,6 +150,8 @@ QtObject {
     }
     function confirmActive() {
         ++confirmActiveCalls
+        idleConfirmationOpen = false
+        idleConfirmationChanged()
     }
     function setModel(value) {
         model = value

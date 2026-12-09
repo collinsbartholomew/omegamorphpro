@@ -3,7 +3,8 @@ import OmegaMorph
 
 PrimaryButton {
     normalBackground: Colors.transparent
-    hoveredBackground: Qt.alpha(Colors.mutedForeground, 0.5)
+    hoveredBackground: Colors.hoverOverlay
+    pressedBackground: Colors.pressedOverlay
     selectedBackground: Colors.secondary
     foregroundColor: Colors.foreground
     hoveredForegroundColor: Colors.primary

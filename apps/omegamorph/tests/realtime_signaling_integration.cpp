@@ -377,6 +377,64 @@ void RealtimeSignalingIntegrationTest::promptAndImageUseLiveKitDriver()
     signaling.disconnectFromProxy();
 }
 
+void RealtimeSignalingIntegrationTest::promptAndClearPreserveSdkInitialStateAcrossRotation()
+{
+    const QList<std::shared_ptr<FakeDecartDriver>> drivers{
+        std::make_shared<FakeDecartDriver>(), std::make_shared<FakeDecartDriver>(),
+        std::make_shared<FakeDecartDriver>(), std::make_shared<FakeDecartDriver>()};
+    int factoryCalls = 0;
+    RealtimeSignaling signaling;
+    signaling.setDriverFactory([&drivers, &factoryCalls]() -> std::shared_ptr<DecartDriver> {
+        return drivers.at(qMin(factoryCalls++, static_cast<int>(drivers.size()) - 1));
+    });
+    const auto reconnect = [&signaling](const QString &credential) {
+        signaling.connectToProxy(QStringLiteral("wss://unit.test/realtime"), credential,
+                                 QStringLiteral("lucy-2.6"), QStringLiteral("standard"),
+                                 QStringLiteral("shared-intent"), QStringLiteral("device-1"));
+    };
+    reconnect(QStringLiteral("control-1"));
+    QTRY_VERIFY_WITH_TIMEOUT(signaling.isConnected(), kWaitMs);
+    signaling.sendSetImage(QStringLiteral("AQID"), QStringLiteral("initial prompt"), false);
+    QTRY_COMPARE_WITH_TIMEOUT(drivers[0]->imageCallCount(), 1, kWaitMs);
+    signaling.sendPrompt(QStringLiteral("prompt with reference"), true);
+    QTRY_COMPARE_WITH_TIMEOUT(drivers[0]->promptCallCount(), 1, kWaitMs);
+
+    // setPrompt() preserves the active SDK reference image. The next connection
+    // must therefore carry both the image and the latest prompt/enhance state.
+    reconnect(QStringLiteral("control-2"));
+    QTRY_COMPARE_WITH_TIMEOUT(drivers[1]->connectionCount(), 1, kWaitMs);
+    QTRY_VERIFY_WITH_TIMEOUT(signaling.isConnected(), kWaitMs);
+    QCOMPARE(drivers[1]->config().image, QStringLiteral("AQID"));
+    QCOMPARE(drivers[1]->config().prompt, QStringLiteral("prompt with reference"));
+    QVERIFY(drivers[1]->config().enhance);
+
+    // setImage(nullopt) likewise preserves the prompt. Clearing only the local
+    // cached prompt would make an application-level rotation change semantics.
+    signaling.sendClearImage();
+    QTRY_COMPARE_WITH_TIMEOUT(drivers[1]->m_clearCount.load(), 1, kWaitMs);
+    reconnect(QStringLiteral("control-3"));
+    QTRY_COMPARE_WITH_TIMEOUT(drivers[2]->connectionCount(), 1, kWaitMs);
+    QTRY_VERIFY_WITH_TIMEOUT(signaling.isConnected(), kWaitMs);
+    QVERIFY(drivers[2]->config().image.isEmpty());
+    QCOMPARE(drivers[2]->config().prompt, QStringLiteral("prompt with reference"));
+    QVERIFY(drivers[2]->config().enhance);
+
+    // An empty per-image prompt is omitted by the native SDK adapter, meaning
+    // "preserve", not "clear". Cache exactly what the SDK was asked to do.
+    signaling.sendPrompt(QStringLiteral("preserved empty-image prompt"), false);
+    QTRY_COMPARE_WITH_TIMEOUT(drivers[2]->promptCallCount(), 1, kWaitMs);
+    signaling.sendSetImage(QStringLiteral("BAUG"), QString(), true);
+    QTRY_COMPARE_WITH_TIMEOUT(drivers[2]->imageCallCount(), 1, kWaitMs);
+    QCOMPARE(drivers[2]->lastImage().prompt, QString());
+    reconnect(QStringLiteral("control-4"));
+    QTRY_COMPARE_WITH_TIMEOUT(drivers[3]->connectionCount(), 1, kWaitMs);
+    QTRY_VERIFY_WITH_TIMEOUT(signaling.isConnected(), kWaitMs);
+    QCOMPARE(drivers[3]->config().image, QStringLiteral("BAUG"));
+    QCOMPARE(drivers[3]->config().prompt, QStringLiteral("preserved empty-image prompt"));
+    QVERIFY(!drivers[3]->config().enhance);
+    signaling.disconnectFromProxy();
+}
+
 void RealtimeSignalingIntegrationTest::captureAndRemoteFramesAreLatestWins()
 {
     auto fake = std::make_shared<FakeDecartDriver>();

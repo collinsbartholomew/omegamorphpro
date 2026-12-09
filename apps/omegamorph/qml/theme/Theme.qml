@@ -4,26 +4,26 @@ import QtQuick
 QtObject {
     id: root
 
-    readonly property string fontFamilyBody: "Roobert"
-    readonly property string fontFamilyMono: "Fira Code Light"
+    readonly property string fontFamilyBody: "Maple Mono"
+    readonly property string fontFamilyMono: "Maple Mono"
     readonly property int fontWeightRegular: Font.Normal
     readonly property int fontWeightNormal: root.fontWeightRegular
     readonly property int fontWeightMedium: Font.Medium
     readonly property int fontWeightSemibold: Font.DemiBold
     readonly property int fontWeightBold: Font.Bold
 
-    readonly property int fontSizeHero: 60
-    readonly property int fontSizeHeroCompact: 40
+    readonly property int fontSizeHero: 56
+    readonly property int fontSizeHeroCompact: 42
     readonly property int fontSizeDisplay: 32
     readonly property int fontSizeHeadline: 24
     readonly property int fontSizeHeading: 20
-    readonly property int fontSizeTitle: 18
-    readonly property int fontSizeBodyLarge: 16
+    readonly property int fontSizeTitle: 17
+    readonly property int fontSizeBodyLarge: 15
     readonly property int fontSizeBody: 14
-    readonly property int fontSizeSmall: 12
+    readonly property int fontSizeSmall: 13
     readonly property int fontSizeCaption: 11
     readonly property int fontSizeMicro: 10
-    readonly property int fontSizeMono: 13
+    readonly property int fontSizeMono: 12
     readonly property int fontSizeMonoSmall: 11
 
     readonly property int lineHeightHero: 60
@@ -48,19 +48,19 @@ QtObject {
     readonly property real trackingWide: 0.4
     readonly property real trackingWider: 0.8
     readonly property real trackingWidest: 1.6
-    readonly property real trackingCaption: 1.0
+    readonly property real trackingCaption: 0.6
 
-    readonly property font fontHero: Qt.font({ family: root.fontFamilyBody, pixelSize: root.fontSizeHero, weight: root.fontWeightMedium, letterSpacing: root.trackingDisplay })
-    readonly property font fontHeroCompact: Qt.font({ family: root.fontFamilyBody, pixelSize: root.fontSizeHeroCompact, weight: root.fontWeightMedium, letterSpacing: root.trackingTight })
-    readonly property font fontDisplay: Qt.font({ family: root.fontFamilyBody, pixelSize: root.fontSizeDisplay, weight: root.fontWeightMedium })
-    readonly property font fontHeadline: Qt.font({ family: root.fontFamilyBody, pixelSize: root.fontSizeHeadline, weight: root.fontWeightMedium })
-    readonly property font fontHeading: Qt.font({ family: root.fontFamilyBody, pixelSize: root.fontSizeHeading, weight: root.fontWeightMedium })
-    readonly property font fontTitle: Qt.font({ family: root.fontFamilyBody, pixelSize: root.fontSizeTitle, weight: root.fontWeightMedium })
+    readonly property font fontHero: Qt.font({ family: root.fontFamilyBody, pixelSize: root.fontSizeHero, weight: root.fontWeightBold, letterSpacing: root.trackingDisplay })
+    readonly property font fontHeroCompact: Qt.font({ family: root.fontFamilyBody, pixelSize: root.fontSizeHeroCompact, weight: root.fontWeightBold, letterSpacing: root.trackingTight })
+    readonly property font fontDisplay: Qt.font({ family: root.fontFamilyBody, pixelSize: root.fontSizeDisplay, weight: root.fontWeightBold })
+    readonly property font fontHeadline: Qt.font({ family: root.fontFamilyBody, pixelSize: root.fontSizeHeadline, weight: root.fontWeightBold })
+    readonly property font fontHeading: Qt.font({ family: root.fontFamilyBody, pixelSize: root.fontSizeHeading, weight: root.fontWeightBold })
+    readonly property font fontTitle: Qt.font({ family: root.fontFamilyBody, pixelSize: root.fontSizeTitle, weight: root.fontWeightBold })
     readonly property font fontBodyLarge: Qt.font({ family: root.fontFamilyBody, pixelSize: root.fontSizeBodyLarge, weight: root.fontWeightRegular })
     readonly property font fontBody: Qt.font({ family: root.fontFamilyBody, pixelSize: root.fontSizeBody, weight: root.fontWeightRegular })
     readonly property font fontStrong: Qt.font({ family: root.fontFamilyBody, pixelSize: root.fontSizeBody, weight: root.fontWeightMedium })
     readonly property font fontButton: Qt.font({ family: root.fontFamilyBody, pixelSize: root.fontSizeBody, weight: root.fontWeightMedium })
-    readonly property font fontLabel: Qt.font({ family: root.fontFamilyBody, pixelSize: root.fontSizeSmall, weight: root.fontWeightMedium })
+    readonly property font fontLabel: Qt.font({ family: root.fontFamilyBody, pixelSize: root.fontSizeSmall, weight: root.fontWeightBold, letterSpacing: root.trackingWidest })
     readonly property font fontSmall: Qt.font({ family: root.fontFamilyBody, pixelSize: root.fontSizeSmall, weight: root.fontWeightRegular })
     readonly property font fontCaption: Qt.font({ family: root.fontFamilyBody, pixelSize: root.fontSizeCaption, weight: root.fontWeightMedium, letterSpacing: root.trackingCaption })
     readonly property font fontMicro: Qt.font({ family: root.fontFamilyBody, pixelSize: root.fontSizeMicro, weight: root.fontWeightMedium })

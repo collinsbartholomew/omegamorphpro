@@ -551,7 +551,14 @@ endif()
 omegamorph_enable_strict_warnings(OmegaMorphCore)
 
 if(UNIX AND NOT APPLE)
-    find_package(OpenSSL QUIET)
+    # The prebuilt LiveKit SDK is linked against the OpenSSL 3 SONAME set.
+    # Resolving our own crypto to the same generation keeps one OpenSSL in the
+    # process instead of mixing libssl.so.3 and libssl.so.4.
+    find_package(OpenSSL 3...<4 QUIET CONFIG COMPONENTS Crypto
+                 PATHS "/usr/lib/openssl-3/cmake")
+    if(NOT OpenSSL_FOUND)
+        find_package(OpenSSL QUIET)
+    endif()
     if(OpenSSL_FOUND)
         target_compile_definitions(OmegaMorphCore PRIVATE OMEGAMORPH_HAVE_OPENSSL=1)
         target_link_libraries(OmegaMorphCore PRIVATE OpenSSL::Crypto)
@@ -565,6 +572,32 @@ if(UNIX AND NOT APPLE)
             "Provide OpenSSL or add a native secret-service backend before shipping credentials.")
     endif()
 endif()
+
+# Native Secret Service forwarding is strictly a desktop-Unix capability.
+# Discovery remains optional: the existing authenticated file vault (or the
+# honest unavailable result without OpenSSL) is preserved when it is absent.
+option(OMEGAMORPH_ENABLE_LIBSECRET "Enable desktop-Unix Secret Service forwarding" ON)
+set(OMEGAMORPH_HAVE_LIBSECRET OFF)
+if(UNIX AND NOT APPLE AND NOT ANDROID AND OMEGAMORPH_ENABLE_LIBSECRET)
+    find_package(PkgConfig QUIET)
+    if(PkgConfig_FOUND)
+        pkg_check_modules(OMEGAMORPH_LIBSECRET QUIET IMPORTED_TARGET libsecret-1)
+    endif()
+    if(TARGET PkgConfig::OMEGAMORPH_LIBSECRET)
+        set(OMEGAMORPH_HAVE_LIBSECRET ON)
+        target_compile_definitions(OmegaMorphCore PUBLIC OMEGAMORPH_HAVE_LIBSECRET=1)
+        target_link_libraries(OmegaMorphCore PUBLIC PkgConfig::OMEGAMORPH_LIBSECRET)
+        message(STATUS
+            "OmegaMorph libsecret: ${OMEGAMORPH_LIBSECRET_VERSION}; native forwarding compiled, no service probe performed")
+    else()
+        message(STATUS
+            "OmegaMorph libsecret: not found; native Secret Service forwarding is disabled")
+    endif()
+endif()
+# Persist only feature provenance for package inspection; this is not a service
+# availability claim and is never enabled for Android or Apple targets.
+set(OMEGAMORPH_HAVE_LIBSECRET "${OMEGAMORPH_HAVE_LIBSECRET}" CACHE INTERNAL
+    "Whether desktop-Unix libsecret forwarding was compiled")
 
 qt_add_executable(OmegaMorph
     WIN32 MACOSX_BUNDLE
@@ -652,6 +685,12 @@ if(ANDROID)
     endif()
     set(OMEGAMORPH_ANDROID_PACKAGE_SOURCE_DIR
         "${CMAKE_CURRENT_BINARY_DIR}/android-package")
+    file(MAKE_DIRECTORY "${OMEGAMORPH_ANDROID_PACKAGE_SOURCE_DIR}")
+    file(COPY "${CMAKE_CURRENT_SOURCE_DIR}/packaging/android/src"
+         DESTINATION "${OMEGAMORPH_ANDROID_PACKAGE_SOURCE_DIR}")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/packaging/android/src"
+        "${CMAKE_CURRENT_SOURCE_DIR}/packaging/android/res")
     set(OMEGAMORPH_ANDROID_MANIFEST
         "${OMEGAMORPH_ANDROID_PACKAGE_SOURCE_DIR}/AndroidManifest.xml")
     include("${CMAKE_CURRENT_SOURCE_DIR}/packaging/android/ConfigureManifest.cmake")
@@ -834,6 +873,24 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT IOS)
             tests/settings_securestore_integration.h
         )
         target_link_libraries(OmegaMorph_settings_securestore_integration_test PRIVATE OmegaMorph::Core Qt6::Test)
+        if(OMEGAMORPH_HAVE_LIBSECRET)
+            # Only this dedicated executable supplies link-time libsecret API
+            # doubles. Other tests and production continue to use the real backend.
+            target_compile_definitions(OmegaMorph_settings_securestore_integration_test PRIVATE
+                OMEGAMORPH_SECURESTORE_NATIVE_TEST_DOUBLE=1)
+            if(OpenSSL_FOUND)
+                # Match OmegaMorphCore's compiled-in vault state; the test source
+                # otherwise expects the native-only contract by mistake.
+                target_compile_definitions(OmegaMorph_settings_securestore_integration_test PRIVATE
+                    OMEGAMORPH_HAVE_OPENSSL=1)
+            endif()
+            if(CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$")
+                # The executable defines every libsecret symbol it needs. Drop the
+                # real dependency from this double-only test binary.
+                target_link_options(OmegaMorph_settings_securestore_integration_test PRIVATE
+                    "-Wl,--as-needed")
+            endif()
+        endif()
         omegamorph_enable_strict_warnings(OmegaMorph_settings_securestore_integration_test)
         add_test(NAME omegamorph_settings_securestore_integration COMMAND OmegaMorph_settings_securestore_integration_test)
         set_tests_properties(omegamorph_settings_securestore_integration PROPERTIES
@@ -1056,6 +1113,21 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT IOS)
         )
     endif()
 
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/backend_e2e_harness.cpp"
+        AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/backend_e2e_harness.h")
+        add_executable(OmegaMorph_backend_e2e_integration_test
+            tests/backend_e2e_harness.cpp
+            tests/backend_e2e_harness.h
+        )
+        target_link_libraries(OmegaMorph_backend_e2e_integration_test PRIVATE OmegaMorph::Core Qt6::Test)
+        omegamorph_enable_strict_warnings(OmegaMorph_backend_e2e_integration_test)
+        add_test(NAME omegamorph_backend_e2e_integration COMMAND OmegaMorph_backend_e2e_integration_test)
+        set_tests_properties(omegamorph_backend_e2e_integration PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+            TIMEOUT 240
+        )
+    endif()
+
     # Do not depend on a CTest preset or build.sh to make GUI-linked tests
     # headless. This also covers custom QGuiApplication entry points that had
     # no per-test environment when ctest was invoked directly.
@@ -1127,6 +1199,24 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT IOS)
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Basic"
         TIMEOUT 45
     )
+
+    file(GLOB_RECURSE OMEGAMORPH_LINT_QML_FILES CONFIGURE_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/qml/*.qml"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/qml/*.qml"
+    )
+    get_target_property(QT6_QMLTESTRUNNER_BIN Qt6::qmltestrunner IMPORTED_LOCATION)
+    get_filename_component(QT6_QML_TOOLS_DIR "${QT6_QMLTESTRUNNER_BIN}" DIRECTORY)
+    find_program(QMLLINT_EXECUTABLE NAMES qmllint HINTS "${QT6_QML_TOOLS_DIR}")
+    if(QMLLINT_EXECUTABLE)
+        add_test(NAME omegamorph_qmllint
+            COMMAND "${QMLLINT_EXECUTABLE}"
+                -I "${CMAKE_CURRENT_SOURCE_DIR}/tests/qml/imports"
+                ${OMEGAMORPH_LINT_QML_FILES}
+        )
+        set_tests_properties(omegamorph_qmllint PROPERTIES
+            TIMEOUT 300
+        )
+    endif()
 
     add_test(NAME omegamorph_configure_regression
         COMMAND "${CMAKE_COMMAND}"
@@ -1257,6 +1347,14 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT IOS)
             RUN_SERIAL TRUE
             TIMEOUT 1200
         )
+    endif()
+endif()
+
+if(BUILD_TESTING AND UNIX AND NOT APPLE AND NOT ANDROID AND NOT OMEGAMORPH_HAVE_LIBSECRET)
+    get_property(OMEGAMORPH_REGISTERED_TESTS DIRECTORY PROPERTY TESTS)
+    if(OMEGAMORPH_REGISTERED_TESTS)
+        set_property(TEST ${OMEGAMORPH_REGISTERED_TESTS} APPEND PROPERTY ENVIRONMENT
+            "DBUS_SESSION_BUS_ADDRESS=unix:path=${CMAKE_CURRENT_BINARY_DIR}/omegamorph-no-secret-service.sock")
     endif()
 endif()
 
@@ -1504,6 +1602,20 @@ if(NOT ANDROID AND NOT IOS)
         OMEGAMORPH_ICU_LICENSE_FILE "${OMEGAMORPH_LICENSE_INSTALL_DIR}" ICU.txt)
     install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/packaging/linux/licenses/Qt"
         DESTINATION "${OMEGAMORPH_LICENSE_INSTALL_DIR}")
+    if(OMEGAMORPH_HAVE_LIBSECRET)
+        set(OMEGAMORPH_LIBSECRET_LICENSE_FILE
+            "${CMAKE_CURRENT_SOURCE_DIR}/packaging/linux/licenses/Libsecret.txt")
+        set(OMEGAMORPH_LIBGCRYPT_LICENSE_FILE
+            "${CMAKE_CURRENT_SOURCE_DIR}/packaging/linux/licenses/Libgcrypt.txt")
+        set(OMEGAMORPH_LIBGPG_ERROR_LICENSE_FILE
+            "${CMAKE_CURRENT_SOURCE_DIR}/packaging/linux/licenses/Libgpg-error.txt")
+        omegamorph_install_third_party_license(
+            OMEGAMORPH_LIBSECRET_LICENSE_FILE "${OMEGAMORPH_LICENSE_INSTALL_DIR}" Libsecret.txt)
+        omegamorph_install_third_party_license(
+            OMEGAMORPH_LIBGCRYPT_LICENSE_FILE "${OMEGAMORPH_LICENSE_INSTALL_DIR}" Libgcrypt.txt)
+        omegamorph_install_third_party_license(
+            OMEGAMORPH_LIBGPG_ERROR_LICENSE_FILE "${OMEGAMORPH_LICENSE_INSTALL_DIR}" Libgpg-error.txt)
+    endif()
 endif()
 
 if(OMEGAMORPH_ENABLE_DECART_SDK AND NOT ANDROID AND NOT IOS)
@@ -1633,6 +1745,11 @@ if(OMEGAMORPH_ENABLE_CPACK)
     set(CPACK_THREADS 1)
     if(APPLE)
         set(CPACK_DMG_VOLUME_NAME "OmegaMorph")
+    endif()
+    set(CPACK_PROJECT_CONFIG_FILE
+        "${CMAKE_CURRENT_SOURCE_DIR}/cmake/CPackProjectConfig.cmake")
+    if(NOT EXISTS "${CPACK_PROJECT_CONFIG_FILE}")
+        message(FATAL_ERROR "Missing reproducible CPack project configuration: ${CPACK_PROJECT_CONFIG_FILE}")
     endif()
     include(CPack)
 endif()

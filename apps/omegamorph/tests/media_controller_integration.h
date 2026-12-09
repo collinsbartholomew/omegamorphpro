@@ -82,8 +82,9 @@ private:
 // camera and no real WebRTC: the shared DecartLiveKitSession is driven through
 // a fake DecartDriver, and camera coverage is limited to selection error
 // paths. The recording state machine is exercised through the public recorder
-// slots; the test is a friend of MediaController and may accelerate the
-// production duration cap (same pattern as RealtimeSignaling's test seam;
+// slots; native-writer tests instead use the public controller API and inspect
+// encoded MP4 output with FFmpeg. The test is a friend of MediaController and
+// may accelerate the production duration cap (same pattern as RealtimeSignaling's test seam;
 // production defaults and the public API are unchanged).
 class MediaControllerIntegrationTest final : public QObject
 {
@@ -103,6 +104,10 @@ private slots:
     void inputFramesReachAttachedSession();
     void noDuplicateOwnershipAndRestart();
     void recordingStateMachine();
+    void nativeRecordingWritesEncodedOutput();
+    void nativeRecordingDurationCap();
+    void nativeRecordingFailureCleansOutput();
+    void nativeRecordingExternalSessionIsolation();
     void externalSessionDestructionIsSafe();
     void shutdownIsIdempotent();
 

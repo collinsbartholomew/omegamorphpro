@@ -28,6 +28,8 @@ class BillingModel final : public QObject
     Q_PROPERTY(bool balanceLoaded READ balanceLoaded NOTIFY balanceLoadedChanged)
     Q_PROPERTY(bool balanceLoading READ balanceLoading NOTIFY balanceLoadingChanged)
     Q_PROPERTY(QString balanceError READ balanceError NOTIFY balanceErrorChanged)
+    Q_PROPERTY(int lowCreditThreshold READ lowCreditThreshold NOTIFY creditThresholdsChanged)
+    Q_PROPERTY(int criticalCreditThreshold READ criticalCreditThreshold NOTIFY creditThresholdsChanged)
 
     Q_PROPERTY(QVariantList packages READ packages NOTIFY packagesChanged)
     Q_PROPERTY(QStringList providers READ providers NOTIFY providersChanged)
@@ -141,6 +143,8 @@ public:
     bool balanceLoaded() const;
     bool balanceLoading() const;
     QString balanceError() const;
+    int lowCreditThreshold() const;
+    int criticalCreditThreshold() const;
 
     QVariantList packages() const;
     QStringList providers() const;
@@ -274,6 +278,7 @@ signals:
     void balanceLoadedChanged();
     void balanceLoadingChanged();
     void balanceErrorChanged();
+    void creditThresholdsChanged();
     void packagesChanged();
     void providersChanged();
     void selectionChanged();
@@ -387,6 +392,9 @@ private:
     QString m_plan;
     bool m_balanceLoaded = false;
     QString m_balanceError;
+    // Reference defaults until the server bootstrap publishes thresholds.
+    int m_lowCreditThreshold = 600;
+    int m_criticalCreditThreshold = 120;
 
     QVariantList m_packages;
     QStringList m_providers;

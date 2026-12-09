@@ -7,12 +7,17 @@
 #include "services/RealtimeSignaling.h"
 
 #include <QtTest/QtTest>
+#include <QDateTime>
 #include <QHostAddress>
 #include <QImage>
 #include <QJsonDocument>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QThread>
+#include <QUrl>
+#include <QUrlQuery>
+
+#include <decart/models.h>
 
 #include <memory>
 #include <mutex>
@@ -21,7 +26,13 @@
 namespace {
 
 const QString kJwt = QStringLiteral("user-jwt");
-const QString kRealtimeUrl = QStringLiteral("wss://backend.test/api/v1/realtime");
+
+// The realtime origin must stay same-origin with the REST origin the fixture
+// configured, so a loopback ws:// URL on the fixture's own port is trusted.
+QString sameOriginRealtimeUrl(int port)
+{
+    return QStringLiteral("ws://127.0.0.1:%1/api/v1/realtime").arg(port);
+}
 
 struct RecordedRequest
 {
@@ -67,6 +78,11 @@ public:
     QString baseUrl() const
     {
         return QStringLiteral("http://127.0.0.1:%1").arg(m_server.serverPort());
+    }
+
+    int serverPort() const
+    {
+        return m_server.serverPort();
     }
 
     int count(const QString &path) const
@@ -269,6 +285,158 @@ private:
     int m_disconnectCalls = 0;
 };
 
+// The pinned SDK builds the signaling request itself as
+// <realtime base><model.urlPath>?api_key=..&model=.., appending nothing else
+// when no resolution or speed is requested. This seam reproduces that
+// composition with the SDK's own public model table and then dials it over a
+// real loopback socket, so the observed request target is the one the
+// application handed to the transport.
+QString streamPathFor(const QString &model)
+{
+#ifdef OMEGAMORPH_WITH_DECART
+    return QString::fromStdString(decart::models::realtime(model.toStdString()).urlPath);
+#else
+    return QStringLiteral("/v1/stream");
+#endif
+}
+
+QString signingRequestFor(const DecartConnectConfig &config)
+{
+    QString signingUrl = config.baseUrl + streamPathFor(config.model);
+    const auto appendQueryItem = [](QString &url, const QString &name, const QString &value) {
+        url += (url.contains(QLatin1Char('?')) ? QStringLiteral("&")
+                                               : QStringLiteral("?"))
+            + name + QLatin1Char('=') + QString::fromUtf8(QUrl::toPercentEncoding(value));
+    };
+    appendQueryItem(signingUrl, QStringLiteral("api_key"), config.credential);
+    appendQueryItem(signingUrl, QStringLiteral("model"), config.model);
+    return signingUrl;
+}
+
+QString requestTargetOf(const QString &url)
+{
+    const QUrl parsed(url);
+    return parsed.path() + QStringLiteral("?") + parsed.query(QUrl::FullyEncoded);
+}
+
+class LoopbackRealtime final : public QObject
+{
+public:
+    ~LoopbackRealtime() override
+    {
+        for (auto *socket : m_buffers.keys()) {
+            socket->abort();
+            socket->deleteLater();
+        }
+    }
+
+    bool start()
+    {
+        if (!m_server.listen(QHostAddress::LocalHost, 0))
+            return false;
+        connect(&m_server, &QTcpServer::newConnection, this, [this]() {
+            while (m_server.hasPendingConnections()) {
+                auto *socket = m_server.nextPendingConnection();
+                connect(socket, &QTcpSocket::readyRead, this,
+                        [this, socket]() { read(socket); });
+            }
+        });
+        return true;
+    }
+
+    int port() const
+    {
+        return m_server.serverPort();
+    }
+
+    QStringList targets;
+
+private:
+    void read(QTcpSocket *socket)
+    {
+        QByteArray &buffer = m_buffers[socket];
+        buffer.append(socket->readAll());
+        const qsizetype headerEnd = buffer.indexOf("\r\n\r\n");
+        if (headerEnd < 0)
+            return;
+        const QList<QByteArray> lines = buffer.left(headerEnd).split('\n');
+        if (lines.isEmpty())
+            return;
+        const QList<QByteArray> requestLine = lines.first().trimmed().split(' ');
+        if (requestLine.size() >= 2 && requestLine.first() == QByteArrayLiteral("GET"))
+            targets.append(QString::fromLatin1(requestLine.at(1)));
+        socket->write(QByteArrayLiteral(
+            "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\n"
+            "Connection: Upgrade\r\n"
+            "Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=\r\n\r\n"));
+        socket->flush();
+        m_buffers.remove(socket);
+        socket->abort();
+        socket->deleteLater();
+    }
+
+    QTcpServer m_server;
+    QHash<QTcpSocket *, QByteArray> m_buffers;
+};
+
+class LoopbackDialDriver final : public DecartDriver
+{
+public:
+    explicit LoopbackDialDriver(int port)
+        : m_port(port)
+    {
+    }
+
+    void connect(const DecartConnectConfig &config,
+                 const DecartDriverCallbacks &callbacks) override
+    {
+        QTcpSocket socket;
+        socket.connectToHost(QHostAddress::LocalHost, static_cast<quint16>(m_port));
+        if (!socket.waitForConnected(5000)) {
+            if (callbacks.onError)
+                callbacks.onError(QStringLiteral("The loopback realtime server was unreachable"),
+                                  QStringLiteral("loopback_unreachable"));
+            return;
+        }
+        socket.write(QByteArrayLiteral("GET ")
+                     + requestTargetOf(signingRequestFor(config)).toUtf8()
+                     + QByteArrayLiteral(" HTTP/1.1\r\nHost: 127.0.0.1\r\n"
+                                         "Upgrade: websocket\r\nConnection: Upgrade\r\n"
+                                         "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n"
+                                         "Sec-WebSocket-Version: 13\r\n\r\n"));
+        socket.flush();
+        socket.waitForReadyRead(5000);
+        socket.abort();
+        if (callbacks.onSessionId)
+            callbacks.onSessionId(QStringLiteral("loopback-runtime-session"));
+        if (callbacks.onState)
+            callbacks.onState(QStringLiteral("connected"));
+    }
+
+    void disconnect() override
+    {
+    }
+
+    void setPrompt(const QString &, bool) override
+    {
+    }
+
+    void setImage(const QString &, const QString &, bool) override
+    {
+    }
+
+    void clearImage() override
+    {
+    }
+
+    void captureFrame(const QImage &) override
+    {
+    }
+
+private:
+    int m_port;
+};
+
 struct Fixture
 {
     Fixture()
@@ -298,7 +466,8 @@ struct Fixture
     std::shared_ptr<FakeDecartDriver> fake;
 };
 
-ApiResult intentResult(quint64 operationId, const QString &sessionId, const QString &credential)
+ApiResult intentResult(const QString &realtimeUrl, quint64 operationId,
+                      const QString &sessionId, const QString &credential)
 {
     ApiResult result;
     result.ok = true;
@@ -306,7 +475,7 @@ ApiResult intentResult(quint64 operationId, const QString &sessionId, const QStr
     result.path = QStringLiteral("/api/v1/streaming/session-start");
     result.data = {
         {QStringLiteral("session_id"), sessionId},
-        {QStringLiteral("realtime_base_url"), kRealtimeUrl},
+        {QStringLiteral("realtime_base_url"), realtimeUrl},
         {QStringLiteral("api_key"), credential},
         {QStringLiteral("model"), QStringLiteral("lucy-2.6")},
         {QStringLiteral("credits_per_second"), 2.0},
@@ -318,7 +487,8 @@ ApiResult intentResult(quint64 operationId, const QString &sessionId, const QStr
 void finishIntent(Fixture &fixture, quint64 operationId, const QString &sessionId,
                   const QString &credential)
 {
-    ApiResult result = intentResult(operationId, sessionId, credential);
+    ApiResult result = intentResult(sameOriginRealtimeUrl(fixture.rest.serverPort()),
+                                   operationId, sessionId, credential);
     emit fixture.api.requestFinished(operationId, result);
 }
 
@@ -342,6 +512,16 @@ QImage testFrame()
     return image;
 }
 
+void drainQueuedCallbacks()
+{
+    // Fake-driver entry points enqueue their main-thread callbacks synchronously.
+    // Drain that batch, then downstream work queued by its observers, without a
+    // wall-clock delay or weakening the negative stale-callback assertions.
+    for (int pass = 0; pass < 2; ++pass) {
+        QCoreApplication::sendPostedEvents();
+        QCoreApplication::processEvents();
+    }
+}
 
 } // namespace
 
@@ -351,7 +531,7 @@ void SessionControllerIntegrationTest::establishController(SessionController &co
     controller.m_active = true;
     controller.m_startPending = false;
     controller.m_intentSessionId = QStringLiteral("intent-manual");
-    controller.m_realtimeUrl = kRealtimeUrl;
+    controller.m_realtimeUrl = QStringLiteral("ws://127.0.0.1/api/v1/realtime");
     controller.m_realtimeCredential = QStringLiteral("consumed-credential");
     controller.m_signalingConnected = true;
     controller.m_answerReceived = true;
@@ -573,7 +753,7 @@ void SessionControllerIntegrationTest::reconnectRotatesCredentialOnSameIntent()
              QStringLiteral("lucy-vton-3.6"));
     QCOMPARE(requestBody(vtonRequest).value(QStringLiteral("tier")).toString(),
              QStringLiteral("standard"));
-    ApiResult vtonResult = intentResult(controller.m_startOperation,
+    ApiResult vtonResult = intentResult(sameOriginRealtimeUrl(fixture.rest.serverPort()), controller.m_startOperation,
                                         QStringLiteral("registry-vton-intent"),
                                         QStringLiteral("vton-credential"));
     vtonResult.data.insert(QStringLiteral("model"), QStringLiteral("lucy-vton-3.6"));
@@ -720,24 +900,30 @@ void SessionControllerIntegrationTest::reconnectRotatesCredentialOnSameIntent()
                      QStringLiteral("response-allowlist-intent"));
         }
         {
-            // The response guard includes speed admission, not just model membership.
+            // The response guard includes speed admission, not just model
+            // membership. The backend reports no tier, so the locally selected
+            // speed decides whether a substituted model is admissible.
             Fixture admissionFixture;
             auto &admissionController = admissionFixture.controller;
             admissionController.setBootstrap(bootstrapAllowing(
-                {QStringLiteral("lucy-2.1")}, QStringLiteral("lucy-2.1")));
-            QVERIFY(admissionController.startSession(QStringLiteral("lucy-2.1"), {},
-                                            QStringLiteral("standard")));
+                {QStringLiteral("lucy-2.6"), QStringLiteral("lucy-2.1")},
+                QStringLiteral("lucy-2.6")));
+            QVERIFY(admissionController.startSession(QStringLiteral("lucy-2.6"), {},
+                                            QStringLiteral("hd")));
             const quint64 operation = admissionController.m_startOperation;
             QTRY_COMPARE_WITH_TIMEOUT(admissionFixture.rest.count(admissionStartPath), 1, 2000);
-            ApiResult response = intentResult(operation, QStringLiteral("tier-response-intent"),
-                                              QStringLiteral("unused-hd-credential"));
+            ApiResult response = intentResult(
+                sameOriginRealtimeUrl(admissionFixture.rest.serverPort()), operation,
+                QStringLiteral("tier-response-intent"),
+                QStringLiteral("unused-hd-credential"));
             response.data.insert(QStringLiteral("model"), QStringLiteral("lucy-2.1"));
-            response.data.insert(QStringLiteral("tier"), QStringLiteral("hd"));
             emit admissionFixture.api.requestFinished(operation, response);
             QCOMPARE(admissionController.state(), SessionController::State::Error);
             QCOMPARE(admissionController.errorCode(), QStringLiteral("invalid_response"));
             QVERIFY(!admissionController.isActive());
             QVERIFY(admissionController.m_realtimeCredential.isEmpty());
+            QCOMPARE(admissionController.model(), QStringLiteral("lucy-2.6"));
+            QCOMPARE(admissionController.tier(), QStringLiteral("hd"));
             QCOMPARE(admissionFixture.fake->configs().size(), 0);
             QTRY_COMPARE_WITH_TIMEOUT(admissionFixture.rest.count(endPath), 1, 2000);
         }
@@ -779,7 +965,8 @@ void SessionControllerIntegrationTest::staleIntentAndOutOfOrderEvents()
     QTRY_COMPARE_WITH_TIMEOUT(fixture.rest.count(QStringLiteral("/api/v1/streaming/end")), 2, 2000);
     QCOMPARE(controller.m_startOperation, third);
 
-    ApiResult missingCredential = intentResult(third, QStringLiteral("third-intent"), QString());
+    ApiResult missingCredential = intentResult(sameOriginRealtimeUrl(fixture.rest.serverPort()), third,
+                                            QStringLiteral("third-intent"), QString());
     emit fixture.api.requestFinished(third, missingCredential);
     QCOMPARE(controller.state(), SessionController::State::Error);
     QCOMPARE(controller.errorCode(), QStringLiteral("invalid_response"));
@@ -804,34 +991,64 @@ void SessionControllerIntegrationTest::staleIntentAndOutOfOrderEvents()
     controller.stopSession(QStringLiteral("test"));
 
     QSignalSpy relocatedReadySpy(&controller, &SessionController::sessionReady);
+    const QString relocatedEndPath = QStringLiteral("/api/v1/streaming/end");
+    const auto endedIntents = [&fixture, &relocatedEndPath]() {
+        QStringList ids;
+        for (const auto &request : fixture.rest.requestsFor(relocatedEndPath))
+            ids.append(requestBody(request).value(QStringLiteral("session_id")).toString());
+        return ids;
+    };
+    const int dialBaseline = fixture.fake->configs().size();
+
+    // A relocated origin that is not the configured API origin must never be
+    // dialed: the single-use handshake credential stays unspent.
     QVERIFY(controller.startSession());
-    ApiResult relocated = intentResult(controller.m_startOperation,
+    ApiResult relocated = intentResult(sameOriginRealtimeUrl(fixture.rest.serverPort()),
+                                       controller.m_startOperation,
                                        QStringLiteral("relocated-intent"),
                                        QStringLiteral("relocated-credential"));
-    const QString relocatedUrl = QStringLiteral(
-        "wss://backend.test/tenant-a/edge/realtime");
-    relocated.data.insert(QStringLiteral("realtime_base_url"), relocatedUrl);
+    relocated.data.insert(QStringLiteral("realtime_base_url"),
+                          QStringLiteral("wss://backend.test/tenant-a/edge/realtime"));
     emit fixture.api.requestFinished(relocated.operationId, relocated);
+    QCOMPARE(controller.state(), SessionController::State::Error);
+    QCOMPARE(controller.errorCode(), QStringLiteral("untrusted_realtime_url"));
+    QVERIFY(!controller.isActive());
+    QVERIFY(controller.m_realtimeCredential.isEmpty());
+    QVERIFY(controller.sessionId().isEmpty());
+    QCOMPARE(fixture.fake->configs().size(), dialBaseline);
+    QTRY_VERIFY_WITH_TIMEOUT(endedIntents().contains(QStringLiteral("relocated-intent")), 2000);
+    controller.clearError();
+
+    // A same-origin relocation of the backend path is still honored.
+    const QString relocatedUrl = QStringLiteral("ws://127.0.0.1:%1/tenant-a/edge/realtime")
+                                     .arg(fixture.rest.serverPort());
+    QVERIFY(controller.startSession());
+    ApiResult moved = intentResult(relocatedUrl, controller.m_startOperation,
+                                   QStringLiteral("moved-intent"),
+                                   QStringLiteral("moved-credential"));
+    moved.data.insert(QStringLiteral("realtime_base_url"), relocatedUrl);
+    emit fixture.api.requestFinished(moved.operationId, moved);
     QTRY_COMPARE_WITH_TIMEOUT(relocatedReadySpy.count(), 1, 5000);
     QCOMPARE(controller.m_realtimeUrl, relocatedUrl);
-    QCOMPARE(fixture.fake->configs().size(), 1);
+    QCOMPARE(fixture.fake->configs().size(), dialBaseline + 1);
     QCOMPARE(fixture.fake->configs().first().baseUrl, relocatedUrl);
-    QCOMPARE(fixture.fake->configs().first().intentId, QStringLiteral("relocated-intent"));
+    QCOMPARE(fixture.fake->configs().first().intentId, QStringLiteral("moved-intent"));
     controller.stopSession(QStringLiteral("relocated-test"));
 
     const QStringList malformedUrls = {
         QString(),
         QStringLiteral("not a URL"),
         QStringLiteral("ftp://backend.test/tenant-a/edge/realtime"),
-        QStringLiteral("ws://backend.test/tenant-a/edge/realtime"),
         QStringLiteral("wss://user:secret@backend.test/tenant-a/edge/realtime"),
+        QStringLiteral("ws://user:secret@backend.test/tenant-a/edge/realtime"),
         QStringLiteral("wss:/missing-host"),
         QStringLiteral("wss://backend.test:invalid/tenant-a/edge/realtime"),
         QStringLiteral("wss://backend.test/%zz")
     };
     for (const QString &malformedUrl : malformedUrls) {
         QVERIFY2(controller.startSession(), qPrintable(malformedUrl));
-        ApiResult malformed = intentResult(controller.m_startOperation,
+        ApiResult malformed = intentResult(sameOriginRealtimeUrl(fixture.rest.serverPort()),
+                                           controller.m_startOperation,
                                            QStringLiteral("malformed-url-intent"),
                                            QStringLiteral("unused-credential"));
         malformed.data.insert(QStringLiteral("realtime_base_url"), malformedUrl);
@@ -842,7 +1059,33 @@ void SessionControllerIntegrationTest::staleIntentAndOutOfOrderEvents()
         QVERIFY(!controller.isActive());
         QVERIFY(controller.m_realtimeCredential.isEmpty());
         QVERIFY(controller.sessionId().isEmpty());
-        QCOMPARE(fixture.fake->configs().size(), 1);
+        QCOMPARE(fixture.fake->configs().size(), dialBaseline + 1);
+        controller.clearError();
+    }
+
+    // A syntactically valid but foreign origin, and a loopback origin that
+    // mismatches the API scheme, are untrusted rather than malformed.
+    const QString loopbackOrigin = QStringLiteral("127.0.0.1:%1").arg(fixture.rest.serverPort());
+    const QStringList untrustedUrls = {
+        QStringLiteral("ws://backend.test/tenant-a/edge/realtime"),
+        QStringLiteral("wss://") + loopbackOrigin + QStringLiteral("/api/v1/realtime"),
+        QStringLiteral("ws://127.0.0.1:9/api/v1/realtime")
+    };
+    for (const QString &untrustedUrl : untrustedUrls) {
+        QVERIFY2(controller.startSession(), qPrintable(untrustedUrl));
+        ApiResult untrusted = intentResult(sameOriginRealtimeUrl(fixture.rest.serverPort()),
+                                           controller.m_startOperation,
+                                           QStringLiteral("untrusted-intent"),
+                                           QStringLiteral("unused-credential"));
+        untrusted.data.insert(QStringLiteral("realtime_base_url"), untrustedUrl);
+        emit fixture.api.requestFinished(untrusted.operationId, untrusted);
+        QVERIFY2(controller.state() == SessionController::State::Error,
+                 qPrintable(untrustedUrl));
+        QCOMPARE(controller.errorCode(), QStringLiteral("untrusted_realtime_url"));
+        QVERIFY(!controller.isActive());
+        QVERIFY(controller.m_realtimeCredential.isEmpty());
+        QVERIFY(controller.sessionId().isEmpty());
+        QCOMPARE(fixture.fake->configs().size(), dialBaseline + 1);
         controller.clearError();
     }
 
@@ -902,9 +1145,7 @@ void SessionControllerIntegrationTest::staleIntentAndOutOfOrderEvents()
                 stressFixture.fake->emitGenerationTickAt(staleCallback, 50.0 + burst);
                 stressFixture.fake->emitFrameAt(staleCallback, testFrame());
             }
-            QCoreApplication::processEvents();
-            QTest::qWait(2);
-            QCoreApplication::processEvents();
+            drainQueuedCallbacks();
             QVERIFY(stressController.isActive());
             QVERIFY(stressController.isConnected());
             QCOMPARE(stressController.state(), SessionController::State::Connected);
@@ -937,9 +1178,7 @@ void SessionControllerIntegrationTest::staleIntentAndOutOfOrderEvents()
             stressFixture.fake->emitStateAt(finalCallback, QStringLiteral("connected"));
             stressFixture.fake->emitFrameAt(finalCallback, testFrame());
         }
-        QCoreApplication::processEvents();
-        QTest::qWait(5);
-        QCoreApplication::processEvents();
+        drainQueuedCallbacks();
         QCOMPARE(stoppedSpy.count(), 1);
         QCOMPARE(errorSpy.count(), 0);
         QVERIFY(!stressController.isActive());
@@ -1272,7 +1511,14 @@ void SessionControllerIntegrationTest::idleAndTeardownRaces()
             }
         });
         QVERIFY(controller.startSession());
-        finishIntent(fixture, controller.m_startOperation, QStringLiteral("reentrant-reconnect-intent"),
+        const quint64 initialOperation = controller.m_startOperation;
+        // Complete the synthetic REST result only after the real request has
+        // dispatched. Otherwise a fast reentrant reconnect can legitimately
+        // supersede the unsent initial operation and this test observes one
+        // network request rather than the intended initial-plus-rotation pair.
+        QTRY_COMPARE_WITH_TIMEOUT(
+            fixture.rest.count(QStringLiteral("/api/v1/streaming/session-start")), 1, 2000);
+        finishIntent(fixture, initialOperation, QStringLiteral("reentrant-reconnect-intent"),
                      QStringLiteral("credential-one"));
         QTRY_VERIFY_WITH_TIMEOUT(reconnectRequested, 5000);
         QCOMPARE(readySpy.count(), 0);
@@ -1363,7 +1609,8 @@ void SessionControllerIntegrationTest::idleAndTeardownRaces()
         const quint64 operation = controller.m_startOperation;
         QTRY_COMPARE_WITH_TIMEOUT(
             rest.count(QStringLiteral("/api/v1/streaming/session-start")), 1, 2000);
-        ApiResult result = intentResult(operation, intent, QStringLiteral("recording-credential"));
+        ApiResult result = intentResult(sameOriginRealtimeUrl(rest.serverPort()), operation,
+                                      intent, QStringLiteral("recording-credential"));
         emit api.requestFinished(operation, result);
         QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), 1, 5000);
         QTRY_COMPARE_WITH_TIMEOUT(
@@ -2049,6 +2296,741 @@ void SessionControllerIntegrationTest::duplicateEndRequestsAreSuppressed()
     QVERIFY(endedIntents.contains(QStringLiteral("replacement-end-intent")));
     QVERIFY(endReasons.contains(QStringLiteral("first-stop")));
     QVERIFY(endReasons.contains(QStringLiteral("second-stop")));
+}
+
+void SessionControllerIntegrationTest::startSessionReentrancyIsSerialized()
+{
+    Fixture fixture;
+    auto &controller = fixture.controller;
+    controller.setBootstrap(bootstrapAllowing(
+        {QStringLiteral("lucy-2.6"), QStringLiteral("lucy-vton-3.6")},
+        QStringLiteral("lucy-2.6")));
+    QSignalSpy activeSpy(&controller, &SessionController::activeChanged);
+    QSignalSpy readySpy(&controller, &SessionController::sessionReady);
+    QSignalSpy startedSpy(&controller, &SessionController::sessionStarted);
+
+    bool nestedStartAttempted = false;
+    bool nestedStartAccepted = false;
+    connect(&controller, &SessionController::modelChanged, &controller,
+            [&controller, &nestedStartAttempted, &nestedStartAccepted]() {
+        if (nestedStartAttempted)
+            return;
+        nestedStartAttempted = true;
+        nestedStartAccepted = controller.startSession();
+    });
+
+    QVERIFY(controller.startSession(QStringLiteral("lucy-vton-3.6"), {},
+                                    QStringLiteral("standard")));
+    QVERIFY(nestedStartAttempted);
+    QVERIFY(!nestedStartAccepted);
+    QCOMPARE(activeSpy.count(), 1);
+    QVERIFY(controller.m_startPending);
+    const quint64 operation = controller.m_startOperation;
+    QVERIFY(operation > 0);
+    QTRY_COMPARE_WITH_TIMEOUT(
+        fixture.rest.count(QStringLiteral("/api/v1/streaming/session-start")), 1, 2000);
+
+    ApiResult result = intentResult(sameOriginRealtimeUrl(fixture.rest.serverPort()), operation, QStringLiteral("nested-start-intent"),
+                                    QStringLiteral("nested-start-credential"));
+    result.data.insert(QStringLiteral("model"), QStringLiteral("lucy-vton-3.6"));
+    emit fixture.api.requestFinished(operation, result);
+    QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), 1, 5000);
+    QCOMPARE(startedSpy.count(), 1);
+    QCOMPARE(activeSpy.count(), 1);
+    QCOMPARE(controller.sessionId(), QStringLiteral("nested-start-intent"));
+    QCOMPARE(fixture.fake->configs().size(), 1);
+    QCOMPARE(fixture.fake->configs().first().credential,
+             QStringLiteral("nested-start-credential"));
+}
+
+void SessionControllerIntegrationTest::rotationCompletionReconnectIsSerialized()
+{
+    Fixture fixture;
+    auto &controller = fixture.controller;
+    const QString startPath = QStringLiteral("/api/v1/streaming/session-start");
+    const QString intent = QStringLiteral("completion-reconnect-intent");
+    QSignalSpy readySpy(&controller, &SessionController::sessionReady);
+    QSignalSpy startedSpy(&controller, &SessionController::sessionStarted);
+    QSignalSpy errorSpy(&controller, &SessionController::errorOccurred);
+    QVERIFY(controller.startSession());
+    const quint64 initialOperation = controller.m_startOperation;
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.rest.count(startPath), 1, 2000);
+    finishIntent(fixture, initialOperation, intent, QStringLiteral("credential-one"));
+    QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), 1, 5000);
+
+    controller.reconnect();
+    controller.reconnect();
+    QVERIFY(controller.m_startPending);
+    const quint64 supersededOperation = controller.m_startOperation;
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.rest.count(startPath), 2, 2000);
+
+    bool reconnectRequested = false;
+    connect(&controller, &SessionController::reconnectAvailabilityChanged, &controller,
+            [&controller, &reconnectRequested]() {
+        if (!reconnectRequested && controller.canReconnectNow()) {
+            reconnectRequested = true;
+            controller.reconnect();
+        }
+    });
+    finishIntent(fixture, supersededOperation, intent, QStringLiteral("credential-two"));
+
+    QVERIFY(reconnectRequested);
+    QVERIFY(controller.isActive());
+    QVERIFY(!controller.m_startPending);
+    QVERIFY(!controller.m_dialActive);
+    QCOMPARE(controller.sessionId(), intent);
+    QCOMPARE(controller.reconnectAttempt(), 2);
+    QVERIFY(controller.m_reconnectTimer.isActive());
+    QCOMPARE(readySpy.count(), 1);
+    QCOMPARE(startedSpy.count(), 1);
+    QCOMPARE(fixture.fake->configs().size(), 1);
+    QCOMPARE(errorSpy.count(), 0);
+
+    QMetaObject::invokeMethod(&controller.m_reconnectTimer, "timeout", Qt::DirectConnection);
+    QVERIFY(controller.m_startPending);
+    const quint64 replacementOperation = controller.m_startOperation;
+    QVERIFY(replacementOperation > 0);
+    QVERIFY(replacementOperation != supersededOperation);
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.rest.count(startPath), 3, 2000);
+    finishIntent(fixture, replacementOperation, intent, QStringLiteral("credential-three"));
+    QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), 2, 5000);
+    QCOMPARE(startedSpy.count(), 1);
+    QCOMPARE(fixture.fake->configs().size(), 2);
+    QCOMPARE(fixture.fake->configs().last().credential, QStringLiteral("credential-three"));
+    QCOMPARE(fixture.fake->configs().last().intentId, intent);
+    QCOMPARE(errorSpy.count(), 0);
+}
+
+void SessionControllerIntegrationTest::initialCompletionSuspendResumeIsSerialized()
+{
+    Fixture fixture;
+    auto &controller = fixture.controller;
+    const QString startPath = QStringLiteral("/api/v1/streaming/session-start");
+    const QString intent = QStringLiteral("initial-suspend-resume-intent");
+    QSignalSpy readySpy(&controller, &SessionController::sessionReady);
+    QSignalSpy startedSpy(&controller, &SessionController::sessionStarted);
+    QSignalSpy stoppedSpy(&controller, &SessionController::sessionStopped);
+    QVERIFY(controller.startSession());
+    const quint64 initialOperation = controller.m_startOperation;
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.rest.count(startPath), 1, 2000);
+
+    bool lifecycleChanged = false;
+    quint64 replacementOperation = 0;
+    connect(&controller, &SessionController::reconnectAvailabilityChanged, &controller,
+            [&controller, &lifecycleChanged, &replacementOperation]() {
+        if (lifecycleChanged || !controller.canReconnectNow())
+            return;
+        lifecycleChanged = true;
+        controller.setApplicationState(Qt::ApplicationSuspended);
+        controller.setApplicationState(Qt::ApplicationActive);
+        replacementOperation = controller.m_startOperation;
+    });
+    finishIntent(fixture, initialOperation, intent, QStringLiteral("superseded-credential"));
+
+    QVERIFY(lifecycleChanged);
+    QVERIFY(controller.isActive());
+    QVERIFY(!controller.isSuspended());
+    QVERIFY(controller.m_startPending);
+    QVERIFY(replacementOperation > 0);
+    QVERIFY(replacementOperation != initialOperation);
+    QCOMPARE(controller.m_startOperation, replacementOperation);
+    QCOMPARE(controller.sessionId(), intent);
+    QCOMPARE(controller.state(), SessionController::State::Reconnecting);
+    QVERIFY(!controller.m_dialActive);
+    QVERIFY(controller.m_realtimeCredential.isEmpty());
+    QVERIFY(!controller.m_reconnectOnResume);
+    QCOMPARE(readySpy.count(), 0);
+    QCOMPARE(startedSpy.count(), 0);
+    QCOMPARE(stoppedSpy.count(), 0);
+    QCOMPARE(fixture.fake->configs().size(), 0);
+    QVERIFY(!controller.m_endedIntentIds.contains(intent));
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.rest.count(startPath), 2, 2000);
+    const auto replacementRequest = fixture.rest.requestsFor(startPath).at(1);
+    QCOMPARE(requestBody(replacementRequest).value(QStringLiteral("session_id")).toString(), intent);
+
+    finishIntent(fixture, replacementOperation, intent, QStringLiteral("replacement-credential"));
+    QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), 1, 5000);
+    QCOMPARE(startedSpy.count(), 1);
+    QCOMPARE(stoppedSpy.count(), 0);
+    QCOMPARE(controller.sessionId(), intent);
+    QCOMPARE(fixture.fake->configs().size(), 1);
+    QCOMPARE(fixture.fake->configs().first().credential, QStringLiteral("replacement-credential"));
+    QVERIFY(!controller.m_endedIntentIds.contains(intent));
+}
+
+void SessionControllerIntegrationTest::rotationCompletionRestartIsSerialized()
+{
+    Fixture fixture;
+    auto &controller = fixture.controller;
+    const QString startPath = QStringLiteral("/api/v1/streaming/session-start");
+    const QString oldIntent = QStringLiteral("completion-restart-old-intent");
+    QSignalSpy readySpy(&controller, &SessionController::sessionReady);
+    QSignalSpy startedSpy(&controller, &SessionController::sessionStarted);
+    QSignalSpy stoppedSpy(&controller, &SessionController::sessionStopped);
+    QVERIFY(controller.startSession());
+    const quint64 initialOperation = controller.m_startOperation;
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.rest.count(startPath), 1, 2000);
+    finishIntent(fixture, initialOperation, oldIntent, QStringLiteral("credential-one"));
+    QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), 1, 5000);
+
+    controller.reconnect();
+    controller.reconnect();
+    const quint64 supersededOperation = controller.m_startOperation;
+    QVERIFY(supersededOperation > 0);
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.rest.count(startPath), 2, 2000);
+
+    bool restartAttempted = false;
+    bool restartAccepted = false;
+    quint64 replacementOperation = 0;
+    connect(&controller, &SessionController::reconnectAvailabilityChanged, &controller,
+            [&controller, &restartAttempted, &restartAccepted, &replacementOperation]() {
+        if (restartAttempted || !controller.canReconnectNow())
+            return;
+        restartAttempted = true;
+        controller.stopSession(QStringLiteral("completion-restart-stop"));
+        restartAccepted = controller.startSession();
+        replacementOperation = controller.m_startOperation;
+    });
+    finishIntent(fixture, supersededOperation, oldIntent, QStringLiteral("stale-credential"));
+
+    QVERIFY(restartAttempted);
+    QVERIFY(restartAccepted);
+    QVERIFY(replacementOperation > 0);
+    QVERIFY(replacementOperation != supersededOperation);
+    QVERIFY(controller.isActive());
+    QVERIFY(controller.m_startPending);
+    QCOMPARE(controller.m_startOperation, replacementOperation);
+    QVERIFY(controller.sessionId().isEmpty());
+    QVERIFY(!controller.m_dialActive);
+    QCOMPARE(controller.state(), SessionController::State::Connecting);
+    QCOMPARE(readySpy.count(), 1);
+    QCOMPARE(startedSpy.count(), 1);
+    QCOMPARE(stoppedSpy.count(), 1);
+    QCOMPARE(stoppedSpy.first().first().toString(), QStringLiteral("completion-restart-stop"));
+    QCOMPARE(fixture.fake->configs().size(), 1);
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.rest.count(startPath), 3, 2000);
+
+    finishIntent(fixture, replacementOperation, QStringLiteral("completion-restart-new-intent"),
+                 QStringLiteral("replacement-credential"));
+    QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), 2, 5000);
+    QCOMPARE(startedSpy.count(), 2);
+    QCOMPARE(stoppedSpy.count(), 1);
+    QCOMPARE(controller.sessionId(), QStringLiteral("completion-restart-new-intent"));
+    QCOMPARE(fixture.fake->configs().size(), 2);
+    QCOMPARE(fixture.fake->configs().last().credential, QStringLiteral("replacement-credential"));
+}
+
+void SessionControllerIntegrationTest::rotationStartStopRestartPreservesNewSession()
+{
+    Fixture fixture;
+    auto &controller = fixture.controller;
+    const QString startPath = QStringLiteral("/api/v1/streaming/session-start");
+    QSignalSpy readySpy(&controller, &SessionController::sessionReady);
+    QSignalSpy stoppedSpy(&controller, &SessionController::sessionStopped);
+    QVERIFY(controller.startSession());
+    const quint64 initialOperation = controller.m_startOperation;
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.rest.count(startPath), 1, 2000);
+    finishIntent(fixture, initialOperation, QStringLiteral("rotation-start-old-intent"),
+                 QStringLiteral("credential-one"));
+    QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), 1, 5000);
+
+    bool restartAttempted = false;
+    bool restartAccepted = false;
+    quint64 replacementOperation = 0;
+    connect(&controller, &SessionController::reconnectAvailabilityChanged, &controller,
+            [&controller, &restartAttempted, &restartAccepted, &replacementOperation]() {
+        if (restartAttempted || controller.canReconnectNow())
+            return;
+        restartAttempted = true;
+        controller.stopSession(QStringLiteral("rotation-start-stop"));
+        restartAccepted = controller.startSession();
+        replacementOperation = controller.m_startOperation;
+    });
+
+    controller.reconnect();
+    controller.reconnect();
+
+    QVERIFY(restartAttempted);
+    QVERIFY(restartAccepted);
+    QVERIFY(replacementOperation > 0);
+    QVERIFY(controller.isActive());
+    QVERIFY(controller.m_startPending);
+    QCOMPARE(controller.m_startOperation, replacementOperation);
+    QCOMPARE(controller.state(), SessionController::State::Connecting);
+    QCOMPARE(stoppedSpy.count(), 1);
+    QCOMPARE(stoppedSpy.first().first().toString(), QStringLiteral("rotation-start-stop"));
+    QCOMPARE(readySpy.count(), 1);
+    QCOMPARE(fixture.fake->configs().size(), 1);
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.rest.count(startPath), 2, 2000);
+
+    finishIntent(fixture, replacementOperation, QStringLiteral("rotation-start-new-intent"),
+                 QStringLiteral("rotation-start-new-credential"));
+    QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), 2, 5000);
+    QCOMPARE(controller.sessionId(), QStringLiteral("rotation-start-new-intent"));
+    QCOMPARE(stoppedSpy.count(), 1);
+    QCOMPARE(fixture.fake->configs().size(), 2);
+    QCOMPARE(fixture.fake->configs().last().credential,
+             QStringLiteral("rotation-start-new-credential"));
+}
+
+void SessionControllerIntegrationTest::rotationTimeoutReplacementIsNotCancelled()
+{
+    Fixture fixture;
+    auto &controller = fixture.controller;
+    const QString startPath = QStringLiteral("/api/v1/streaming/session-start");
+    const QString intent = QStringLiteral("timeout-replacement-intent");
+    QSignalSpy readySpy(&controller, &SessionController::sessionReady);
+    QSignalSpy errorSpy(&controller, &SessionController::errorOccurred);
+    QVERIFY(controller.startSession());
+    const quint64 initialOperation = controller.m_startOperation;
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.rest.count(startPath), 1, 2000);
+    finishIntent(fixture, initialOperation, intent, QStringLiteral("credential-one"));
+    QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), 1, 5000);
+
+    controller.reconnect();
+    controller.reconnect();
+    const quint64 timedOutOperation = controller.m_startOperation;
+    QVERIFY(timedOutOperation > 0);
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.rest.count(startPath), 2, 2000);
+
+    bool replacementRequested = false;
+    connect(&controller, &SessionController::reconnectAvailabilityChanged, &controller,
+            [&controller, &replacementRequested]() {
+        if (replacementRequested || !controller.canReconnectNow())
+            return;
+        replacementRequested = true;
+        controller.reconnect();
+        controller.reconnect();
+    });
+    controller.onConnectTimeout();
+
+    QVERIFY(replacementRequested);
+    QVERIFY(controller.isActive());
+    QVERIFY(controller.m_startPending);
+    const quint64 replacementOperation = controller.m_startOperation;
+    QVERIFY(replacementOperation > 0);
+    QVERIFY(replacementOperation != timedOutOperation);
+    QCOMPARE(controller.sessionId(), intent);
+    QCOMPARE(controller.state(), SessionController::State::Reconnecting);
+    QCOMPARE(controller.errorCode(), QString());
+    QVERIFY(!controller.m_reconnectTimer.isActive());
+    QCOMPARE(readySpy.count(), 1);
+    QCOMPARE(errorSpy.count(), 0);
+    QCOMPARE(fixture.fake->configs().size(), 1);
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.rest.count(startPath), 3, 2000);
+
+    finishIntent(fixture, replacementOperation, intent, QStringLiteral("credential-two"));
+    QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), 2, 5000);
+    QCOMPARE(controller.sessionId(), intent);
+    QCOMPARE(fixture.fake->configs().size(), 2);
+    QCOMPARE(fixture.fake->configs().last().credential, QStringLiteral("credential-two"));
+    QCOMPARE(errorSpy.count(), 0);
+}
+
+void SessionControllerIntegrationTest::hiddenIdleRestartKeepsConfirmation()
+{
+    Fixture fixture;
+    auto &controller = fixture.controller;
+    establishController(controller, SessionController::State::Connected);
+    QSignalSpy idleSpy(&controller, &SessionController::idleTimedOut);
+    QSignalSpy stoppedSpy(&controller, &SessionController::sessionStopped);
+    QSignalSpy readySpy(&controller, &SessionController::sessionReady);
+    controller.setApplicationState(Qt::ApplicationHidden);
+    controller.setIdleConfirmation(true, 1);
+
+    bool restarted = false;
+    connect(&controller, &SessionController::idleTimedOut, &controller,
+            [&controller, &restarted]() {
+        controller.stopSession(QStringLiteral("hidden-idle-restart-stop"));
+        restarted = controller.startSession();
+    });
+    QMetaObject::invokeMethod(&controller.m_idleTimer, "timeout", Qt::DirectConnection);
+
+    QCOMPARE(idleSpy.count(), 1);
+    QVERIFY(restarted);
+    QVERIFY(controller.isActive());
+    QVERIFY(!controller.isApplicationActive());
+    QVERIFY(!controller.isSuspended());
+    QVERIFY(controller.m_startPending);
+    QCOMPARE(controller.state(), SessionController::State::Connecting);
+    QVERIFY(controller.isIdleConfirmationOpen());
+    QCOMPARE(controller.idleSecondsRemaining(), 30);
+    QVERIFY(controller.m_idleTimer.isActive());
+    QCOMPARE(stoppedSpy.count(), 1);
+    const quint64 replacementOperation = controller.m_startOperation;
+    QTRY_COMPARE_WITH_TIMEOUT(
+        fixture.rest.count(QStringLiteral("/api/v1/streaming/session-start")), 1, 2000);
+
+    finishIntent(fixture, replacementOperation, QStringLiteral("hidden-idle-new-intent"),
+                 QStringLiteral("hidden-idle-new-credential"));
+    QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), 1, 5000);
+    QVERIFY(controller.isIdleConfirmationOpen());
+    QCOMPARE(controller.idleSecondsRemaining(), 30);
+    QVERIFY(controller.m_idleTimer.isActive());
+    QCOMPARE(stoppedSpy.count(), 1);
+}
+
+void SessionControllerIntegrationTest::rotationCannotChangeSelection()
+{
+    struct SelectionCase {
+        QString responseModel;
+        QString responseTier;
+    };
+    // The backend reports no tier, so a response tier cannot substitute the
+    // locally selected one; only a substituted model is a selection change.
+    const QList<SelectionCase> cases = {
+        {QStringLiteral("lucy-vton-3.6"), QStringLiteral("standard")}
+    };
+    for (const auto &testCase : cases) {
+        Fixture fixture;
+        auto &controller = fixture.controller;
+        controller.setBootstrap(bootstrapAllowing(
+            {QStringLiteral("lucy-2.6"), QStringLiteral("lucy-vton-3.6")},
+            QStringLiteral("lucy-2.6")));
+        const QString startPath = QStringLiteral("/api/v1/streaming/session-start");
+        const QString endPath = QStringLiteral("/api/v1/streaming/end");
+        const QString intent = QStringLiteral("rotation-selection-intent");
+        QSignalSpy readySpy(&controller, &SessionController::sessionReady);
+        QSignalSpy stoppedSpy(&controller, &SessionController::sessionStopped);
+        QSignalSpy errorSpy(&controller, &SessionController::errorOccurred);
+        QVERIFY(controller.startSession(QStringLiteral("lucy-2.6"), {},
+                                        QStringLiteral("standard")));
+        const quint64 initialOperation = controller.m_startOperation;
+        QTRY_COMPARE_WITH_TIMEOUT(fixture.rest.count(startPath), 1, 2000);
+        finishIntent(fixture, initialOperation, intent, QStringLiteral("credential-one"));
+        QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), 1, 5000);
+
+        controller.reconnect();
+        controller.reconnect();
+        const quint64 rotationOperation = controller.m_startOperation;
+        QVERIFY(rotationOperation > 0);
+        QTRY_COMPARE_WITH_TIMEOUT(fixture.rest.count(startPath), 2, 2000);
+        ApiResult response = intentResult(sameOriginRealtimeUrl(fixture.rest.serverPort()),
+                                          rotationOperation, intent,
+                                          QStringLiteral("substituted-credential"));
+        response.data.insert(QStringLiteral("model"), testCase.responseModel);
+        response.data.insert(QStringLiteral("tier"), testCase.responseTier);
+        emit fixture.api.requestFinished(rotationOperation, response);
+
+        QCOMPARE(controller.state(), SessionController::State::Error);
+        QCOMPARE(controller.errorCode(), QStringLiteral("invalid_response"));
+        QVERIFY(!controller.isActive());
+        QVERIFY(!controller.m_startPending);
+        QCOMPARE(controller.m_startOperation, quint64(0));
+        QVERIFY(controller.m_realtimeCredential.isEmpty());
+        QVERIFY(controller.sessionId().isEmpty());
+        QCOMPARE(controller.model(), QStringLiteral("lucy-2.6"));
+        QCOMPARE(controller.tier(), QStringLiteral("standard"));
+        QCOMPARE(readySpy.count(), 1);
+        QCOMPARE(stoppedSpy.count(), 1);
+        QCOMPARE(stoppedSpy.first().first().toString(), QStringLiteral("invalid_intent"));
+        QCOMPARE(errorSpy.count(), 1);
+        QCOMPARE(fixture.fake->configs().size(), 1);
+        QTRY_COMPARE_WITH_TIMEOUT(fixture.rest.count(endPath), 1, 2000);
+        QCOMPARE(requestBody(fixture.rest.requestsFor(endPath).first())
+                     .value(QStringLiteral("session_id")).toString(), intent);
+        QCoreApplication::processEvents();
+        QCOMPARE(fixture.rest.count(startPath), 2);
+        QCOMPARE(fixture.fake->configs().size(), 1);
+    }
+}
+
+
+void SessionControllerIntegrationTest::untrustedRealtimeUrlRejected()
+{
+    const QString startPath = QStringLiteral("/api/v1/streaming/session-start");
+    const QString endPath = QStringLiteral("/api/v1/streaming/end");
+    const QStringList untrustedUrls = {
+        QStringLiteral("wss://backend.test/api/v1/realtime"),
+        QStringLiteral("wss://backend.test:443/api/v1/realtime"),
+        QStringLiteral("ws://backend.test/api/v1/realtime"),
+        QStringLiteral("wss://127.0.0.1:9/api/v1/realtime"),
+        QStringLiteral("ws://localhost:9/api/v1/realtime"),
+        QStringLiteral("https://127.0.0.1:9/api/v1/realtime"),
+        QStringLiteral("ws://[::1]:9/api/v1/realtime"),
+        QStringLiteral("wss://localhost/api/v1/realtime")
+    };
+    for (const QString &untrustedUrl : untrustedUrls) {
+        Fixture fixture;
+        auto &controller = fixture.controller;
+        QSignalSpy errorSpy(&controller, &SessionController::errorOccurred);
+        QVERIFY2(controller.startSession(), qPrintable(untrustedUrl));
+        const quint64 operation = controller.m_startOperation;
+        QTRY_COMPARE_WITH_TIMEOUT(fixture.rest.count(startPath), 1, 2000);
+        ApiResult untrusted = intentResult(sameOriginRealtimeUrl(fixture.rest.serverPort()),
+                                           operation, QStringLiteral("untrusted-intent"),
+                                           QStringLiteral("unused-credential"));
+        untrusted.data.insert(QStringLiteral("realtime_base_url"), untrustedUrl);
+        emit fixture.api.requestFinished(operation, untrusted);
+        QVERIFY2(controller.state() == SessionController::State::Error,
+                 qPrintable(untrustedUrl));
+        QCOMPARE(controller.errorCode(), QStringLiteral("untrusted_realtime_url"));
+        QVERIFY(!controller.isActive());
+        QVERIFY(controller.m_realtimeCredential.isEmpty());
+        QVERIFY(controller.sessionId().isEmpty());
+        QVERIFY(!controller.m_dialActive);
+        QVERIFY(!controller.m_handshakeTimer.isActive());
+        QVERIFY(controller.m_handshakeExpiry.isNull());
+        QCOMPARE(controller.m_realtimeUrl, QString());
+        // No dial and no credential spend: an untrusted origin never reaches
+        // the transport.
+        QCOMPARE(fixture.fake->configs().size(), 0);
+        // The unspent intent is ended instead of being left dangling.
+        QTRY_VERIFY_WITH_TIMEOUT(
+            fixture.rest.requestsFor(endPath).size() == 1
+                && requestBody(fixture.rest.requestsFor(endPath).first())
+                       .value(QStringLiteral("session_id")).toString()
+                       == QStringLiteral("untrusted-intent"),
+            2000);
+        QCOMPARE(errorSpy.count(), 1);
+        controller.clearError();
+    }
+}
+
+void SessionControllerIntegrationTest::sameOriginRealtimeUrlAccepted()
+{
+    struct OriginCase {
+        QString apiOrigin;
+        QString realtimeUrl;
+    };
+    // Only these shapes can be trusted: the realtime origin must be the scheme
+    // partner of the configured API origin, with the same host and effective
+    // port. Loopback aliases match each other, but only under equal ports.
+    const QList<OriginCase> cases = {
+        {QStringLiteral("http://127.0.0.1:3875"),
+         QStringLiteral("ws://127.0.0.1:3875/api/v1/realtime")},
+        {QStringLiteral("http://localhost:3875"),
+         QStringLiteral("ws://127.0.0.1:3875/api/v1/realtime")},
+        {QStringLiteral("http://localhost:3875"),
+         QStringLiteral("ws://localhost:3875/api/v1/realtime")},
+        {QStringLiteral("http://127.0.0.1"),
+         QStringLiteral("ws://127.0.0.1/api/v1/realtime")},
+        {QStringLiteral("http://127.0.0.1:80"),
+         QStringLiteral("ws://127.0.0.1/api/v1/realtime")},
+        {QStringLiteral("http://127.0.0.1:3875"),
+         QStringLiteral("ws://127.0.0.1:3875/tenant-a/edge/realtime")},
+        {QStringLiteral("https://127.0.0.1:8443"),
+         QStringLiteral("wss://127.0.0.1:8443/api/v1/realtime")}
+    };
+    for (int index = 0; index < cases.size(); ++index) {
+        const OriginCase &testCase = cases.at(index);
+        Fixture fixture;
+        auto &controller = fixture.controller;
+        QVERIFY2(fixture.api.setBaseUrl(testCase.apiOrigin), qPrintable(testCase.apiOrigin));
+        controller.setAccessToken(kJwt);
+        QSignalSpy readySpy(&controller, &SessionController::sessionReady);
+        QVERIFY2(controller.startSession(), qPrintable(testCase.realtimeUrl));
+        const quint64 operation = controller.m_startOperation;
+        QVERIFY(operation > 0);
+        const QString intent = QStringLiteral("trusted-intent-%1").arg(index);
+        ApiResult trusted = intentResult(testCase.realtimeUrl, operation, intent,
+                                         QStringLiteral("trusted-credential-%1").arg(index));
+        emit fixture.api.requestFinished(operation, trusted);
+        QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), 1, 5000);
+        QCOMPARE(controller.state(), SessionController::State::Connected);
+        QCOMPARE(controller.sessionId(), intent);
+        QCOMPARE(controller.m_realtimeUrl, testCase.realtimeUrl);
+        QCOMPARE(fixture.fake->configs().size(), 1);
+        QCOMPARE(fixture.fake->configs().first().baseUrl, testCase.realtimeUrl);
+        QCOMPARE(fixture.fake->configs().first().intentId, intent);
+        controller.stopSession(QStringLiteral("trusted-test"));
+        QVERIFY(!controller.isActive());
+    }
+
+    // A secure API origin also accepts the https spelling, normalized to wss.
+    {
+        Fixture fixture;
+        auto &controller = fixture.controller;
+        QVERIFY(fixture.api.setBaseUrl(QStringLiteral("https://127.0.0.1:8443")));
+        controller.setAccessToken(kJwt);
+        QSignalSpy readySpy(&controller, &SessionController::sessionReady);
+        QVERIFY(controller.startSession());
+        const quint64 operation = controller.m_startOperation;
+        const QString httpsUrl = QStringLiteral("https://127.0.0.1:8443/api/v1/realtime");
+        ApiResult trusted = intentResult(httpsUrl, operation,
+                                         QStringLiteral("trusted-https-intent"),
+                                         QStringLiteral("trusted-https-credential"));
+        emit fixture.api.requestFinished(operation, trusted);
+        QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), 1, 5000);
+        QCOMPARE(controller.m_realtimeUrl,
+                 QStringLiteral("wss://127.0.0.1:8443/api/v1/realtime"));
+        QCOMPARE(fixture.fake->configs().size(), 1);
+        QCOMPARE(fixture.fake->configs().first().baseUrl,
+                 QStringLiteral("wss://127.0.0.1:8443/api/v1/realtime"));
+    }
+}
+
+void SessionControllerIntegrationTest::handshakeExpiryRotatesCredentialBeforeExpiry()
+{
+    Fixture fixture;
+    auto &controller = fixture.controller;
+    const QString startPath = QStringLiteral("/api/v1/streaming/session-start");
+    const QString intent = QStringLiteral("handshake-expiry-intent");
+    QSignalSpy readySpy(&controller, &SessionController::sessionReady);
+    QVERIFY(controller.startSession());
+    const quint64 initialOperation = controller.m_startOperation;
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.rest.count(startPath), 1, 2000);
+
+    ApiResult initial = intentResult(sameOriginRealtimeUrl(fixture.rest.serverPort()),
+                                     initialOperation, intent,
+                                     QStringLiteral("expiry-credential-one"));
+    const QDateTime expiry = QDateTime::currentDateTimeUtc().addSecs(300);
+    initial.data.insert(QStringLiteral("handshake_expires_at"),
+                        expiry.toString(Qt::ISODateWithMs));
+    emit fixture.api.requestFinished(initialOperation, initial);
+    QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), 1, 5000);
+
+    QVERIFY(controller.m_handshakeTimer.isActive());
+    QVERIFY(controller.m_handshakeExpiry.isValid());
+    QVERIFY2(controller.m_handshakeTimer.interval() <= 240000
+                 && controller.m_handshakeTimer.interval() > 180000,
+             qPrintable(QString::number(controller.m_handshakeTimer.interval())));
+
+    QMetaObject::invokeMethod(&controller.m_handshakeTimer, "timeout", Qt::DirectConnection);
+    QVERIFY(controller.m_startPending);
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.rest.count(startPath), 2, 2000);
+    const auto rotationRequest = fixture.rest.requestsFor(startPath).at(1);
+    QCOMPARE(requestBody(rotationRequest).value(QStringLiteral("session_id")).toString(), intent);
+
+    const quint64 rotationOperation = controller.m_startOperation;
+    QVERIFY(rotationOperation > 0);
+    ApiResult rotated = intentResult(sameOriginRealtimeUrl(fixture.rest.serverPort()),
+                                     rotationOperation, intent,
+                                     QStringLiteral("expiry-credential-two"));
+    emit fixture.api.requestFinished(rotationOperation, rotated);
+    QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), 2, 5000);
+    QCOMPARE(fixture.fake->configs().size(), 2);
+    QCOMPARE(fixture.fake->configs().last().credential, QStringLiteral("expiry-credential-two"));
+    QCOMPARE(fixture.fake->configs().last().intentId, intent);
+
+    // The rotated response carries no further expiry, so the rotation stops.
+    QVERIFY(!controller.m_handshakeTimer.isActive());
+    QVERIFY(!controller.m_handshakeExpiry.isValid());
+    QCoreApplication::processEvents();
+    QCOMPARE(fixture.rest.count(startPath), 2);
+    controller.stopSession(QStringLiteral("expiry-test"));
+    QVERIFY(!controller.m_handshakeTimer.isActive());
+}
+
+void SessionControllerIntegrationTest::absentHandshakeExpiryCreatesNoTimer()
+{
+    struct ExpiryCase {
+        QString label;
+        QString value;
+    };
+    const QList<ExpiryCase> cases = {
+        {QStringLiteral("absent"), QString()},
+        {QStringLiteral("empty"), QString()},
+        {QStringLiteral("garbage"), QStringLiteral("not-a-timestamp")},
+        {QStringLiteral("impossible"), QStringLiteral("2026-13-99T99:99:99Z")},
+        {QStringLiteral("elapsed"),
+         QDateTime::currentDateTimeUtc().addSecs(-60).toString(Qt::ISODateWithMs)}
+    };
+    const QString startPath = QStringLiteral("/api/v1/streaming/session-start");
+    for (const auto &testCase : cases) {
+        Fixture fixture;
+        auto &controller = fixture.controller;
+        QVERIFY(controller.startSession());
+        const quint64 operation = controller.m_startOperation;
+        QTRY_COMPARE_WITH_TIMEOUT(fixture.rest.count(startPath), 1, 2000);
+        ApiResult result = intentResult(sameOriginRealtimeUrl(fixture.rest.serverPort()),
+                                        operation, QStringLiteral("no-expiry-intent"),
+                                        QStringLiteral("no-expiry-credential"));
+        if (!testCase.value.isNull())
+            result.data.insert(QStringLiteral("handshake_expires_at"), testCase.value);
+        emit fixture.api.requestFinished(operation, result);
+        QTRY_COMPARE_WITH_TIMEOUT(controller.state(), SessionController::State::Connected, 5000);
+        QVERIFY2(!controller.m_handshakeTimer.isActive(), qPrintable(testCase.label));
+        QVERIFY2(!controller.m_handshakeExpiry.isValid(), qPrintable(testCase.label));
+        QCoreApplication::processEvents();
+        QCOMPARE(fixture.rest.count(startPath), 1);
+        controller.stopSession(QStringLiteral("no-expiry-test"));
+    }
+}
+
+void SessionControllerIntegrationTest::handshakeRotationDuringDialIsDeferred()
+{
+    Fixture fixture;
+    auto &controller = fixture.controller;
+    const QString startPath = QStringLiteral("/api/v1/streaming/session-start");
+    const QString intent = QStringLiteral("handshake-defer-intent");
+    QSignalSpy readySpy(&controller, &SessionController::sessionReady);
+    QVERIFY(controller.startSession());
+    const quint64 initialOperation = controller.m_startOperation;
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.rest.count(startPath), 1, 2000);
+
+    ApiResult initial = intentResult(sameOriginRealtimeUrl(fixture.rest.serverPort()),
+                                     initialOperation, intent,
+                                     QStringLiteral("defer-credential-one"));
+    initial.data.insert(QStringLiteral("handshake_expires_at"),
+                        QDateTime::currentDateTimeUtc().addSecs(300)
+                            .toString(Qt::ISODateWithMs));
+    emit fixture.api.requestFinished(initialOperation, initial);
+    QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), 1, 5000);
+    QVERIFY(controller.m_handshakeTimer.isActive());
+
+    // A dial owns the credential: the pending rotation must be rearmed rather
+    // than dropped.
+    controller.m_dialActive = true;
+    QMetaObject::invokeMethod(&controller.m_handshakeTimer, "timeout", Qt::DirectConnection);
+    QVERIFY(!controller.m_startPending);
+    QCOMPARE(fixture.rest.count(startPath), 1);
+    QVERIFY(controller.m_handshakeTimer.isActive());
+
+    controller.m_dialActive = false;
+    QMetaObject::invokeMethod(&controller.m_handshakeTimer, "timeout", Qt::DirectConnection);
+    QVERIFY(controller.m_startPending);
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.rest.count(startPath), 2, 2000);
+    const auto rotationRequest = fixture.rest.requestsFor(startPath).at(1);
+    QCOMPARE(requestBody(rotationRequest).value(QStringLiteral("session_id")).toString(), intent);
+
+    const quint64 rotationOperation = controller.m_startOperation;
+    ApiResult rotated = intentResult(sameOriginRealtimeUrl(fixture.rest.serverPort()),
+                                     rotationOperation, intent,
+                                     QStringLiteral("defer-credential-two"));
+    emit fixture.api.requestFinished(rotationOperation, rotated);
+    QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), 2, 5000);
+    QVERIFY(!controller.m_handshakeTimer.isActive());
+}
+
+void SessionControllerIntegrationTest::dialedRealtimeUrlForwardsModelOnce()
+{
+    auto realtime = std::make_shared<LoopbackRealtime>();
+    QVERIFY(realtime->start());
+    auto driver = std::make_shared<LoopbackDialDriver>(realtime->port());
+    Fixture fixture;
+    fixture.signaling.setDriverFactory([driver]() { return driver; });
+    auto &controller = fixture.controller;
+    const QString startPath = QStringLiteral("/api/v1/streaming/session-start");
+    QSignalSpy readySpy(&controller, &SessionController::sessionReady);
+    QVERIFY(controller.startSession(QStringLiteral("lucy-2.6"), {}, QStringLiteral("hd")));
+    const quint64 operation = controller.m_startOperation;
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.rest.count(startPath), 1, 2000);
+    ApiResult result = intentResult(sameOriginRealtimeUrl(fixture.rest.serverPort()),
+                                    operation, QStringLiteral("model-query-intent"),
+                                    QStringLiteral("model-query-credential"));
+    emit fixture.api.requestFinished(operation, result);
+    QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), 1, 5000);
+
+    QTRY_COMPARE_WITH_TIMEOUT(realtime->targets.size(), 1, 5000);
+    const QString dialed = realtime->targets.constFirst();
+    const QUrl dialedUrl(dialed);
+    QVERIFY2(dialedUrl.path().endsWith(QStringLiteral("/v1/stream")), qPrintable(dialed));
+    const QList<QPair<QString, QString>> items = QUrlQuery(dialedUrl.query()).queryItems();
+    QCOMPARE(items.size(), 2);
+    QCOMPARE(items.constFirst().first, QStringLiteral("api_key"));
+    QCOMPARE(items.constFirst().second, QStringLiteral("model-query-credential"));
+    QCOMPARE(items.constLast().first, QStringLiteral("model"));
+    QCOMPARE(items.constLast().second, QStringLiteral("lucy-2.6"));
+    QVERIFY(items.constLast().second.startsWith(QLatin1String("lucy-2.")));
+
+    int modelItems = 0;
+    for (const auto &item : items) {
+        if (item.first == QLatin1String("model"))
+            ++modelItems;
+    }
+    QCOMPARE(modelItems, 1);
+    controller.stopSession(QStringLiteral("model-query-test"));
 }
 
 QTEST_MAIN(SessionControllerIntegrationTest)

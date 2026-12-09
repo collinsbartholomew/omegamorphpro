@@ -103,6 +103,7 @@ Dialog {
     padding: Metrics.spacingXl
     title: qsTr("Delete preset")
     standardButtons: Dialog.NoButton
+    header: null
 
     Overlay.modal: Rectangle {
         color: Colors.scrimSoft
@@ -111,7 +112,7 @@ Dialog {
     background: Rectangle {
         color: Colors.popover
         border.color: Colors.border
-        border.width: 1
+        border.width: Metrics.borderWidth
         radius: Metrics.radiusBase
         clip: true
     }
@@ -297,7 +298,7 @@ Dialog {
                     busy: root.busy
                     enabled: !root.busy && !root.isBuiltIn && root.presetId.length > 0 && root.canDeleteLocal
                     normalBackground: Colors.destructive
-                    hoveredBackground: Qt.rgba(Colors.destructive.r, Colors.destructive.g, Colors.destructive.b, 0.85)
+                    hoveredBackground: Colors.destructiveMuted
                     foregroundColor: Colors.destructiveForeground
                     selectionBorder: false
                     accessibleName: qsTr("Delete preset permanently")

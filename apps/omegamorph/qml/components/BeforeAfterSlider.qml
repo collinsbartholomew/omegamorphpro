@@ -5,7 +5,7 @@ import QtQuick.Controls
 Slider {
     id: root
 
-    property url beforeSource: "qrc:/presets/unfortunate-model.jpg"
+    property url beforeSource: ""
     property url afterSource: ""
     property string beforeLabel: qsTr("Sample")
     property string afterLabel: qsTr("Preview")
@@ -31,14 +31,18 @@ Slider {
     snapMode: Slider.NoSnap
     live: true
     padding: 0
-    implicitWidth: 400
-    implicitHeight: Math.max(160, width * 9 / 16)
+    implicitWidth: Metrics.comparisonSliderWidth
+    implicitHeight: Math.max(Metrics.comparisonSliderMinHeight, width * 9 / 16)
     focusPolicy: Qt.StrongFocus
     Accessible.role: Accessible.Slider
     Accessible.name: root.comparisonLabel
     Accessible.description: qsTr("Drag to compare. Use the left and right arrow keys to move by %1 percent, Home for the sample, and End for the preview.").arg(root.keyboardStep)
     onValueChanged: root.comparisonChanged(root.value)
     Keys.onPressed: function(event) {
+        if (!root.enabled) {
+            event.accepted = false
+            return
+        }
         switch (event.key) {
         case Qt.Key_Left:
             value = Math.max(from, value - root.keyboardStep)
@@ -67,13 +71,13 @@ Slider {
             anchors.fill: parent
             radius: Metrics.radiusBase
             color: Colors.mutedSurface
-            border.width: root.activeFocus ? 2 : 1
+            border.width: root.activeFocus ? Metrics.borderWidthStrong : Metrics.borderWidth
             border.color: root.activeFocus ? Colors.foreground : Colors.border
         }
 
         Item {
             anchors.fill: parent
-            anchors.margins: 1
+            anchors.margins: Metrics.borderWidth
             clip: true
 
             Image {
@@ -99,7 +103,7 @@ Slider {
                 Image {
                     id: beforeImage
 
-                    width: root.width - 2
+                    width: root.width - Metrics.borderWidthStrong
                     height: parent.height
                     visible: root.hasBefore && status !== Image.Error
                     source: root.beforeSource
@@ -179,6 +183,7 @@ Slider {
             anchors.fill: parent
             preventStealing: true
             cursorShape: Qt.SizeHorCursor
+            Accessible.ignored: true
             onPressed: function(mouse) {
                 root.forceActiveFocus()
                 root.setPosition(mouse.x)
@@ -201,7 +206,7 @@ Slider {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            width: 2
+            width: Metrics.borderWidthStrong
             color: Colors.foreground
         }
 

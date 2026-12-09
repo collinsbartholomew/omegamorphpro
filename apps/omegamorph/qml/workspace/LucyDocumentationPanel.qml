@@ -71,7 +71,7 @@ Item {
 
             ColumnLayout {
                 anchors.fill: parent
-                spacing: 0
+                spacing: Metrics.spacingNone
 
                 SegmentedControl {
                     Layout.leftMargin: Metrics.spacingLg

@@ -44,6 +44,10 @@ ColumnLayout {
             return root.generationDisabledReason()
         if (root.maintenance)
             return App.maintenanceMessage !== undefined && String(App.maintenanceMessage).length > 0 ? String(App.maintenanceMessage) : qsTr("Realtime generation is temporarily unavailable")
+        if (Session.stateName === "maintenance")
+            return Session.lastError.length > 0 ? Session.lastError : qsTr("Realtime generation is under maintenance")
+        if (Session.stateName === "insufficient_credits")
+            return Session.lastError.length > 0 ? Session.lastError : qsTr("Not enough credits to start a realtime session")
         if (!root.authenticated)
             return qsTr("Sign in before starting a realtime session")
         if (!root.rtcAvailable)
@@ -76,6 +80,7 @@ ColumnLayout {
     signal startRequested()
     signal signInRequested()
     signal addCreditsRequested()
+    signal stopRequested()
 
     function versionField(names, fallback) {
         if (root.version === null || root.version === undefined || typeof root.version !== "object")
@@ -98,6 +103,14 @@ ColumnLayout {
     }
 
     function creditRate(fast) {
+        const serverRate = Number(App.billingCreditsPerSecond)
+        if (isFinite(serverRate) && serverRate > 0) {
+            if (!fast)
+                return serverRate
+            const multiplier = Number(App.billingHdMultiplier)
+            if (isFinite(multiplier) && multiplier > 0)
+                return serverRate * multiplier
+        }
         const directNames = fast ? ["fastCreditsPerSecond", "fastCredits", "hdCreditsPerSecond"] : ["standardCreditsPerSecond", "creditsPerSecond", "standardCredits"]
         const direct = Number(root.versionField(directNames, 0))
         if (isFinite(direct) && direct > 0)
@@ -138,7 +151,7 @@ ColumnLayout {
             return
         if (!root.supportsFastHd && Session.fastHd)
             Session.setFastHd(false)
-        if (!root.supportsReference && Session.referenceImage.length > 0)
+        if (!root.supportsReference && String(Session.referenceImage).length > 0)
             Session.clearReferenceImage()
     }
 
@@ -191,6 +204,16 @@ ColumnLayout {
             enabled: root.canStart
             accessibleDescription: root.canStart ? qsTr("Start the selected native realtime session") : root.startDisabledReason
             onClicked: root.startRequested()
+        }
+
+        SecondaryButton {
+            objectName: "controlStopButton"
+            visible: Session.active
+            height: root.compact ? Metrics.minimumTouchTarget : implicitHeight
+            text: qsTr("Stop session")
+            accessibleName: qsTr("Stop session")
+            accessibleDescription: qsTr("Stop the realtime session and its recording")
+            onClicked: root.stopRequested()
         }
 
         SecondaryButton {
@@ -335,6 +358,9 @@ ColumnLayout {
             checked: Media.mirrored !== undefined ? Media.mirrored : true
             enabled: Media.sourceType === "camera"
             font: Theme.fontSmall
+            Accessible.role: Accessible.CheckBox
+            Accessible.checkable: true
+            Accessible.checked: Media.mirrored !== undefined ? Media.mirrored : true
             Accessible.name: qsTr("Mirror camera preview")
             Accessible.description: qsTr("Flip only the local camera preview horizontally")
             onClicked: Media.mirrored = checked
@@ -400,8 +426,9 @@ ColumnLayout {
     }
 
     Rectangle {
+        objectName: "idleConfirmationBanner"
         Layout.fillWidth: true
-        visible: Session.idleConfirmationOpen
+        visible: Session.idleConfirmationOpen && App.activeDialog !== "idle-disconnect"
         color: Colors.warningMuted
         radius: Metrics.radiusBase
         border.color: Colors.warning

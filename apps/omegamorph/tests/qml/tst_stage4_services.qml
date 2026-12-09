@@ -194,4 +194,81 @@ TestCase {
         compare(Auth.lastResetToken, "token-123")
         verify(Auth.authenticated)
     }
+
+    function findNamed(item, name) {
+        if (item === null || item === undefined)
+            return null
+        if (item.Accessible !== undefined && item.Accessible !== null && item.Accessible.name === name)
+            return item
+        for (let index = 0; index < item.children.length; ++index) {
+            const match = findNamed(item.children[index], name)
+            if (match !== null)
+                return match
+        }
+        return null
+    }
+
+    function test_auth_email_code_and_google_flows() {
+        const authComp = Qt.createComponent("../../qml/pages/AuthPage.qml")
+        compare(authComp.status, Component.Ready, String(authComp.errorString()))
+        const page = createTemporaryObject(authComp, root, { width: 1024, height: 900 })
+        verify(page !== null)
+        Auth.authenticated = false
+        Auth.otpCodeSent = false
+        Auth.pendingOtpEmail = ""
+        Auth.googleAuthAvailable = false
+        Auth.errorMessage = ""
+
+        // The password-free email-code flow replaces the password form.
+        page.emailInput.text = "ada@example.com"
+        const codeLink = findNamed(page, "Email me a sign-in code")
+        verify(codeLink !== null)
+        codeLink.clicked()
+        compare(page.mode, "code")
+        compare(page.passwordInput.visible, false)
+
+        const sendButton = findNamed(page, "Email me a code")
+        verify(sendButton !== null)
+        sendButton.clicked()
+        compare(Auth.lastOtpEmail, "ada@example.com")
+
+        // The stub answers like the server: the code form replaces the send form.
+        Auth.otpCodeSent = true
+        Auth.pendingOtpEmail = "ada@example.com"
+        Auth.otpCodeRequested("ada@example.com")
+        compare(page.pendingAction, "")
+        compare(page.subtitle.indexOf("ada@example.com") >= 0, true)
+        page.codeInput.text = " 246 810 "
+        const verifyButton = findNamed(page, "Verify code")
+        verify(verifyButton !== null)
+        verifyButton.clicked()
+        // The page forwards the raw code; the C++ service normalizes pasted
+        // spacing (covered by auth_session_integration).
+        compare(Auth.lastOtpVerify, "ada@example.com| 246 810 ")
+        Auth.otpCodeVerified()
+        compare(page.pendingAction, "")
+
+        // Back to sign-in restores the password form.
+        page.setMode("login")
+        compare(page.passwordInput.visible, true)
+
+        // Google sign-in appears only when the server advertises it, opens the
+        // browser, and surfaces the waiting notice.
+        Auth.googleAuthAvailable = true
+        Auth.googleAuthAvailabilityChanged()
+        const googleButton = findNamed(page, "Continue with Google")
+        verify(googleButton !== null)
+        Platform.openedUrls = []
+        googleButton.clicked()
+        const startOp = Auth.lastOperation
+        verify(startOp > 0)
+        Auth.googleAuthUrlReceived("https://accounts.example.test/oauth")
+        compare(Platform.openedUrls.length, 1)
+        compare(Platform.openedUrls[0], "https://accounts.example.test/oauth")
+        compare(page.noticeMessage.length > 0, true)
+        compare(page.noticeKind, "info")
+        Auth.cancelGoogleAuth()
+        page.destroy()
+        wait(50)
+    }
 }

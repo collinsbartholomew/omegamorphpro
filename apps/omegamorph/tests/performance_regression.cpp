@@ -1,10 +1,12 @@
-// Stage 6 native performance-regression audit. Covers the realtime transport
-// and media-control hot paths: bounded latest-wins outbound jobs, single-slot
-// capture mailbox, video-frame conversion off the GUI thread, duplicate/stale
-// remote-frame suppression, aux-sink reentrancy and deletion, external
-// destruction, and recording detach. Every wait is a liveness bound (semaphore
-// timeout, QTRY window, failsafe timer); no assertion depends on a wall-clock
-// performance threshold, so repeated runs stay deterministic.
+// Stage 7 native performance-regression audit. Stage 6 correctness checks cover
+// bounded latest-wins jobs, capture conversion/mailboxes, remote-frame
+// suppression/fanout, destruction, recording, and settings persistence. Stage 7
+// adds explicit workload/time/RSS ceilings. Timed regions contain only completed
+// public-API work (no sleeps), and asynchronous work is fenced by its actual
+// acknowledgement. RSS ceilings are below the payload retained by an unbounded
+// queue, making those checks diagnostic rather than informational.
+#include "performance_regression.h"
+
 #ifndef OMEGAMORPH_LIVEKIT_TRANSPORT_TEST_ONLY
 #include "core/MediaController.h"
 #include "core/SessionController.h"
@@ -23,9 +25,17 @@
 #include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QEventLoop>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
 #include <QFileSystemWatcher>
 #include <QGuiApplication>
 #include <QImage>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QProcess>
+#include <QProcessEnvironment>
 #include <QScopeGuard>
 #include <QSemaphore>
 #include <QSettings>
@@ -37,6 +47,7 @@
 #include <QVideoFrameFormat>
 #include <QVideoSink>
 
+#include <algorithm>
 #include <atomic>
 #include <memory>
 #include <mutex>
@@ -84,6 +95,11 @@ public:
         bool enhance = true;
     };
 
+    struct PromptCall {
+        QString prompt;
+        bool enhance = true;
+    };
+
     void connect(const DecartConnectConfig &, const DecartDriverCallbacks &callbacks) override
     {
         {
@@ -100,8 +116,12 @@ public:
         ++m_disconnectCalls;
     }
 
-    void setPrompt(const QString &, bool) override
+    void setPrompt(const QString &prompt, bool enhance) override
     {
+        {
+            std::lock_guard lock(m_mutex);
+            m_promptCalls.append({prompt, enhance});
+        }
         promptEntered.release();
     }
 
@@ -140,6 +160,12 @@ public:
         return m_imageCalls;
     }
 
+    QList<PromptCall> promptCalls() const
+    {
+        std::lock_guard lock(m_mutex);
+        return m_promptCalls;
+    }
+
     int captureCallCount() const
     {
         std::lock_guard lock(m_mutex);
@@ -174,6 +200,7 @@ private:
     mutable std::mutex m_mutex;
     DecartDriverCallbacks m_callbacks;
     QList<ImageCall> m_imageCalls;
+    QList<PromptCall> m_promptCalls;
     QList<QImage> m_captureCalls;
     int m_clearCalls = 0;
     int m_disconnectCalls = 0;
@@ -270,6 +297,13 @@ private slots:
     void recordingStartSupersededByPendingStop();
     void terminalErrorReentrancyKeepsNotificationAtomic();
     void presetSettingsPersistenceIsDebouncedAndFlushesLatestState();
+#endif
+    void outboundQueueHasQuantitativeCeilings();
+    void guiProducerBurstHasQuantitativeCeilings();
+    void remoteFrameFanoutHasQuantitativeCeilings();
+#ifndef OMEGAMORPH_LIVEKIT_TRANSPORT_TEST_ONLY
+    void presetModelHasQuantitativeCeilings();
+    void startupVerificationHasQuantitativeCeilings();
 #endif
 };
 
@@ -512,13 +546,21 @@ void PerformanceRegressionTest::frameConversionDoesNotBlockGuiProducer()
 
     const QVideoFrameFormat format(QSize(8, 8), QVideoFrameFormat::Format_RGBA8888);
     constexpr int kRequiredHeartbeats = 32;
+    // The frames stay alive until the session is stopped: the capture thread
+    // may still be inside map() or hold its own copy when a round's assertions
+    // finish, so dropping the producer's reference at the round boundary can
+    // let the capture thread run the buffer destructor while this test still
+    // inspects the fixture. QVideoFrame shares the buffer, so holding both
+    // frames for the whole function keeps the buffer alive for every access.
+    QVideoFrame heldFrames[2];
 
     // Two held conversions in a row: a regression that only leaks the work onto
     // the GUI thread after the first frame must still be caught.
     for (int round = 0; round < 2; ++round) {
         auto buffer = std::make_unique<BlockingVideoBuffer>(format, round == 0 ? 64 : 89);
         auto *blocking = buffer.get();
-        session.pushFrame(QVideoFrame(std::move(buffer)));
+        heldFrames[round] = QVideoFrame(std::move(buffer));
+        session.pushFrame(heldFrames[round]);
         QVERIFY(blocking->mapEntered.tryAcquire(1, kWaitMs));
 
         bool pushReturned = false;
@@ -619,7 +661,8 @@ void PerformanceRegressionTest::captureFrameMailboxIsLatestWins()
 
     auto buffer1 = std::make_unique<BlockingVideoBuffer>(format, 127);
     auto *blocking1 = buffer1.get();
-    session.pushFrame(QVideoFrame(std::move(buffer1)));
+    QVideoFrame heldFrame1(std::move(buffer1));
+    session.pushFrame(heldFrame1);
     QVERIFY(blocking1->mapEntered.tryAcquire(1, kWaitMs));
 
     for (int index = 1; index < burstSize; ++index)
@@ -633,7 +676,8 @@ void PerformanceRegressionTest::captureFrameMailboxIsLatestWins()
     // mailbox keeps collapsing under repeated bursts.
     auto buffer2 = std::make_unique<BlockingVideoBuffer>(format, 89);
     auto *blocking2 = buffer2.get();
-    session.pushFrame(QVideoFrame(std::move(buffer2)));
+    QVideoFrame heldFrame2(std::move(buffer2));
+    session.pushFrame(heldFrame2);
     QVERIFY(blocking2->mapEntered.tryAcquire(1, kWaitMs));
 
     for (int index = 1; index < burstSize; ++index)
@@ -870,7 +914,8 @@ void PerformanceRegressionTest::sessionDestructionJoinsBlockedCaptureThread()
     const QVideoFrameFormat format(QSize(8, 8), QVideoFrameFormat::Format_RGBA8888);
     auto buffer = std::make_unique<BlockingVideoBuffer>(format, 64, 1500);
     auto *blocking = buffer.get();
-    session->pushFrame(QVideoFrame(std::move(buffer)));
+    QVideoFrame heldFrame(std::move(buffer));
+    session->pushFrame(heldFrame);
     QVERIFY(blocking->mapEntered.tryAcquire(1, kWaitMs));
 
     // Destruction must join a capture thread that is still blocked inside
@@ -916,6 +961,245 @@ void PerformanceRegressionTest::retainedDriverCallbacksAreInertAfterDestruction(
     callbacks.onFrame(solidImage(QColor(1, 1, 2, 255)));
     QCoreApplication::processEvents(QEventLoop::AllEvents);
     QCOMPARE(frames.count(), deliveredBeforeTeardown);
+}
+
+void PerformanceRegressionTest::outboundQueueHasQuantitativeCeilings()
+{
+    auto fake = std::make_shared<FakeDecartDriver>();
+    DecartLiveKitSession session;
+    connectFake(session, fake);
+
+    fake->blockNextImage();
+    session.sendSetImage(imagePayload(0), QStringLiteral("blocked-image"), false);
+    QVERIFY(fake->imageEntered.tryAcquire(1, kWaitMs));
+    const auto releaseBlockedCall = qScopeGuard([&fake] { fake->releaseImage.release(); });
+    QSignalSpy promptAcks(&session, &DecartLiveKitSession::promptAck);
+    QSignalSpy imageAcks(&session, &DecartLiveKitSession::setImageAck);
+
+    constexpr int commandCount = 256;
+    constexpr qint64 timeCeilingMs = 2000;
+    constexpr qint64 rssCeilingKiB = PerformanceRegression::sanitizerRssCeilingKiB(12 * 1024, 128 * 1024);
+    const QString payload(128 * 1024, QLatin1Char('p'));
+    const auto imageFor = [&payload](int index) {
+        return QStringLiteral("data:image/png;base64,stage7-%1-").arg(index) + payload;
+    };
+
+    // Populate allocator and latest-wins slots before taking the baseline. The
+    // worker remains blocked, so these commands cannot escape into the driver.
+    for (int index = -8; index < 0; ++index) {
+        session.sendPrompt(QStringLiteral("warm-prompt-%1").arg(index), false);
+        session.sendSetImage(imageFor(index), QStringLiteral("warm-image-%1").arg(index), false);
+    }
+
+    const qint64 rssBefore = PerformanceRegression::processRssKiB();
+    QElapsedTimer timer;
+    timer.start();
+    for (int index = 0; index < commandCount; ++index) {
+        session.sendPrompt(QStringLiteral("prompt-%1").arg(index), false);
+        session.sendSetImage(imageFor(index), QStringLiteral("image-prompt-%1").arg(index), false);
+    }
+    const qint64 elapsedMs = timer.elapsed();
+    const qint64 rssAfter = PerformanceRegression::processRssKiB();
+    const qint64 rssDelta = PerformanceRegression::rssGrowthKiB(rssBefore, rssAfter);
+    qInfo("PERF outbound_queue elapsed_ms=%lld ceiling_ms=%lld rss_delta_kib=%lld rss_ceiling_kib=%lld payload_mib=32",
+          static_cast<long long>(elapsedMs), static_cast<long long>(timeCeilingMs),
+          static_cast<long long>(rssDelta), static_cast<long long>(rssCeilingKiB));
+
+    QCOMPARE(fake->imageCalls().size(), 1);
+    QVERIFY(fake->promptCalls().isEmpty());
+    QVERIFY2(elapsedMs <= timeCeilingMs,
+             qPrintable(QStringLiteral("256 outbound replacements took %1 ms (ceiling %2 ms)")
+                            .arg(elapsedMs).arg(timeCeilingMs)));
+#ifdef Q_OS_LINUX
+    QVERIFY2(rssDelta >= 0 && rssDelta <= rssCeilingKiB,
+             qPrintable(QStringLiteral("32 MiB superseded outbound payload retained %1 KiB RSS (ceiling %2 KiB)")
+                            .arg(rssDelta).arg(rssCeilingKiB)));
+#endif
+
+    // The timing/memory assertions do not replace the behavioral fence: only
+    // the blocked image and newest prompt/image may execute after release.
+    fake->releaseImage.release();
+    QTRY_COMPARE_WITH_TIMEOUT(promptAcks.count(), 1, kWaitMs);
+    QTRY_COMPARE_WITH_TIMEOUT(imageAcks.count(), 2, kWaitMs);
+    const QList<FakeDecartDriver::PromptCall> prompts = fake->promptCalls();
+    QCOMPARE(prompts.size(), 1);
+    QCOMPARE(prompts.constFirst().prompt, QStringLiteral("prompt-%1").arg(commandCount - 1));
+    QVERIFY(!prompts.constFirst().enhance);
+    const QList<FakeDecartDriver::ImageCall> images = fake->imageCalls();
+    QCOMPARE(images.size(), 2);
+    QCOMPARE(images.constLast().image, imageFor(commandCount - 1));
+    QCOMPARE(images.constLast().prompt,
+             QStringLiteral("image-prompt-%1").arg(commandCount - 1));
+
+    session.stop();
+    QTRY_COMPARE_WITH_TIMEOUT(fake->disconnectCalls(), 1, kWaitMs);
+}
+
+void PerformanceRegressionTest::guiProducerBurstHasQuantitativeCeilings()
+{
+    auto fake = std::make_shared<FakeDecartDriver>();
+    DecartLiveKitSession session;
+    connectFake(session, fake);
+
+    const QVideoFrameFormat heldFormat(QSize(8, 8), QVideoFrameFormat::Format_RGBA8888);
+    auto heldBuffer = std::make_unique<BlockingVideoBuffer>(heldFormat, 77);
+    auto *blocking = heldBuffer.get();
+    // The producer owns a frame reference for the whole function: the mailbox
+    // is latest-wins by design, so handing the only reference to a temporary
+    // would let the capture thread destroy the buffer while this test still
+    // inspects the fixture.
+    QVideoFrame heldFrame(std::move(heldBuffer));
+    session.pushFrame(heldFrame);
+    QVERIFY(blocking->mapEntered.tryAcquire(1, kWaitMs));
+    const auto releaseConversion = qScopeGuard([&blocking] { blocking->releaseMap.release(); });
+
+    // Each source image dies after pushFrame(). A retained FIFO therefore keeps
+    // about 169 MiB of unique pixels alive; the correct single-slot mailbox
+    // retains only its newest frame. Image construction is intentionally inside
+    // the measured producer workload.
+    constexpr int frameCount = 192;
+    constexpr int width = 640;
+    constexpr int height = 360;
+    constexpr qint64 timeCeilingMs = 2000;
+    constexpr qint64 rssCeilingKiB = PerformanceRegression::sanitizerRssCeilingKiB(48 * 1024, 256 * 1024);
+    QColor newest;
+    const qint64 rssBefore = PerformanceRegression::processRssKiB();
+    QElapsedTimer timer;
+    timer.start();
+    for (int index = 0; index < frameCount; ++index) {
+        QImage image(width, height, QImage::Format_RGBA8888);
+        QVERIFY(!image.isNull());
+        newest = QColor(index, 255 - index, (index * 37) % 256, 255);
+        image.fill(newest);
+        session.pushFrame(QVideoFrame(image));
+    }
+    const qint64 elapsedMs = timer.elapsed();
+    const qint64 rssAfter = PerformanceRegression::processRssKiB();
+    const qint64 rssDelta = PerformanceRegression::rssGrowthKiB(rssBefore, rssAfter);
+    qInfo("PERF gui_capture_mailbox elapsed_ms=%lld ceiling_ms=%lld rss_delta_kib=%lld rss_ceiling_kib=%lld unique_payload_mib=169",
+          static_cast<long long>(elapsedMs), static_cast<long long>(timeCeilingMs),
+          static_cast<long long>(rssDelta), static_cast<long long>(rssCeilingKiB));
+
+    QVERIFY(blocking->mapBlocked());
+    QVERIFY2(elapsedMs <= timeCeilingMs,
+             qPrintable(QStringLiteral("192 GUI frame replacements took %1 ms while conversion was blocked (ceiling %2 ms)")
+                            .arg(elapsedMs).arg(timeCeilingMs)));
+#ifdef Q_OS_LINUX
+    QVERIFY2(rssDelta >= 0 && rssDelta <= rssCeilingKiB,
+             qPrintable(QStringLiteral("169 MiB producer burst retained %1 KiB RSS (ceiling %2 KiB)")
+                            .arg(rssDelta).arg(rssCeilingKiB)));
+#endif
+
+    blocking->releaseMap.release();
+    QTRY_VERIFY_WITH_TIMEOUT(fake->captureCallCount() >= 2, kWaitMs);
+    session.stop();
+    QTRY_COMPARE_WITH_TIMEOUT(fake->disconnectCalls(), 1, kWaitMs);
+    const QList<QImage> captures = fake->captureCalls();
+    QVERIFY(captures.size() >= 2);
+    QCOMPARE(captures.constLast().size(), QSize(width, height));
+    QCOMPARE(captures.constLast().pixelColor(0, 0), newest);
+}
+
+void PerformanceRegressionTest::remoteFrameFanoutHasQuantitativeCeilings()
+{
+    auto fake = std::make_shared<FakeDecartDriver>();
+    DecartLiveKitSession session;
+    connectFake(session, fake);
+    const DecartDriverCallbacks callbacks = fake->callbacks();
+    int deliveredFrames = 0;
+    connect(&session, &DecartLiveKitSession::frameReady, &session,
+            [&deliveredFrames](const QImage &) { ++deliveredFrames; });
+
+    constexpr int auxSinkCount = 8;
+    std::vector<std::unique_ptr<QVideoSink>> auxSinks;
+    auxSinks.reserve(auxSinkCount);
+    for (int index = 0; index < auxSinkCount; ++index) {
+        auto sink = std::make_unique<QVideoSink>();
+        session.addAuxSink(sink.get());
+        auxSinks.push_back(std::move(sink));
+    }
+
+    constexpr int width = 640;
+    constexpr int height = 360;
+    const QImage warmup = [&] {
+        QImage image(width, height, QImage::Format_RGBA8888);
+        image.fill(QColor(1, 2, 3, 255));
+        return image;
+    }();
+    callbacks.onFrame(warmup);
+    QTRY_COMPARE_WITH_TIMEOUT(deliveredFrames, 1, kWaitMs);
+
+    constexpr int frameCount = 64;
+    constexpr qint64 fanoutCeilingMs = 6000;
+    constexpr qint64 fanoutRssCeilingKiB = PerformanceRegression::sanitizerRssCeilingKiB(32 * 1024, 64 * 1024);
+    QColor newest;
+    const qint64 rssBefore = PerformanceRegression::processRssKiB();
+    QElapsedTimer fanoutTimer;
+    fanoutTimer.start();
+    for (int index = 0; index < frameCount; ++index) {
+        QImage image(width, height, QImage::Format_RGBA8888);
+        QVERIFY(!image.isNull());
+        newest = QColor(255 - index, index, (index * 29) % 256, 255);
+        image.fill(newest);
+        callbacks.onFrame(image);
+        QCoreApplication::processEvents(QEventLoop::AllEvents);
+    }
+    const qint64 fanoutMs = fanoutTimer.elapsed();
+    const qint64 rssAfter = PerformanceRegression::processRssKiB();
+    const qint64 fanoutRssDelta = PerformanceRegression::rssGrowthKiB(rssBefore, rssAfter);
+    qInfo("PERF remote_fanout elapsed_ms=%lld ceiling_ms=%lld rss_delta_kib=%lld rss_ceiling_kib=%lld frames=64 sinks=9",
+          static_cast<long long>(fanoutMs), static_cast<long long>(fanoutCeilingMs),
+          static_cast<long long>(fanoutRssDelta), static_cast<long long>(fanoutRssCeilingKiB));
+    QCOMPARE(deliveredFrames, frameCount + 1);
+    QVERIFY2(fanoutMs <= fanoutCeilingMs,
+             qPrintable(QStringLiteral("64 hashed frames fanned out to nine sinks in %1 ms (ceiling %2 ms)")
+                            .arg(fanoutMs).arg(fanoutCeilingMs)));
+#ifdef Q_OS_LINUX
+    QVERIFY2(fanoutRssDelta >= 0 && fanoutRssDelta <= fanoutRssCeilingKiB,
+             qPrintable(QStringLiteral("remote fanout retained %1 KiB RSS (ceiling %2 KiB)")
+                            .arg(fanoutRssDelta).arg(fanoutRssCeilingKiB)));
+#endif
+    QCOMPARE(sinkPixel(session.videoSink()), newest);
+    for (const auto &sink : auxSinks)
+        QCOMPARE(sinkPixel(sink.get()), newest);
+
+    // Duplicate callbacks still pay the bounded digest cost, but must not queue
+    // a GUI flush or allocate frame history. This measures 225 MiB of hashing.
+    QImage duplicate(width, height, QImage::Format_RGBA8888);
+    duplicate.fill(QColor(11, 22, 33, 255));
+    callbacks.onFrame(duplicate);
+    QCoreApplication::processEvents(QEventLoop::AllEvents);
+    const int deliveredBeforeDuplicates = deliveredFrames;
+    constexpr int duplicateCount = 256;
+    // Keep several times the measured one-CPU cost as scheduler/instrumentation
+    // headroom while still rejecting a >3x digest-path regression.
+    constexpr qint64 duplicateCeilingMs = 5000;
+    constexpr qint64 duplicateRssCeilingKiB = 8 * 1024;
+    const qint64 duplicateRssBefore = PerformanceRegression::processRssKiB();
+    QElapsedTimer duplicateTimer;
+    duplicateTimer.start();
+    for (int index = 0; index < duplicateCount; ++index)
+        callbacks.onFrame(duplicate);
+    QCoreApplication::processEvents(QEventLoop::AllEvents);
+    const qint64 duplicateMs = duplicateTimer.elapsed();
+    const qint64 duplicateRssAfter = PerformanceRegression::processRssKiB();
+    const qint64 duplicateRssDelta =
+        PerformanceRegression::rssGrowthKiB(duplicateRssBefore, duplicateRssAfter);
+    qInfo("PERF remote_duplicate_digest elapsed_ms=%lld ceiling_ms=%lld rss_delta_kib=%lld rss_ceiling_kib=%lld hashed_mib=225",
+          static_cast<long long>(duplicateMs), static_cast<long long>(duplicateCeilingMs),
+          static_cast<long long>(duplicateRssDelta), static_cast<long long>(duplicateRssCeilingKiB));
+    QCOMPARE(deliveredFrames, deliveredBeforeDuplicates);
+    QVERIFY2(duplicateMs <= duplicateCeilingMs,
+             qPrintable(QStringLiteral("256 duplicate frame digests took %1 ms (ceiling %2 ms)")
+                            .arg(duplicateMs).arg(duplicateCeilingMs)));
+#ifdef Q_OS_LINUX
+    QVERIFY2(duplicateRssDelta >= 0 && duplicateRssDelta <= duplicateRssCeilingKiB,
+             qPrintable(QStringLiteral("duplicate suppression retained %1 KiB RSS (ceiling %2 KiB)")
+                            .arg(duplicateRssDelta).arg(duplicateRssCeilingKiB)));
+#endif
+
+    session.stop();
+    QTRY_COMPARE_WITH_TIMEOUT(fake->disconnectCalls(), 1, kWaitMs);
 }
 
 #ifndef OMEGAMORPH_LIVEKIT_TRANSPORT_TEST_ONLY
@@ -1206,6 +1490,289 @@ void PerformanceRegressionTest::presetSettingsPersistenceIsDebouncedAndFlushesLa
     explicitlyFlushed.beginGroup(QStringLiteral("presetLibrary"));
     QCOMPARE(explicitlyFlushed.value(QStringLiteral("activeTab")).toString(), QStringLiteral("mine"));
     explicitlyFlushed.endGroup();
+}
+
+void PerformanceRegressionTest::presetModelHasQuantitativeCeilings()
+{
+    QTemporaryDir temporary;
+    QVERIFY(temporary.isValid());
+    const bool hadDataHome = qEnvironmentVariableIsSet("XDG_DATA_HOME");
+    const bool hadConfigHome = qEnvironmentVariableIsSet("XDG_CONFIG_HOME");
+    const QByteArray previousDataHome = qgetenv("XDG_DATA_HOME");
+    const QByteArray previousConfigHome = qgetenv("XDG_CONFIG_HOME");
+    const QSettings::Format previousSettingsFormat = QSettings::defaultFormat();
+    const bool previousTestMode = QStandardPaths::isTestModeEnabled();
+    const QString previousOrganization = QCoreApplication::organizationName();
+    const QString previousApplication = QCoreApplication::applicationName();
+    const auto restoreEnvironment = qScopeGuard([hadDataHome, hadConfigHome,
+                                                  previousDataHome, previousConfigHome,
+                                                  previousSettingsFormat, previousTestMode,
+                                                  previousOrganization, previousApplication] {
+        QSettings::setDefaultFormat(previousSettingsFormat);
+        QStandardPaths::setTestModeEnabled(previousTestMode);
+        QCoreApplication::setOrganizationName(previousOrganization);
+        QCoreApplication::setApplicationName(previousApplication);
+        if (hadDataHome)
+            qputenv("XDG_DATA_HOME", previousDataHome);
+        else
+            qunsetenv("XDG_DATA_HOME");
+        if (hadConfigHome)
+            qputenv("XDG_CONFIG_HOME", previousConfigHome);
+        else
+            qunsetenv("XDG_CONFIG_HOME");
+    });
+    QSettings::setDefaultFormat(QSettings::IniFormat);
+    QStandardPaths::setTestModeEnabled(true);
+    QVERIFY(qputenv("XDG_DATA_HOME", temporary.filePath(QStringLiteral("data")).toUtf8()));
+    QVERIFY(qputenv("XDG_CONFIG_HOME", temporary.filePath(QStringLiteral("config")).toUtf8()));
+    QCoreApplication::setOrganizationName(QStringLiteral("OmegaMorph"));
+    QCoreApplication::setApplicationName(QStringLiteral("Stage7PerformancePreset"));
+
+    QSettings initialSettings(QStringLiteral("OmegaMorph"), QStringLiteral("OmegaMorph"));
+    initialSettings.setFallbacksEnabled(false);
+    initialSettings.beginGroup(QStringLiteral("presetLibrary"));
+    initialSettings.setValue(QStringLiteral("schemaVersion"), 1);
+    initialSettings.setValue(QStringLiteral("activeTab"), QStringLiteral("all"));
+    initialSettings.setValue(QStringLiteral("modelFilter"), QStringLiteral("all"));
+    initialSettings.setValue(QStringLiteral("folderFilter"), QStringLiteral("all"));
+    initialSettings.setValue(QStringLiteral("selectedPresetId"), QString());
+    initialSettings.endGroup();
+    initialSettings.sync();
+    QCOMPARE(initialSettings.status(), QSettings::NoError);
+
+    // Deterministic supported-limit fixture: 200 users x 12 versions. Every
+    // snapshot contains a nontrivial searchable/persisted prompt. No UUID,
+    // current timestamp, network, image decode, or random data enters the test.
+    constexpr int userPresetCount = 200;
+    constexpr int initialVersionCount = 12;
+    const QString fixedTimestamp = QStringLiteral("2026-01-02T03:04:05.000Z");
+    const QString padding(512, QLatin1Char('x'));
+    QJsonArray presets;
+    for (int presetIndex = 0; presetIndex < userPresetCount; ++presetIndex) {
+        const QString id = QStringLiteral("stage7-performance-%1").arg(presetIndex, 3, 10, QLatin1Char('0'));
+        const QString name = QStringLiteral("Stage 7 performance %1").arg(presetIndex);
+        const QString prompt = QStringLiteral("stage7-needle-%1-%2").arg(presetIndex).arg(padding);
+        QJsonArray versions;
+        for (int version = 1; version <= initialVersionCount; ++version) {
+            const QJsonObject values {
+                { QStringLiteral("name"), name },
+                { QStringLiteral("shortPrompt"), prompt },
+                { QStringLiteral("prompt"), prompt },
+                { QStringLiteral("modelFamily"), QStringLiteral("lucy") },
+                { QStringLiteral("mode"), QStringLiteral("prompt") },
+                { QStringLiteral("kind"), QStringLiteral("user") },
+                { QStringLiteral("note"), QStringLiteral("stage7 searchable note") },
+                { QStringLiteral("visibility"), QStringLiteral("private") },
+                { QStringLiteral("enhance"), true },
+                { QStringLiteral("published"), false }
+            };
+            versions.append(QJsonObject {
+                { QStringLiteral("version"), version },
+                { QStringLiteral("createdAt"), fixedTimestamp },
+                { QStringLiteral("values"), values }
+            });
+        }
+        presets.append(QJsonObject {
+            { QStringLiteral("id"), id },
+            { QStringLiteral("name"), name },
+            { QStringLiteral("shortPrompt"), prompt },
+            { QStringLiteral("prompt"), prompt },
+            { QStringLiteral("modelFamily"), QStringLiteral("lucy") },
+            { QStringLiteral("mode"), QStringLiteral("prompt") },
+            { QStringLiteral("kind"), QStringLiteral("user") },
+            { QStringLiteral("note"), QStringLiteral("stage7 searchable note") },
+            { QStringLiteral("visibility"), QStringLiteral("private") },
+            { QStringLiteral("createdAt"), fixedTimestamp },
+            { QStringLiteral("updatedAt"), fixedTimestamp },
+            { QStringLiteral("enhance"), true },
+            { QStringLiteral("published"), false },
+            { QStringLiteral("currentVersion"), initialVersionCount },
+            { QStringLiteral("versions"), versions }
+        });
+    }
+    const QJsonObject root {
+        { QStringLiteral("schema"), QStringLiteral("omegamorph.preset-library") },
+        { QStringLiteral("schemaVersion"), 1 },
+        { QStringLiteral("updatedAt"), fixedTimestamp },
+        { QStringLiteral("folders"), QJsonArray() },
+        { QStringLiteral("presets"), presets }
+    };
+    const QByteArray fixture = QJsonDocument(root).toJson(QJsonDocument::Compact);
+    QString base = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+    if (base.isEmpty()) {
+        base = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
+               + QStringLiteral("/OmegaMorph");
+    }
+    QVERIFY(!base.isEmpty());
+    const QString storePath = base + QStringLiteral("/presets/library.json");
+    QVERIFY(QDir().mkpath(QFileInfo(storePath).absolutePath()));
+    QFile store(storePath);
+    QVERIFY(store.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    QCOMPARE(store.write(fixture), static_cast<qint64>(fixture.size()));
+    store.close();
+    qInfo("PERF preset_fixture bytes=%lld users=200 versions_per_user=12",
+          static_cast<long long>(fixture.size()));
+
+    constexpr qint64 loadCeilingMs = 8000;
+    constexpr qint64 filterCeilingMs = 5000;
+    constexpr qint64 persistCeilingMs = 5000;
+    constexpr qint64 rssCeilingKiB = 192 * 1024;
+    const qint64 rssBefore = PerformanceRegression::processRssKiB();
+    QElapsedTimer loadTimer;
+    loadTimer.start();
+    auto model = std::make_unique<PresetModel>();
+    const qint64 loadMs = loadTimer.elapsed();
+    const qint64 rssAfterLoad = PerformanceRegression::processRssKiB();
+    const qint64 loadRssDelta = PerformanceRegression::rssGrowthKiB(rssBefore, rssAfterLoad);
+    qInfo("PERF preset_cold_load elapsed_ms=%lld ceiling_ms=%lld rss_delta_kib=%lld rss_ceiling_kib=%lld",
+          static_cast<long long>(loadMs), static_cast<long long>(loadCeilingMs),
+          static_cast<long long>(loadRssDelta), static_cast<long long>(rssCeilingKiB));
+    QVERIFY(model->loaded());
+    QVERIFY2(model->lastError().isEmpty(), qPrintable(model->lastError()));
+    QCOMPARE(model->builtInCount(), 51);
+    QCOMPARE(model->userCount(), userPresetCount);
+    QCOMPARE(model->totalCount(), 51 + userPresetCount);
+    QCOMPARE(model->rowCount(), 51 + userPresetCount);
+    QCOMPARE(model->versionsForPreset(QStringLiteral("stage7-performance-199")).size(),
+             initialVersionCount);
+    QVERIFY2(loadMs <= loadCeilingMs,
+             qPrintable(QStringLiteral("maximum preset fixture loaded in %1 ms (ceiling %2 ms)")
+                            .arg(loadMs).arg(loadCeilingMs)));
+#ifdef Q_OS_LINUX
+    QVERIFY2(loadRssDelta >= 0 && loadRssDelta <= rssCeilingKiB,
+             qPrintable(QStringLiteral("preset load retained %1 KiB RSS (ceiling %2 KiB)")
+                            .arg(loadRssDelta).arg(rssCeilingKiB)));
+#endif
+
+    constexpr int filterRounds = 24;
+    QElapsedTimer filterTimer;
+    filterTimer.start();
+    for (int round = 0; round < filterRounds; ++round) {
+        model->setSearchText(QStringLiteral("stage7-needle-"));
+        QCOMPARE(model->rowCount(), userPresetCount);
+        model->setSearchText(QStringLiteral("stage7-no-such-preset"));
+        QCOMPARE(model->rowCount(), 0);
+        model->setSearchText(QString());
+        QCOMPARE(model->rowCount(), 51 + userPresetCount);
+    }
+    const qint64 filterMs = filterTimer.elapsed();
+    qInfo("PERF preset_filters elapsed_ms=%lld ceiling_ms=%lld rounds=%d",
+          static_cast<long long>(filterMs), static_cast<long long>(filterCeilingMs), filterRounds);
+    QVERIFY2(filterMs <= filterCeilingMs,
+             qPrintable(QStringLiteral("72 full-library search transitions took %1 ms (ceiling %2 ms)")
+                            .arg(filterMs).arg(filterCeilingMs)));
+
+    const QString editedId = QStringLiteral("stage7-performance-199");
+    const QString editedPrompt = QStringLiteral("stage7-edited-prompt-") + padding;
+    QElapsedTimer persistTimer;
+    persistTimer.start();
+    const bool persisted = model->updatePreset(editedId, {
+        { QStringLiteral("prompt"), editedPrompt }
+    });
+    const qint64 persistMs = persistTimer.elapsed();
+    const qint64 rssAfterPersist = PerformanceRegression::processRssKiB();
+    const qint64 persistRssDelta = PerformanceRegression::rssGrowthKiB(rssBefore, rssAfterPersist);
+    qInfo("PERF preset_atomic_update elapsed_ms=%lld ceiling_ms=%lld cumulative_rss_delta_kib=%lld rss_ceiling_kib=%lld",
+          static_cast<long long>(persistMs), static_cast<long long>(persistCeilingMs),
+          static_cast<long long>(persistRssDelta), static_cast<long long>(rssCeilingKiB));
+    QVERIFY2(persisted, qPrintable(model->lastError()));
+    QVERIFY2(persistMs <= persistCeilingMs,
+             qPrintable(QStringLiteral("full-library update and atomic persist took %1 ms (ceiling %2 ms)")
+                            .arg(persistMs).arg(persistCeilingMs)));
+#ifdef Q_OS_LINUX
+    QVERIFY2(persistRssDelta >= 0 && persistRssDelta <= rssCeilingKiB,
+             qPrintable(QStringLiteral("preset load/update retained %1 KiB RSS (ceiling %2 KiB)")
+                            .arg(persistRssDelta).arg(rssCeilingKiB)));
+#endif
+
+    PresetModel reloaded;
+    QVERIFY(reloaded.loaded());
+    QVERIFY2(reloaded.lastError().isEmpty(), qPrintable(reloaded.lastError()));
+    QCOMPARE(reloaded.userCount(), userPresetCount);
+    QCOMPARE(reloaded.presetById(editedId).value(QStringLiteral("prompt")).toString(), editedPrompt);
+    QCOMPARE(reloaded.versionsForPreset(editedId).size(), initialVersionCount + 1);
+}
+
+void PerformanceRegressionTest::startupVerificationHasQuantitativeCeilings()
+{
+    QString applicationPath = QCoreApplication::applicationDirPath() + QStringLiteral("/OmegaMorph");
+#ifdef Q_OS_WIN
+    applicationPath += QStringLiteral(".exe");
+#endif
+    QVERIFY2(QFileInfo(applicationPath).isExecutable(),
+             qPrintable(QStringLiteral("native application is missing beside the test: %1").arg(applicationPath)));
+    QTemporaryDir temporary;
+    QVERIFY(temporary.isValid());
+    QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
+    environment.insert(QStringLiteral("QT_QPA_PLATFORM"), QStringLiteral("offscreen"));
+    environment.insert(QStringLiteral("QT_QUICK_CONTROLS_STYLE"), QStringLiteral("Basic"));
+    environment.insert(QStringLiteral("QT_QUICK_BACKEND"), QStringLiteral("software"));
+    environment.insert(QStringLiteral("QSG_RENDER_LOOP"), QStringLiteral("basic"));
+    environment.insert(QStringLiteral("QML_DISABLE_DISK_CACHE"), QStringLiteral("1"));
+    for (const auto &entry : {
+             std::pair<const char *, const char *>{"XDG_DATA_HOME", "data"},
+             {"XDG_CONFIG_HOME", "config"},
+             {"XDG_CACHE_HOME", "cache"}}) {
+        const QString path = temporary.filePath(QString::fromLatin1(entry.second));
+        QVERIFY(QDir().mkpath(path));
+        environment.insert(QString::fromLatin1(entry.first), path);
+    }
+
+    // This is the real application entry point and its existing 30-state QML
+    // verification. The wall clock covers process startup through the explicit
+    // [qml-verify] PASS fence, not a timer assumed to represent startup.
+    // The child has its own 120 s failsafe. Sixty seconds leaves room for the
+    // rest of this suite inside CTest's 120 s timeout without treating a loaded
+    // one-CPU cold start as a regression.
+    constexpr qint64 startupCeilingMs = 60000;
+    constexpr qint64 startupRssCeilingKiB = PerformanceRegression::sanitizerRssCeilingKiB(768 * 1024, 1536 * 1024);
+    QProcess process;
+    process.setProgram(applicationPath);
+    process.setArguments({QStringLiteral("--verify-qml")});
+    process.setProcessEnvironment(environment);
+    QElapsedTimer timer;
+    timer.start();
+    process.start();
+    if (!process.waitForStarted(kWaitMs)) {
+        const QByteArray output = process.readAllStandardError() + process.readAllStandardOutput();
+        QFAIL(qPrintable(QStringLiteral("application did not start: %1")
+                             .arg(QString::fromUtf8(output))));
+    }
+    qint64 peakRssKiB = -1;
+    while (process.state() != QProcess::NotRunning) {
+        if (!process.waitForFinished(20)) {
+#ifdef Q_OS_LINUX
+            peakRssKiB = std::max(peakRssKiB,
+                                  PerformanceRegression::processRssKiB(process.processId()));
+#endif
+            if (timer.elapsed() > startupCeilingMs) {
+                process.kill();
+                process.waitForFinished(kWaitMs);
+                const QByteArray output = process.readAllStandardError()
+                                          + process.readAllStandardOutput();
+                QFAIL(qPrintable(QStringLiteral("startup/QML verification exceeded %1 ms: %2")
+                                     .arg(startupCeilingMs)
+                                     .arg(QString::fromUtf8(output))));
+            }
+        }
+    }
+    const qint64 elapsedMs = timer.elapsed();
+    const QByteArray output = process.readAllStandardError() + process.readAllStandardOutput();
+    qInfo("PERF native_startup_qml30 elapsed_ms=%lld ceiling_ms=%lld sampled_peak_rss_kib=%lld rss_ceiling_kib=%lld",
+          static_cast<long long>(elapsedMs), static_cast<long long>(startupCeilingMs),
+          static_cast<long long>(peakRssKiB), static_cast<long long>(startupRssCeilingKiB));
+    QVERIFY2(process.exitStatus() == QProcess::NormalExit, output.constData());
+    QVERIFY2(process.exitCode() == 0, output.constData());
+    QVERIFY2(output.contains("[qml-verify] PASS"), output.constData());
+    QVERIFY2(elapsedMs <= startupCeilingMs,
+             qPrintable(QStringLiteral("native startup plus 30-state verification took %1 ms (ceiling %2 ms)")
+                            .arg(elapsedMs).arg(startupCeilingMs)));
+#ifdef Q_OS_LINUX
+    QVERIFY2(peakRssKiB > 0, "unable to sample native application RSS");
+    QVERIFY2(peakRssKiB <= startupRssCeilingKiB,
+             qPrintable(QStringLiteral("native startup sampled peak RSS was %1 KiB (ceiling %2 KiB)")
+                            .arg(peakRssKiB).arg(startupRssCeilingKiB)));
+#endif
 }
 
 #endif // OMEGAMORPH_LIVEKIT_TRANSPORT_TEST_ONLY

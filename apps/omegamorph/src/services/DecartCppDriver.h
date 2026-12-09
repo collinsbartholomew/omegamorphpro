@@ -32,6 +32,7 @@ public:
     void captureFrame(const QImage &image) override;
 
     static QImage normalizeFrame(const QImage &image, int width, int height);
+    static QImage copyRemoteFrame(const livekit::VideoFrame &frame);
 
 private:
     struct CallbackState {

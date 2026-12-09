@@ -28,4 +28,18 @@ private slots:
     void terminalRotationErrorsDoNotRetry();
     void idleTimeoutReentrancy();
     void duplicateEndRequestsAreSuppressed();
+    void startSessionReentrancyIsSerialized();
+    void rotationCompletionReconnectIsSerialized();
+    void initialCompletionSuspendResumeIsSerialized();
+    void rotationCompletionRestartIsSerialized();
+    void rotationStartStopRestartPreservesNewSession();
+    void rotationTimeoutReplacementIsNotCancelled();
+    void hiddenIdleRestartKeepsConfirmation();
+    void rotationCannotChangeSelection();
+    void untrustedRealtimeUrlRejected();
+    void sameOriginRealtimeUrlAccepted();
+    void handshakeExpiryRotatesCredentialBeforeExpiry();
+    void absentHandshakeExpiryCreatesNoTimer();
+    void handshakeRotationDuringDialIsDeferred();
+    void dialedRealtimeUrlForwardsModelOnce();
 };

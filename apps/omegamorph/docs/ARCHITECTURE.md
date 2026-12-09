@@ -4,7 +4,7 @@
 
 OmegaMorph is a new independent Qt 6.12/C++23 application under `apps/omegamorph`. The existing LiveMorph target and all backend files remain unchanged. Production source must contain no HTML, Next.js, browser engine, remote script, telemetry, original-site branding, original deployment identifiers, or runtime links to the captured site. Models named by the backend remain protocol values, not branding.
 
-Required platforms are desktop (Windows, macOS, Linux, OpenBSD) and mobile (Android, iOS). CMake selects capabilities without platform-specific QML forks. Desktop adds native window integration, OBS/MJPEG where enabled, global shortcuts, and richer camera controls. Mobile adds safe-area handling, touch targets, permission flows, native file pickers, background/idle suspension, and platform secure storage. Unsupported capabilities fail with an explicit native explanation, never a stub that reports success.
+Required platforms are desktop (Windows, macOS, Linux, OpenBSD) and mobile (Android, iOS). CMake selects capabilities without platform-specific QML forks. Desktop adds native window integration and richer camera controls. Mobile adds safe-area handling, touch targets, permission flows, native file pickers, background/idle suspension, and platform secure storage. OBS/MJPEG and global shortcuts are not advertised because no production implementation exists. Unsupported capabilities fail with an explicit native explanation, never a stub that reports success.
 
 ## Directory contract
 
@@ -40,15 +40,15 @@ Every QML file is registered both in `qt_add_qml_module(QML_FILES)` and source `
 - `AppController`: route, authentication gate, sidebar/header state, dialog coordinator, maintenance and update state. No network parsing.
 - `ApiClient`: only class that constructs REST requests. Typed methods return signals with operation id and normalized `ApiResult`. Response generation ids reject stale responses.
 - `AuthSession`: secure credential lifecycle, registration/login/reset/refresh/logout, single-flight refresh, account state. QML sees a `ready` flag and non-secret profile, never raw tokens.
-- `NavigationModel`: page enum and history, deep-link validation, selected model/version/surface.
+- `AppController` plus `qml/pages/PageRouter.qml`: route selection and history, deep-link validation, selected model/version/surface.
 - `PresetModel`: built-ins, user characters, folders/version metadata, filtering and selected preset. No QML JavaScript datastore.
-- `SessionController`: session state machine, model/tier/prompt/reference state, start/stop/reconnect, idle watchdog, billing telemetry, recording lifecycle.
+- `SessionController`: session state machine, model/tier/prompt/reference state, start/stop/reconnect, idle watchdog, and billing telemetry.
 - `RealtimeSignaling`: thin adapter over `DecartLiveKitSession`; the official Decart/LiveKit SDK owns control-channel framing, room negotiation, track publication, and subscription. No raw SDP/ICE protocol exists in this target.
 - `BalanceWebSocketClient`: authenticated `/api/v1/ws` balance/configuration channel with hello validation, live balance updates, ping/pong, reconnect and forced-disconnect handling. It is separate from the Decart control channel and carries no media.
-- `MediaController`: camera/upload/example sources, the shared LiveKit session, independent sinks, stats, permissions, and capture lifecycle. It never creates a second transport or deletes the externally owned session.
+- `MediaController`: camera/upload/example sources, the shared LiveKit session, independent sinks, stats, permissions, capture lifecycle, and the native recording writer/output lifecycle. It never creates a second transport or deletes the externally owned session.
 - `BillingModel`: balance, packages, orders, ledger aggregation, payment state machine.
 - `UsageModel`: filterable day/week/month/model/key aggregation and chart model.
-- `PresetLibraryModel`: server character reconciliation plus local version/folder/thumbnail metadata with atomic persistence.
+- `PresetModel` plus `PresetSyncController`: server character reconciliation plus local version/folder/thumbnail metadata with atomic persistence.
 
 ## Ownership and threading
 
@@ -62,7 +62,7 @@ The configured Rust API origin, backend-issued LiveKit room endpoints, and expli
 
 ## Performance rules
 
-No per-frame allocations in hot paths, no unbounded timers/models, no synchronous network or disk work on GUI, no repeated full-image conversions unless a consumer is active. Lazy model creation and media playback pause offscreen. Remote images have byte/dimension caps. JSON parsing has depth/size limits. Built-in media is loaded on demand, not preloaded as a 60 MB memory block. Static presets and models use implicit sharing and const references.
+No per-frame allocations in hot paths, no unbounded timers/models, no synchronous network or disk work on GUI, no repeated full-image conversions unless a consumer is active. Lazy model creation and media playback pause offscreen. Image decode dimensions are bounded, and API JSON response sizes/depths are capped. Arbitrary image downloads are not represented as bounded API payloads. Built-in media is loaded on demand, not preloaded as a 60 MB memory block. Static presets and models use implicit sharing and const references.
 
 Project motion restrictions apply: no `Behavior`, `*Animation`, `Transition`, or `*Animator` QML elements. State changes are instant bindings. Actual media playback and data-driven progress are allowed. No gradients, glows, shadows, blur, or backdrop effects are added; source layout, colors, borders, radii, typography, and spacing remain the visual reference.
 
@@ -76,7 +76,7 @@ Every stage ends with all available relevant checks green:
 4. `OmegaMorph --shot <dir>`: fixed desktop/tablet/mobile screenshot matrix, plus narrow and safe-area states.
 5. `qmllint` and translation catalog sync with `lupdate qml src -ts i18n/omegamorph_en.ts -no-obsolete`.
 6. Loopback auth/payment/session/API/websocket contracts, including 401 refresh, malformed responses, timeout, stale response, disconnect and cleanup.
-7. AddressSanitizer/UBSan debug tests where supported, static analysis, repeated start/stop leak checks, and external-reference grep.
+7. ASan/UBSan/LSan and separate ThreadSanitizer runs where supported, static analysis, repeated start/stop leak checks, and external-reference grep.
 8. Packaging validation for every configured target; untested platforms are reported explicitly rather than claimed verified.
 
 ## Seven-stage execution plan

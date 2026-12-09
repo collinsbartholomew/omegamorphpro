@@ -1,9 +1,9 @@
 <!DOCTYPE RCC>
 <RCC version="1.0">
     <qresource prefix="/">
-        <file alias="fonts/FiraCode-Regular.woff2">fonts/FiraCode-Regular.woff2</file>
-        <file alias="fonts/Roobert-Medium.woff2">fonts/Roobert-Medium.woff2</file>
-        <file alias="fonts/Roobert-Regular.woff2">fonts/Roobert-Regular.woff2</file>
+        <file alias="fonts/MapleMono-Regular.ttf">fonts/MapleMono-Regular.ttf</file>
+        <file alias="fonts/MapleMono-Light.ttf">fonts/MapleMono-Light.ttf</file>
+        <file alias="fonts/MapleMono-Bold.ttf">fonts/MapleMono-Bold.ttf</file>
         <file alias="icons/models/v2/lucy-edit-live.svg">icons/models/v2/lucy-edit-live.svg</file>
         <file alias="icons/models/v2/lucy-edit-live-hover.svg">icons/models/v2/lucy-edit-live-hover.svg</file>
         <file alias="icons/models/v2/lucy-restyle-live.svg">icons/models/v2/lucy-restyle-live.svg</file>

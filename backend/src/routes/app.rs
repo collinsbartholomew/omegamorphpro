@@ -13,15 +13,38 @@ pub fn configure(cfg: &mut web::ServiceConfig) {
         .service(support_tickets);
 }
 
-fn update_payload(cfg: &Config) -> serde_json::Value {
+/// Substitute the `{platform}` placeholder in the update artifact URL and its
+/// digest.
+///
+/// A single-artifact manifest keeps working unchanged. A multi-platform release
+/// sets the placeholder once, e.g.
+/// `https://github.com/owner/repo/releases/download/v1.0.0/livemorph-{platform}.tar.gz`,
+/// and the client gets the binary built for its own OS. Qt's `QSysInfo::productType()`
+/// is "linux"/"windows"/"macos"/"osx"/"freebsd"; only the first three are
+/// substituted, so an unknown platform falls back to the literal template and
+/// `artifact_ready` stays false for it.
+fn substitute_platform(value: &str, platform: &str) -> String {
+    let normalized = match platform.trim().to_ascii_lowercase().as_str() {
+        "linux" => "linux",
+        "windows" | "win" => "windows",
+        "macos" | "osx" | "mac" | "darwin" => "macos",
+        _ => "",
+    };
+    if normalized.is_empty() {
+        return value.to_string();
+    }
+    value.replace("{platform}", normalized)
+}
+
+fn update_payload(cfg: &Config, platform: &str) -> serde_json::Value {
     use crate::runtime_env as renv;
     let latest = renv::app_latest_version();
     let current = env!("CARGO_PKG_VERSION");
-    let download = renv::app_download_url();
+    let download = substitute_platform(&renv::app_download_url(), platform);
     let notes = renv::app_update_notes();
     // sha256 of the download artifact — the client refuses to install an update
     // whose digest doesn't match (or isn't provided) when a URL is set.
-    let sha256 = renv::app_update_sha256();
+    let sha256 = substitute_platform(&renv::app_update_sha256(), platform);
     let force = renv::app_force_update();
     // Never announce an update the client cannot actually install: the
     // artifact must be HTTPS in production and carry a valid SHA-256 digest.
@@ -86,7 +109,11 @@ async fn check_updates(
     cfg: web::Data<Arc<Config>>,
     body: Option<web::Json<VersionBody>>,
 ) -> HttpResponse {
-    let mut p = update_payload(&cfg);
+    let platform = body
+        .as_ref()
+        .and_then(|b| b.platform.as_deref())
+        .unwrap_or_default();
+    let mut p = update_payload(&cfg, platform);
     if let Some(body) = body {
         if let Some(obj) = p.as_object_mut() {
             obj.insert("platform".into(), json!(body.platform));
@@ -99,6 +126,20 @@ async fn check_updates(
 #[cfg(test)]
 mod update_tests {
     use super::*;
+
+    #[test]
+    fn platform_placeholder_is_substituted_per_os() {
+        // The release manifest is templated once and the client gets its own
+        // binary, rather than every OS receiving the same artifact.
+        let url = "https://github.com/owner/repo/releases/download/v1.0.0/livemorph-{platform}.tar.gz";
+        assert_eq!(substitute_platform(url, "linux").contains("/livemorph-linux.tar.gz"), true);
+        assert_eq!(substitute_platform(url, "windows").contains("/livemorph-windows.tar.gz"), true);
+        assert_eq!(substitute_platform(url, "osx").contains("/livemorph-macos.tar.gz"), true);
+        // An unknown OS leaves the literal template, which never looks like a
+        // real artifact URL, so artifact_ready stays false for that client.
+        assert_eq!(substitute_platform(url, "freebsd"), url);
+        assert_eq!(substitute_platform(url, ""), url);
+    }
 
     #[test]
     fn update_is_evaluated_against_the_client_version() {

@@ -23,12 +23,11 @@ Item {
 
     readonly property var effectiveVersion: root.selectedVersion !== null && root.selectedVersion !== undefined ? root.selectedVersion : root.version
     readonly property string modelId: root.currentVersion.length > 0 ? root.currentVersion : root.versionId(root.effectiveVersion)
-    readonly property bool splitControls: width >= Metrics.desktopBreakpoint
+    readonly property bool splitControls: App.windowWidth >= Metrics.desktopBreakpoint
     readonly property bool inputPanelVisible: root.inputSelectorOpen || (!Media.sourceActive && !Session.active)
 
     signal sessionStarted(string sessionId)
     signal presetApplied(var preset)
-    signal presetSaved(string presetId)
 
     function versionId(value) {
         if (value === null || value === undefined)
@@ -113,7 +112,8 @@ Item {
 
         anchors.fill: parent
         contentWidth: availableWidth
-        padding: root.width < Metrics.mobileBreakpoint ? Metrics.pagePaddingMobile : Metrics.pagePadding
+        padding: App.windowWidth < Metrics.mobileBreakpoint ? Metrics.pagePaddingMobile
+                : App.windowWidth >= Metrics.wideBreakpoint ? Metrics.pagePaddingWide : Metrics.pagePadding
         clip: true
 
         GridLayout {
@@ -135,6 +135,7 @@ Item {
                 onSourceSelected: function(kind, sourceUrl) {
                     root.closeInputSelector()
                 }
+                onStopRequested: root.stopSession("user")
             }
 
             RealtimeControlPanel {
@@ -150,6 +151,7 @@ Item {
                 stageControls: stage.stageControls
                 onStartRequested: root.startSession()
                 onChangeInputRequested: root.toggleInputSelector()
+                onStopRequested: root.stopSession("user")
             }
 
             RealtimePresetPanel {
@@ -165,9 +167,6 @@ Item {
                 supportsReference: controlPanel.supportsReference
                 onPresetApplied: function(preset) {
                     root.presetApplied(preset)
-                }
-                onPresetSaved: function(presetId) {
-                    root.presetSaved(presetId)
                 }
             }
 

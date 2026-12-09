@@ -298,12 +298,17 @@ def iter_asset_files(resources_dir: Path) -> list[Path]:
 
     Returned paths are absolute; their manifest identity is the path
     relative to ``resources_dir`` (matching QRC aliases under prefix "/").
+    Only the two top-level lane files (the QRC bundle and the manifest it
+    generates) are excluded: a file named ``manifest.json`` or
+    ``resources.qrc`` placed in a subdirectory is a stray asset like any
+    other and must not be able to hide behind the lane metadata names.
     """
+    lane_files = (Path(QRC_REL).name, Path(MANIFEST_REL).name)
     results: list[Path] = []
     for path in sorted(resources_dir.rglob("*")):
         if not path.is_file():
             continue
-        if path.name == "resources.qrc" or path.name == "manifest.json":
+        if path.relative_to(resources_dir).as_posix() in lane_files:
             continue
         results.append(path)
     return results
@@ -1221,6 +1226,12 @@ def run_selftest() -> int:
              {"ALI-001"}),
             ("stray unregistered asset",
              lambda r: (r / "resources/presets/stray.png").write_bytes(b"x"),
+             {"ALI-004"}),
+            ("nested lane-named stray asset",
+             lambda r: ((r / "resources/presets").mkdir(parents=True,
+                                                        exist_ok=True),
+                        (r / "resources/presets/manifest.json")
+                        .write_bytes(b"{}")),
              {"ALI-004"}),
             ("duplicate alias",
              lambda r: (r / "resources/resources.qrc").write_text(

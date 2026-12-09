@@ -5,8 +5,7 @@ import QtQuick
 Item {
     id: root
 
-    property string route: App.currentRoute
-    readonly property string workspaceSurface: App.currentSurface !== undefined ? App.currentSurface : ""
+    readonly property string route: App.currentRoute
     readonly property string pageSource: {
         switch (root.route) {
         case "/":
@@ -37,6 +36,16 @@ Item {
     property bool teardownStarted: false
     property bool focusAfterDialog: false
     property bool focusAfterDrawer: false
+    readonly property bool pageAvailable: root.pageSource.length > 0
+    readonly property bool pageLoading: pageLoader.active && pageLoader.status === Loader.Loading
+    readonly property bool pageError: pageLoader.status === Loader.Error
+
+    // Loader.item is statically typed; route the dynamic page contract through
+    // an untyped parameter so qmllint does not resolve against QObject.
+    function attachBatchEditor(item) {
+        if (item && item.batchComponent !== undefined)
+            item.batchComponent = batchEditorComponent
+    }
 
     function loadPage() {
         const source = root.pageSource
@@ -45,7 +54,6 @@ Item {
             return
 
         pageFocusTimer.stop()
-        root.loadedPageSource = source
         if (App.activeDialog !== undefined && App.activeDialog.length > 0)
             root.focusAfterDialog = true
         if (App.mobileSidebarOpen)
@@ -53,13 +61,17 @@ Item {
         if (!shouldBeActive) {
             pageLoader.active = false
             pageLoader.source = ""
+            root.loadedPageSource = ""
             return
         }
-        if (root.route === "/billing")
-            pageLoader.setSource(source, { "addCreditsDialogSource": "" })
-        else
-            pageLoader.source = source
+        pageLoader.source = source
         pageLoader.active = true
+    }
+
+    function retryPage() {
+        root.loadedPageSource = ""
+        pageLoader.source = ""
+        root.loadPage()
     }
 
     function focusLoadedPage(item) {
@@ -99,8 +111,8 @@ Item {
         asynchronous: false
         onLoaded: {
             const item = pageLoader.item
-            if (item && item.workspaceItem !== undefined)
-                item.workspaceItem.batchComponent = batchEditorComponent
+            root.loadedPageSource = root.pageSource
+            root.attachBatchEditor(item)
             if (App.activeDialog !== undefined && App.activeDialog.length > 0)
                 root.focusAfterDialog = true
             if (App.mobileSidebarOpen)

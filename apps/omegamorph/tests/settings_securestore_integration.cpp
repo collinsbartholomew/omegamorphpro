@@ -417,6 +417,22 @@ void SettingsSecureStoreIntegrationTest::capabilityProfilesMatchNativeForwarding
                                     .arg(QLatin1String(profileName), key)));
             QCOMPARE(settings.value(key), platform.value(key));
         }
+        for (auto iterator = platform.constBegin(); iterator != platform.constEnd(); ++iterator) {
+            QVERIFY2(settings.contains(iterator.key()),
+                     qPrintable(QStringLiteral("%1 platform key %2 is not in Settings")
+                                    .arg(QLatin1String(profileName), iterator.key())));
+            QCOMPARE(settings.value(iterator.key()), platform.value(iterator.key()));
+        }
+        for (auto iterator = settings.constBegin(); iterator != settings.constEnd(); ++iterator) {
+            QVERIFY2(platform.contains(iterator.key()) || iterator.key() == QStringLiteral("rtc")
+                         || iterator.key() == QStringLiteral("obs_mjpeg")
+                         || iterator.key() == QStringLiteral("recording")
+                         || iterator.key() == QStringLiteral("native_window")
+                         || iterator.key() == QStringLiteral("global_shortcuts")
+                         || iterator.key() == QStringLiteral("rich_camera_controls"),
+                     qPrintable(QStringLiteral("%1 Settings key %2 has no producer contract")
+                                    .arg(QLatin1String(profileName), iterator.key())));
+        }
     };
 
     // Compare the live maps on the actual host. Constructing PlatformServices
@@ -1509,6 +1525,35 @@ void SettingsSecureStoreIntegrationTest::nativeOutageRepeatedCycles()
     QCOMPARE(SecureStore::read(key, &status), QString());
     QCOMPARE(status, SecureStore::ReadStatus::NotFound);
     secureStoreTestNativeReset();
+}
+
+void SettingsSecureStoreIntegrationTest::nativeRemoveFailureDeletesFallbackAndRequiresRetry()
+{
+#if !defined(OMEGAMORPH_HAVE_OPENSSL)
+    QSKIP("The authenticated vault is required to verify fallback deletion during native removal failure");
+#else
+    const QString key = QStringLiteral("integration.nativeoutage");
+    secureStoreTestNativeReset();
+    QVERIFY(SecureStore::write(key, QStringLiteral("older-native-value")));
+    QCOMPARE(secureStoreTestNativeValue(key), QStringLiteral("older-native-value"));
+
+    secureStoreTestNativeSetOutage(true);
+    QVERIFY(SecureStore::write(key, QStringLiteral("newest-fallback-value")));
+    QVERIFY(QFileInfo::exists(secureFilePath(key)));
+
+    QVERIFY(!SecureStore::remove(key));
+    QVERIFY(!QFileInfo::exists(secureFilePath(key)));
+    QCOMPARE(secureStoreTestNativeValue(key), QStringLiteral("older-native-value"));
+
+    secureStoreTestNativeSetOutage(false);
+    SecureStore::ReadStatus status = SecureStore::ReadStatus::Unavailable;
+    QCOMPARE(SecureStore::read(key, &status), QStringLiteral("older-native-value"));
+    QCOMPARE(status, SecureStore::ReadStatus::Ok);
+    QVERIFY(SecureStore::remove(key));
+    QCOMPARE(SecureStore::read(key, &status), QString());
+    QCOMPARE(status, SecureStore::ReadStatus::NotFound);
+    secureStoreTestNativeReset();
+#endif
 }
 #endif
 

@@ -12,7 +12,6 @@ Item {
     property var appController: App
     property var platform: Platform
     property bool autoRefresh: true
-    property url addCreditsDialogSource: Qt.resolvedUrl("../billing/AddCreditsDialog.qml")
     property string checkoutError: ""
     property string lastCheckoutOrderId: ""
     property alias balanceCard: balanceCard
@@ -20,11 +19,11 @@ Item {
     property alias paymentStatusCard: paymentStatusCard
     property alias transactionHistory: transactionHistory
     property alias contractLimitsCard: contractLimitsCard
-    property alias addCreditsDialog: addCreditsLoader.item
+    property var addCreditsDialog: null
     property Item addCreditsReturnFocus: null
     property bool addCreditsFocusPending: false
-    readonly property bool compact: width < Metrics.mobileBreakpoint
-    readonly property int pagePadding: compact ? Metrics.pagePaddingMobile : width >= Metrics.wideBreakpoint ? Metrics.pagePaddingWide : Metrics.pagePadding
+    readonly property bool windowCompact: App.windowWidth < Metrics.mobileBreakpoint
+    readonly property int pagePadding: windowCompact ? Metrics.pagePaddingMobile : App.windowWidth >= Metrics.wideBreakpoint ? Metrics.pagePaddingWide : Metrics.pagePadding
     readonly property bool addCreditsActive: appController.activeDialog === "add-credits"
     readonly property bool checkoutActionAvailable: billingModel.paymentPending
             && (billingModel.orderStateName === "pending" || billingModel.orderStateName === "returning"
@@ -33,10 +32,6 @@ Item {
         const data = appController.dialogData
         return data && data.message !== undefined ? String(data.message) : ""
     }
-
-    signal refreshRequested()
-    signal addCreditsRequested()
-    signal checkoutRequested()
 
     objectName: "billingPage"
     implicitWidth: Metrics.contentWidthWide
@@ -53,14 +48,12 @@ Item {
     }
 
     function refresh() {
-        refreshRequested()
         return billingModel.refreshAll()
     }
 
     function requestAddCredits() {
         addCreditsReturnFocus = root.Window.window ? root.Window.window.activeFocusItem : null
         addCreditsFocusPending = true
-        addCreditsRequested()
         appController.openDialog("add-credits", addCreditsMessage.length > 0 ? { "message": addCreditsMessage } : {})
     }
 
@@ -84,7 +77,6 @@ Item {
 
     function startCheckout() {
         checkoutError = ""
-        checkoutRequested()
         return billingModel.checkout(billingModel.selectedProvider, billingModel.currency, "")
     }
 
@@ -147,6 +139,12 @@ Item {
         return billingModel.cancelOrder(billingModel.currentOrderId)
     }
 
+    function retryPaymentRequest() {
+        if (billingModel.paymentPending)
+            return verifyOrder()
+        return startCheckout()
+    }
+
     function dismissPaymentNotice() {
         checkoutError = ""
         if (!billingModel.paymentPending && billingModel.orderStateName !== "idle") {
@@ -162,44 +160,10 @@ Item {
         return billingModel.handlePaymentReturn(orderIdOrUrl, reference === undefined ? "" : reference)
     }
 
-    function dialogValue(dialog, propertyName) {
-        return dialog[propertyName]
-    }
-
-    function setDialogValue(dialog, propertyName, value) {
-        dialog[propertyName] = value
-    }
-
-    function invokeDialog(dialog, methodName) {
-        dialog[methodName]()
-    }
-
-    function applyAddCreditsContext() {
-        const dialog = addCreditsLoader.item
-        if (!dialog)
-            return
-        if (dialogValue(dialog, "reason") !== undefined)
-            setDialogValue(dialog, "reason", addCreditsMessage)
-        else if (dialogValue(dialog, "message") !== undefined)
-            setDialogValue(dialog, "message", addCreditsMessage)
-    }
-
-    function syncAddCreditsDialog() {
-        const dialog = addCreditsLoader.item
-        if (!dialog)
-            return
-        applyAddCreditsContext()
-        if (addCreditsActive && !dialogValue(dialog, "opened"))
-            invokeDialog(dialog, "open")
-        else if (!addCreditsActive && dialogValue(dialog, "opened"))
-            invokeDialog(dialog, "close")
-    }
-
     Component.onCompleted: {
         if (autoRefresh)
             Qt.callLater(refresh)
         Qt.callLater(ensureOrderPolling)
-        Qt.callLater(syncAddCreditsDialog)
     }
 
     Flickable {
@@ -219,12 +183,12 @@ Item {
 
             x: Math.max(root.pagePadding, (flickable.width - width) / 2)
             y: root.pagePadding
-            width: Math.max(0, Math.min(Metrics.contentWidthWide, flickable.width - root.pagePadding * 2))
+            width: Math.max(0, Math.min(Metrics.contentWidthWide, flickable.width - 2 * root.pagePadding))
             spacing: Metrics.contentGap
 
             GridLayout {
                 Layout.fillWidth: true
-                columns: root.compact ? 1 : 2
+                columns: root.windowCompact ? 1 : 2
                 columnSpacing: Metrics.spacingLg
                 rowSpacing: Metrics.spacingMd
 
@@ -259,34 +223,39 @@ Item {
                     }
                 }
 
-                Flow {
+                Item {
                     Layout.fillWidth: true
-                    Layout.alignment: root.compact ? Qt.AlignLeft : Qt.AlignRight
-                    spacing: Metrics.spacingSm
+                    Layout.preferredHeight: pageActions.height
 
-                    SecondaryButton {
-                        objectName: "billingRefreshAllButton"
-                        width: Math.min(implicitWidth, parent.width)
-                        height: root.compact ? Metrics.minimumTouchTarget : implicitHeight
-                        text: qsTr("Refresh all")
-                        compact: true
-                        busy: root.billingModel.balanceLoading || root.billingModel.packagesLoading || root.billingModel.ledgerLoading
-                        accessibleName: qsTr("Refresh balance, packages, and transaction history")
-                        accessibleDescription: qsTr("Fetch the latest server-provided billing information")
-                        onClicked: root.refresh()
-                    }
+                    Row {
+                        id: pageActions
 
-                    PrimaryButton {
-                        id: headerAddCreditsButton
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: Metrics.spacingSm
 
-                        objectName: "billingHeaderAddCreditsButton"
-                        width: Math.min(implicitWidth, parent.width)
-                        height: root.compact ? Metrics.minimumTouchTarget : implicitHeight
-                        text: qsTr("Add credits")
-                        compact: true
-                        enabled: !root.billingModel.paymentPending
-                        accessibleDescription: qsTr("Choose a credit package and payment provider")
-                        onClicked: root.requestAddCredits()
+                        SecondaryButton {
+                            objectName: "billingRefreshAllButton"
+                            height: root.windowCompact ? Metrics.minimumTouchTarget : implicitHeight
+                            text: qsTr("Refresh all")
+                            compact: true
+                            busy: root.billingModel.balanceLoading || root.billingModel.packagesLoading || root.billingModel.ledgerLoading
+                            accessibleName: qsTr("Refresh balance, packages, and transaction history")
+                            accessibleDescription: qsTr("Fetch the latest server-provided billing information")
+                            onClicked: root.refresh()
+                        }
+
+                        PrimaryButton {
+                            id: headerAddCreditsButton
+
+                            objectName: "billingHeaderAddCreditsButton"
+                            height: root.windowCompact ? Metrics.minimumTouchTarget : implicitHeight
+                            text: qsTr("Add credits")
+                            compact: true
+                            enabled: !root.billingModel.paymentPending
+                            accessibleDescription: qsTr("Choose a credit package and payment provider")
+                            onClicked: root.requestAddCredits()
+                        }
                     }
                 }
             }
@@ -295,7 +264,7 @@ Item {
                 id: balanceCard
 
                 Layout.fillWidth: true
-                contentPadding: root.compact ? Metrics.cardPaddingCompact : Metrics.cardPadding
+                contentPadding: root.windowCompact ? Metrics.cardPaddingCompact : Metrics.cardPadding
                 billing: root.billingModel
                 onAddCreditsRequested: root.requestAddCredits()
             }
@@ -304,7 +273,7 @@ Item {
                 id: paymentStatusCard
 
                 Layout.fillWidth: true
-                contentPadding: root.compact ? Metrics.cardPaddingCompact : Metrics.cardPadding
+                contentPadding: root.windowCompact ? Metrics.cardPaddingCompact : Metrics.cardPadding
                 billing: root.billingModel
                 app: root.appController
                 checkoutError: root.checkoutError
@@ -312,6 +281,7 @@ Item {
                 onVerifyRequested: root.verifyOrder()
                 onPollRequested: root.pollOrder()
                 onCancelRequested: root.cancelOrder()
+                onRetryRequested: root.retryPaymentRequest()
                 onDismissRequested: root.dismissPaymentNotice()
             }
 
@@ -319,7 +289,7 @@ Item {
                 id: packageSelector
 
                 Layout.fillWidth: true
-                contentPadding: root.compact ? Metrics.cardPaddingCompact : Metrics.cardPadding
+                contentPadding: root.windowCompact ? Metrics.cardPaddingCompact : Metrics.cardPadding
                 billing: root.billingModel
                 onCheckoutRequested: root.startCheckout()
             }
@@ -328,7 +298,7 @@ Item {
                 id: transactionHistory
 
                 Layout.fillWidth: true
-                contentPadding: root.compact ? Metrics.cardPaddingCompact : Metrics.cardPadding
+                contentPadding: root.windowCompact ? Metrics.cardPaddingCompact : Metrics.cardPadding
                 billing: root.billingModel
             }
 
@@ -336,45 +306,14 @@ Item {
                 id: contractLimitsCard
 
                 Layout.fillWidth: true
-                contentPadding: root.compact ? Metrics.cardPaddingCompact : Metrics.cardPadding
+                contentPadding: root.windowCompact ? Metrics.cardPaddingCompact : Metrics.cardPadding
                 billing: root.billingModel
             }
         }
     }
 
-    Loader {
-        id: addCreditsLoader
-
-        objectName: "addCreditsDialogLoader"
-        active: root.addCreditsActive
-        asynchronous: false
-        source: root.addCreditsDialogSource
-        onLoaded: {
-            root.applyAddCreditsContext()
-            if (root.addCreditsActive && !root.dialogValue(item, "opened"))
-                root.invokeDialog(item, "open")
-        }
-    }
-
-    Connections {
-        target: addCreditsLoader.item
-
-        function onClosed() {
-            if (root.appController.activeDialog === "add-credits")
-                root.appController.closeDialog("add-credits")
-        }
-    }
-
     Connections {
         target: root.appController
-
-        function onActiveDialogChanged() {
-            root.syncAddCreditsDialog()
-        }
-
-        function onDialogDataChanged() {
-            root.applyAddCreditsContext()
-        }
 
         function onDialogClosed(dialogId) {
             if (dialogId === "add-credits")
@@ -398,6 +337,7 @@ Item {
 
         function onOrderProvisioned(order) {
             root.checkoutError = ""
+            root.lastCheckoutOrderId = ""
             root.appController.notify(qsTr("Payment confirmed. Your credit balance and transaction history are being refreshed."), "success")
         }
 

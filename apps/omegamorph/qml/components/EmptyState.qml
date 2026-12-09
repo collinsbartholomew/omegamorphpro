@@ -12,18 +12,20 @@ Item {
     property bool framed: true
     property bool actionBusy: false
     property int padding: Metrics.spacing2xl
-    property real maximumContentWidth: 480
+    property real maximumContentWidth: Metrics.contentWidthNarrow
     property color titleColor: Colors.foreground
     property color bodyColor: Colors.mutedForeground
+    property string iconName: ""
+    property color iconColor: Colors.accent
 
     signal action()
 
-    implicitWidth: 320
+    implicitWidth: Metrics.dialogWidthSmall
     implicitHeight: stateColumn.implicitHeight + padding * 2
 
     Accessible.role: Accessible.Grouping
     Accessible.name: title.length > 0 ? title : body
-    Accessible.description: body
+    Accessible.description: title.length > 0 ? body : ""
     Accessible.focusable: false
 
     Rectangle {
@@ -31,7 +33,7 @@ Item {
         visible: root.framed
         color: Colors.transparent
         border.color: Colors.border
-        border.width: 1
+        border.width: Metrics.borderWidth
         radius: Metrics.radiusBase
         Accessible.ignored: true
     }
@@ -42,6 +44,16 @@ Item {
         anchors.centerIn: parent
         width: Math.min(root.maximumContentWidth, Math.max(0, parent.width - root.padding * 2))
         spacing: Metrics.spacingSm
+
+        Icon {
+            visible: root.iconName.length > 0
+            name: root.iconName
+            size: Metrics.iconXl
+            color: root.iconColor
+            Layout.alignment: Qt.AlignHCenter
+            Layout.bottomMargin: Metrics.spacing2xs
+            Accessible.ignored: true
+        }
 
         Text {
             Layout.fillWidth: true
@@ -73,21 +85,41 @@ Item {
             id: actionButton
 
             Layout.alignment: Qt.AlignHCenter
-            Layout.minimumHeight: 44
+            Layout.minimumHeight: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.buttonHeight
             visible: root.actionText.length > 0
             enabled: !root.actionBusy
             implicitWidth: Math.min(280, Math.max(88, actionLabel.implicitWidth + Metrics.spacing2xl))
-            implicitHeight: 44
+            implicitHeight: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.buttonHeight
             padding: 0
             focusPolicy: Qt.StrongFocus
             Accessible.role: Accessible.Button
             Accessible.name: root.actionText
             Accessible.description: root.actionBusy ? qsTr("Busy") : ""
 
+            // A plain Controls.Button answers Space but not Return/Enter.
+            Keys.onReturnPressed: function(event) {
+                if (event.isAutoRepeat) {
+                    event.accepted = actionButton.enabled
+                    return
+                }
+                if (actionButton.enabled)
+                    root.action()
+                event.accepted = actionButton.enabled
+            }
+            Keys.onEnterPressed: function(event) {
+                if (event.isAutoRepeat) {
+                    event.accepted = actionButton.enabled
+                    return
+                }
+                if (actionButton.enabled)
+                    root.action()
+                event.accepted = actionButton.enabled
+            }
+
             background: Rectangle {
                 color: !actionButton.enabled ? Colors.mutedSurface : actionButton.down || actionButton.hovered ? Colors.accentHover : Colors.accent
                 border.color: actionButton.activeFocus ? Colors.foreground : Colors.accent
-                border.width: actionButton.activeFocus ? 2 : 1
+                border.width: actionButton.activeFocus ? Metrics.focusRingWidth : Metrics.borderWidth
                 radius: Metrics.radiusFull
             }
 

@@ -110,22 +110,28 @@ ValidatedConfig validateConfig(const QUrl &input, const QString &productId,
     return result;
 }
 
-bool revisionValue(const QJsonObject &object, qint64 &revision, bool required)
+bool revisionValue(const QJsonObject &object, QString &revision, bool required)
 {
     const auto value = object.value(QStringLiteral("config_revision"));
     if (value.isUndefined() || value.isNull()) {
-        revision = -1;
+        revision.clear();
         return !required;
     }
-    if (!value.isDouble())
-        return false;
-    const double number = value.toDouble();
-    if (!std::isfinite(number) || number < 0.0 || std::floor(number) != number
-        || number > 9007199254740991.0) {
-        return false;
+    if (value.isDouble()) {
+        const double number = value.toDouble();
+        if (!std::isfinite(number) || number < 0.0 || std::floor(number) != number
+            || number > 9007199254740991.0) {
+            return false;
+        }
+        revision = QString::number(static_cast<qint64>(number));
+        return true;
     }
-    revision = static_cast<qint64>(number);
-    return true;
+    if (!value.isString())
+        return false;
+    revision = value.toString().trimmed();
+    if (revision.size() > 256)
+        return false;
+    return required ? !revision.isEmpty() : true;
 }
 
 bool numberValue(const QJsonObject &object, const QString &key, double &number, bool required)
@@ -353,6 +359,11 @@ void BalanceWebSocketClient::openSocket()
         if (socket != m_socket || generation != m_generation)
             return;
         const QString reason = socket->closeReason();
+        if (socket->closeCode() == QWebSocketProtocol::CloseCodePolicyViolated
+            || reason.contains(QStringLiteral("revoked"), Qt::CaseInsensitive)) {
+            handleRevocationClose(socket, generation, reason);
+            return;
+        }
         failConnection(socket, generation,
                        reason.isEmpty() ? QStringLiteral("Balance socket disconnected")
                                         : QStringLiteral("Balance socket disconnected: %1").arg(reason),
@@ -541,7 +552,7 @@ void BalanceWebSocketClient::handleHello(QWebSocket *socket, quint64 generation,
     }
     if (!validateEnvelope(object, true))
         return;
-    qint64 revision = -1;
+    QString revision;
     if (!revisionValue(object, revision, false)) {
         warnProtocol(QStringLiteral("invalid_config_revision"));
         return;
@@ -623,7 +634,7 @@ void BalanceWebSocketClient::handleConfigUpdate(QWebSocket *socket, quint64 gene
                                                 const QJsonObject &object)
 {
     QPointer<BalanceWebSocketClient> lifetime(this);
-    qint64 revision = -1;
+    QString revision;
     if (!revisionValue(object, revision, true)) {
         warnProtocol(QStringLiteral("invalid_config_revision"));
         return;
@@ -659,6 +670,32 @@ void BalanceWebSocketClient::handleForceDisconnect(QWebSocket *socket, quint64 g
     if (!lifetime || !isCurrentConnection(socket, generation))
         return;
     emit forceDisconnectReceived(reason);
+    if (!lifetime || !isCurrentConnection(socket, generation))
+        return;
+    closeSocket(true);
+    if (!lifetime)
+        return;
+    setConnectionState(QStringLiteral("force_disconnected"));
+}
+
+void BalanceWebSocketClient::handleRevocationClose(QWebSocket *socket, quint64 generation,
+                                                   const QString &reason)
+{
+    QPointer<BalanceWebSocketClient> lifetime(this);
+    const QString detail = reason.trimmed().isEmpty() ? QStringLiteral("session_revoked")
+                                                     : reason.trimmed();
+    m_forceDisconnectLatched = true;
+    setForceDisconnectReason(detail);
+    if (!lifetime || !isCurrentConnection(socket, generation))
+        return;
+    warnProtocol(QStringLiteral("session_revoked"));
+    if (!lifetime || !isCurrentConnection(socket, generation))
+        return;
+    setError(QStringLiteral("Balance socket closed by policy: %1").arg(detail),
+             QStringLiteral("session_revoked"));
+    if (!lifetime || !isCurrentConnection(socket, generation))
+        return;
+    emit forceDisconnectReceived(detail);
     if (!lifetime || !isCurrentConnection(socket, generation))
         return;
     closeSocket(true);

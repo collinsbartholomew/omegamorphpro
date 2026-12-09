@@ -136,3 +136,9 @@ Thumbs.db
 dist/
 package/
 @OMEGA_MORPH/
+
+# Deployment credentials for the TS backend's AWS/Amplify deploy script. Populated
+# from deploy_kaggle.py; holds real JWT/Decart/Paystack/SMTP secrets.
+backend-ts/infra/.env.deploy
+backend-ts/infra/.env.deploy.local
+backend/local-3874.env

@@ -16,6 +16,13 @@
 #include <QScreen>
 #include <QStandardPaths>
 #include <QThread>
+#include <QWindow>
+
+#if defined(Q_OS_ANDROID)
+#include <QJniEnvironment>
+#include <QJniObject>
+#include <QNativeInterface>
+#endif
 
 #include <algorithm>
 
@@ -389,6 +396,38 @@ QVariantMap safeAreaInsetsForScreen(const QScreen *screen)
         {QStringLiteral("left"), nonNegative(qint64(bounded.x()) - geometry.x())},
     };
 }
+
+#if defined(Q_OS_ANDROID)
+void postAndroidColdStartUrl()
+{
+    const QJniObject context = QNativeInterface::QAndroidApplication::context();
+    if (!context.isValid())
+        return;
+    QJniEnvironment environment;
+    const QJniObject intent = context.callObjectMethod(
+        "getIntent", "()Landroid/content/Intent;");
+    if (intent.isValid()) {
+        const QJniObject action = intent.callObjectMethod(
+            "getAction", "()Ljava/lang/String;");
+        if (action.isValid()
+            && action.toString() == QLatin1String("android.intent.action.VIEW")) {
+            const QJniObject data = intent.callObjectMethod(
+                "getData", "()Landroid/net/Uri;");
+            if (data.isValid()) {
+                const QJniObject value = data.callObjectMethod(
+                    "toString", "()Ljava/lang/String;");
+                if (value.isValid() && !value.toString().isEmpty())
+                    PlatformServices::postNativeUrl(QUrl(value.toString(), QUrl::StrictMode));
+            }
+        }
+    }
+    // A missing optional Intent/Uri is normal. Clear any JNI exception before
+    // returning to Qt, including failures that made an intermediate object
+    // invalid; never leave a pending Java exception on the Qt thread.
+    if (environment->ExceptionCheck())
+        environment->ExceptionClear();
+}
+#endif
 }
 
 PlatformServices::PlatformServices(QObject *parent)
@@ -409,14 +448,19 @@ PlatformServices::PlatformServices(QObject *parent)
 #endif
     application->installEventFilter(this);
 
-    // No Android Java/JNI bridge is provided for VIEW or singleTop
-    // onNewIntent. Command-line/QFileOpenEvent input is accepted if Qt supplies
-    // it, but native Android cold/warm delivery is not claimed. iOS relies on
-    // the Qt platform plugin and bundle URL metadata; no custom
-    // UIApplicationDelegate is provided, so mobile delivery remains unverified.
-    connect(application, &QGuiApplication::primaryScreenChanged,
-            this, &PlatformServices::setSafeAreaScreen);
+    // Android's cold VIEW intent is pulled here; the packaged QtActivity
+    // subclass forwards singleTop/onNewIntent through postNativeUrl(). iOS uses
+    // Qt's native QFileOpenEvent delivery. Neither path is an OS-delivery claim
+    // until its activity/bundle integration and target-device run are verified.
+    connect(application, &QGuiApplication::primaryScreenChanged, this,
+            [this](QScreen *screen) {
+        if (!m_safeAreaWindow)
+            setSafeAreaScreen(screen);
+    });
     setSafeAreaScreen(application->primaryScreen());
+#if defined(Q_OS_ANDROID)
+    postAndroidColdStartUrl();
+#endif
 }
 
 PlatformServices::~PlatformServices()
@@ -450,6 +494,36 @@ void PlatformServices::handleNativeUrl(const QUrl &url)
 {
     handleDeepLink(url.toString(QUrl::FullyEncoded));
 }
+
+bool PlatformServices::postNativeUrl(const QUrl &url)
+{
+    QCoreApplication *application = QCoreApplication::instance();
+    if (!application || !url.isValid() || url.isRelative() || url.isEmpty())
+        return false;
+    // QCoreApplication::postEvent is thread-safe. The receiver's event filter
+    // performs the current scheme check and strict payment/route validation on
+    // the application thread; native adapters never call BillingModel directly.
+    QCoreApplication::postEvent(application, new QFileOpenEvent(url));
+    return true;
+}
+
+#if defined(Q_OS_ANDROID)
+extern "C" JNIEXPORT void JNICALL
+Java_org_omegamorph_app_OmegaMorphActivity_nativeUrlReceived(
+    JNIEnv *environment, jclass, jstring rawUrl)
+{
+    if (!environment || !rawUrl)
+        return;
+    const jchar *characters = environment->GetStringChars(rawUrl, nullptr);
+    if (!characters)
+        return;
+    const QString value = QString::fromUtf16(
+        reinterpret_cast<const char16_t *>(characters),
+        environment->GetStringLength(rawUrl));
+    environment->ReleaseStringChars(rawUrl, characters);
+    PlatformServices::postNativeUrl(QUrl(value, QUrl::StrictMode));
+}
+#endif
 
 QString PlatformServices::platform()
 {
@@ -503,7 +577,58 @@ bool PlatformServices::canRevealFiles()
 
 QVariantMap PlatformServices::safeAreaInsets() const
 {
+    if (m_safeAreaWindow)
+        return safeAreaInsetsForMargins(m_safeAreaWindow->safeAreaMargins(),
+                                        m_safeAreaWindow->size());
     return safeAreaInsetsForScreen(m_safeAreaScreen.data());
+}
+
+QVariantMap PlatformServices::safeAreaInsetsForMargins(const QMargins &margins,
+                                                       const QSize &windowSize)
+{
+    const int horizontalLimit = std::max(0, windowSize.width());
+    const int verticalLimit = std::max(0, windowSize.height());
+    const auto bounded = [](int value, int limit) {
+        return std::clamp(value, 0, limit);
+    };
+    return {
+        {QStringLiteral("top"), bounded(margins.top(), verticalLimit)},
+        {QStringLiteral("right"), bounded(margins.right(), horizontalLimit)},
+        {QStringLiteral("bottom"), bounded(margins.bottom(), verticalLimit)},
+        {QStringLiteral("left"), bounded(margins.left(), horizontalLimit)},
+    };
+}
+
+void PlatformServices::setSafeAreaWindow(QWindow *window)
+{
+    if (m_safeAreaWindow == window)
+        return;
+    QObject::disconnect(m_safeAreaMarginsConnection);
+    QObject::disconnect(m_safeAreaWindowScreenConnection);
+    QObject::disconnect(m_safeAreaWindowWidthConnection);
+    QObject::disconnect(m_safeAreaWindowHeightConnection);
+    m_safeAreaMarginsConnection = {};
+    m_safeAreaWindowScreenConnection = {};
+    m_safeAreaWindowWidthConnection = {};
+    m_safeAreaWindowHeightConnection = {};
+    m_safeAreaWindow = window;
+
+    if (window) {
+        m_safeAreaMarginsConnection = connect(
+            window, &QWindow::safeAreaMarginsChanged, this,
+            [this](const QMargins &) { emit safeAreaInsetsChanged(); });
+        m_safeAreaWindowScreenConnection = connect(
+            window, &QWindow::screenChanged, this,
+            &PlatformServices::setSafeAreaScreen);
+        m_safeAreaWindowWidthConnection = connect(
+            window, &QWindow::widthChanged, this,
+            [this](int) { emit safeAreaInsetsChanged(); });
+        m_safeAreaWindowHeightConnection = connect(
+            window, &QWindow::heightChanged, this,
+            [this](int) { emit safeAreaInsetsChanged(); });
+    }
+    setSafeAreaScreen(window ? window->screen()
+                             : (m_application ? m_application->primaryScreen() : nullptr));
 }
 
 void PlatformServices::setSafeAreaScreen(QScreen *screen)
@@ -758,6 +883,29 @@ void PlatformServices::setDeepLinkSchemes(const QStringList &schemes)
 QStringList PlatformServices::deepLinkSchemes() const
 {
     return m_deepLinkSchemes;
+}
+
+bool PlatformServices::setPaymentReturnScheme(const QString &scheme)
+{
+    static const QStringList reservedSchemes{
+        QStringLiteral("data"), QStringLiteral("file"), QStringLiteral("ftp"),
+        QStringLiteral("http"), QStringLiteral("https"), QStringLiteral("javascript"),
+        QStringLiteral("mailto"), QStringLiteral("tel"), QStringLiteral("ws"),
+        QStringLiteral("wss")};
+    const QString normalized = scheme.trimmed().toLower();
+    if (!isValidDeepLinkScheme(normalized) || reservedSchemes.contains(normalized))
+        return false;
+    if (normalized == m_paymentReturnScheme)
+        return true;
+    QStringList schemes = m_deepLinkSchemes;
+    if (!m_paymentReturnScheme.isEmpty()
+        && m_paymentReturnScheme != QLatin1String("omegamorph"))
+        schemes.removeAll(m_paymentReturnScheme);
+    m_paymentReturnScheme = normalized;
+    if (!schemes.contains(normalized))
+        schemes.append(normalized);
+    setDeepLinkSchemes(schemes);
+    return true;
 }
 
 bool PlatformServices::openExternal(const QString &url)

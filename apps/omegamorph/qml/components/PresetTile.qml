@@ -68,11 +68,12 @@ Button {
 
     implicitWidth: compact ? 112 : 280
     implicitHeight: Math.ceil((width - leftPadding - rightPadding) * (compact ? 1 : 9 / 16)) + topPadding + bottomPadding + 12 + (compact ? 30 : 48)
-    padding: 8
-    bottomPadding: 12
-    spacing: 12
+    padding: Metrics.spacingSm
+    bottomPadding: Metrics.spacingMd
+    spacing: Metrics.spacingMd
     hoverEnabled: true
     activeFocusOnTab: true
+    Accessible.role: Accessible.Button
     Accessible.name: root.builtIn ? qsTr("Preview %1").arg(root.effectiveName) : qsTr("Open %1").arg(root.effectiveName)
     Accessible.description: root.effectivePrompt.length > 0 ? root.effectivePrompt : qsTr("%1, %2").arg(root.modelLabel).arg(root.effectiveVisibility === "org" ? qsTr("Shared") : qsTr("Private"))
     Accessible.selectable: true
@@ -85,7 +86,7 @@ Button {
     background: Rectangle {
         radius: Metrics.radiusField
         color: root.down ? Colors.secondary : Colors.card
-        border.width: root.selected || root.activeFocus ? 2 : 1
+        border.width: root.selected || root.activeFocus ? Metrics.focusRingWidth : Metrics.borderWidth
         border.color: root.activeFocus ? Colors.foreground : root.selected || root.hovered ? Colors.accent : Colors.border
     }
 
@@ -96,14 +97,14 @@ Button {
             id: cover
 
             Layout.fillWidth: true
-            Layout.preferredHeight: Math.max(48, width * (root.compact ? 1 : 9 / 16))
+            Layout.preferredHeight: Math.max(Metrics.controlHeightLg, width * (root.compact ? 1 : 9 / 16))
             clip: true
 
             Rectangle {
                 anchors.fill: parent
                 radius: Metrics.radiusSm
                 color: Colors.mutedSurface
-                border.width: 1
+                border.width: Metrics.borderWidth
                 border.color: Colors.hairline
             }
 
@@ -200,10 +201,10 @@ Button {
 
                 Image {
                     anchors.fill: parent
-                    anchors.margins: 2
+                    anchors.margins: Metrics.borderWidthStrong
                     source: root.effectiveReferenceImage
-                    sourceSize.width: 112
-                    sourceSize.height: 112
+                    sourceSize.width: Metrics.presetThumbnailSize
+                    sourceSize.height: Metrics.presetThumbnailSize
                     asynchronous: true
                     fillMode: Image.PreserveAspectCrop
                     Accessible.ignored: true
@@ -266,31 +267,44 @@ Button {
             }
 
             Button {
+                id: actionsButton
+
                 visible: root.showActions && !root.compact && !root.builtIn && ((root.canEdit && !root.readOnly) || root.canTest || (root.canDelete && !root.readOnly))
                 Layout.preferredWidth: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.rowHeightCompact
                 Layout.preferredHeight: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.rowHeightCompact
                 text: "⋮"
                 font: Theme.fontTitle
+                Accessible.role: Accessible.Button
                 Accessible.name: qsTr("Actions for %1").arg(root.effectiveName)
                 Accessible.expandable: true
                 Accessible.expanded: actionsMenu.opened
+                Keys.onReturnPressed: function(event) {
+                    if (!event.isAutoRepeat && actionsButton.enabled)
+                        actionsButton.clicked();
+                    event.accepted = actionsButton.enabled;
+                }
+                Keys.onEnterPressed: function(event) {
+                    if (!event.isAutoRepeat && actionsButton.enabled)
+                        actionsButton.clicked();
+                    event.accepted = actionsButton.enabled;
+                }
                 onClicked: actionsMenu.open()
 
                 background: Rectangle {
                     radius: Metrics.radiusSm
-                    color: parent.down || parent.hovered ? Colors.secondary : Colors.transparent
-                    border.width: parent.activeFocus ? 2 : 0
+                    color: actionsButton.down || actionsButton.hovered ? Colors.secondary : Colors.transparent
+                    border.width: actionsButton.activeFocus ? Metrics.focusRingWidth : 0
                     border.color: Colors.foreground
                 }
 
-                contentItem: Text {
-                    text: parent.text
-                    color: Colors.mutedForeground
-                    font: parent.font
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    Accessible.ignored: true
-                }
+            contentItem: Text {
+                text: actionsButton.text
+                color: Colors.mutedForeground
+                font: actionsButton.font
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                Accessible.ignored: true
+            }
 
                 Menu {
                     id: actionsMenu
@@ -299,6 +313,8 @@ Button {
                         visible: root.canEdit && !root.readOnly && !root.builtIn
                         height: Math.max(implicitHeight, Platform.mobile ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin)
                         text: qsTr("Edit")
+                        Accessible.role: Accessible.MenuItem
+                        Accessible.name: text
                         onTriggered: root.editRequested(root.effectiveId)
                     }
 
@@ -306,6 +322,8 @@ Button {
                         visible: root.canTest
                         height: Math.max(implicitHeight, Platform.mobile ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin)
                         text: qsTr("Test in Playground")
+                        Accessible.role: Accessible.MenuItem
+                        Accessible.name: text
                         onTriggered: root.testRequested(root.effectiveId)
                     }
 
@@ -317,6 +335,8 @@ Button {
                         visible: root.canDelete && !root.readOnly && !root.builtIn
                         height: Math.max(implicitHeight, Platform.mobile ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin)
                         text: qsTr("Delete")
+                        Accessible.role: Accessible.MenuItem
+                        Accessible.name: text
                         onTriggered: root.deleteRequested(root.effectiveId)
                     }
                 }

@@ -6,6 +6,10 @@ QtObject {
     property real bonusBalance: 20
     property real totalCredits: 120
     property real balance: totalCredits
+    // Reference defaults (apps/livemorph/qml/constants/Constants.qml) until the
+    // bootstrap payload supplies the server values.
+    property int lowCreditThreshold: 600
+    property int criticalCreditThreshold: 120
     property string plan: "creator"
     property bool balanceLoaded: true
     property bool balanceLoading: false
@@ -78,7 +82,9 @@ QtObject {
     property int paymentErrorStatus: 0
     property int paymentErrorOperationId: 0
     property bool paymentErrorRetryable: false
-    property bool hasPaymentError: false
+    // Derived like BillingModel::hasPaymentError so tests can render the
+    // payment-error surface by setting the error fields alone.
+    readonly property bool hasPaymentError: paymentError.length > 0 || paymentErrorCode.length > 0
     property var paymentErrorDetails: ({})
 
     property bool autoTopUpSupported: false
@@ -430,7 +436,7 @@ QtObject {
         paymentErrorStatus = 0
         paymentErrorOperationId = 0
         paymentErrorRetryable = false
-        hasPaymentError = false
+
         paymentErrorDetails = ({})
         paymentErrorChanged()
     }

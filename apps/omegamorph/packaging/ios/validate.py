@@ -530,6 +530,16 @@ def validate_entitlements(actual: dict, profile: dict, declared: dict, bundle_id
 
 
 def validate_profile(profile: dict, bundle_id: str, now: datetime | None = None) -> list[str]:
+    """Classify a provisioning profile and enforce honest signing/device limits.
+
+    Enterprise (in-house) profiles set ProvisionsAllDevices. App Store
+    distribution profiles carry neither ProvisionsAllDevices nor
+    ProvisionedDevices. Ad-hoc and development profiles enumerate
+    ProvisionedDevices and are limited to exactly those devices; the audit
+    records that limit instead of claiming unlimited distribution. A
+    development profile additionally fails the separate get-task-allow
+    entitlement check.
+    """
     violations = []
     now = now or datetime.now(timezone.utc)
     expiration = profile.get("ExpirationDate")
@@ -543,8 +553,23 @@ def validate_profile(profile: dict, bundle_id: str, now: datetime | None = None)
     team = profile.get("TeamIdentifier")
     if not isinstance(team, list) or not team or not all(isinstance(item, str) for item in team):
         violations.append("provisioning profile TeamIdentifier must be a non-empty string array")
-    if profile.get("ProvisionsAllDevices") is not True:
-        violations.append("distribution provisioning profile must provision all devices (or provide auditable device list)")
+    provisions_all = profile.get("ProvisionsAllDevices") is True
+    devices = profile.get("ProvisionedDevices")
+    if provisions_all:
+        if devices:
+            violations.append(
+                "enterprise profile must not also enumerate provisioned devices"
+            )
+    elif isinstance(devices, list):
+        if not devices:
+            violations.append(
+                "provisioning profile lists no provisioned devices; it cannot install on any device"
+            )
+        else:
+            violations.append(
+                f"ad-hoc provisioning profile limits installation to {len(devices)} "
+                "registered devices; it is not an unlimited-distribution package"
+            )
     return violations
 
 
@@ -691,7 +716,7 @@ def selftest() -> int:
     import zipfile
     with tempfile.TemporaryDirectory(
         prefix="omegamorph-ios-selftest-",
-        dir=strPathToDirectoryIfSet(),
+        dir=selftest_work_directory(),
     ) as temporary_name:
         temporary = Path(temporary_name)
         root = APP_ROOT.resolve()
@@ -834,6 +859,59 @@ def selftest() -> int:
         classes += 1
         print("PASS: foreign URL handler metadata is rejected")
 
+        issued = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        expires = datetime(2030, 1, 1, tzinfo=timezone.utc)
+        audited_now = datetime(2026, 6, 1, tzinfo=timezone.utc)
+        profile_cases = (
+            (
+                "app-store",
+                {"ExpirationDate": expires, "CreationDate": issued,
+                 "TeamIdentifier": ["TEAM1234ABC"]},
+                [],
+            ),
+            (
+                "enterprise",
+                {"ExpirationDate": expires, "CreationDate": issued,
+                 "TeamIdentifier": ["TEAM1234ABC"], "ProvisionsAllDevices": True},
+                [],
+            ),
+            (
+                "ad-hoc",
+                {"ExpirationDate": expires, "CreationDate": issued,
+                 "TeamIdentifier": ["TEAM1234ABC"],
+                 "ProvisionedDevices": ["device-uuid-1", "device-uuid-2"]},
+                ["ad-hoc provisioning profile limits installation to 2 registered devices"],
+            ),
+            (
+                "no-devices",
+                {"ExpirationDate": expires, "CreationDate": issued,
+                 "TeamIdentifier": ["TEAM1234ABC"], "ProvisionedDevices": []},
+                ["lists no provisioned devices"],
+            ),
+            (
+                "expired",
+                {"ExpirationDate": issued, "CreationDate": issued,
+                 "TeamIdentifier": ["TEAM1234ABC"], "ProvisionsAllDevices": True},
+                ["expired"],
+            ),
+            (
+                "no-team",
+                {"ExpirationDate": expires, "CreationDate": issued},
+                ["TeamIdentifier"],
+            ),
+        )
+        for name, profile_fixture, expected_messages in profile_cases:
+            profile_violations = validate_profile(profile_fixture, BUNDLE_IDENTIFIER, now=audited_now)
+            for message in expected_messages:
+                require_condition(
+                    any(message in violation for violation in profile_violations),
+                    f"profile case {name} did not report {message!r}: {profile_violations}",
+                )
+            if not expected_messages:
+                require_not(profile_violations, f"profile case {name} failed: {profile_violations}")
+        classes += 1
+        print("PASS: provisioning profiles classify App Store/enterprise/ad-hoc with honest device limits")
+
         env = root / ".env"
         bad_api_url = "https" + "://" + "example.test/"
         bad_env = temporary / "bad.env"
@@ -847,8 +925,7 @@ def selftest() -> int:
             raise AssertionError("remote HTTP was not caught")
         classes += 1
 
-        insecure = original.replace("<true/>", "<true/>", 1)
-        insecure = insecure.replace(
+        insecure = original.replace(
             '<key>NSAllowsArbitraryLoads</key>\n        <false/>',
             '<key>NSAllowsArbitraryLoads</key>\n        <true/>', 1,
         )
@@ -973,7 +1050,7 @@ def selftest() -> int:
         return classes
 
 
-def strPathToDirectoryIfSet() -> str:
+def selftest_work_directory() -> str | None:
     work = os.environ.get("OMEGAMORPH_IOS_SELFTEST_WORK")
     if work:
         Path(work).mkdir(parents=True, exist_ok=True)

@@ -9,6 +9,23 @@ Card {
     property var billing: Billing
     signal addCreditsRequested()
 
+    property int lowCreditThreshold: root.billing.lowCreditThreshold
+    property int criticalCreditThreshold: root.billing.criticalCreditThreshold
+    readonly property color totalCreditsColor: Number(root.billing.totalCredits) <= root.criticalCreditThreshold
+            ? Colors.statusError
+            : Number(root.billing.totalCredits) < root.lowCreditThreshold ? Colors.statusWarning
+            : Colors.foreground
+
+    // Bootstrap billing rates are the only source for a remaining-time
+    // estimate. Without a published rate the line is omitted rather than
+    // guessed at.
+    readonly property double serverCreditsPerSecond: {
+        const value = Number(App.billingCreditsPerSecond)
+        return isFinite(value) && value > 0 ? value : 0
+    }
+    readonly property double remainingMinutes: root.serverCreditsPerSecond > 0
+            ? Number(root.billing.totalCredits) / root.serverCreditsPerSecond / 60 : -1
+
     function formatCredits(value) {
         const numeric = Number(value)
         if (!isFinite(numeric))
@@ -16,6 +33,20 @@ Card {
         const rounded = Math.round(numeric * 100) / 100
         return rounded.toLocaleString(Qt.locale(), "f", Math.abs(rounded % 1) > 0 ? 2 : 0)
     }
+
+    function formatDuration(totalMinutes) {
+        const total = Math.floor(Number(totalMinutes))
+        if (!isFinite(total) || total < 0)
+            return ""
+        if (total < 60)
+            return qsTr("%1 min").arg(total)
+        const hours = Math.floor(total / 60)
+        const minutes = total % 60
+        return minutes > 0 ? qsTr("%1h %2m").arg(hours).arg(minutes) : qsTr("%1h").arg(hours)
+    }
+
+    readonly property string remainingText: root.remainingMinutes >= 1
+            ? qsTr("About %1 of generation remaining").arg(root.formatDuration(root.remainingMinutes)) : ""
 
     objectName: "billingBalanceCard"
     contentPadding: Metrics.cardPadding
@@ -50,9 +81,11 @@ Card {
                 }
 
                 Text {
+                    objectName: "billingTotalValue"
+
                     Layout.fillWidth: true
                     text: root.billing.balanceLoaded ? root.formatCredits(root.billing.totalCredits) : "—"
-                    color: Colors.foreground
+                    color: root.totalCreditsColor
                     font: Theme.fontDisplay
                     elide: Text.ElideRight
                     textFormat: Text.PlainText
@@ -60,9 +93,34 @@ Card {
                 }
 
                 Text {
+                    Layout.fillWidth: true
                     text: qsTr("credits")
                     color: Colors.mutedForeground
                     font: Theme.fontBody
+                    textFormat: Text.PlainText
+                    Accessible.ignored: true
+                }
+
+                Text {
+                    objectName: "billingOutOfCreditsNudge"
+
+                    Layout.fillWidth: true
+                    visible: root.billing.balanceLoaded && Number(root.billing.totalCredits) <= 0
+                    text: qsTr("You're out of credits — top up to keep morphing.")
+                    color: Colors.statusWarning
+                    font: Theme.fontSmall
+                    wrapMode: Text.WordWrap
+                    textFormat: Text.PlainText
+                    Accessible.ignored: true
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    visible: root.remainingText.length > 0
+                    text: root.remainingText
+                    color: Colors.textSecondary
+                    font: Theme.fontSmall
+                    wrapMode: Text.WordWrap
                     textFormat: Text.PlainText
                     Accessible.ignored: true
                 }

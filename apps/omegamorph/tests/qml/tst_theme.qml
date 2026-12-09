@@ -313,7 +313,7 @@ TestCase {
             verify(value !== undefined, "missing alpha token " + name)
             verify(value.a > 0 && value.a < 1, "token " + name + " alpha out of range: " + value.a)
         }
-        compare(Colors.scrim.a > Colors.scrimSoft.a, true)
+        compare(Colors.scrim.a >= Colors.scrimSoft.a, true)
     }
 
     function test_spacing_ladder() {

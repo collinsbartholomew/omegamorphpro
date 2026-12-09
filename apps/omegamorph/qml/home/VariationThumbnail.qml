@@ -14,8 +14,10 @@ Item {
     signal selectionRequested()
     signal clearRequested()
 
-    implicitWidth: Metrics.minimumTouchTarget + (root.selected ? Metrics.spacingSm : 0)
-    implicitHeight: Metrics.minimumTouchTarget + Metrics.spacingSm
+    readonly property int chipSize: Metrics.minimumTouchTarget
+
+    implicitWidth: root.chipSize + (root.selected ? Metrics.spacingSm : 0)
+    implicitHeight: root.chipSize + Metrics.spacingSm
     width: implicitWidth
     height: implicitHeight
 
@@ -24,8 +26,8 @@ Item {
 
         anchors.left: parent.left
         anchors.bottom: parent.bottom
-        width: Metrics.minimumTouchTarget
-        height: Metrics.minimumTouchTarget
+        width: root.chipSize
+        height: root.chipSize
         padding: Metrics.borderWidthStrong
         focusPolicy: Qt.StrongFocus
         hoverEnabled: true
@@ -33,21 +35,33 @@ Item {
         Accessible.name: qsTr("Variation %1").arg(root.variationNumber)
         Accessible.description: root.selected ? qsTr("Selected variation") : qsTr("Show this variation")
         Accessible.pressed: root.selected
+        Keys.onReturnPressed: function(event) {
+            if (!event.isAutoRepeat && thumbnailButton.enabled)
+                thumbnailButton.clicked();
+            event.accepted = thumbnailButton.enabled;
+        }
+        Keys.onEnterPressed: function(event) {
+            if (!event.isAutoRepeat && thumbnailButton.enabled)
+                thumbnailButton.clicked();
+            event.accepted = thumbnailButton.enabled;
+        }
         onClicked: root.selectionRequested()
 
         background: Rectangle {
-            radius: Metrics.radiusMd
-            color: thumbnailButton.hovered ? Colors.primary : Colors.primaryHover
-            border.width: root.selected || thumbnailButton.visualFocus ? Metrics.borderWidthStrong : 0
-            border.color: thumbnailButton.visualFocus ? Colors.ring : Colors.accentHover
+            radius: Metrics.radiusSm
+            color: thumbnailButton.hovered ? Colors.surfaceHover : Colors.background
+            border.width: root.selected || thumbnailButton.visualFocus ? Metrics.borderWidthStrong
+                                                                       : Metrics.borderWidth
+            border.color: thumbnailButton.visualFocus ? Colors.ring
+                                                     : root.selected ? Colors.accent : Colors.borderSubtle
         }
 
         contentItem: Image {
             source: root.thumbnailSource
             asynchronous: true
             fillMode: Image.PreserveAspectCrop
-            sourceSize.width: Metrics.minimumTouchTarget
-            sourceSize.height: Metrics.minimumTouchTarget
+            sourceSize.width: root.chipSize
+            sourceSize.height: root.chipSize
             Accessible.ignored: true
         }
     }

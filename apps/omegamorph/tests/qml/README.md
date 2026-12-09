@@ -9,7 +9,7 @@ Qt Quick Test (`qmltestrunner`) cases for the shared stage-2 design system in
   consistency, contrast thresholds, spacing/radius/size/breakpoint/font/z
   ladders).
 - `tst_buttons.qml` — PrimaryButton, SecondaryButton, GhostButton, IconButton.
-- `tst_navigation.qml` — NavigationItem, Sidebar, Breadcrumbs, SegmentedControl,
+- `tst_navigation.qml` — NavigationItem, Sidebar, SegmentedControl,
   MobileDrawer, AppHeader.
 - `tst_accountmenu.qml` — AccountMenu trigger, popup structure, profile
   resolution, menu actions routed through the App singleton.
@@ -26,7 +26,7 @@ Qt Quick Test (`qmltestrunner`) cases for the shared stage-2 design system in
   recovered page (source, identity, disposal, containment), all three model
   workspaces across realtime/batch/api/about surfaces, and per-form-factor touch
   target minimums on every page.
-- `tst_navigation.qml` — NavigationItem, Sidebar, Breadcrumbs, SegmentedControl,
+- `tst_navigation.qml` — NavigationItem, Sidebar, SegmentedControl,
   MobileDrawer, AppHeader, including route-title uniqueness and sidebar/header
   destination consistency.
 - `tst_stage4_services.qml` — AccountMenu, CreditBalance, ConnectionPill and the

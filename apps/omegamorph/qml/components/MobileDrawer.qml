@@ -52,6 +52,13 @@ Item {
     }
     Component.onDestruction: initialFocusTimer.stop()
 
+    // Escape belongs to the drawer as a whole so a focused panel, scrim, or
+    // destination all dismiss it through the shell's single escape funnel.
+    Keys.onEscapePressed: function(event) {
+        App.requestEscape()
+        event.accepted = true
+    }
+
     Rectangle {
         id: scrim
 
@@ -72,7 +79,7 @@ Item {
     Rectangle {
         id: panel
 
-        width: Math.max(0, Math.min(288, root.width - Platform.safeAreaInsets.left - Platform.safeAreaInsets.right))
+        width: Math.max(0, Math.min(Metrics.drawerWidthCompact, root.width - Platform.safeAreaInsets.left - Platform.safeAreaInsets.right))
         height: Math.max(0, root.height - Platform.safeAreaInsets.top - Platform.safeAreaInsets.bottom)
         x: root.open ? Platform.safeAreaInsets.left : Platform.safeAreaInsets.left - width
         y: Platform.safeAreaInsets.top
@@ -82,6 +89,7 @@ Item {
         MouseArea {
             anchors.fill: parent
             acceptedButtons: Qt.AllButtons
+            Accessible.ignored: true
             onClicked: function(mouse) { mouse.accepted = true }
         }
 
@@ -94,17 +102,13 @@ Item {
             collapsed: false
             currentRoute: App.currentRoute
             onCloseRequested: App.closeMobileSidebar()
-            Keys.onEscapePressed: function(event) {
-                App.closeMobileSidebar()
-                event.accepted = true
-            }
         }
 
         Rectangle {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             anchors.right: parent.right
-            width: 1
+            width: Metrics.dividerHeight
             color: Colors.border
             z: Theme.zSticky
         }

@@ -22,6 +22,8 @@ QtObject {
     property int logoutCalls: 0
     property int logoutAllCalls: 0
     property string lastLoginEmail: ""
+    property string lastOtpEmail: ""
+    property string lastOtpVerify: ""
     property string lastRegistrationEmail: ""
     property string lastResetEmail: ""
     property string lastResetToken: ""
@@ -37,8 +39,23 @@ QtObject {
     signal refreshCompleted(bool success)
     signal passwordResetRequested()
     signal passwordResetCompleted()
+    signal otpCodeRequested(string email)
+    signal otpCodeVerified()
+    signal otpStateChanged()
+    signal googleAuthAvailabilityChanged()
+    signal googleAuthUrlReceived(url url)
+    signal googleAuthFailed(string message)
     signal logoutCompleted(bool serverConfirmed)
     signal logoutAllCompleted(bool success)
+
+    property bool otpCodeSent: false
+    property string pendingOtpEmail: ""
+    property bool googleAuthAvailable: false
+    property bool googleAuthPending: false
+
+    onOtpCodeSentChanged: otpStateChanged()
+    onPendingOtpEmailChanged: otpStateChanged()
+    onGoogleAuthAvailableChanged: googleAuthAvailabilityChanged()
 
     function clearError() {
         errorMessage = ""
@@ -52,6 +69,39 @@ QtObject {
         busyChanged()
         lastOperation = ++lastOperation
         return lastOperation
+    }
+
+    function requestOtpCode(email) {
+        lastOtpEmail = String(email)
+        busy = true
+        busyChanged()
+        lastOperation = ++lastOperation
+        return lastOperation
+    }
+
+    function verifyOtpCode(email, code) {
+        lastOtpVerify = String(email) + "|" + String(code)
+        busy = true
+        busyChanged()
+        lastOperation = ++lastOperation
+        return lastOperation
+    }
+
+    function refreshGoogleAuthAvailability() {
+        lastOperation = ++lastOperation
+        return lastOperation
+    }
+
+    function startGoogleAuth() {
+        busy = true
+        busyChanged()
+        lastOperation = ++lastOperation
+        return lastOperation
+    }
+
+    function cancelGoogleAuth() {
+        googleAuthPending = false
+        googleAuthPendingChanged()
     }
 
     function registerAccount(email, password, displayName, acceptedTerms, referralCode) {

@@ -18,13 +18,13 @@ QtObject {
     readonly property int spacing6xl: 96
 
     readonly property int radiusNone: 0
-    readonly property int radiusXs: 2
-    readonly property int radiusSm: 4
-    readonly property int radiusMd: 8
-    readonly property int radiusBase: 12
-    readonly property int radiusField: 14
-    readonly property int radiusLg: 16
-    readonly property int radiusXl: 24
+    readonly property int radiusXs: 0
+    readonly property int radiusSm: 2
+    readonly property int radiusMd: 2
+    readonly property int radiusBase: 2
+    readonly property int radiusField: 3
+    readonly property int radiusLg: 4
+    readonly property int radiusXl: 4
     readonly property int radiusFull: 999
     readonly property int radiusPill: root.radiusFull
     readonly property int inputRadius: root.radiusField
@@ -47,8 +47,8 @@ QtObject {
     readonly property int iconSizeMd: root.iconMd
     readonly property int iconSizeLg: root.iconLg
     readonly property int iconSizeXl: root.iconXl
-    readonly property real iconStroke: 1.5
-    readonly property real iconStrokeStrong: 2.0
+    readonly property real iconStroke: 2.0
+    readonly property real iconStrokeStrong: 2.75
 
     readonly property int controlHeightXs: 24
     readonly property int controlHeightSm: 32
@@ -73,6 +73,7 @@ QtObject {
     readonly property int avatarSizeSm: 24
     readonly property int avatarSizeMd: 32
     readonly property int avatarSizeLg: 40
+    readonly property int avatarSizeTrigger: 28
     readonly property int switchWidth: 40
     readonly property int switchHeight: 24
     readonly property int checkBoxSize: 20
@@ -96,6 +97,7 @@ QtObject {
     readonly property int sidebarWidth: 198
     readonly property int sidebarCollapsedWidth: 48
     readonly property int drawerWidth: 384
+    readonly property int drawerWidthCompact: 288
     readonly property int drawerWidthWide: 480
     readonly property int dialogWidthSmall: 384
     readonly property int dialogWidth: 448
@@ -134,4 +136,30 @@ QtObject {
     readonly property int desktopTargetMin: 32
     readonly property int keyboardFocusWidth: root.focusRingWidth
     readonly property int keyboardFocusOffset: root.focusRingOffset
+
+    readonly property int borderWidthStrong2: 3
+    readonly property int scrollBarThumbWidth: 6
+    readonly property int scrollBarThumbWidthThin: 4
+    readonly property int menuWidth: 256
+    readonly property int menuItemHeight: 56
+    readonly property int comparisonSliderWidth: 400
+    readonly property int comparisonSliderMinHeight: 160
+    readonly property int accentDotSize: 34
+    readonly property int fieldWidth: 220
+    readonly property int emptyStateHeight: 96
+    readonly property int placeholderHeight: 144
+    readonly property int presetThumbnailSize: 112
+    readonly property int multiSelectWidth: 320
+    readonly property int checkIndicatorSize: 18
+    readonly property int videoPreviewWidth: 640
+    readonly property int videoPreviewHeight: 360
+    readonly property int watermarkChipHeight: 22
+    readonly property int presetPreviewWidth: 128
+    readonly property int presetPreviewHeight: 72
+    readonly property int referenceImageSize: 256
+    readonly property int clipPreviewWidth: 393
+    readonly property int clipPreviewHeight: 222
+    readonly property int apiParamColumnWidth: 150
+    readonly property int apiTypeColumnWidth: 110
+    readonly property int apiNarrowColumnWidth: 80
 }

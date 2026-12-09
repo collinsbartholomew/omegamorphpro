@@ -1,6 +1,8 @@
 #include "core/MediaController.h"
 #include "core/SessionController.h"
 #include "services/ApiClient.h"
+
+#include <QUrl>
 #include "services/DecartLiveKitSession.h"
 #include "services/RealtimeSignaling.h"
 
@@ -159,6 +161,12 @@ public:
             callbacks.onFrame(image);
     }
 
+    DecartDriverCallbacks callbacks() const
+    {
+        std::lock_guard lock(m_mutex);
+        return m_callbacks;
+    }
+
     QList<DecartConnectConfig> configs() const
     {
         std::lock_guard lock(m_mutex);
@@ -227,11 +235,25 @@ void finishOperation(ApiClient *api, quint64 operationId, const ApiResult &resul
                               Q_ARG(quint64, operationId), Q_ARG(ApiResult, result));
 }
 
-QVariantMap sessionData(const QString &intent, const QString &credential)
+QString sameOriginRealtimeUrl(const ApiClient &api)
+{
+    QUrl url(api.baseUrl());
+    if (!url.isValid() || url.host().isEmpty())
+        return {};
+    url.setScheme(url.scheme() == QLatin1String("https") ? QStringLiteral("wss")
+                                                         : QStringLiteral("ws"));
+    url.setPath(QStringLiteral("/api/v1/realtime"));
+    url.setQuery(QString());
+    url.setFragment(QString());
+    return url.toString();
+}
+
+QVariantMap sessionData(const QString &intent, const QString &credential,
+                        const QString &realtimeUrl)
 {
     return {
         {QStringLiteral("session_id"), intent},
-        {QStringLiteral("realtime_base_url"), QStringLiteral("wss://backend.test/api/v1/realtime")},
+        {QStringLiteral("realtime_base_url"), realtimeUrl},
         {QStringLiteral("api_key"), credential},
         {QStringLiteral("model"), QStringLiteral("lucy-2.6")},
         {QStringLiteral("credits_per_second"), 2.0},
@@ -250,6 +272,54 @@ struct ProcessResources {
     int threads = -1;
     qint64 rssKiB = -1;
 };
+
+#ifdef Q_OS_LINUX
+constexpr bool addressSanitizerBuild()
+{
+#if defined(__SANITIZE_ADDRESS__)
+    return true;
+#elif defined(__clang__)
+#if __has_feature(address_sanitizer)
+    return true;
+#else
+    return false;
+#endif
+#else
+    return false;
+#endif
+}
+
+constexpr bool threadSanitizerBuild()
+{
+#if defined(__SANITIZE_THREAD__)
+    return true;
+#elif defined(__clang__)
+#if __has_feature(thread_sanitizer)
+    return true;
+#else
+    return false;
+#endif
+#else
+    return false;
+#endif
+}
+
+// Replacing a queued latest-wins QString releases its old allocation. ASan's
+// default quarantine intentionally retains those released payloads for a
+// while, so its budget includes one flood generation of quarantined data. TSan
+// receives the same allocator-retention headroom. The normal 8 MiB bound is
+// below the roughly 32 MiB retained by an unbounded 256-image UTF-16 flood;
+// the instrumented bound still rejects an additional live unbounded queue
+// rather than treating quarantine growth as an application leak. Session churn
+// uses the same 16 MiB ceiling in every mode.
+constexpr bool quarantiningSanitizerBuild()
+{
+    return addressSanitizerBuild() || threadSanitizerBuild();
+}
+constexpr qint64 kOutboundFloodRssGrowthBudgetKiB = quarantiningSanitizerBuild()
+    ? 64 * 1024 : 8 * 1024;
+constexpr qint64 kSessionChurnRssGrowthBudgetKiB = 16 * 1024;
+#endif
 
 ProcessResources processResources()
 {
@@ -322,6 +392,7 @@ void MemoryStressIntegrationTest::sessionStartStopChurn()
 {
     for (int iteration = 0; iteration < 8; ++iteration) {
         ApiClient api(QStringLiteral("secondary"));
+        api.setBaseUrl(QStringLiteral("http://127.0.0.1:3783"));
         api.setDeviceId(QStringLiteral("stress-device"));
         api.setBearerToken(QStringLiteral("stress-jwt"));
         RealtimeSignaling signaling(QStringLiteral("secondary"), QStringLiteral("stress-device"));
@@ -342,7 +413,7 @@ void MemoryStressIntegrationTest::sessionStartStopChurn()
         result.ok = true;
         result.operationId = operation;
         result.path = QStringLiteral("/api/v1/streaming/session-start");
-        result.data = sessionData(intent, credential);
+        result.data = sessionData(intent, credential, sameOriginRealtimeUrl(api));
         finishOperation(&api, operation, result);
         QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), 1, 5000);
         QCOMPARE(controller.state(), SessionController::State::Connected);
@@ -372,6 +443,7 @@ void MemoryStressIntegrationTest::reusedControllerStartStopChurnIsBounded()
 {
     constexpr int iterations = 40;
     ApiClient api(QStringLiteral("secondary"));
+    api.setBaseUrl(QStringLiteral("http://127.0.0.1:3783"));
     api.setDeviceId(QStringLiteral("stress-device"));
     api.setBearerToken(QStringLiteral("stress-jwt"));
     RealtimeSignaling signaling(QStringLiteral("secondary"), QStringLiteral("stress-device"));
@@ -393,7 +465,7 @@ void MemoryStressIntegrationTest::reusedControllerStartStopChurnIsBounded()
         result.ok = true;
         result.operationId = operation;
         result.path = QStringLiteral("/api/v1/streaming/session-start");
-        result.data = sessionData(intent, credential);
+        result.data = sessionData(intent, credential, sameOriginRealtimeUrl(api));
         finishOperation(&api, operation, result);
 
         QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), iteration + 1, 5000);
@@ -480,6 +552,7 @@ void MemoryStressIntegrationTest::controllerCredentialRotationChurn()
 {
     constexpr int rotations = 6;
     ApiClient api(QStringLiteral("secondary"));
+    api.setBaseUrl(QStringLiteral("http://127.0.0.1:3783"));
     api.setDeviceId(QStringLiteral("stress-device"));
     api.setBearerToken(QStringLiteral("stress-jwt"));
     RealtimeSignaling signaling(QStringLiteral("secondary"), QStringLiteral("stress-device"));
@@ -512,7 +585,8 @@ void MemoryStressIntegrationTest::controllerCredentialRotationChurn()
     initialResult.ok = true;
     initialResult.operationId = operation;
     initialResult.path = QStringLiteral("/api/v1/streaming/session-start");
-    initialResult.data = sessionData(intent, QStringLiteral("rotation-credential-initial"));
+    initialResult.data = sessionData(intent, QStringLiteral("rotation-credential-initial"),
+                                     sameOriginRealtimeUrl(api));
     finishOperation(&api, operation, initialResult);
     QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), 1, 5000);
     QTRY_COMPARE_WITH_TIMEOUT(drivers.constFirst()->connectCount(), 1, 5000);
@@ -536,7 +610,7 @@ void MemoryStressIntegrationTest::controllerCredentialRotationChurn()
         rotationResult.ok = true;
         rotationResult.operationId = operation;
         rotationResult.path = QStringLiteral("/api/v1/streaming/session-start");
-        rotationResult.data = sessionData(intent, credential);
+        rotationResult.data = sessionData(intent, credential, sameOriginRealtimeUrl(api));
         finishOperation(&api, operation, rotationResult);
 
         QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), oldReadyCount + 1, 5000);
@@ -807,6 +881,22 @@ void MemoryStressIntegrationTest::outboundQueueCoalescingIsBounded()
                   static_cast<long long>(beforeFlood.rssKiB),
                   static_cast<long long>(queuedFlood.rssKiB));
         }
+#ifdef Q_OS_LINUX
+        QVERIFY(beforeFlood.rssKiB > 0);
+        QVERIFY(queuedFlood.rssKiB > 0);
+        const qint64 rssGrowth = queuedFlood.rssKiB - beforeFlood.rssKiB;
+        const QByteArray rssFailure = QStringLiteral(
+            "queued outbound RSS grew by %1 KiB, above the %2 KiB budget")
+            .arg(rssGrowth).arg(kOutboundFloodRssGrowthBudgetKiB).toUtf8();
+        QVERIFY2(rssGrowth <= kOutboundFloodRssGrowthBudgetKiB, rssFailure.constData());
+        if (iteration == 0) {
+            qInfo("outbound flood RSS growth KiB: delta=%lld budget=%lld address_sanitizer=%d thread_sanitizer=%d",
+                  static_cast<long long>(rssGrowth),
+                  static_cast<long long>(kOutboundFloodRssGrowthBudgetKiB),
+                  static_cast<int>(addressSanitizerBuild()),
+                  static_cast<int>(threadSanitizerBuild()));
+        }
+#endif
 
         // Clear-image supersedes a pending image just as image supersedes a
         // pending clear. None of the 64 superseded images may reach the driver.
@@ -919,6 +1009,13 @@ void MemoryStressIntegrationTest::sessionDestructionChurnBoundsResources()
             qInfo("session churn warm threads: %s", qPrintable(processThreadNames().join(QStringLiteral(","))));
         }
     }
+#ifdef Q_OS_LINUX
+    QVERIFY(warmedResources.threads > 0);
+    // Qt service threads may retire during the run; bounded teardown forbids
+    // growth, not a harmless reduction after warm-up. Measure RSS only after
+    // the same quiescence barrier so transient teardown workers are excluded.
+    QTRY_VERIFY_WITH_TIMEOUT(processResources().threads <= warmedResources.threads, 5000);
+#endif
     finalResources = processResources();
     qInfo("session churn resources: warmed threads=%d final threads=%d; warmed RSS KiB=%lld final RSS KiB=%lld",
           warmedResources.threads, finalResources.threads,
@@ -926,11 +1023,17 @@ void MemoryStressIntegrationTest::sessionDestructionChurnBoundsResources()
           static_cast<long long>(finalResources.rssKiB));
     qInfo("session churn final threads: %s", qPrintable(processThreadNames().join(QStringLiteral(","))));
 #ifdef Q_OS_LINUX
-    QVERIFY(warmedResources.threads > 0);
     QVERIFY(finalResources.threads > 0);
-    // Qt service threads may retire during the run; bounded teardown forbids
-    // growth, not a harmless reduction after warm-up.
-    QTRY_VERIFY_WITH_TIMEOUT(processResources().threads <= warmedResources.threads, 5000);
+    QVERIFY(warmedResources.rssKiB > 0);
+    QVERIFY(finalResources.rssKiB > 0);
+    const qint64 rssGrowth = finalResources.rssKiB - warmedResources.rssKiB;
+    const QByteArray rssFailure = QStringLiteral(
+        "session churn RSS grew by %1 KiB, above the %2 KiB budget")
+        .arg(rssGrowth).arg(kSessionChurnRssGrowthBudgetKiB).toUtf8();
+    QVERIFY2(rssGrowth <= kSessionChurnRssGrowthBudgetKiB, rssFailure.constData());
+    qInfo("session churn RSS growth KiB: delta=%lld budget=%lld",
+          static_cast<long long>(rssGrowth),
+          static_cast<long long>(kSessionChurnRssGrowthBudgetKiB));
 #endif
     QCOMPARE(StressFakeDriver::liveCount(), initialLiveDrivers);
 }
@@ -943,10 +1046,11 @@ void MemoryStressIntegrationTest::concurrentCallbacksDuringDestruction()
         auto driver = std::make_shared<StressFakeDriver>();
         std::weak_ptr<StressFakeDriver> driverObserver = driver;
         QVERIFY(startFakeSession(*session, driver));
+        const DecartDriverCallbacks retainedCallbacks = driver->callbacks();
         std::atomic<bool> startCallbacks = false;
         std::vector<std::thread> callbackThreads;
         for (int threadIndex = 0; threadIndex < 4; ++threadIndex) {
-            callbackThreads.emplace_back([&startCallbacks, driver, threadIndex]() {
+            callbackThreads.emplace_back([&startCallbacks, driver, retainedCallbacks, threadIndex]() {
                 while (!startCallbacks.load(std::memory_order_acquire))
                     std::this_thread::yield();
                 for (int callback = 0; callback < 75; ++callback) {
@@ -956,6 +1060,16 @@ void MemoryStressIntegrationTest::concurrentCallbacksDuringDestruction()
                     driver->emitError(QStringLiteral("concurrent late failure"),
                                         QStringLiteral("concurrent_late_error"));
                     driver->emitFrame(frame());
+                    if (retainedCallbacks.onQueuePosition)
+                        retainedCallbacks.onQueuePosition(callback, 75);
+                    if (retainedCallbacks.onGenerationStarted)
+                        retainedCallbacks.onGenerationStarted();
+                    if (retainedCallbacks.onGenerationTick)
+                        retainedCallbacks.onGenerationTick(callback * 0.5);
+                    if (retainedCallbacks.onGenerationEnded) {
+                        retainedCallbacks.onGenerationEnded(
+                            callback * 0.5, QStringLiteral("concurrent-complete"));
+                    }
                 }
             });
         }

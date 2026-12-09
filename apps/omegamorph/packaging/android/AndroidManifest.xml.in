@@ -25,8 +25,10 @@
     <application
         android:name="org.qtproject.qt.android.bindings.QtApplication"
         android:label="OmegaMorph"
+        android:icon="@mipmap/ic_launcher"
         android:hardwareAccelerated="true"
         android:extractNativeLibs="true"
+        android:allowBackup="false"
         android:usesCleartextTraffic="false"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
         <meta-data android:name="android.app.extract_android_style" android:value="minimal" />
@@ -35,8 +37,12 @@
         <meta-data android:name="org.omegamorph.app.configured_product_id" android:value="@OMEGAMORPH_PRODUCT_ID@" />
         <meta-data android:name="org.omegamorph.app.product_uri_scheme" android:value="@OMEGAMORPH_PRODUCT_URI_SCHEME@" />
         <meta-data android:name="org.omegamorph.app.product_uri_policy" android:value="@OMEGAMORPH_ANDROID_PRODUCT_URI_POLICY@" />
+        <!-- Packaged activity subclass (packaging/android/src/org/omegamorph/app/
+             OmegaMorphActivity.java). It extends QtActivity so the Qt binding is
+             unchanged, and forwards warm singleTop VIEW intents to the JNI
+             receiver in src/core/PlatformServices.cpp. -->
         <activity
-            android:name="org.qtproject.qt.android.bindings.QtActivity"
+            android:name="org.omegamorph.app.OmegaMorphActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:configChanges="orientation|uiMode|screenLayout|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|keyboard|keyboardHidden|navigation|mcc|mnc|density">

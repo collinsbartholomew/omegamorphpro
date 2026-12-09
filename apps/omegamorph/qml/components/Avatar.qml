@@ -1,6 +1,5 @@
 import OmegaMorph
 import QtQuick
-import QtQuick.Controls
 
 Rectangle {
     id: root
@@ -17,14 +16,15 @@ Rectangle {
     readonly property string resolvedImageUrl: root.imageUrl.length > 0 ? root.imageUrl : root.profileImageUrl
     readonly property string displayName: root.resolvedName.length > 0 ? root.resolvedName : qsTr("User")
     readonly property string initials: makeInitials(root.resolvedName, root.resolvedEmail)
+    readonly property int initialsPixelSize: root.width <= Metrics.avatarSizeSm ? Theme.fontSizeCaption : Theme.fontSizeBody
 
     objectName: "avatar"
-    implicitWidth: 28
-    implicitHeight: 28
+    implicitWidth: Metrics.avatarSizeMd
+    implicitHeight: Metrics.avatarSizeMd
     width: implicitWidth
     height: implicitHeight
-    radius: width / 2
-    color: Qt.alpha(Colors.primary, 0.1)
+    radius: Metrics.radiusFull
+    color: Colors.primaryMuted
     clip: true
 
     Accessible.ignored: true
@@ -64,8 +64,8 @@ Rectangle {
         cache: true
         fillMode: Image.PreserveAspectCrop
         smooth: true
-        sourceSize.width: 72
-        sourceSize.height: 72
+        sourceSize.width: Metrics.avatarSizeLg * 2
+        sourceSize.height: Metrics.avatarSizeLg * 2
         visible: status === Image.Ready
 
         Accessible.ignored: true
@@ -77,8 +77,8 @@ Rectangle {
         text: root.initials
         color: Colors.primary
         font.family: Theme.fontFamilyBody
-        font.pixelSize: root.width <= 16 ? 8 : 14
-        font.weight: Font.Medium
+        font.pixelSize: root.initialsPixelSize
+        font.weight: Theme.fontWeightMedium
 
         Accessible.ignored: true
     }

@@ -437,7 +437,7 @@ Dialog {
     background: Rectangle {
         color: Colors.popover
         border.color: Colors.border
-        border.width: 1
+        border.width: Metrics.borderWidth
         radius: Metrics.radiusBase
         clip: true
     }
@@ -462,6 +462,8 @@ Dialog {
         root.previousFocusItem = null
         if (item) {
             Qt.callLater(function() {
+                if (App.activeDialog.length > 0)
+                    return;
                 if (item && item.visible && item.enabled)
                     item.forceActiveFocus()
             })
@@ -796,7 +798,7 @@ Dialog {
                         Layout.preferredHeight: root.compact ? 72 : 96
                         radius: Metrics.radiusSm
                         color: Colors.mutedSurface
-                        border.width: 1
+                        border.width: Metrics.borderWidth
                         border.color: Colors.hairline
                         clip: true
 
@@ -840,7 +842,7 @@ Dialog {
                             Layout.fillWidth: true
                             visible: root.imageName.length > 0
                             text: root.imageName
-                            color: Colors.textSecondary
+                            color: Colors.mutedForeground
                             font: Theme.fontSmall
                             elide: Text.ElideMiddle
                         }

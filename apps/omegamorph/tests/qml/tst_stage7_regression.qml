@@ -342,11 +342,12 @@ TestCase {
         compare(workspace.documentationItem, null)
         compare(workspace.aboutItem, null)
 
+        const firstRealtime = workspace.realtimeItem
         let realtimeDestroyed = false
         workspace.realtimeItem.Component.destruction.connect(function() { realtimeDestroyed = true })
         workspace.selectSurface("about")
-        compare(realtimeDestroyed, true, "the inactive workspace surface must be disposed")
-        compare(workspace.realtimeItem, null)
+        compare(realtimeDestroyed, false, "an inactive workspace surface must be retained for coherent tab state")
+        compare(workspace.realtimeItem, firstRealtime)
         compare(workspace.batchItem, null)
         compare(workspace.documentationItem, null)
         verify(workspace.aboutItem !== null)
@@ -354,6 +355,7 @@ TestCase {
         App.navigateTo("/usage")
         verify(win.pageItem !== null)
         compare(win.pageItem.objectName, "usagePage")
+        compare(realtimeDestroyed, true, "leaving the model route must dispose retained surfaces")
         win.destroy()
         wait(50)
     }

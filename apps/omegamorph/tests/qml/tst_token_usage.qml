@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import OmegaMorph
 
 TestCase {
     id: root
@@ -165,5 +166,43 @@ TestCase {
                "colour literal exemptions grew beyond the token catalog")
         verify(root.scrollBarExemptions.length === 1,
                "scroll bar exemptions grew beyond the styled scroll bar")
+    }
+
+    function test_new_alpha_and_size_tokens() {
+        compare(Colors.secondaryMuted, Qt.rgba(24 / 255, 24 / 255, 24 / 255, 204 / 255))
+        compare(Colors.destructiveStrongMuted, Qt.rgba(251 / 255, 113 / 255, 133 / 255, 191 / 255))
+        compare(Colors.destructiveSoftMuted, Qt.rgba(251 / 255, 113 / 255, 133 / 255, 153 / 255))
+        compare(Colors.blackHoverMuted, Qt.rgba(0, 0, 0, 20 / 255))
+        compare(Colors.blackPressedMuted, Qt.rgba(0, 0, 0, 31 / 255))
+        compare(Colors.blackSoftMuted, Qt.rgba(0, 0, 0, 140 / 255))
+        compare(Colors.blackStrongMuted, Qt.rgba(0, 0, 0, 153 / 255))
+        compare(Colors.whiteSubtleMuted, Qt.rgba(1, 1, 1, 26 / 255))
+        compare(Colors.whiteMuted, Qt.rgba(1, 1, 1, 230 / 255))
+
+        compare(Metrics.borderWidthStrong2, 3)
+        compare(Metrics.scrollBarThumbWidth, 6)
+        compare(Metrics.scrollBarThumbWidthThin, 4)
+        compare(Metrics.menuWidth, 256)
+        compare(Metrics.menuItemHeight, 56)
+        compare(Metrics.comparisonSliderWidth, 400)
+        compare(Metrics.comparisonSliderMinHeight, 160)
+        compare(Metrics.accentDotSize, 34)
+        compare(Metrics.fieldWidth, 220)
+        compare(Metrics.emptyStateHeight, 96)
+        compare(Metrics.placeholderHeight, 144)
+        compare(Metrics.presetThumbnailSize, 112)
+        compare(Metrics.multiSelectWidth, 320)
+        compare(Metrics.checkIndicatorSize, 18)
+        compare(Metrics.videoPreviewWidth, 640)
+        compare(Metrics.videoPreviewHeight, 360)
+        compare(Metrics.watermarkChipHeight, 22)
+        compare(Metrics.presetPreviewWidth, 128)
+        compare(Metrics.presetPreviewHeight, 72)
+        compare(Metrics.referenceImageSize, 256)
+        compare(Metrics.clipPreviewWidth, 393)
+        compare(Metrics.clipPreviewHeight, 222)
+        compare(Metrics.apiParamColumnWidth, 150)
+        compare(Metrics.apiTypeColumnWidth, 110)
+        compare(Metrics.apiNarrowColumnWidth, 80)
     }
 }

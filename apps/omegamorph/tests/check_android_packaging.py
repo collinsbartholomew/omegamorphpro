@@ -6,6 +6,7 @@ launch an emulator, register a scheme at runtime, or verify a physical device.
 """
 
 import argparse
+import struct
 import re
 import shutil
 import subprocess
@@ -22,6 +23,13 @@ URI_SCHEME_PATTERN = re.compile(r"^[a-z][a-z0-9+.-]*$")
 PRODUCT_ID_METADATA = "org.omegamorph.app.configured_product_id"
 PRODUCT_SCHEME_METADATA = "org.omegamorph.app.product_uri_scheme"
 PRODUCT_POLICY_METADATA = "org.omegamorph.app.product_uri_policy"
+ACTIVITY_CLASS = "org.omegamorph.app.OmegaMorphActivity"
+ACTIVITY_JAVA = "packaging/android/src/org/omegamorph/app/OmegaMorphActivity.java"
+JNI_RECEIVER = "Java_org_omegamorph_app_OmegaMorphActivity_nativeUrlReceived"
+LAUNCHER_ICON = "@mipmap/ic_launcher"
+LAUNCHER_ICON_BUCKETS = (
+    ("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192),
+)
 
 
 def require(condition, message):
@@ -146,6 +154,8 @@ def validate_manifest(path, product):
         return violations
     application = applications[0]
     check(application.get(ANDROID_NS + "name") == "org.qtproject.qt.android.bindings.QtApplication", "wrong QtApplication")
+    check(application.get(ANDROID_NS + "icon") == LAUNCHER_ICON,
+          f"application icon must be {LAUNCHER_ICON}")
     check(application.get(ANDROID_NS + "usesCleartextTraffic") == "false", "cleartext traffic must be disabled")
     check(application.get(ANDROID_NS + "extractNativeLibs") == "true", "Qt native libraries must be extractable")
     check(application.get(ANDROID_NS + "hardwareAccelerated") == "true", "hardware acceleration is disabled")
@@ -167,7 +177,8 @@ def validate_manifest(path, product):
     if len(activities) != 1:
         return violations
     activity = activities[0]
-    check(activity.get(ANDROID_NS + "name") == "org.qtproject.qt.android.bindings.QtActivity", "wrong QtActivity")
+    check(activity.get(ANDROID_NS + "name") == ACTIVITY_CLASS,
+          f"activity must be the packaged subclass {ACTIVITY_CLASS}")
     check(activity.get(ANDROID_NS + "exported") == "true", "QtActivity must be exported")
     check(activity.get(ANDROID_NS + "launchMode") == "singleTop", "QtActivity must use singleTop")
     config_changes = set((activity.get(ANDROID_NS + "configChanges") or "").split("|"))
@@ -251,6 +262,104 @@ def validate_manifest(path, product):
     return violations
 
 
+def png_facts(path):
+    """Return (width, height, depth, color_type) after verifying the chunk CRCs."""
+    import binascii
+    import struct
+    data = path.read_bytes()
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("not a PNG")
+    offset = 8
+    ihdr = None
+    saw_end = False
+    while offset < len(data):
+        if offset + 12 > len(data):
+            raise ValueError("truncated PNG chunk")
+        length = struct.unpack_from(">I", data, offset)[0]
+        end = offset + 12 + length
+        if end > len(data):
+            raise ValueError("truncated PNG payload")
+        kind = data[offset + 4:offset + 8]
+        payload = data[offset + 8:offset + 8 + length]
+        expected_crc = struct.unpack_from(">I", data, offset + 8 + length)[0]
+        actual_crc = binascii.crc32(kind)
+        actual_crc = binascii.crc32(payload, actual_crc) & 0xFFFFFFFF
+        if actual_crc != expected_crc:
+            raise ValueError(f"bad {kind.decode('ascii', 'replace')} chunk CRC")
+        if kind == b"IHDR":
+            if ihdr is not None or length != 13:
+                raise ValueError("invalid IHDR")
+            ihdr = struct.unpack(">IIBBBBB", payload)
+        elif kind == b"IEND":
+            saw_end = True
+            if end != len(data):
+                raise ValueError("trailing data after IEND")
+        offset = end
+    if ihdr is None or not saw_end:
+        raise ValueError("missing IHDR or IEND")
+    width, height, depth, color = ihdr[0], ihdr[1], ihdr[2], ihdr[3]
+    if ihdr[4] != 0 or ihdr[5] != 0 or ihdr[6] != 0:
+        raise ValueError("unsupported PNG encoding")
+    return width, height, depth, color
+
+
+def validate_java_activity_wiring(root):
+    """Verify the manifest activity matches the packaged Java subclass and JNI
+    receiver declared by the read-only native deep-link code."""
+    violations = []
+
+    def check(condition, message):
+        if not condition:
+            violations.append(message)
+
+    java_path = root / ACTIVITY_JAVA
+    check(java_path.is_file(), f"missing packaged activity subclass source: {ACTIVITY_JAVA}")
+    if java_path.is_file():
+        java_text = java_path.read_text(encoding="utf-8")
+        check("package org.omegamorph.app;" in java_text,
+              "activity subclass must use the application Java package org.omegamorph.app")
+        check(re.search(r"class\s+OmegaMorphActivity\s+extends\s+[^\{]*QtActivity", java_text) is not None,
+              "OmegaMorphActivity must extend QtActivity so the Qt binding is unchanged")
+        check(re.search(r"native\s+void\s+nativeUrlReceived\s*\(\s*String", java_text) is not None,
+              "activity subclass must declare the native nativeUrlReceived(String) receiver")
+        check("onNewIntent" in java_text,
+              "activity subclass must override onNewIntent for warm singleTop delivery")
+        for needle in ("ACTION_VIEW", "getData", "nativeUrlReceived("):
+            check(needle in java_text, f"warm-intent forwarding is missing {needle}")
+
+    platform = root / "src/core/PlatformServices.cpp"
+    if platform.is_file():
+        platform_text = platform.read_text(encoding="utf-8")
+        check(JNI_RECEIVER in platform_text,
+              f"native JNI receiver symbol must remain {JNI_RECEIVER}")
+    else:
+        violations.append(f"native deep-link receiver source is missing: {platform}")
+    return violations
+
+
+def validate_launcher_icons(root):
+    violations = []
+    res_dir = root / "packaging/android/res"
+    for density, pixels in LAUNCHER_ICON_BUCKETS:
+        directory = res_dir / f"mipmap-{density}"
+        path = directory / "ic_launcher.png"
+        if not path.is_file():
+            violations.append(f"missing launcher icon {path}")
+            continue
+        try:
+            width, height, depth, color = png_facts(path)
+            if (width, height) != (pixels, pixels):
+                violations.append(f"{path}: expected {pixels}x{pixels} pixels, got {width}x{height}")
+            if depth != 8 or color != 2:
+                violations.append(f"{path}: expected opaque 8-bit RGB PNG (IHDR depth=8, color=2)")
+        except (OSError, ValueError, struct.error) as error:
+            violations.append(f"{path}: invalid PNG: {error}")
+        extra = sorted(item.name for item in directory.iterdir() if item.name != "ic_launcher.png")
+        if extra:
+            violations.append(f"{directory}: undeclared launcher resources: {extra}")
+    return violations
+
+
 def validate_static_wiring(root):
     violations = []
 
@@ -261,6 +370,19 @@ def validate_static_wiring(root):
     cmake = (root / "CMakeLists.txt").read_text(encoding="utf-8")
     check("QT_ANDROID_PACKAGE_SOURCE_DIR" in cmake and "packaging/android" in cmake,
           "Qt Android package-source overlay is not wired")
+    # The top-level Android branch copies the packaged Java activity subclass
+    # into the build-tree overlay and reconfigures when it changes. The
+    # launcher icon res/ tree is mirrored by ConfigureManifest.cmake.
+    check('file(COPY "${CMAKE_CURRENT_SOURCE_DIR}/packaging/android/src"' in cmake
+          and 'DESTINATION "${OMEGAMORPH_ANDROID_PACKAGE_SOURCE_DIR}")' in cmake,
+          "top-level Android branch must copy packaging/android/src into the package overlay")
+    check("CMAKE_CONFIGURE_DEPENDS" in cmake and "packaging/android/src" in cmake
+          and "packaging/android/res" in cmake,
+          "Android src and res trees must be tracked via CMAKE_CONFIGURE_DEPENDS")
+    configure = (root / GENERATOR).read_text(encoding="utf-8")
+    check("foreach(_OMEGAMORPH_ANDROID_OVERLAY_ITEM res)" in configure
+          and "file(COPY \"${_OMEGAMORPH_ANDROID_DIR}/${_OMEGAMORPH_ANDROID_OVERLAY_ITEM}\"" in configure,
+          "ConfigureManifest.cmake must mirror the launcher icon res/ tree into the package overlay")
     check(re.search(r"target_sources\(OmegaMorph\s+PRIVATE\s+resources/resources\.qrc\s*\)", cmake) is not None,
           "resources.qrc is not compiled into OmegaMorph")
     check("qt_add_qml_module(OmegaMorph" in cmake, "QML module is not compiled into OmegaMorph")
@@ -319,6 +441,16 @@ def run_audit(root, work_parent, selftest):
         require(not violations, f"configured manifest violations: {violations}")
         classes += 1
         print(f"PASS: configured manifest and exact schemes ({', '.join(expected_schemes(product))})")
+
+        violations = validate_java_activity_wiring(root)
+        require(not violations, f"activity/JNI wiring violations: {violations}")
+        classes += 1
+        print("PASS: packaged OmegaMorphActivity subclass matches the native JNI receiver")
+
+        violations = validate_launcher_icons(root)
+        require(not violations, f"launcher icon violations: {violations}")
+        classes += 1
+        print("PASS: launcher icon is declared and every mipmap bucket is opaque and size-exact")
 
         violations = validate_static_wiring(root)
         require(not violations, f"static wiring violations: {violations}")
@@ -415,6 +547,11 @@ def run_audit(root, work_parent, selftest):
             ("microphone", "android.permission.RECORD_AUDIO", "android.permission.REMOVED", "permission set"),
             ("product-scheme-metadata", PRODUCT_SCHEME_METADATA, "org.omegamorph.app.removed_uri_scheme",
              "product URI scheme metadata"),
+            ("activity-class", f'android:name="{ACTIVITY_CLASS}"',
+             'android:name="org.qtproject.qt.android.bindings.QtActivity"',
+             f"packaged subclass {ACTIVITY_CLASS}"),
+            ("launcher-icon", f'android:icon="{LAUNCHER_ICON}"', 'android:icon="@mipmap/removed"',
+             f"application icon must be {LAUNCHER_ICON}"),
         )
         for name, old, new, expected in mutations:
             mutated = work / f"mutation-{name}.xml"
@@ -425,7 +562,7 @@ def run_audit(root, work_parent, selftest):
             require(any(expected in violation for violation in violations),
                     f"mutation {name} was not caught by {expected!r}: {violations}")
         classes += 1
-        print("PASS: negative XML fixtures catch return/SDK/export/microphone/URI-metadata regressions")
+        print("PASS: negative XML fixtures catch return/SDK/export/microphone/URI-metadata/activity/icon regressions")
     return classes
 
 

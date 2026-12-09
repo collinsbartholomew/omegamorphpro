@@ -31,7 +31,7 @@ TestCase {
 
     function test_primary_defaults() {
         const btn = createTemporaryObject(primaryComp, root)
-        compare(btn.implicitHeight, 36)
+        compare(btn.implicitHeight, Metrics.buttonHeight)
         compare(btn.compact, false)
         compare(btn.busy, false)
         compare(btn.enabled, true)
@@ -116,7 +116,7 @@ TestCase {
         compare(btn.foregroundColor, Colors.foreground)
         compare(btn.selectionBorder, false)
         compare(btn.selectedBackground, Colors.accent)
-        compare(btn.implicitHeight, 36)
+        compare(btn.implicitHeight, Metrics.buttonHeight)
     }
 
     function test_ghost_style() {
@@ -124,7 +124,7 @@ TestCase {
         compare(btn.normalBackground.a, 0)
         compare(btn.selectionBorder, false)
         compare(btn.foregroundColor, Colors.foreground)
-        compare(btn.implicitHeight, 36)
+        compare(btn.implicitHeight, Metrics.buttonHeight)
     }
 
     function test_icon_button_geometry() {

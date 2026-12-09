@@ -120,6 +120,8 @@ fi
 
 LIVEKIT_LINKED=0
 grep -Eq 'liblivekit(_ffi)?\.so' <<< "$INITIAL_LDD" && LIVEKIT_LINKED=1
+LIBSECRET_LINKED=0
+grep -Eq 'libsecret-1\.so' <<< "$INITIAL_LDD" && LIBSECRET_LINKED=1
 case "$REQUIRE_LIVEKIT:$LIVEKIT_LINKED" in
   1:0) fail "REQUIRE_LIVEKIT=1 was requested, but this executable is not linked to LiveKit; refusing to label a non-SDK build as realtime-capable" ;;
   0:1) fail "REQUIRE_LIVEKIT=0 conflicts with the LiveKit-linked executable" ;;
@@ -185,6 +187,11 @@ if [[ "$LIVEKIT_REQUIRED" -eq 0 ]]; then
     "$PACKAGE_ROOT/share/licenses/omegamorph/LiveKit.txt" \
     "$PACKAGE_ROOT/share/licenses/omegamorph/nlohmann_json.txt" \
     "$PACKAGE_ROOT/share/licenses/omegamorph/IXWebSocket.txt"
+fi
+if [[ "$LIBSECRET_LINKED" -eq 0 ]]; then
+  rm -f "$PACKAGE_ROOT/share/licenses/omegamorph/Libsecret.txt" \
+    "$PACKAGE_ROOT/share/licenses/omegamorph/Libgcrypt.txt" \
+    "$PACKAGE_ROOT/share/licenses/omegamorph/Libgpg-error.txt"
 fi
 chmod 0755 "$PACKAGE_ROOT/bin/omegamorph" "$PACKAGE_ROOT/bin/install-desktop.sh" \
   "$PACKAGE_ROOT/libexec/OmegaMorph" "$PACKAGE_ROOT/libexec/validate-runtime.sh"
@@ -293,6 +300,15 @@ for library in "${QT_LIBRARIES[@]}"; do
   stage_library "$source"
 done
 
+if [[ "$LIBSECRET_LINKED" -eq 1 ]]; then
+  # Copy the exact runtime selected by ldd for the input executable. This is
+  # dependency provenance, not a probe of the host Secret Service.
+  LIBSECRET_SOURCE="$(awk '/libsecret-1[.]so/ && $2 == "=>" { print $3; exit }' <<< "$INITIAL_LDD")"
+  [[ "$LIBSECRET_SOURCE" == /* && -f "$LIBSECRET_SOURCE" ]] || \
+    fail "libsecret is linked but its runtime source could not be resolved"
+  stage_library "$LIBSECRET_SOURCE"
+fi
+
 stage_livekit_library() {
   local stem="$1"
   local candidate found=0 sdk_root resolved
@@ -325,6 +341,7 @@ private_library_name() {
     libssl.so*|libcrypto.so*|libicu*.so*|libav*.so*|libsw*.so*|\
     libgst*.so*|libgstreamer*.so*|libglib*.so*|libgobject*.so*|\
     libgmodule*.so*|libgio*.so*|libnice*.so*|libsrtp*.so*|liborc*.so*|\
+    libsecret-1.so*|libgcrypt.so*|libgpg-error.so*|\
     libstdc++.so*|libgcc_s.so*) return 0 ;;
     *) return 1 ;;
   esac
@@ -397,6 +414,7 @@ OMEGAMORPH_VERSION=$VERSION
 OMEGAMORPH_ARCH=$ARCH
 OMEGAMORPH_QT_VERSION=$QT_VERSION
 OMEGAMORPH_LIVEKIT_REQUIRED=$LIVEKIT_REQUIRED
+OMEGAMORPH_LIBSECRET_REQUIRED=$LIBSECRET_LINKED
 OMEGAMORPH_PRODUCT_ID=$PRODUCT_ID_SCHEME
 EOF
 
@@ -416,7 +434,8 @@ tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owne
 SUCCESS=1
 printf 'Package directory: %s\n' "$PACKAGE_ROOT"
 printf 'Tarball: %s\n' "$ARCHIVE"
-printf 'Runtime: Qt %s; LiveKit required=%s\n' "$QT_VERSION" "$LIVEKIT_REQUIRED"
+printf 'Runtime: Qt %s; LiveKit required=%s; libsecret linked=%s (service not probed)\n' \
+  "$QT_VERSION" "$LIVEKIT_REQUIRED" "$LIBSECRET_LINKED"
 if [[ "$PRODUCT_ID_URI_VALID" -eq 1 ]]; then
   printf 'Desktop URL schemes: omegamorph, %s\n' "$PRODUCT_ID_SCHEME"
 else

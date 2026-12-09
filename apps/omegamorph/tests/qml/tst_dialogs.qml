@@ -63,6 +63,22 @@ TestCase {
         compare(dlg.compactActions, dlg.width < 480)
     }
 
+    function test_custom_dialogs_disable_basic_header() {
+        const specs = [
+            { source: "../../qml/studio/PresetDeleteDialog.qml", properties: ({}) },
+            { source: "../../qml/studio/PresetVersionHistoryDialog.qml", properties: ({}) },
+            { source: "../../qml/studio/PreviewComparison.qml", properties: ({ presetId: "user-local-preset" }) },
+            { source: "../../qml/accesskeys/ActivationDialog.qml", properties: ({}) }
+        ]
+        for (const spec of specs) {
+            const comp = Qt.createComponent(spec.source)
+            compare(comp.status, Component.Ready, String(comp.errorString()))
+            const dialog = createTemporaryObject(comp, root, spec.properties)
+            verify(dialog !== null, spec.source)
+            compare(dialog.header, null, spec.source)
+        }
+    }
+
     function test_confirm_dialog_signals() {
         const dlg = createTemporaryObject(confirmComp, root)
         const confirmedSpy = createTemporaryObject(spyComp, root, { target: dlg, signalName: "confirmed" })

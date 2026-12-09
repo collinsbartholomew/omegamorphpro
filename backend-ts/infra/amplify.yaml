@@ -1,0 +1,142 @@
+# Amplify build spec for the LiveMorph TypeScript backend.
+#
+# READ FIRST — what this file is and is not.
+#
+# AWS Amplify Hosting cannot run this service. It has no long-lived process, no
+# inbound WebSocket route to a Node listener, and no state that survives between
+# requests. The service requires all three (see backend-ts/docs/DEPLOYMENT-PLAN.md
+# §3): the `ws` upgrade on `/api/v1/realtime`, one process holding `ProxyTasks`
+# for the lifetime of a stream, the 60s reaper loop, and the 5s `close_all()`
+# graceful drain. Deploying the backend onto Amplify Hosting would not be a port
+# of the Rust service.
+#
+# So this spec does TWO jobs, both real:
+#
+#   1. It builds the backend artifact (`bun run build` → `dist/`) inside Amplify's
+#      build container, so the exact same CI path produces the production bundle.
+#   2. It describes the Amplify app that owns the CUSTOM DOMAIN
+#      `morph.omegarevelation.com` and fronts it with CloudFront, while Route 53
+#      resolves that hostname to the Application Load Balancer in front of ECS
+#      Fargate, where the long-lived process actually runs.
+#
+# In other words: Amplify is the front door (TLS, DNS, CloudFront), ECS Fargate is
+# the service. The endpoint `morph.omegarevelation.com` is served by Fargate.
+#
+# Companion files:
+#   infra/deploy-amplify.sh    — the AWS CLI script that creates all of this
+#   infra/Dockerfile           — the production image the ECS task runs
+#   infra/task-definition.json — the ECS task definition
+#   infra/ecs-service.json     — the ECS service (desired count, ALB wiring)
+#   infra/route53-alias.json   — the alias record for the subdomain
+
+version: 2
+
+# ---------------------------------------------------------------------------
+# Phase 1 — build the production bundle.
+#
+# `bun` is installed by the script below rather than assumed, because Amplify's
+# Node images ship Node but not Bun. The lockfile is honoured with
+# `--frozen-lockfile` so a build can never silently resolve different versions.
+# ---------------------------------------------------------------------------
+phases:
+  preBuild:
+    commands:
+      - echo "=== LiveMorph TypeScript backend: Amplify build ==="
+      - node --version
+      - curl -fsSL https://bun.sh/install | bash
+      - export BUN_INSTALL="$HOME/.bun"
+      - export PATH="$BUN_INSTALL/bin:$PATH"
+      - bun --version
+      - cd backend-ts
+      - bun install --frozen-lockfile
+  build:
+    commands:
+      - echo "=== typecheck ==="
+      - bun run typecheck
+      - echo "=== lint (zero-suppression policy) ==="
+      - bun run lint
+      - echo "=== tests ==="
+      - bun test
+      - echo "=== production build ==="
+      - bun run build
+      - ls -la dist
+      - test -f dist/index.js
+  postBuild:
+    commands:
+      - echo "=== artifact staged ==="
+      - du -sh dist
+      - node dist/index.js --check-config || echo "NOTE: --check-config exited non-zero; a production env file is required (see backend-ts/.env.example)"
+
+# ---------------------------------------------------------------------------
+# Phase 2 — what Amplify publishes.
+#
+# `dist/` is published so the Amplify app has a valid artifact and the build
+# step is not wasted, but the .js files are NOT served by Amplify; the ECS task
+# runs them. The `**/*` rule keeps the artifact inspectable from the Amplify
+# console, which is useful when diagnosing a failed deploy.
+# ---------------------------------------------------------------------------
+artifacts:
+  baseDirectory: backend-ts/dist
+  files:
+    - '**/*'
+
+# Amplify's default cache for this shape; `node_modules` is not cached because
+# `bun install --frozen-lockfile` is deterministic and faster than a cache miss.
+cache:
+  paths:
+    - backend-ts/node_modules/**/*
+
+# ---------------------------------------------------------------------------
+# Phase 3 — environment variables Amplify injects into the build only.
+#
+# These are BUILD-time values, not the service's runtime env. The service's
+# runtime environment (JWT_SECRET, MONGODB_URI, DECART_API_KEY, OTP_PEPPER, ...)
+# comes from the ECS task definition and AWS Secrets Manager, never from here:
+# backend-ts/src/lib/config.ts reads the process environment, and the values
+# must not be visible to a static build artefact.
+# ---------------------------------------------------------------------------
+env:
+  variables:
+    # Shown on the build log so an operator can confirm which bundle is live.
+    LIVE_MORPH_DEPLOY_TARGET: "morph.omegarevelation.com"
+    LIVE_MORPH_RUNTIME_TARGET: "ecs-fargate"
+    LIVE_MORPH_CHECK_CONFIG_REQUIRED: "true"
+  # Parameter Store paths resolved at build time; values stay out of the log.
+  parameterStore:
+    NODE_ENV: "/livemorph/backend-ts/NODE_ENV"
+
+# ---------------------------------------------------------------------------
+# Phase 4 — the app's behaviour on the custom domain.
+#
+# `customRules` is what makes the subdomain usable as the API endpoint: every
+# `/api/*` request is sent to the ALB origin (the Fargate service), NOT served
+# from Amplify. Without this rule Amplify would answer `/api/v1/health` with a
+# 404 from CloudFront, which looks like a working deploy and is not one.
+# ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# customRules — read this carefully before editing.
+#
+# These rules apply ONLY when this Amplify app owns a hostname in the request
+# path. Under the recommended deployment (Option C) `morph.omegarevelation.com`
+# is a Route 53 ALIAS straight to the ALB, so the Amplify app is NOT in the
+# request path for the API at all and these rules never fire. That is deliberate
+# and correct: an Amplify `customRules` entry CANNOT proxy `/api/*` to the ALB,
+# and a rule that points at a different origin would silently break every route.
+#
+# Where an Amplify app legitimately owns a hostname here is the OPTIONAL apex
+# landing page (Option D): Amplify serves `omegarevelation.com` statically while
+# Route 53 sends only `morph.` to the ALB. The rules below are for that case.
+# ---------------------------------------------------------------------------
+customRules:
+  # A request that reaches Amplify for an API path is a misconfiguration: say so
+  # loudly rather than 404-ing on CloudFront, which looks like a working deploy.
+  - source: "/api/**"
+    target: "/api-unavailable.html"
+    status: "404"
+  - source: "/health"
+    target: "/api-unavailable.html"
+    status: "404"
+  # The landing page itself.
+  - source: "/<**>"
+    target: "/index.html"
+    status: "200"

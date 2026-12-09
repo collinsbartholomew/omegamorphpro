@@ -27,5 +27,7 @@ private slots:
     void selectionFollowsTheServerCatalog();
     void deepLinkReferenceIsValidated();
     void checkoutSignalIsEmittedOncePerOrder();
+    void createResponseWithoutOrderIdIsRejected();
+    void serverReferenceIsValidatedBeforeStorage();
     void shutdownCancelsWithoutLateSignals();
 };

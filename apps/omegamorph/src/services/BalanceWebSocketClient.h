@@ -81,10 +81,10 @@ signals:
     void forceDisconnectReasonChanged();
     void reconnectAttemptChanged();
 
-    void helloReceived(qint64 configRevision, const QString &publicBaseUrl);
+    void helloReceived(const QString &configRevision, const QString &publicBaseUrl);
     void balanceUpdated(const QVariantMap &balance);
-    void configUpdateReceived(qint64 configRevision, const QString &action);
-    void bootstrapRefreshRequested(qint64 configRevision);
+    void configUpdateReceived(const QString &configRevision, const QString &action);
+    void bootstrapRefreshRequested(const QString &configRevision);
     void forceDisconnectReceived(const QString &reason);
     void reconnecting(int attempt, int delayMs);
     void pongReceived();
@@ -102,6 +102,7 @@ private:
     void handleBalance(const QJsonObject &object);
     void handleConfigUpdate(QWebSocket *socket, quint64 generation, const QJsonObject &object);
     void handleForceDisconnect(QWebSocket *socket, quint64 generation, const QJsonObject &object);
+    void handleRevocationClose(QWebSocket *socket, quint64 generation, const QString &reason);
     bool validateEnvelope(const QJsonObject &object, bool hello = false);
     bool isCurrentConnection(const QWebSocket *socket, quint64 generation) const;
     void sendPing();

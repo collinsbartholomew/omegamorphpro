@@ -76,7 +76,7 @@ Flow {
             checkable: true
             checked: root.currentFamily === String(modelData)
             text: root.labelFor(String(modelData))
-            font: Theme.fontSmall
+            font: Theme.fontButton
             focusPolicy: Qt.StrongFocus
             activeFocusOnTab: root.enabled && (checked || (root.selectedIndex < 0 && index === 0))
             enabled: root.enabled
@@ -102,6 +102,17 @@ Flow {
                     event.accepted = false
             }
             onClicked: root.familySelected(String(modelData))
+
+            Keys.onReturnPressed: function(event) {
+                if (!event.isAutoRepeat && filterButton.enabled)
+                    filterButton.clicked();
+                event.accepted = filterButton.enabled;
+            }
+            Keys.onEnterPressed: function(event) {
+                if (!event.isAutoRepeat && filterButton.enabled)
+                    filterButton.clicked();
+                event.accepted = filterButton.enabled;
+            }
 
             background: Rectangle {
                 radius: Metrics.radiusFull

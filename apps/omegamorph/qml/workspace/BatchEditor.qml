@@ -43,9 +43,7 @@ FocusScope {
         ? qsTr("Supply an input video and either editing instructions or a garment reference. Generation remains unavailable under the current backend contract.")
         : qsTr("Supply an MP4, WebM, or MOV input video and editing instructions.")
 
-    signal validationRequested()
-    signal unavailableConfirmed(string reason)
-
+        
     function versions() {
         if (!root.registry)
             return []
@@ -122,10 +120,10 @@ FocusScope {
 
     function formatBytes(value) {
         if (value >= 1048576)
-            return (value / 1048576).toFixed(1) + " MiB"
+            return (value / 1048576).toFixed(1) + qsTr(" MiB")
         if (value >= 1024)
-            return (value / 1024).toFixed(1) + " KiB"
-        return value + " B"
+            return (value / 1024).toFixed(1) + qsTr(" KiB")
+        return value + qsTr(" B")
     }
 
     function chooseReference(url) {
@@ -161,14 +159,12 @@ FocusScope {
                 : qsTr("Enter editing instructions for the batch job")
             return false
         }
-        root.validationRequested()
         return true
     }
 
     function confirmUnavailable() {
         root.validate()
         root.statusMessage = root.disabledReason
-        root.unavailableConfirmed(root.disabledReason)
     }
 
     Accessible.role: Accessible.Grouping
@@ -195,8 +191,8 @@ FocusScope {
         id: referenceDecoder
         visible: false
         source: root.referenceImage
-        sourceSize.width: 256
-        sourceSize.height: 256
+        sourceSize.width: Metrics.referenceImageSize
+        sourceSize.height: Metrics.referenceImageSize
         onStatusChanged: {
             if (status === Image.Error) {
                     root.referenceImage = ""

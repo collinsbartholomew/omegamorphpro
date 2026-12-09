@@ -212,14 +212,26 @@ Item {
         }
     }
 
-    Text {
+    // The approved emblem is the hex cell's center; the historical glyph
+    // property stays API but no longer draws a letter monogram. A dark disc
+    // keeps the white chrome emblem readable on the illuminated white face.
+    Rectangle {
         anchors.centerIn: parent
         anchors.verticalCenterOffset: -root.size * 0.025
-        text: root.glyph
-        color: root.illuminated ? Colors.textOnAccent : Colors.textPrimary
-        font.family: Theme.fontDisplay.family
-        font.pixelSize: Math.max(18, root.size * 0.066)
-        font.weight: Font.Bold
-        font.letterSpacing: -0.5
+        width: root.size * 0.30
+        height: width
+        radius: width / 2
+        color: Colors.surfaceBase
+        border.width: 1
+        border.color: root.illuminated ? Qt.rgba(0, 0, 0, 0.55) : Qt.rgba(1, 1, 1, 0.14)
+        Image {
+            anchors.centerIn: parent
+            width: Math.max(24, root.size * 0.21)
+            height: width
+            source: "qrc:/assets/livemorph-icon.png"
+            fillMode: Image.PreserveAspectFit
+            smooth: true
+            mipmap: true
+        }
     }
 }

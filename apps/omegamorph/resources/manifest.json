@@ -14,15 +14,15 @@
   "counts": {
     "assets": 150,
     "categories": 17,
-    "bytes": 47573072
+    "bytes": 47880568
   },
   "categories": [
     {
       "name": "fonts",
       "count": 3,
-      "bytes": 226700,
+      "bytes": 534196,
       "media": [
-        "font"
+        "other"
       ]
     },
     {
@@ -163,31 +163,31 @@
   ],
   "assets": [
     {
-      "path": "fonts/FiraCode-Regular.woff2",
-      "alias": "fonts/FiraCode-Regular.woff2",
+      "path": "fonts/MapleMono-Bold.ttf",
+      "alias": "fonts/MapleMono-Bold.ttf",
       "category": "fonts",
-      "media": "font",
+      "media": "other",
       "variant": "font",
-      "bytes": 23348,
-      "sha256": "5c18638f71017f85e57ee3ae86cdb2ed1f7f0fb57ac0ebea115354f429ba99a6"
+      "bytes": 178132,
+      "sha256": "4f01ad13b6d809e47c9cfcf0b9a1176d9a010e7cf69999c913eaf17f742c3da4"
     },
     {
-      "path": "fonts/Roobert-Medium.woff2",
-      "alias": "fonts/Roobert-Medium.woff2",
+      "path": "fonts/MapleMono-Light.ttf",
+      "alias": "fonts/MapleMono-Light.ttf",
       "category": "fonts",
-      "media": "font",
+      "media": "other",
       "variant": "font",
-      "bytes": 102240,
-      "sha256": "e0f02024b77ebc83dcc8a55fd8b5ce3054094ae1a2452705b6b619dd540f6ab9"
+      "bytes": 178236,
+      "sha256": "d8ba81489ffdf5bc0f194999799d0051f7b9d96e1656f628b8b1ea4a3639acd8"
     },
     {
-      "path": "fonts/Roobert-Regular.woff2",
-      "alias": "fonts/Roobert-Regular.woff2",
+      "path": "fonts/MapleMono-Regular.ttf",
+      "alias": "fonts/MapleMono-Regular.ttf",
       "category": "fonts",
-      "media": "font",
+      "media": "other",
       "variant": "font",
-      "bytes": 101112,
-      "sha256": "8efee6a721f2b9addf48715ef29421ffdb609c60974d461974cdd3f898df11a8"
+      "bytes": 177828,
+      "sha256": "160c2d1ab77a0d436291b82da7def7a83ac72f4568ba4f86992f83c37de31986"
     },
     {
       "path": "homepage/hero/ad-transcreation/01.webm",

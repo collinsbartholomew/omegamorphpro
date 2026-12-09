@@ -1,5 +1,6 @@
 import QtMultimedia
 import QtQuick
+import QtQuick.Window
 import OmegaMorph
 
 Rectangle {
@@ -43,10 +44,8 @@ Rectangle {
         return qsTr("Preparing video")
     }
 
-    signal fullscreenRequested(bool active)
-
-    implicitWidth: 640
-    implicitHeight: 360
+    implicitWidth: Metrics.videoPreviewWidth
+    implicitHeight: Metrics.videoPreviewHeight
     color: Colors.background
     clip: true
 
@@ -86,7 +85,6 @@ Rectangle {
     }
 
     function setFullscreen(active) {
-        root.fullscreenRequested(active)
         const window = root.Window.window
         if (window === null)
             return
@@ -126,6 +124,14 @@ Rectangle {
     Component.onDestruction: {
         initialBindTimer.stop()
         root.unbindSink()
+    }
+
+    Connections {
+        target: App
+        function onEscapeRequested() {
+            if (root.fullscreen)
+                root.setFullscreen(false)
+        }
     }
 
     Timer {

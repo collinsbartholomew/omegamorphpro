@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Shapes
 import OmegaMorph
 
 TextField {
@@ -13,34 +12,16 @@ TextField {
     rightPadding: clearButton.visible ? clearButton.width + 2 * Metrics.spacingXs : Metrics.spacingMd
     Accessible.searchEdit: true
 
-    Shape {
-        id: searchIndicator
+    Icon {
+        id: searchIcon
 
+        objectName: "searchIcon"
         anchors.left: control.left
-        anchors.leftMargin: Metrics.spacingMd
+        anchors.leftMargin: control.leftPadding - width - Metrics.spacingXs
         anchors.verticalCenter: control.verticalCenter
-        width: Metrics.spacingLg
-        height: Metrics.spacingLg
-        Accessible.ignored: true
-
-        transform: Scale {
-            origin.x: 0
-            origin.y: 0
-            xScale: searchIndicator.width / 24
-            yScale: searchIndicator.height / 24
-        }
-
-        ShapePath {
-            strokeColor: Colors.mutedForeground
-            strokeWidth: 2
-            fillColor: Colors.transparent
-            capStyle: ShapePath.RoundCap
-            joinStyle: ShapePath.RoundJoin
-
-            PathSvg {
-                path: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M21 21l-4.3-4.3"
-            }
-        }
+        name: "search"
+        size: Metrics.iconSm
+        color: Colors.mutedForeground
     }
 
     IconButton {
@@ -53,7 +34,7 @@ TextField {
         height: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
         visible: control.text.length > 0 && control.enabled && !control.readOnly
         iconText: "×"
-        iconSize: Metrics.spacingMd
+        iconSize: Metrics.iconXs
         accessibleName: qsTr("Clear search")
         onClicked: {
             control.clear()

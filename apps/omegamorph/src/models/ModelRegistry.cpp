@@ -4,9 +4,23 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <utility>
 
 namespace {
+
+struct BillingRates
+{
+    bool applied = false;
+    double creditsPerSecond = 0.0;
+    double hdMultiplier = 1.0;
+};
+
+BillingRates &billingRates()
+{
+    static BillingRates rates;
+    return rates;
+}
 
 ModelParameter parameter(QString name, ModelParameterType type, ModelParameterLocation location,
                          bool required, QString description, QString defaultValue = {},
@@ -618,15 +632,32 @@ QVector<ModelSpeed> ModelRegistry::speeds(const ModelVersion &version, ModelReso
     return result;
 }
 
-std::optional<int> ModelRegistry::creditsPerSecond(const ModelVersion &version, ModelSpeed speed,
-                                                    ModelResolution resolution) noexcept
+void ModelRegistry::setBillingRates(double creditsPerSecond, double hdMultiplier)
 {
+    if (!std::isfinite(creditsPerSecond) || creditsPerSecond <= 0.0
+        || !std::isfinite(hdMultiplier) || hdMultiplier <= 0.0)
+        return;
+    BillingRates &rates = billingRates();
+    rates.applied = true;
+    rates.creditsPerSecond = creditsPerSecond;
+    rates.hdMultiplier = hdMultiplier;
+}
+
+std::optional<double> ModelRegistry::creditsPerSecond(const ModelVersion &version, ModelSpeed speed,
+                                                      ModelResolution resolution) noexcept
+{
+    const BillingRates &rates = billingRates();
     for (const auto &rate : version.creditRates) {
         if (rate.resolution != resolution)
             continue;
-        if (speed == ModelSpeed::Standard)
-            return rate.standardCreditsPerSecond;
-        return rate.fastCreditsPerSecond;
+        if (speed == ModelSpeed::Standard) {
+            return rates.applied ? rates.creditsPerSecond
+                                 : static_cast<double>(rate.standardCreditsPerSecond);
+        }
+        if (!rate.fastCreditsPerSecond)
+            return std::nullopt;
+        return rates.applied ? rates.creditsPerSecond * rates.hdMultiplier
+                             : static_cast<double>(*rate.fastCreditsPerSecond);
     }
     return std::nullopt;
 }

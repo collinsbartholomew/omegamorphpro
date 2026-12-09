@@ -32,6 +32,8 @@ Dialog {
         onTriggered: {
             const item = targetItem;
             targetItem = null;
+            if (App.activeDialog.length > 0)
+                return;
             if (item && item.visible && item.enabled && item.Window.window)
                 item.forceActiveFocus();
         }
@@ -113,10 +115,11 @@ Dialog {
     }
 
     background: Rectangle {
-        color: Colors.background
+        color: Colors.popover
         border.color: Colors.border
-        border.width: 1
-        radius: Metrics.radiusMd
+        border.width: Metrics.borderWidth
+        radius: Metrics.radiusBase
+        clip: true
     }
 
     contentItem: Item {
@@ -171,16 +174,14 @@ Dialog {
 
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: 8
+                        spacing: Metrics.spacingSm
 
                         Text {
                             Layout.fillWidth: true
                             text: qsTr("Deepfake disclosure notice")
                             color: Colors.foreground
-                            font.family: Theme.fontTitle.family
-                            font.pixelSize: 18
-                            font.weight: Font.DemiBold
-                            lineHeight: 1
+                            font: Theme.fontTitle
+                            lineHeight: Theme.leadingNormal
                             wrapMode: Text.WrapAnywhere
                             Accessible.role: Accessible.Heading
                             Accessible.name: text
@@ -191,21 +192,21 @@ Dialog {
                             text: qsTr("Starting 2 August 2026, applicable law may require disclosure when AI-generated or manipulated image, audio or video content constitutes a deepfake.")
                             color: Colors.mutedForeground
                             font: Theme.fontBody
-                            lineHeight: 1.4
+                            lineHeight: Theme.leadingNormal
                             wrapMode: Text.WordWrap
                         }
                     }
 
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: 16
+                        spacing: Metrics.spacingLg
 
                         Text {
                             Layout.fillWidth: true
                             text: qsTr("Deepfake content generally means realistic AI-generated or manipulated content that resembles an existing person, object, place, organization or event and could appear authentic or truthful.")
                             color: Colors.mutedForeground
                             font: Theme.fontBody
-                            lineHeight: 1.4
+                            lineHeight: Theme.leadingNormal
                             wrapMode: Text.WordWrap
                         }
 
@@ -214,23 +215,23 @@ Dialog {
                             text: qsTr("You are responsible for determining and applying any disclosure required for your content. Do not remove, hide or interfere with any AI label, watermark or machine-readable marker applied by OmegaMorph.")
                             color: Colors.mutedForeground
                             font: Theme.fontBody
-                            lineHeight: 1.4
+                            lineHeight: Theme.leadingNormal
                             wrapMode: Text.WordWrap
                         }
 
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: 12
+                            spacing: Metrics.spacingMd
 
                             CheckBox {
                                 id: acknowledgement
 
                                 Layout.alignment: Qt.AlignTop
-                                Layout.topMargin: 2
+                                Layout.topMargin: Metrics.spacing2xs
                                 implicitWidth: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
                                 implicitHeight: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
                                 padding: 0
-                                spacing: 0
+                                spacing: Metrics.spacingNone
                                 activeFocusOnTab: true
                                 onActiveFocusChanged: {
                                     if (activeFocus)
@@ -242,12 +243,12 @@ Dialog {
 
                                 indicator: Rectangle {
                                     anchors.centerIn: parent
-                                    width: 16
-                                    height: 16
+                                    width: Metrics.iconSm
+                                    height: Metrics.iconSm
                                     radius: Metrics.radiusSm
                                     color: acknowledgement.checked ? Colors.primary : Colors.background
                                     border.color: acknowledgement.activeFocus ? Colors.accent : (acknowledgement.checked ? Colors.primary : Colors.inputBorder)
-                                    border.width: acknowledgement.activeFocus ? 3 : 1
+                                    border.width: acknowledgement.activeFocus ? Metrics.borderWidthStrong2 : Metrics.borderWidth
 
                                     Text {
                                         anchors.centerIn: parent
@@ -255,8 +256,8 @@ Dialog {
                                         text: "✓"
                                         color: Colors.textOnPrimary
                                         font.family: Theme.fontBody.family
-                                        font.pixelSize: 14
-                                        font.weight: Font.Medium
+                                        font.pixelSize: Theme.fontSizeBody
+                                        font.weight: Theme.fontWeightMedium
                                         Accessible.ignored: true
                                     }
                                 }
@@ -270,11 +271,11 @@ Dialog {
                             Flow {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: implicitHeight
-                                spacing: 0
+                                spacing: Metrics.spacingNone
 
                                 Text {
                                     width: Math.min(implicitWidth, parent.width)
-                                    height: Math.max(20, implicitHeight)
+                                    height: Math.max(Metrics.badgeHeight, implicitHeight)
                                     text: qsTr("I acknowledge this notice ")
                                     color: Colors.foreground
                                     Accessible.ignored: true
@@ -285,7 +286,7 @@ Dialog {
 
                                 Text {
                                     width: Math.min(implicitWidth, parent.width)
-                                    height: Math.max(20, implicitHeight)
+                                    height: Math.max(Metrics.badgeHeight, implicitHeight)
                                     text: qsTr("and agree to the updated ")
                                     color: Colors.foreground
                                     Accessible.ignored: true
@@ -311,12 +312,22 @@ Dialog {
                                     Accessible.name: qsTr("Terms of Service")
                                     KeyNavigation.tab: policyLink
                                     KeyNavigation.backtab: acknowledgement
+                                    Keys.onReturnPressed: function(event) {
+                                        if (!event.isAutoRepeat && termsLink.enabled)
+                                            termsLink.clicked();
+                                        event.accepted = termsLink.enabled;
+                                    }
+                                    Keys.onEnterPressed: function(event) {
+                                        if (!event.isAutoRepeat && termsLink.enabled)
+                                            termsLink.clicked();
+                                        event.accepted = termsLink.enabled;
+                                    }
                                     onClicked: root.termsRequested()
 
                                     background: Rectangle {
                                         color: Colors.transparent
                                         border.color: Colors.accent
-                                        border.width: termsLink.activeFocus ? 1 : 0
+                                        border.width: termsLink.activeFocus ? Metrics.borderWidth : 0
                                         radius: Metrics.radiusXs
                                     }
 
@@ -335,7 +346,7 @@ Dialog {
 
                                 Text {
                                     width: Math.min(implicitWidth, parent.width)
-                                    height: Math.max(20, implicitHeight)
+                                    height: Math.max(Metrics.badgeHeight, implicitHeight)
                                     text: qsTr(" and ")
                                     color: Colors.foreground
                                     Accessible.ignored: true
@@ -366,7 +377,7 @@ Dialog {
                                     background: Rectangle {
                                         color: Colors.transparent
                                         border.color: Colors.accent
-                                        border.width: policyLink.activeFocus ? 1 : 0
+                                        border.width: policyLink.activeFocus ? Metrics.borderWidth : 0
                                         radius: Metrics.radiusXs
                                     }
 
@@ -385,7 +396,7 @@ Dialog {
 
                                 Text {
                                     width: Math.min(implicitWidth, parent.width)
-                                    height: Math.max(20, implicitHeight)
+                                    height: Math.max(Metrics.badgeHeight, implicitHeight)
                                     text: qsTr(".")
                                     color: Colors.foreground
                                     Accessible.ignored: true
@@ -410,8 +421,9 @@ Dialog {
                     width: root.compact ? parent.width : Math.min(parent.width, Math.max(156, acceptText.implicitWidth + Metrics.spacing2xl))
                     height: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.rowHeightCompact
                     enabled: acknowledgement.checked
-                    opacity: enabled ? 1 : 0.5
+                    opacity: enabled ? 1 : Theme.disabledOpacity
                     activeFocusOnTab: true
+                    Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Accept and continue")
                     KeyNavigation.tab: acknowledgement
                     KeyNavigation.backtab: policyLink
@@ -435,9 +447,9 @@ Dialog {
 
                     background: Rectangle {
                         radius: Metrics.radiusFull
-                        color: acceptButton.pressed ? Colors.accent : (acceptButton.hovered ? Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.9) : Colors.accent)
+                        color: acceptButton.pressed ? Colors.accent : (acceptButton.hovered ? Colors.whiteMuted : Colors.accent)
                         border.color: acceptButton.activeFocus ? Colors.foreground : Colors.accent
-                        border.width: acceptButton.activeFocus ? 3 : 0
+                        border.width: acceptButton.activeFocus ? Metrics.borderWidthStrong2 : 0
                     }
 
                     contentItem: Text {
@@ -446,7 +458,7 @@ Dialog {
                         color: Colors.textOnAccent
                         font.family: Theme.fontBody.family
                         font.pixelSize: Theme.fontBody.pixelSize
-                        font.weight: Font.Medium
+                        font.weight: Theme.fontWeightMedium
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight

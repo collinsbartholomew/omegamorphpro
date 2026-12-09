@@ -148,7 +148,7 @@ Item {
         root.expandedState = next
     }
 
-    implicitWidth: 720
+    implicitWidth: Metrics.contentWidth
     implicitHeight: sectionsColumn.implicitHeight
 
     Component.onCompleted: {
@@ -198,15 +198,30 @@ Item {
             }
 
             Button {
+                id: newFolderButton
+
                 Layout.minimumHeight: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
                 text: qsTr("New folder")
+                Accessible.role: Accessible.Button
                 Accessible.name: qsTr("Create a preset folder")
+                Keys.onReturnPressed: function(event) {
+                    if (!event.isAutoRepeat && newFolderButton.enabled)
+                        newFolderButton.clicked();
+                    event.accepted = newFolderButton.enabled;
+                }
+                Keys.onEnterPressed: function(event) {
+                    if (!event.isAutoRepeat && newFolderButton.enabled)
+                        newFolderButton.clicked();
+                    event.accepted = newFolderButton.enabled;
+                }
                 onClicked: root.createFolderRequested()
             }
         }
 
         Repeater {
             model: root.sectionData
+
+            Layout.fillWidth: true
 
             ColumnLayout {
                 id: section
@@ -225,17 +240,28 @@ Item {
                         id: sectionToggle
 
                         Layout.fillWidth: true
-                        Layout.preferredHeight: Platform.mobile ? Metrics.minimumTouchTarget : 40
+                        Layout.preferredHeight: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.buttonHeight
                         enabled: root.collapsible
-                        Accessible.name: qsTr("%1, %2 presets, %3").arg(section.modelData.name).arg(section.modelData.items.length).arg(root.isExpanded(section.modelData.key) ? qsTr("expanded") : qsTr("collapsed"))
+                        Accessible.role: Accessible.Button
                         Accessible.expandable: root.collapsible
                         Accessible.expanded: root.collapsible && root.isExpanded(section.modelData.key)
+                        Accessible.name: qsTr("%1, %2 presets, %3").arg(section.modelData.name).arg(section.modelData.items.length).arg(root.isExpanded(section.modelData.key) ? qsTr("expanded") : qsTr("collapsed"))
+                        Keys.onReturnPressed: function(event) {
+                            if (!event.isAutoRepeat && sectionToggle.enabled)
+                                sectionToggle.clicked();
+                            event.accepted = sectionToggle.enabled;
+                        }
+                        Keys.onEnterPressed: function(event) {
+                            if (!event.isAutoRepeat && sectionToggle.enabled)
+                                sectionToggle.clicked();
+                            event.accepted = sectionToggle.enabled;
+                        }
                         onClicked: root.toggleExpanded(section.modelData.key)
 
                         background: Rectangle {
                             radius: Metrics.radiusSm
                             color: sectionToggle.hovered ? Colors.mutedSurface : Colors.transparent
-                            border.width: sectionToggle.activeFocus ? 2 : 0
+                            border.width: sectionToggle.activeFocus ? Metrics.focusRingWidth : 0
                             border.color: Colors.foreground
                         }
 
@@ -246,7 +272,7 @@ Item {
                                 text: root.collapsible ? root.isExpanded(section.modelData.key) ? "⌄" : "›" : ""
                                 color: Colors.mutedForeground
                                 font: Theme.fontTitle
-                                Layout.preferredWidth: 16
+                                Layout.preferredWidth: Metrics.iconSm
                                 horizontalAlignment: Text.AlignHCenter
                                 Accessible.ignored: true
                             }
@@ -271,19 +297,32 @@ Item {
                     }
 
                     Button {
+                        id: folderActionsButton
+
                         visible: root.showFolderActions && !root.readOnly && section.modelData.folderId.length > 0
-                        Layout.preferredWidth: Platform.mobile ? Metrics.minimumTouchTarget : 36
-                        Layout.preferredHeight: Platform.mobile ? Metrics.minimumTouchTarget : 36
+                        Layout.preferredWidth: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.inputHeightCompact
+                        Layout.preferredHeight: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.inputHeightCompact
                         text: "⋮"
+                        Accessible.role: Accessible.Button
                         Accessible.name: qsTr("Actions for %1 folder").arg(section.modelData.name)
                         Accessible.expandable: true
                         Accessible.expanded: folderMenu.opened
+                        Keys.onReturnPressed: function(event) {
+                            if (!event.isAutoRepeat && folderActionsButton.enabled)
+                                folderActionsButton.clicked();
+                            event.accepted = folderActionsButton.enabled;
+                        }
+                        Keys.onEnterPressed: function(event) {
+                            if (!event.isAutoRepeat && folderActionsButton.enabled)
+                                folderActionsButton.clicked();
+                            event.accepted = folderActionsButton.enabled;
+                        }
                         onClicked: folderMenu.open()
 
                         background: Rectangle {
                             radius: Metrics.radiusSm
                             color: parent.down || parent.hovered ? Colors.secondary : Colors.transparent
-                            border.width: parent.activeFocus ? 2 : 0
+                            border.width: parent.activeFocus ? Metrics.focusRingWidth : 0
                             border.color: Colors.foreground
                         }
 
@@ -302,12 +341,16 @@ Item {
                             MenuItem {
                                 height: Math.max(implicitHeight, Platform.mobile ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin)
                                 text: qsTr("Rename")
+                                Accessible.role: Accessible.MenuItem
+                                Accessible.name: text
                                 onTriggered: root.renameFolderRequested(section.modelData.folderId, section.modelData.name)
                             }
 
                             MenuItem {
                                 height: Math.max(implicitHeight, Platform.mobile ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin)
                                 text: qsTr("Delete")
+                                Accessible.role: Accessible.MenuItem
+                                Accessible.name: text
                                 onTriggered: root.deleteFolderRequested(section.modelData.folderId, section.modelData.name)
                             }
                         }
@@ -349,7 +392,7 @@ Item {
         Text {
             visible: root.sectionData.length === 0
             Layout.fillWidth: true
-            Layout.preferredHeight: 96
+            Layout.preferredHeight: Metrics.emptyStateHeight
             text: qsTr("No presets in this view.")
             color: Colors.mutedForeground
             font: Theme.fontBody

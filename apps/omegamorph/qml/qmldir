@@ -72,7 +72,6 @@ Avatar 1.0 components/Avatar.qml
 Badge 1.0 components/Badge.qml
 BeforeAfterSlider 1.0 components/BeforeAfterSlider.qml
 BrandMark 1.0 components/BrandMark.qml
-Breadcrumbs 1.0 components/Breadcrumbs.qml
 BusyIndicator 1.0 components/BusyIndicator.qml
 Card 1.0 components/Card.qml
 ConfirmDialog 1.0 components/ConfirmDialog.qml
@@ -89,7 +88,6 @@ Icon 1.0 components/Icon.qml
 IconButton 1.0 components/IconButton.qml
 IdleDisconnectDialog 1.0 components/IdleDisconnectDialog.qml
 InputPip 1.0 components/InputPip.qml
-InputSelector 1.0 components/InputSelector.qml
 MobileDrawer 1.0 components/MobileDrawer.qml
 NavigationItem 1.0 components/NavigationItem.qml
 PresetFolderSections 1.0 components/PresetFolderSections.qml

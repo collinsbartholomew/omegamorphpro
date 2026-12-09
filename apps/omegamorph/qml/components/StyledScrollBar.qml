@@ -8,7 +8,7 @@ ScrollBar {
     property bool thin: false
     property string accessibleName: ""
     readonly property int hitWidth: Metrics.minimumTouchTarget
-    readonly property int thumbWidth: thin ? 4 : 6
+    readonly property int thumbWidth: thin ? Metrics.scrollBarThumbWidthThin : Metrics.scrollBarThumbWidth
     readonly property real minimumThumbLength: Metrics.minimumTouchTarget
 
     implicitWidth: hitWidth
@@ -115,8 +115,8 @@ ScrollBar {
                                     (parent.height - height) / 2))
                     : (parent.height - height) / 2
             width: control.vertical ? Math.min(control.thumbWidth, Math.max(0, control.availableWidth))
-                    : Math.min(parent.width, Math.max(0, control.availableWidth))
-            height: control.vertical ? Math.min(parent.height, Math.max(0, control.availableHeight))
+                    : Math.max(control.minimumThumbLength, Math.min(parent.width, Math.max(0, control.availableWidth)))
+            height: control.vertical ? Math.max(control.minimumThumbLength, Math.min(parent.height, Math.max(0, control.availableHeight)))
                     : Math.min(control.thumbWidth, Math.max(0, control.availableHeight))
             radius: Metrics.radiusFull
             color: control.pressed || control.activeFocus ? Colors.mutedForeground

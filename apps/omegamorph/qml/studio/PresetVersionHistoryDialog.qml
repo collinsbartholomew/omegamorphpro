@@ -127,6 +127,7 @@ Dialog {
     padding: Metrics.spacingXl
     title: qsTr("Version history")
     standardButtons: Dialog.NoButton
+    header: null
 
     Overlay.modal: Rectangle {
         color: Colors.scrimSoft
@@ -135,7 +136,7 @@ Dialog {
     background: Rectangle {
         color: Colors.popover
         border.color: Colors.border
-        border.width: 1
+        border.width: Metrics.borderWidth
         radius: Metrics.radiusBase
         clip: true
     }
@@ -350,7 +351,7 @@ Dialog {
                         Text {
                             Layout.fillWidth: true
                             text: root.versionSummary(versionRow.modelData)
-                            color: Colors.textSecondary
+                            color: Colors.mutedForeground
                             font: Theme.fontSmall
                             wrapMode: Text.WordWrap
                             maximumLineCount: 2

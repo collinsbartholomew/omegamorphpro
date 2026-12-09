@@ -80,7 +80,9 @@ Item {
 
     function compactPeriodLabel(row) {
         const label = periodLabel(row)
-        if (groupBy === "month" || label.length < 6)
+        // Native bucket labels are ISO dates (yyyy-MM-dd); the year is redundant
+        // only on the dense day axis, which is the one grouping that compacts.
+        if (groupBy !== "day" || label.length < 6)
             return label
         return label.substring(5)
     }
@@ -114,8 +116,16 @@ Item {
         return qsTr("Series %1").arg(index + 1)
     }
 
+    function isUnattributedSeries(series) {
+        if (series === null || series === undefined || typeof series !== "object")
+            return false
+        // The native series id and data key are stable identifiers; the series
+        // name is a translatable string and must never be matched on.
+        return String(series.id) === "unattributed" || String(series.dataKey) === "unattributed"
+    }
+
     function seriesColor(series, index) {
-        if (series !== null && typeof series === "object" && String(series.id) === "unattributed" && String(series.name) === "Unattributed")
+        if (isUnattributedSeries(series))
             return Colors.mutedForeground
         return chartColors[index % chartColors.length]
     }
@@ -268,7 +278,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         width: Math.min(implicitWidth, Math.max(0, root.width - legendSwatch.width - Metrics.spacingXs))
                         text: legendItem.legendName
-                        color: Colors.textSecondary
+                        color: Colors.mutedForeground
                         font: Theme.fontSmall
                         elide: Text.ElideRight
                         textFormat: Text.PlainText
@@ -357,7 +367,7 @@ Item {
                         anchors.top: parent.top
                         width: parent.width
                         height: parent.height
-                        spacing: 0
+                        spacing: Metrics.spacingNone
 
                         Repeater {
                             model: root.chartData

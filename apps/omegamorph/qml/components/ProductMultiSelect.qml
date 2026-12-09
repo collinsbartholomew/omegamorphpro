@@ -29,7 +29,7 @@ FocusScope {
             optionRepeater.itemAt(0).forceActiveFocus()
     }
 
-    implicitWidth: 320
+    implicitWidth: Metrics.multiSelectWidth
     implicitHeight: column.implicitHeight
 
     Accessible.role: Accessible.Grouping
@@ -81,16 +81,19 @@ FocusScope {
                     checked: root.selectedValues.indexOf(modelData) >= 0
                     padding: 0
                     spacing: Metrics.spacingSm
+                    Accessible.role: Accessible.CheckBox
+                    Accessible.checkable: true
+                    Accessible.checked: root.selectedValues.indexOf(modelData) >= 0
                     Accessible.name: modelData
                     onToggled: root.toggleValue(modelData)
 
                     indicator: Rectangle {
-                        implicitWidth: 18
-                        implicitHeight: 18
+                        implicitWidth: Metrics.checkIndicatorSize
+                        implicitHeight: Metrics.checkIndicatorSize
                         x: option.leftPadding
                         y: (option.height - height) / 2
                         color: option.checked ? Colors.accent : Colors.card
-                        border.width: 1
+                        border.width: Metrics.borderWidth
                         border.color: option.activeFocus ? Colors.foreground : option.checked ? Colors.accent : Colors.inputBorder
                         radius: Metrics.radiusSm
 

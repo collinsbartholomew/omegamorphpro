@@ -7,8 +7,9 @@ Controls.TextField {
 
     property string accessibleName: ""
     property string accessibleDescription: ""
+    property bool error: false
 
-    implicitHeight: Platform.mobile ? Metrics.minimumTouchTarget : 36
+    implicitHeight: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.inputHeightCompact
     leftPadding: Metrics.spacingMd
     rightPadding: Metrics.spacingMd
     topPadding: Metrics.spacingXs
@@ -18,11 +19,11 @@ Controls.TextField {
     font: Theme.fontBody
     verticalAlignment: TextInput.AlignVCenter
     selectByMouse: true
-    selectedTextColor: Colors.textOnPrimary
-    selectionColor: Colors.primary
+    selectedTextColor: Colors.selectionForeground
+    selectionColor: Colors.selectionBackground
     focusPolicy: Qt.StrongFocus
     hoverEnabled: true
-    opacity: control.enabled ? 1.0 : 0.5
+    opacity: control.enabled ? 1.0 : Theme.disabledOpacity
 
     Accessible.role: Accessible.EditableText
     Accessible.name: control.accessibleName.length > 0 ? control.accessibleName : control.placeholderText
@@ -30,26 +31,38 @@ Controls.TextField {
     Accessible.focusable: control.enabled
     Accessible.editable: control.enabled && !control.readOnly
     Accessible.readOnly: control.readOnly
-    Accessible.passwordEdit: control.echoMode === TextInput.Password || control.echoMode === TextInput.PasswordEchoOnEdit
 
     background: Item {
         Rectangle {
+            id: fieldSurface
+
+            objectName: "fieldSurface"
             anchors.fill: parent
-            radius: Metrics.radiusBase - Metrics.radiusXs
-            color: Qt.alpha(Colors.inputBorder, 0.3)
-            border.width: 1
-            border.color: control.activeFocus ? Colors.focusRing : Colors.inputBorder
+            radius: Metrics.inputRadius
+            color: !control.enabled ? Colors.surfaceDisabled
+                    : control.activeFocus ? Colors.surfaceFocus
+                    : control.hovered ? Colors.surfaceHover
+                    : Colors.inputBackground
+            border.width: Metrics.borderWidth
+            border.color: !control.enabled ? Colors.disabledBorder
+                        : control.error ? Colors.destructive
+                        : control.activeFocus ? Colors.focusRingStrong
+                        : control.hovered ? Colors.borderStrong
+                        : Colors.inputBorder
         }
 
         Rectangle {
+            id: fieldFocusRing
+
+            objectName: "fieldFocusRing"
             anchors.centerIn: parent
-            width: parent.width + 6
-            height: parent.height + 6
-            radius: Metrics.radiusBase - Metrics.radiusXs + 3
+            width: parent.width + 2 * Metrics.focusRingOffset + Metrics.focusRingWidth
+            height: parent.height + 2 * Metrics.focusRingOffset + Metrics.focusRingWidth
+            radius: Metrics.inputRadius + Metrics.focusRingOffset + Metrics.focusRingWidth
             color: Colors.transparent
-            border.width: 3
+            border.width: Metrics.focusRingWidth
             border.color: Colors.focusRingStrong
-            visible: control.activeFocus
+            visible: control.activeFocus && control.enabled
         }
     }
 }

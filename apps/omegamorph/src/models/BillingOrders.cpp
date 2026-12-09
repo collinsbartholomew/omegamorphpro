@@ -26,6 +26,41 @@ const QSet<QString> &secretOrderFields()
     return fields;
 }
 
+QString normalizedProviderName(const QString &provider)
+{
+    const QString value = provider.trimmed().toLower();
+    if (value == QLatin1String("crypto") || value == QLatin1String("usdt"))
+        return QStringLiteral("nowpayments");
+    if (value.size() > 32 || value.isEmpty())
+        return {};
+    for (const QChar character : value) {
+        if (!character.isLetterOrNumber() && character != QLatin1Char('-') && character != QLatin1Char('_'))
+            return {};
+    }
+    return value;
+}
+
+bool gatewayProviderConfigured(const QSettings &settings, const QString &provider)
+{
+    return settings.value(QStringLiteral("billing/gateway/") + provider, true).toBool();
+}
+
+QVariantList configuredCatalogProviders(const QSettings &settings, const QVariant &providers)
+{
+    QVariantList configured;
+    QSet<QString> seen;
+    for (const QVariant &value : providers.toList()) {
+        const QString provider = normalizedProviderName(value.toString());
+        if (provider.isEmpty() || seen.contains(provider)
+            || !gatewayProviderConfigured(settings, provider)) {
+            continue;
+        }
+        seen.insert(provider);
+        configured.append(value);
+    }
+    return configured;
+}
+
 }
 
 BillingModel::OrderState BillingModel::orderState() const { return m_orderState; }
@@ -412,6 +447,13 @@ void BillingModel::handlePackagesResult(const ApiResult &result)
     QVariantMap catalog = result.data;
     if (!catalog.contains(QStringLiteral("packages")) && !result.items.isEmpty())
         catalog.insert(QStringLiteral("packages"), result.items);
+    const QVariant providerValue = catalog.value(QStringLiteral("providers"));
+    if (catalog.contains(QStringLiteral("providers"))
+        && (providerValue.metaType().id() == QMetaType::QVariantList
+            || providerValue.metaType().id() == QMetaType::QStringList)) {
+        catalog.insert(QStringLiteral("providers"),
+                       configuredCatalogProviders(m_settings, providerValue));
+    }
     if (!applyPackages(catalog))
         setPackagesError(tr("The package response was invalid."));
     else
@@ -454,6 +496,22 @@ void BillingModel::handleOrderFailure(const Request &request, const ApiResult &r
 
 bool BillingModel::applyOrderPayload(const Request &request, const QVariantMap &payload)
 {
+    if (request.kind == RequestKind::Create) {
+        // A create response must carry the server-issued order id itself. The
+        // previous selection map holds the package key under "id"; without
+        // this check a malformed response would adopt the package key as the
+        // order id and persist a phantom pending payment.
+        QVariantMap source = payload;
+        if (payload.value(QStringLiteral("order")).metaType().id() == QMetaType::QVariantMap)
+            source.insert(payload.value(QStringLiteral("order")).toMap());
+        QString payloadId = source.value(QStringLiteral("order_id")).toString().trimmed();
+        if (payloadId.isEmpty())
+            payloadId = source.value(QStringLiteral("_id")).toString().trimmed();
+        if (payloadId.isEmpty())
+            payloadId = source.value(QStringLiteral("id")).toString().trimmed();
+        if (!isValidOrderId(payloadId))
+            return false;
+    }
     const QVariantMap previous = request.kind == RequestKind::Create ? currentSelection() : m_activeOrder;
     const QVariantMap order = normalizedOrder(payload, previous);
     if (order.isEmpty())
@@ -543,6 +601,11 @@ QVariantMap BillingModel::normalizedOrder(const QVariantMap &payload, const QVar
     QString reference = result.value(QStringLiteral("reference")).toString();
     if (reference.isEmpty())
         reference = result.value(QStringLiteral("provider_ref")).toString();
+    // A provider reference is only kept when it matches the shape the billing
+    // service issues; anything else is dropped instead of being stored in the
+    // order state, emitted in order signals, or persisted.
+    if (!isValidProviderReference(reference))
+        reference.clear();
     result.insert(QStringLiteral("reference"), reference);
     result.insert(QStringLiteral("provider_ref"), reference);
     if (result.value(QStringLiteral("provisioned")).toBool())
@@ -729,8 +792,6 @@ QString BillingModel::resultMessage(const ApiResult &result) const
 {
     if (!result.message.trimmed().isEmpty())
         return result.message.trimmed();
-    if (!result.serverMessage.trimmed().isEmpty())
-        return result.serverMessage.trimmed();
     return tr("The billing request failed.");
 }
 
@@ -765,6 +826,13 @@ QVariantMap BillingModel::currentSelection() const
 
 QString BillingModel::safeAuthorizationUrl(const QVariantMap &order) const
 {
+    static const QSet<QString> checkoutHosts = {
+        QStringLiteral("checkout.paystack.com"),
+        QStringLiteral("checkout.flutterwave.com"),
+        QStringLiteral("www.nowpayments.io"),
+        QStringLiteral("api.nowpayments.io"),
+        QStringLiteral("nowpayments.io"),
+    };
     const QString value = order.value(QStringLiteral("authorization_url")).toString();
     if (value.isEmpty())
         return {};
@@ -772,14 +840,14 @@ QString BillingModel::safeAuthorizationUrl(const QVariantMap &order) const
     if (!url.isValid() || !url.userInfo().isEmpty() || url.host().isEmpty())
         return {};
     const QString scheme = url.scheme().toLower();
-    if (scheme == QStringLiteral("https"))
+    const QString host = url.host().toLower();
+    const bool loopback = host == QStringLiteral("localhost")
+        || host == QStringLiteral("127.0.0.1") || host == QStringLiteral("::1");
+    if (loopback && (scheme == QStringLiteral("https") || scheme == QStringLiteral("http")))
         return url.toString(QUrl::FullyEncoded);
-    if (scheme == QStringLiteral("http")) {
-        const QString host = url.host().toLower();
-        if (host == QStringLiteral("localhost") || host == QStringLiteral("127.0.0.1") || host == QStringLiteral("::1"))
-            return url.toString(QUrl::FullyEncoded);
-    }
-    return {};
+    if (scheme != QStringLiteral("https") || !checkoutHosts.contains(host))
+        return {};
+    return url.toString(QUrl::FullyEncoded);
 }
 
 void BillingModel::reset()

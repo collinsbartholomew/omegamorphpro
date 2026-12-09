@@ -37,9 +37,11 @@ Rectangle {
     radius: Metrics.radiusBase
     color: Colors.background
     border.color: Colors.border
-    border.width: 1
+    border.width: Metrics.borderWidth
     clip: true
 
+    activeFocusOnTab: true
+    Accessible.focusable: true
     Accessible.role: Accessible.Grouping
     Accessible.name: qsTr("Input preview: %1").arg(root.inputLabel)
 
@@ -65,13 +67,26 @@ Rectangle {
         }
 
         Button {
+            id: changeInputHeaderButton
+
             visible: root.showChangeInput
             Layout.minimumHeight: root.targetHeight
             Layout.maximumWidth: Math.max(0, root.width - headerText.implicitWidth - header.spacing - Metrics.spacingMd)
             text: qsTr("Change input")
-            font: Theme.fontSmall
+            font: Theme.fontButton
+            Accessible.role: Accessible.Button
             Accessible.name: qsTr("Change video input")
             Accessible.description: qsTr("Choose a camera, uploaded video, or example")
+            Keys.onReturnPressed: function(event) {
+                if (!event.isAutoRepeat && changeInputHeaderButton.enabled)
+                    changeInputHeaderButton.clicked();
+                event.accepted = changeInputHeaderButton.enabled;
+            }
+            Keys.onEnterPressed: function(event) {
+                if (!event.isAutoRepeat && changeInputHeaderButton.enabled)
+                    changeInputHeaderButton.clicked();
+                event.accepted = changeInputHeaderButton.enabled;
+            }
             onClicked: root.changeInputRequested()
         }
     }
@@ -88,16 +103,29 @@ Rectangle {
     }
 
     Button {
+        id: changeInputOverlayButton
+
         width: Math.min(parent.width - 2 * Metrics.spacingSm, Math.max(96, implicitWidth))
-        height: Math.max(implicitHeight, root.targetHeight)
+        height: root.targetHeight
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.margins: Metrics.spacingSm
         visible: root.overlay && root.showChangeInput
         text: qsTr("Change input")
-        font: Theme.fontSmall
+        font: Theme.fontButton
+        Accessible.role: Accessible.Button
         Accessible.name: qsTr("Change video input")
         Accessible.description: qsTr("Choose a camera, uploaded video, or example")
+        Keys.onReturnPressed: function(event) {
+            if (!event.isAutoRepeat && changeInputOverlayButton.enabled)
+                changeInputOverlayButton.clicked();
+            event.accepted = changeInputOverlayButton.enabled;
+        }
+        Keys.onEnterPressed: function(event) {
+            if (!event.isAutoRepeat && changeInputOverlayButton.enabled)
+                changeInputOverlayButton.clicked();
+            event.accepted = changeInputOverlayButton.enabled;
+        }
         onClicked: root.changeInputRequested()
     }
 }

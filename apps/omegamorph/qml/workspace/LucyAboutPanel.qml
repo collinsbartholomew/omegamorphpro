@@ -141,7 +141,7 @@ Item {
                         Layout.fillWidth: true
                         visible: root.effectiveShortDescription.length > 0
                         text: root.effectiveShortDescription
-                        color: Colors.textSecondary
+                        color: Colors.mutedForeground
                         font: Theme.fontBody
                         lineHeight: Theme.leadingNormal
                         wrapMode: Text.Wrap
@@ -152,7 +152,7 @@ Item {
                         Layout.fillWidth: true
                         visible: root.effectiveDescription.length > 0
                         text: root.effectiveDescription
-                        color: Colors.textSecondary
+                        color: Colors.mutedForeground
                         font: Theme.fontBody
                         lineHeight: Theme.leadingNormal
                         wrapMode: Text.Wrap
@@ -181,7 +181,7 @@ Item {
                     ColumnLayout {
                         Layout.fillWidth: true
                         visible: root.pricingRows.length > 0
-                        spacing: 0
+                        spacing: Metrics.spacingNone
 
                         Repeater {
                             model: root.pricingRows
@@ -346,6 +346,16 @@ Item {
                         Accessible.role: Accessible.Button
                         Accessible.name: clipVideo.playing ? qsTr("Pause clip") : qsTr("Play clip")
                         Accessible.description: qsTr("About clip %1").arg(index + 1)
+                        Keys.onReturnPressed: function(event) {
+                            if (!event.isAutoRepeat && clipButton.enabled)
+                                clipButton.clicked();
+                            event.accepted = clipButton.enabled;
+                        }
+                        Keys.onEnterPressed: function(event) {
+                            if (!event.isAutoRepeat && clipButton.enabled)
+                                clipButton.clicked();
+                            event.accepted = clipButton.enabled;
+                        }
 
                         background: Rectangle {
                             color: Colors.card
@@ -374,7 +384,7 @@ Item {
                                 width: Metrics.controlHeight
                                 height: width
                                 radius: Metrics.radiusFull
-                                color: Qt.alpha(Colors.black, 0.6)
+                                color: Colors.blackStrongMuted
 
                                 Icon {
                                     anchors.centerIn: parent

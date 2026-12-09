@@ -14,14 +14,16 @@ ColumnLayout {
     property bool showImageReference: true
     property bool showFastHd: true
     property int maxReferenceDimension: 1024
+    property int maximumPromptCharacters: 3500
     property url pendingReference: ""
     property url referencePreviewUrl: ""
     property string referenceName: qsTr("Reference image")
     property bool referenceLoading: false
     property string placeholderText: Session.model.indexOf("lucy-2.") === 0 ? qsTr("Describe how you want to edit the video…") : qsTr("Describe the style (e.g. Cyberpunk city)")
     readonly property bool hasReference: Session.referenceImage.toString().length > 0
-    readonly property int maximumPromptLength: 3500
+    readonly property int maximumPromptLength: root.maximumPromptCharacters
     readonly property bool canSubmit: !root.disabled && !root.referenceLoading && (root.draft.trim().length > 0 || root.hasReference)
+    readonly property string activeCharacterId: Session.characterId !== undefined ? String(Session.characterId) : ""
     readonly property int targetHeight: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
 
     signal submitted(string prompt, bool accepted)
@@ -49,6 +51,11 @@ ColumnLayout {
         const accepted = Session.submitPrompt()
         root.submitted(value, accepted)
         return accepted
+    }
+
+    function clearCharacter() {
+        if (typeof Session.setCharacterId === "function")
+            Session.setCharacterId("")
     }
 
     function chooseReference(sourceUrl) {
@@ -131,11 +138,11 @@ ColumnLayout {
 
     Rectangle {
         Layout.fillWidth: true
-        Layout.preferredHeight: root.compact ? 72 : 64
+        Layout.preferredHeight: root.compact ? Metrics.spacing5xl - Metrics.spacingSm : Metrics.spacing4xl
         radius: Metrics.radiusBase
         color: Colors.card
         border.color: promptEditor.activeFocus ? Colors.accent : Colors.inputBorder
-        border.width: 1
+        border.width: Metrics.borderWidth
 
         RowLayout {
             anchors.fill: parent
@@ -171,6 +178,7 @@ ColumnLayout {
                     font: Theme.fontBody
                     background: null
                     selectByMouse: true
+                    Accessible.role: Accessible.EditableText
 
                     Text {
                         x: promptEditor.leftPadding
@@ -189,7 +197,7 @@ ColumnLayout {
                     }
 
                     Accessible.name: qsTr("Prompt")
-                    Accessible.description: qsTr("Enter submits the prompt. Shift and Enter adds a new line.")
+                    Accessible.description: qsTr("Enter submits the prompt. Shift and Enter adds a new line. Prompts are limited to %1 characters.").arg(root.maximumPromptLength)
                     onTextEdited: {
                         const bounded = text.slice(0, root.maximumPromptLength)
                         root.setPrompt(bounded)
@@ -229,32 +237,16 @@ ColumnLayout {
                 Layout.bottomMargin: Metrics.spacingSm
             }
 
-            Button {
+            PrimaryButton {
                 id: submitButton
                 Layout.alignment: Qt.AlignVCenter
                 Layout.minimumWidth: root.targetHeight
                 Layout.minimumHeight: root.targetHeight
                 text: qsTr("Send")
-                font: Theme.fontSmall
                 enabled: root.canSubmit
-                Accessible.name: qsTr("Send prompt")
-                Accessible.description: Session.active ? qsTr("Send the current prompt to the realtime session") : qsTr("Save the prompt for the next session")
+                accessibleName: qsTr("Send prompt")
+                accessibleDescription: Session.active ? qsTr("Send the current prompt to the realtime session") : qsTr("Save the prompt for the next session")
                 onClicked: root.submit()
-                background: Rectangle {
-                    color: !submitButton.enabled ? Colors.secondary : submitButton.down ? Colors.mutedSurface : Colors.primary
-                    radius: Metrics.radiusBase
-                    border.color: submitButton.activeFocus ? Colors.accent : Colors.border
-                    border.width: 1
-                }
-                contentItem: Text {
-                    text: submitButton.text
-                    font: submitButton.font
-                    color: submitButton.enabled ? Colors.textOnPrimary : Colors.mutedForeground
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    elide: Text.ElideRight
-                    textFormat: Text.PlainText
-                }
             }
         }
     }
@@ -264,27 +256,40 @@ ColumnLayout {
         spacing: Metrics.spacingMd
 
         Button {
+            id: referenceButton
+
             visible: root.showImageReference
             width: Math.min(parent.width, Math.max(implicitWidth, root.targetHeight))
             height: Math.max(implicitHeight, root.targetHeight)
             enabled: !root.referenceLoading
             text: root.hasReference ? qsTr("Replace reference") : qsTr("Image reference")
-            font: Theme.fontSmall
+            font: Theme.fontButton
+            Accessible.role: Accessible.Button
             Accessible.name: root.hasReference ? qsTr("Replace reference image") : qsTr("Choose reference image")
             Accessible.description: qsTr("Choose a PNG, JPEG, or WebP image")
+            Keys.onReturnPressed: function(event) {
+                if (!event.isAutoRepeat && referenceButton.enabled)
+                    referenceButton.clicked();
+                event.accepted = referenceButton.enabled;
+            }
+            Keys.onEnterPressed: function(event) {
+                if (!event.isAutoRepeat && referenceButton.enabled)
+                    referenceButton.clicked();
+                event.accepted = referenceButton.enabled;
+            }
             onClicked: referenceDialog.open()
         }
 
         Row {
             visible: root.hasReference
             spacing: Metrics.spacingXs
-            width: root.compact ? parent.width : Math.min(parent.width, referenceNameText.contentWidth + removeReferenceButton.implicitWidth + spacing)
+            width: root.compact ? parent.width : Math.min(parent.width, referenceNameText.implicitWidth + removeReferenceButton.implicitWidth + spacing)
             height: root.targetHeight
 
             Text {
                 id: referenceNameText
 
-                width: root.compact ? Math.max(0, parent.width - removeReferenceButton.width - parent.spacing) : Math.min(Metrics.sidebarWidth, contentWidth)
+                width: root.compact ? Math.max(0, parent.width - removeReferenceButton.width - parent.spacing) : Math.min(Metrics.sidebarWidth, referenceNameText.implicitWidth)
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.referenceName
                 color: Colors.mutedForeground
@@ -299,9 +304,62 @@ ColumnLayout {
                 width: Math.min(parent.width, Math.max(implicitWidth, root.targetHeight))
                 height: Math.max(implicitHeight, root.targetHeight)
                 text: qsTr("Remove")
-                font: Theme.fontSmall
+                font: Theme.fontButton
+                Accessible.role: Accessible.Button
                 Accessible.name: qsTr("Remove reference image")
+                Keys.onReturnPressed: function(event) {
+                    if (!event.isAutoRepeat && removeReferenceButton.enabled)
+                        removeReferenceButton.clicked();
+                    event.accepted = removeReferenceButton.enabled;
+                }
+                Keys.onEnterPressed: function(event) {
+                    if (!event.isAutoRepeat && removeReferenceButton.enabled)
+                        removeReferenceButton.clicked();
+                    event.accepted = removeReferenceButton.enabled;
+                }
                 onClicked: root.clearReference()
+            }
+        }
+
+        Row {
+            visible: root.activeCharacterId.length > 0
+            spacing: Metrics.spacingXs
+            width: root.compact ? parent.width : Math.min(parent.width, characterNameText.implicitWidth + removeCharacterButton.implicitWidth + spacing)
+            height: root.targetHeight
+
+            Text {
+                id: characterNameText
+
+                width: root.compact ? Math.max(0, parent.width - removeCharacterButton.width - parent.spacing) : Math.min(Metrics.sidebarWidth, characterNameText.implicitWidth)
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Character: %1").arg(root.activeCharacterId)
+                color: Colors.mutedForeground
+                font: Theme.fontSmall
+                elide: Text.ElideRight
+                textFormat: Text.PlainText
+            }
+
+            Button {
+                id: removeCharacterButton
+
+                width: Math.min(parent.width, Math.max(implicitWidth, root.targetHeight))
+                height: Math.max(implicitHeight, root.targetHeight)
+                text: qsTr("Remove")
+                font: Theme.fontButton
+                Accessible.role: Accessible.Button
+                Accessible.name: qsTr("Remove active character")
+                Accessible.description: qsTr("Clear the synchronized character used by the realtime session")
+                Keys.onReturnPressed: function(event) {
+                    if (!event.isAutoRepeat && removeCharacterButton.enabled)
+                        removeCharacterButton.clicked();
+                    event.accepted = removeCharacterButton.enabled;
+                }
+                Keys.onEnterPressed: function(event) {
+                    if (!event.isAutoRepeat && removeCharacterButton.enabled)
+                        removeCharacterButton.clicked();
+                    event.accepted = removeCharacterButton.enabled;
+                }
+                onClicked: root.clearCharacter()
             }
         }
 
@@ -311,7 +369,10 @@ ColumnLayout {
             height: Math.max(implicitHeight, root.targetHeight)
             text: root.compact ? qsTr("Enhance") : qsTr("Enhance prompt")
             checked: Session.enhancePrompt
-            font: Theme.fontSmall
+            font: Theme.fontButton
+            Accessible.role: Accessible.CheckBox
+            Accessible.checkable: true
+            Accessible.checked: Session.enhancePrompt
             Accessible.name: qsTr("Enhance prompt")
             Accessible.description: qsTr("Let the model expand the submitted prompt")
             onClicked: Session.setEnhancePrompt(checked)
@@ -324,7 +385,10 @@ ColumnLayout {
             text: qsTr("Fast HD")
             checked: Session.fastHd
             enabled: !Session.active && !root.disabled
-            font: Theme.fontSmall
+            font: Theme.fontButton
+            Accessible.role: Accessible.CheckBox
+            Accessible.checkable: true
+            Accessible.checked: Session.fastHd
             Accessible.name: qsTr("Fast HD mode")
             Accessible.description: Session.active ? qsTr("Disconnect to change speed") : qsTr("Use the HD tier with lower latency and higher throughput")
             onClicked: Session.setFastHd(checked)
@@ -361,8 +425,8 @@ ColumnLayout {
             id: referenceCanvas
 
             visible: false
-            width: 1
-            height: 1
+            width: Metrics.dividerHeight
+            height: Metrics.dividerHeight
             renderTarget: Canvas.Image
         }
     }

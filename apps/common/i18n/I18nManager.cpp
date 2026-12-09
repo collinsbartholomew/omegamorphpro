@@ -140,6 +140,16 @@ I18nManager::I18nManager(QQmlEngine *engine,
 
 QStringList I18nManager::availableLanguages() const { return kLanguages; }
 
+I18nManager::~I18nManager()
+{
+    // The translator is a child object and dies with this manager. Leaving it
+    // installed would leave QCoreApplication's translator list holding a
+    // dangling pointer: every later tr()/qsTr() call would dereference freed
+    // memory. Uninstall first; QObject destruction then deletes the child.
+    if (m_translator)
+        QCoreApplication::removeTranslator(m_translator);
+}
+
 bool I18nManager::isAllowedTranslationEndpoint(const QUrl &url)
 {
     if (!url.isValid() || url.isRelative() || url.host().isEmpty()

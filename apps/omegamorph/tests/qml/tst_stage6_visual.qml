@@ -181,6 +181,8 @@ TestCase {
         App.currentVersion = "lucy-2.6"
         App.maintenanceMode = false
         App.updateAvailable = false
+        App.windowWidth = 1280
+        App.windowHeight = 800
         Platform.mobile = false
         Platform.safeAreaInsets = ({ top: 0, right: 0, bottom: 0, left: 0 })
         Auth.authenticated = false
@@ -242,6 +244,8 @@ TestCase {
         win.minimumHeight = 0
         win.width = ff.width
         win.height = ff.height
+        App.windowWidth = ff.width
+        App.windowHeight = ff.height
         waitForRendering(win.contentItem)
         return win
     }
@@ -445,8 +449,8 @@ TestCase {
 
         const page = win.pageItem
         if (data.id === "home") {
-            compare(page.sideBySide, surface.width >= Metrics.tabletBreakpoint, tag)
-            compare(page.narrow, surface.width < Metrics.mobileBreakpoint, tag)
+            compare(page.windowSideBySide, App.windowWidth >= Metrics.tabletBreakpoint, tag)
+            compare(page.windowNarrow, App.windowWidth < Metrics.mobileBreakpoint, tag)
             compare(page.modelColumns, data.ff.id === "desktop" ? 3 : 1, tag + ": responsive model cards")
             verifyHorizontalFits(page.tryNowButton, page.flickable, tag + ": primary CTA")
             verifyHorizontalFits(page.apiGuideButton, page.flickable, tag + ": secondary CTA")
@@ -460,17 +464,17 @@ TestCase {
             compare(workspace.compact, workspace.width < Metrics.mobileBreakpoint, tag)
             const realtime = workspace.realtimeItem
             verify(realtime !== null, tag + ": realtime surface missing")
-            compare(realtime.splitControls, realtime.width >= Metrics.desktopBreakpoint,
+            compare(realtime.splitControls, App.windowWidth >= Metrics.desktopBreakpoint,
                     tag + ": responsive workspace columns")
             verifyHorizontalFits(realtime.stageItem, realtime, tag + ": stage")
             verifyHorizontalFits(realtime.controlItem, realtime, tag + ": controls")
             verifyHorizontalFits(realtime.presetItem, realtime, tag + ": preset panel")
         } else if (data.id === "studio") {
-            compare(page.narrowLayout, page.width < Metrics.tabletBreakpoint,
+            compare(page.windowNarrowLayout, App.windowWidth < Metrics.tabletBreakpoint,
                     tag + ": responsive library/preview columns")
             verify(page.resultCount >= 0 && page.totalCount >= 0, tag + ": preset model unavailable")
         } else if (data.id === "billing") {
-            compare(page.compact, page.width < Metrics.mobileBreakpoint, tag)
+            compare(page.windowCompact, App.windowWidth < Metrics.mobileBreakpoint, tag)
             const selector = page.packageSelector
             verify(selector !== null, tag + ": package selector missing")
             verifyHorizontalFits(selector, page, tag + ": package selector")
@@ -552,7 +556,7 @@ TestCase {
             verifyFits(page, surface, routeTag + ": page viewport")
 
             if (spec.id === "access-keys") {
-                compare(page.compact, page.width < Metrics.mobileBreakpoint,
+                compare(page.windowCompact, App.windowWidth < Metrics.mobileBreakpoint,
                         routeTag + ": responsive page mode")
                 // The license action row must render at non-zero size on every
                 // form factor; desktop-access-keys.png captured it collapsed.
@@ -583,7 +587,7 @@ TestCase {
                     assertScrollersContained(page, routeTag + ": page scroller clipping")
                 }
             } else if (spec.id === "billing") {
-                compare(page.compact, page.width < Metrics.mobileBreakpoint,
+                compare(page.windowCompact, App.windowWidth < Metrics.mobileBreakpoint,
                         routeTag + ": responsive page mode")
                 const selector = page.packageSelector
                 verify(selector !== null, routeTag + ": package selector missing")
@@ -635,7 +639,7 @@ TestCase {
                             routeTag + ": responsive workspace mode")
                     const realtime = workspace.realtimeItem
                     if (realtime !== null) {
-                        compare(realtime.splitControls, realtime.width >= Metrics.desktopBreakpoint,
+                        compare(realtime.splitControls, App.windowWidth >= Metrics.desktopBreakpoint,
                                 routeTag + ": responsive workspace columns")
                         verifyHorizontalFits(realtime.stageItem, realtime, routeTag + ": stage")
                         verifyHorizontalFits(realtime.controlItem, realtime, routeTag + ": controls")
@@ -643,16 +647,16 @@ TestCase {
                     }
                 }
             } else if (spec.id === "auth") {
-                compare(page.compact, page.width < Metrics.mobileBreakpoint,
+                compare(page.windowCompact, App.windowWidth < Metrics.mobileBreakpoint,
                         routeTag + ": responsive page mode")
             } else if (spec.id === "preset-studio") {
-                compare(page.narrowLayout, page.width < Metrics.tabletBreakpoint,
+                compare(page.windowNarrowLayout, App.windowWidth < Metrics.tabletBreakpoint,
                         routeTag + ": responsive library/preview columns")
                 verify(page.resultCount >= 0 && page.totalCount >= 0,
                        routeTag + ": preset model unavailable")
             } else if (spec.id === "home") {
-                compare(page.sideBySide, surface.width >= Metrics.tabletBreakpoint, routeTag)
-                compare(page.narrow, surface.width < Metrics.mobileBreakpoint, routeTag)
+                compare(page.windowSideBySide, App.windowWidth >= Metrics.tabletBreakpoint, routeTag)
+                compare(page.windowNarrow, App.windowWidth < Metrics.mobileBreakpoint, routeTag)
                 verifyHorizontalFits(page.tryNowButton, page.flickable, routeTag + ": primary CTA")
                 verifyHorizontalFits(page.apiGuideButton, page.flickable, routeTag + ": secondary CTA")
             }
@@ -951,6 +955,7 @@ TestCase {
     }
 
     function test_responsive_preset_grids(data) {
+        Platform.mobile = data.ff.id === "mobile"
         const contentWidth = data.ff.width - (data.ff.id === "mobile" ? 0 : Metrics.sidebarWidth)
         const grid = createTemporaryObject(gridComponent, root, {
             width: contentWidth,

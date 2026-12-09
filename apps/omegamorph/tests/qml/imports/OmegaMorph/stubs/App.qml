@@ -23,18 +23,30 @@ QtObject {
     property bool mobileSidebarOpen: false
     property string activeDialog: ""
     property var dialogData: null
+    property var dialogStack: []
     property var navigatedRoutes: []
     property var openedDialogs: []
     property var notifications: []
     property int escapeRequests: 0
     property bool tenantValidated: false
     property var allowedModelIds: []
+    property double billingCreditsPerSecond: 0.0
+    property double billingHdMultiplier: 0.0
     property var deepLinkSchemes: ["omegamorph"]
     property bool updateAvailable: false
     property string updateVersion: ""
     property string updateUrl: ""
     property string appVersion: "1.0.0"
-    property bool maintenanceMode: false
+    property int windowWidth: 1280
+    property int windowHeight: 800
+property bool canGoBack: false
+    property bool canGoForward: false
+    function goBack() { stubbedNavigations += 1 }
+    function goForward() { stubbedNavigations += 1 }
+    property int stubbedNavigations: 0
+    property int setCurrentSurfaceCalls: 0
+    property int setCurrentVersionCalls: 0
+property bool maintenanceMode: false
     property string maintenanceMessage: ""
     property string maintenanceUntil: ""
     property string pendingRoute: ""
@@ -49,13 +61,33 @@ QtObject {
     signal quitRequested()
 
     function navigateTo(route) {
-        const destination = String(route)
-        navigatedRoutes.push(destination)
+        const raw = String(route)
+        navigatedRoutes.push(raw)
+        const queryStart = raw.indexOf("?")
+        const fragmentStart = raw.indexOf("#")
+        let destination = raw
+        if (queryStart >= 0)
+            destination = raw.substring(0, queryStart)
+        if (fragmentStart >= 0)
+            destination = destination.substring(0, fragmentStart)
         currentRoute = destination
-        if (destination.indexOf("/models/") === 0)
+        if (destination.indexOf("/models/") === 0) {
             currentModel = destination.substring("/models/".length)
-        else if (destination !== "/model-workspace")
+            const query = queryStart >= 0 ? raw.substring(queryStart + 1) : ""
+            const params = query.length > 0 ? query.split("&") : []
+            for (let index = 0; index < params.length; ++index) {
+                const pair = params[index].split("=")
+                const key = pair.length > 0 ? pair[0] : ""
+                const value = pair.length > 1 ? pair[1] : ""
+                if (key === "tab" || key === "surface") {
+                    const normalized = normalizeSurface(value)
+                    if (normalized.length > 0)
+                        currentSurface = normalized
+                }
+            }
+        } else if (destination !== "/model-workspace") {
             currentModel = ""
+        }
         navigated(destination)
     }
 
@@ -100,19 +132,60 @@ QtObject {
     }
 
     function openDialog(id, data) {
-        openedDialogs.push(id)
-        dialogData = data === undefined ? null : data
-        lastDialogData = dialogData
-        activeDialog = id
+        const dialogId = String(id === undefined || id === null ? "" : id).trim()
+        if (dialogId.length === 0 || dialogId.length > 80)
+            return
+        const nextStack = []
+        for (let index = 0; index < root.dialogStack.length; ++index) {
+            if (root.dialogStack[index].id !== dialogId)
+                nextStack.push(root.dialogStack[index])
+        }
+        const entry = { id: dialogId, data: data === undefined ? null : data }
+        nextStack.push(entry)
+        root.dialogStack = nextStack
+        root.openedDialogs = nextStack.map(function(item) { return item.id })
+        root.dialogData = entry.data
+        root.lastDialogData = entry.data
+        root.activeDialog = dialogId
     }
 
     function closeDialog(id) {
-        const requested = id === undefined ? "" : String(id).trim()
-        if (activeDialog.length > 0 && (requested.length === 0 || activeDialog === requested)) {
-            activeDialog = ""
-            dialogData = null
+        const requested = id === undefined || id === null ? "" : String(id).trim()
+        if (root.dialogStack.length === 0)
+            return
+        let closedId = ""
+        let nextStack = root.dialogStack.slice()
+        if (requested.length === 0) {
+            closedId = nextStack[nextStack.length - 1].id
+            nextStack = nextStack.slice(0, nextStack.length - 1)
+        } else {
+            const kept = []
+            for (let index = 0; index < nextStack.length; ++index) {
+                if (closedId.length === 0 && nextStack[index].id === requested) {
+                    closedId = requested
+                    continue
+                }
+                kept.push(nextStack[index])
+            }
+            nextStack = kept
         }
-        dialogClosed(requested)
+        if (closedId.length === 0)
+            return
+        root.dialogStack = nextStack
+        root.openedDialogs = nextStack.map(function(item) { return item.id })
+        root.activeDialog = nextStack.length > 0 ? nextStack[nextStack.length - 1].id : ""
+        root.dialogData = nextStack.length > 0 ? nextStack[nextStack.length - 1].data : null
+        dialogClosed(closedId)
+    }
+
+    function closeAllDialogs() {
+        const stacked = root.dialogStack.slice()
+        root.dialogStack = []
+        root.openedDialogs = []
+        root.activeDialog = ""
+        root.dialogData = null
+        for (let index = 0; index < stacked.length; ++index)
+            dialogClosed(stacked[index].id)
     }
 
     function toggleSidebar() {
@@ -141,6 +214,23 @@ QtObject {
     }
 
     function requestEscape() {
+        if (activeDialog.length > 0) {
+            ++escapeRequests
+            const mandatory = activeDialog === "deepfake-disclosure"
+                    || activeDialog === "watermark-disclosure"
+                    || activeDialog === "idle-disconnect"
+                    || activeDialog === "contact" || activeDialog === "enterprise"
+            if (!mandatory)
+                closeDialog(activeDialog)
+            else
+                escapeRequested()
+            return
+        }
+        if (mobileSidebarOpen) {
+            ++escapeRequests
+            closeMobileSidebar()
+            return
+        }
         ++escapeRequests
         escapeRequested()
     }
@@ -151,6 +241,7 @@ QtObject {
     }
 
     function setCurrentSurface(surface) {
+        ++setCurrentSurfaceCalls
         const normalized = normalizeSurface(surface)
         if (normalized.length === 0) {
             notify("The requested model surface is not available", "warning")
@@ -218,6 +309,7 @@ QtObject {
     }
 
     function setCurrentVersion(version) {
+        ++setCurrentVersionCalls
         const selection = resolveModelSelection(version)
         if (selection.family.length === 0 || (currentModel.length > 0 && selection.family !== currentModel)) {
             notify("The requested model version is not available", "warning")

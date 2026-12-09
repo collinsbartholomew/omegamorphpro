@@ -41,8 +41,8 @@ Item {
             && root.license.expired !== true && root.license.reason !== "device_mismatch"
     readonly property bool creditsLoading: root.licenseController.creditsLoading
     readonly property bool creditsAvailable: root.licenseController.creditsAvailable
-    readonly property bool compact: width < Metrics.mobileBreakpoint
-    readonly property int pagePadding: compact ? Metrics.pagePaddingMobile : width >= Metrics.wideBreakpoint ? Metrics.pagePaddingWide : Metrics.pagePadding
+    readonly property bool windowCompact: App.windowWidth < Metrics.mobileBreakpoint
+    readonly property int pagePadding: windowCompact ? Metrics.pagePaddingMobile : App.windowWidth >= Metrics.wideBreakpoint ? Metrics.pagePaddingWide : Metrics.pagePadding
     readonly property string planText: root.license.plan && root.license.plan.length > 0
             ? root.license.plan : qsTr("Product license")
     readonly property string statusKind: {
@@ -67,8 +67,14 @@ Item {
             return qsTr("Inactive")
         return qsTr("Not activated")
     }
-    readonly property string displayedSecret: root.maskedSecret.length > 0
-            ? root.maskedSecret : qsTr("Protected · plaintext not returned")
+    readonly property string displayedSecret: {
+        if (root.activating && root.pendingActivationMask.length > 0)
+            return root.pendingActivationMask
+        if (root.licenseController.displayedSecret !== undefined)
+            return String(root.licenseController.displayedSecret)
+        return root.maskedSecret.length > 0
+                ? root.maskedSecret : qsTr("Protected · plaintext not returned")
+    }
     readonly property string secretHelp: root.activationCompleted && root.licenseController.activationSecretAvailable
             ? qsTr("Activation returned the key once. Copy it from the activation dialog; it is never stored on this device and automatic status checks never recover it.")
             : root.activationCompleted && root.revealConsumed
@@ -121,10 +127,6 @@ Item {
         { label: qsTr("Device"), value: root.deviceText }
     ]
 
-    signal activationSucceeded()
-    signal statusRefreshed()
-    signal signInRequested()
-    signal operationFailed(string message)
 
     objectName: "accessKeysPage"
     Accessible.role: Accessible.Grouping
@@ -214,7 +216,6 @@ Item {
         const operation = root.licenseController.activate(key)
         if (operation === 0 || operation === undefined) {
             activationDialog.errorText = qsTr("The activation request could not be started.")
-            root.operationFailed(activationDialog.errorText)
             return false
         }
         return true
@@ -240,17 +241,14 @@ Item {
             activationDialog.errorText = ""
             activationDialog.copyStatus = ""
             activationDialog.presentSuccess()
-            root.activationSucceeded()
             App.notify(qsTr("Product license activated. Credit balance refresh requested."), "success")
         }
 
         function onStatusRefreshed() {
-            root.statusRefreshed()
         }
 
         function onOperationFailed(message) {
             activationDialog.errorText = message
-            root.operationFailed(message)
         }
     }
 
@@ -304,11 +302,12 @@ Item {
             x: Math.max(root.pagePadding, (scroll.width - width) / 2)
             y: root.pagePadding
             width: Math.min(Metrics.contentWidthWide, Math.max(0, scroll.width - 2 * root.pagePadding))
+            height: Math.max(implicitHeight, scroll.height - 2 * root.pagePadding)
             spacing: Metrics.spacingXl
 
             GridLayout {
                 Layout.fillWidth: true
-                columns: root.compact ? 1 : 2
+                columns: root.windowCompact ? 1 : 2
                 columnSpacing: Metrics.spacingLg
                 rowSpacing: Metrics.spacingLg
 
@@ -321,7 +320,7 @@ Item {
 
                         Layout.fillWidth: true
                         activeFocusOnTab: false
-                        text: qsTr("Access keys")
+                        text: qsTr("API Keys")
                         color: Colors.foreground
                         font: Theme.fontHeadline
                         wrapMode: Text.WordWrap
@@ -343,36 +342,49 @@ Item {
                     }
                 }
 
-                Flow {
+                Item {
                     Layout.fillWidth: true
-                    Layout.preferredWidth: root.compact ? contentColumn.width : Math.min(contentColumn.width, Metrics.tooltipMaxWidth)
-                    Layout.alignment: root.compact ? Qt.AlignLeft : Qt.AlignRight | Qt.AlignVCenter
-                    Layout.preferredHeight: implicitHeight
-                    spacing: Metrics.spacingSm
+                    Layout.preferredHeight: pageActions.height
 
-                    SecondaryButton {
-                        objectName: "accessKeysRefreshButton"
-                        width: Math.min(implicitWidth, parent.width)
-                        text: qsTr("Revalidate")
-                        implicitHeight: Metrics.minimumTouchTarget
-                        busy: root.statusLoading
-                        enabled: root.authenticated && !root.authPending
-                        accessibleDescription: qsTr("Refresh license status and account credits")
-                        onClicked: root.refresh()
-                    }
+                    Row {
+                        id: pageActions
 
-                    PrimaryButton {
-                        id: activateLicenseButton
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: Metrics.spacingSm
 
-                        objectName: "accessKeysActivateButton"
-                        width: Math.min(implicitWidth, parent.width)
-                        text: qsTr("Activate license")
-                        implicitHeight: Metrics.minimumTouchTarget
-                        enabled: root.authenticated && !root.authPending && !root.activating
-                        accessibleDescription: qsTr("Open the product license activation dialog")
-                        onClicked: root.openActivation()
+                        SecondaryButton {
+                            objectName: "accessKeysRefreshButton"
+                            implicitHeight: Metrics.minimumTouchTarget
+                            text: qsTr("Revalidate")
+                            busy: root.statusLoading
+                            enabled: root.authenticated && !root.authPending
+                            accessibleDescription: qsTr("Refresh license status and account credits")
+                            onClicked: root.refresh()
+                        }
+
+                        PrimaryButton {
+                            id: activateLicenseButton
+
+                            objectName: "accessKeysActivateButton"
+                            implicitHeight: Metrics.minimumTouchTarget
+                            text: qsTr("Activate license")
+                            enabled: root.authenticated && !root.authPending && !root.activating
+                            accessibleDescription: qsTr("Open the product license activation dialog")
+                            onClicked: root.openActivation()
+                        }
                     }
                 }
+            }
+
+            AccessKeys.ContractNotice {
+                Layout.fillWidth: true
+                licenseController: root.licenseController
+            }
+
+            Item {
+                Layout.fillHeight: true
+                Layout.minimumHeight: 0
             }
 
             Loader {
@@ -391,6 +403,11 @@ Item {
                         return loadingComponent
                     return root.licenseFound ? detailsComponent : emptyComponent
                 }
+            }
+
+            Item {
+                Layout.fillHeight: true
+                Layout.minimumHeight: 0
             }
 
             ErrorState {
@@ -412,10 +429,6 @@ Item {
                 retryBusy: root.creditsLoading
                 onRetry: root.refreshCredits()
             }
-
-            AccessKeys.ContractNotice {
-                Layout.fillWidth: true
-            }
         }
     }
 
@@ -436,7 +449,7 @@ Item {
         id: loadingComponent
 
         Item {
-            implicitHeight: Metrics.spacing6xl * 3
+            implicitHeight: Metrics.spacing6xl
 
             BusyIndicator {
                 anchors.centerIn: parent
@@ -452,7 +465,6 @@ Item {
         id: errorComponent
 
         ErrorState {
-            implicitHeight: Metrics.spacing6xl * 3
             title: qsTr("Unable to load license status")
             message: root.statusError
             retryBusy: root.statusLoading
@@ -464,14 +476,10 @@ Item {
         id: signInComponent
 
         EmptyState {
-            implicitHeight: Metrics.spacing6xl * 3
             title: qsTr("Sign in to manage your license")
             body: qsTr("License activation and status are tied to your product account. No key is looked up until you sign in.")
             actionText: qsTr("Sign in")
-            onAction: {
-                root.signInRequested()
-                App.openAuth()
-            }
+            onAction: App.openAuth()
         }
     }
 
@@ -479,7 +487,6 @@ Item {
         id: emptyComponent
 
         EmptyState {
-            implicitHeight: Metrics.spacing6xl * 3
             title: qsTr("No product license found")
             body: qsTr("Activate an issued product license to bind it to this account and device. This screen does not create generic API keys.")
             actionText: qsTr("Activate license")

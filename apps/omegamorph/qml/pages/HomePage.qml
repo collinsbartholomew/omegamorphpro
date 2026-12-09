@@ -9,17 +9,25 @@ Item {
     id: root
 
     property bool reducedMotion: Application.styleHints.accessibility.motionPreference === Qt.ReducedMotion
-    readonly property bool compact: root.width < Metrics.breakpointSm
-    readonly property bool narrow: root.width < Metrics.mobileBreakpoint
-    readonly property bool sideBySide: root.width >= Metrics.tabletBreakpoint
-    readonly property int pagePadding: root.width >= Metrics.desktopBreakpoint ? Metrics.pagePaddingWide
-                                                                              : root.narrow ? Metrics.pagePaddingMobile
-                                                                                            : Metrics.pagePadding
-    readonly property real availableWidth: Math.max(0, root.width - 2 * root.pagePadding - (root.narrow ? Metrics.scrollBarSize + Metrics.spacingSm : 0))
-    readonly property int modelColumns: root.sideBySide ? 3 : root.availableWidth >= Metrics.breakpointSm ? 2 : 1
+    readonly property bool windowCompact: App.windowWidth < Metrics.breakpointSm
+    readonly property bool windowNarrow: App.windowWidth < Metrics.mobileBreakpoint
+    readonly property bool windowSideBySide: App.windowWidth >= Metrics.tabletBreakpoint
+    readonly property int pagePadding: App.windowWidth >= Metrics.wideBreakpoint ? Metrics.pagePaddingWide
+                                                                                : root.windowNarrow ? Metrics.pagePaddingMobile
+                                                                                                    : Metrics.pagePadding
+    readonly property real availableWidth: Math.max(0, root.width - 2 * root.pagePadding - (root.windowNarrow ? Metrics.scrollBarSize + Metrics.spacingSm : 0))
+    readonly property int modelColumns: root.windowSideBySide ? 3 : root.availableWidth >= Metrics.breakpointSm ? 2 : 1
+    // Capability badges come from the model registries, so a card never
+    // advertises a surface the workspace does not actually open.
+    readonly property var registries: ({
+        "lucy": lucyRegistry.registry,
+        "lucy-vton": tryOnRegistry.registry,
+        "lucy-restyle": restyleRegistry.registry
+    })
     readonly property var modelCards: [
         {
             id: "lucy",
+            family: "lucy",
             title: qsTr("Lucy"),
             description: qsTr("Live video editing"),
             route: "/models/lucy",
@@ -30,6 +38,7 @@ Item {
         },
         {
             id: "virtual-try-on",
+            family: "lucy-vton",
             title: qsTr("Virtual Try-On"),
             description: qsTr("Garment swap"),
             route: "/models/lucy-vton",
@@ -40,6 +49,7 @@ Item {
         },
         {
             id: "restyle",
+            family: "lucy-restyle",
             title: qsTr("Restyle"),
             description: qsTr("Video restyling"),
             route: "/models/lucy-restyle",
@@ -55,6 +65,18 @@ Item {
     property alias apiGuideButton: secondaryCta
     property alias footer: homeFooter
     property alias modelCardRepeater: modelCardRepeater
+
+    LucyRegistry {
+        id: lucyRegistry
+    }
+
+    TryOnRegistry {
+        id: tryOnRegistry
+    }
+
+    RestyleRegistry {
+        id: restyleRegistry
+    }
 
     objectName: "homePage"
     implicitWidth: Metrics.contentWidthWide
@@ -76,6 +98,20 @@ Item {
 
     function scrollToTop() {
         pageFlickable.contentY = 0
+    }
+
+    function capabilityBadges(family) {
+        const registry = root.registries[family]
+        if (registry === undefined || registry === null)
+            return []
+        const badges = []
+        const realtime = registry.realtimeVersions
+        if (realtime !== undefined && realtime !== null && realtime.length > 0)
+            badges.push(qsTr("Realtime"))
+        const batch = registry.batchVersions
+        if (batch !== undefined && batch !== null && batch.length > 0)
+            badges.push(qsTr("Batch"))
+        return badges
     }
 
     Flickable {
@@ -106,22 +142,21 @@ Item {
                 y: root.pagePadding
                 width: Math.min(Metrics.contentMaxWidth, root.availableWidth)
                 height: Math.max(implicitHeight, pageContainer.height - 2 * root.pagePadding)
-                spacing: 0
-                Layout.rightMargin: root.narrow ? Metrics.scrollBarSize + Metrics.spacingSm : 0
+                spacing: Metrics.spacingNone
 
                 GridLayout {
                     id: heroGrid
 
                     Layout.fillWidth: true
-                    columns: root.sideBySide ? 2 : 1
-                    columnSpacing: root.sideBySide ? Metrics.spacing2xl : 0
-                    rowSpacing: root.sideBySide ? 0 : Metrics.spacing2xl
+                    columns: root.windowSideBySide ? 2 : 1
+                    columnSpacing: root.windowSideBySide ? Metrics.spacing2xl : 0
+                    rowSpacing: root.windowSideBySide ? 0 : Metrics.spacing2xl
 
                     ColumnLayout {
                         id: heroCopy
 
-                        Layout.fillWidth: !root.sideBySide
-                        Layout.preferredWidth: root.sideBySide ? Metrics.contentWidthNarrow : root.availableWidth
+                        Layout.fillWidth: !root.windowSideBySide
+                        Layout.preferredWidth: root.windowSideBySide ? Metrics.contentWidthNarrow : root.availableWidth
                         Layout.alignment: Qt.AlignVCenter
                         spacing: Metrics.spacingXl
 
@@ -136,11 +171,11 @@ Item {
                                 activeFocusOnTab: false
                                 text: qsTr("Every industry\nthat runs on video\njust went live")
                                 color: Colors.foreground
-                                font: root.compact ? Theme.fontDisplay : Theme.fontHeroCompact
+                                font: root.windowCompact ? Theme.fontDisplay : Theme.fontHeroCompact
                                 lineHeightMode: Text.FixedHeight
-                                lineHeight: root.compact ? Theme.lineHeightDisplay : Theme.lineHeightHeroCompact
+                                lineHeight: root.windowCompact ? Theme.lineHeightDisplay : Theme.lineHeightHeroCompact
                                 wrapMode: Text.WordWrap
-                                maximumLineCount: root.narrow ? 6 : 3
+                                maximumLineCount: root.windowNarrow ? 6 : 3
                                 elide: Text.ElideRight
                                 textFormat: Text.PlainText
                                 Accessible.role: Accessible.Heading
@@ -164,17 +199,16 @@ Item {
                             }
                         }
 
-                        Flow {
+                        RowLayout {
                             Layout.fillWidth: true
-                            Layout.preferredHeight: implicitHeight
                             spacing: Metrics.spacingSm
 
                             PrimaryButton {
                                 id: primaryCta
 
                                 objectName: "tryNowButton"
-                                width: root.compact ? parent.width : Math.min(implicitWidth, parent.width)
-                                height: root.narrow ? Metrics.minimumTouchTarget : implicitHeight
+                                Layout.maximumWidth: root.availableWidth
+                                Layout.preferredHeight: root.windowNarrow ? Metrics.minimumTouchTarget : implicitHeight
                                 text: qsTr("Try Now →")
                                 accessibleName: qsTr("Try Lucy now")
                                 accessibleDescription: qsTr("Open the Lucy live video editor")
@@ -185,8 +219,8 @@ Item {
                                 id: secondaryCta
 
                                 objectName: "apiGuideButton"
-                                width: root.compact ? parent.width : Math.min(implicitWidth, parent.width)
-                                height: root.narrow ? Metrics.minimumTouchTarget : implicitHeight
+                                Layout.maximumWidth: root.availableWidth
+                                Layout.preferredHeight: root.windowNarrow ? Metrics.minimumTouchTarget : implicitHeight
                                 text: qsTr("API quickstart guide")
                                 normalBackground: Colors.background
                                 hoveredBackground: Colors.secondary
@@ -228,6 +262,7 @@ Item {
                             title: modelData.title
                             description: modelData.description
                             route: modelData.route
+                            badges: root.capabilityBadges(modelData.family)
                             videoSource: modelData.video
                             posterSource: modelData.poster
                             iconSource: modelData.icon

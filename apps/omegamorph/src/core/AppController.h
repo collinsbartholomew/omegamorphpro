@@ -38,6 +38,11 @@ class AppController final : public QObject
     Q_PROPERTY(QVariantMap dialogData READ dialogData NOTIFY dialogDataChanged)
     Q_PROPERTY(bool dialogOpen READ isDialogOpen NOTIFY dialogOpenChanged)
     Q_PROPERTY(int openDialogs READ openDialogs NOTIFY openDialogsChanged)
+    // The shell's window geometry. Responsive decisions must read the window,
+    // never a page's own width (a page is already inset by the sidebar), so
+    // every screen derives its layout flags from these values.
+    Q_PROPERTY(int windowWidth READ windowWidth WRITE setWindowWidth NOTIFY windowGeometryChanged)
+    Q_PROPERTY(int windowHeight READ windowHeight WRITE setWindowHeight NOTIFY windowGeometryChanged)
     Q_PROPERTY(bool maintenanceMode READ maintenanceMode NOTIFY maintenanceModeChanged)
     Q_PROPERTY(QString maintenanceMessage READ maintenanceMessage NOTIFY maintenanceMessageChanged)
     Q_PROPERTY(QString maintenanceUntil READ maintenanceUntil NOTIFY maintenanceUntilChanged)
@@ -47,6 +52,8 @@ class AppController final : public QObject
     Q_PROPERTY(bool shuttingDown READ isShuttingDown NOTIFY shuttingDownChanged)
     Q_PROPERTY(bool tenantValidated READ isTenantValidated NOTIFY tenantValidatedChanged)
     Q_PROPERTY(QStringList allowedModelIds READ allowedModelIds NOTIFY allowedModelIdsChanged)
+    Q_PROPERTY(double billingCreditsPerSecond READ billingCreditsPerSecond NOTIFY billingRatesChanged)
+    Q_PROPERTY(double billingHdMultiplier READ billingHdMultiplier NOTIFY billingRatesChanged)
 
 public:
     enum class Page {
@@ -93,6 +100,8 @@ public:
     QVariantMap dialogData() const;
     bool isDialogOpen() const;
     int openDialogs() const;
+    int windowWidth() const { return m_windowWidth; }
+    int windowHeight() const { return m_windowHeight; }
     bool maintenanceMode() const;
     QString maintenanceMessage() const;
     QString maintenanceUntil() const;
@@ -102,6 +111,8 @@ public:
     bool isShuttingDown() const;
     bool isTenantValidated() const;
     QStringList allowedModelIds() const;
+    double billingCreditsPerSecond() const;
+    double billingHdMultiplier() const;
     Q_INVOKABLE bool isModelAllowed(const QString &modelId) const;
     // True only when the bootstrap carries a canonical product identity that
     // belongs to the requested product slot. A backend that silently falls back
@@ -118,6 +129,9 @@ public:
                                                    const QVariantMap &bootstrap);
 
 public slots:
+    void setWindowWidth(int width);
+    void setWindowHeight(int height);
+    void setBillingRates(double creditsPerSecond, double hdMultiplier);
     void setCurrentRoute(const QString &route);
     void setCurrentPage(const QString &page);
     void setPage(Page page);
@@ -162,6 +176,9 @@ public slots:
     void clearUpdate();
 
     void handleDeepLink(const QString &url);
+    // Single application-level payment-return entry point. Native platform
+    // signals and parsed deep links both navigate before reaching BillingModel.
+    void handlePaymentReturn(const QString &orderId, const QString &reference);
     // The schemes this build answers to: the native application scheme plus
     // the configured product id the backend uses for its browser return links.
     void setDeepLinkSchemes(const QStringList &schemes);
@@ -192,6 +209,7 @@ signals:
     void dialogDataChanged();
     void dialogOpenChanged();
     void openDialogsChanged();
+    void windowGeometryChanged();
     void dialogEscapeRequested(const QString &id);
     void dialogClosed(const QString &id);
     void escapeRequested();
@@ -210,6 +228,7 @@ signals:
     void shuttingDownChanged();
     void tenantValidatedChanged();
     void allowedModelIdsChanged();
+    void billingRatesChanged();
 
 private slots:
     void syncAuthentication();
@@ -294,6 +313,10 @@ private:
     QString m_updateUrl;
     bool m_shuttingDown = false;
     bool m_tenantValidated = false;
+    double m_billingCreditsPerSecond = 0.0;
+    double m_billingHdMultiplier = 0.0;
     QStringList m_allowedModelIds;
     QStringList m_deepLinkSchemes{QStringLiteral("omegamorph")};
+    int m_windowWidth = 0;
+    int m_windowHeight = 0;
 };

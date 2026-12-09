@@ -17,19 +17,19 @@ namespace {
 
 const QString &requestedBodyFamily()
 {
-    static const QString value = QStringLiteral("Roobert");
+    static const QString value = QStringLiteral("Maple Mono");
     return value;
 }
 
 const QString &requestedMonoFamily()
 {
-    static const QString value = QStringLiteral("Fira Code Light");
+    static const QString value = QStringLiteral("Maple Mono");
     return value;
 }
 
 const QString &legacyMonoFamily()
 {
-    static const QString value = QStringLiteral("Fira Code");
+    static const QString value = QStringLiteral("Maple Mono");
     return value;
 }
 
@@ -181,16 +181,16 @@ bool FontRegistry::registerFonts()
     state.attempted = true;
 
     const LoadResult regular = loadFont("body regular", {
-        ":/fonts/Body-Regular.woff2",
-        ":/fonts/Roobert-Regular.woff2"
+        ":/fonts/Body-Regular.ttf",
+        ":/fonts/MapleMono-Regular.ttf"
     });
     const LoadResult medium = loadFont("body medium", {
-        ":/fonts/Body-Medium.woff2",
-        ":/fonts/Roobert-Medium.woff2"
+        ":/fonts/Body-Medium.ttf",
+        ":/fonts/MapleMono-Bold.ttf"
     });
     const LoadResult mono = loadFont("code", {
-        ":/fonts/Code-Regular.woff2",
-        ":/fonts/FiraCode-Regular.woff2"
+        ":/fonts/Code-Regular.ttf",
+        ":/fonts/MapleMono-Light.ttf"
     });
 
     const QString embeddedBody = !regular.family.isEmpty() ? regular.family : medium.family;

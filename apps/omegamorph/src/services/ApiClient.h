@@ -130,6 +130,12 @@ public:
                             const QString &displayName, bool acceptedTerms,
                             const QString &referralCode = {});
     quint64 login(const QString &email, const QString &password);
+    quint64 requestOtpCode(const QString &email);
+    quint64 verifyOtpCode(const QString &email, const QString &code);
+    quint64 fetchGoogleAuthStatus();
+    quint64 startGoogleAuth();
+    quint64 pollGoogleAuth(const QString &state);
+    quint64 exchangeGoogleAuth(const QString &ticket, const QString &verifier);
     quint64 refreshSession(const QString &refreshToken);
     Q_INVOKABLE quint64 fetchCurrentUser();
     quint64 requestPasswordReset(const QString &email);
@@ -217,6 +223,7 @@ private:
         QByteArray method;
         QString operation;
         QString path;
+        QList<QPair<QString, QString>> query;
         QString resource;
         QString arrayField;
         QString objectField;
@@ -264,8 +271,7 @@ private:
     void finishStale(quint64 operationId);
     void beginRefresh(quint64 operationId, const ApiResult &unauthorizedResult);
     void resolveRefresh();
-    QString localizedError(const QString &code, int httpStatus,
-                           const QString &serverMessage) const;
+    QString localizedError(const QString &code, int httpStatus) const;
     QString endpointPath(const QString &suffix) const;
     QString encodedSegment(const QString &value) const;
     bool validImageUrl(const QString &url) const;

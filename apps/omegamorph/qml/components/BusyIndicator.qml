@@ -6,8 +6,8 @@ Item {
     id: root
 
     property bool running: true
-    property real size: 32
-    property real strokeWidth: 2
+    property real size: Metrics.iconXl
+    property real strokeWidth: Metrics.iconStrokeStrong
     property color color: Colors.mutedForeground
     property color trackColor: Colors.border
     property color textColor: Colors.mutedForeground
@@ -40,12 +40,13 @@ Item {
             Layout.preferredHeight: Math.max(0, root.size)
             Layout.alignment: root.showText ? Qt.AlignVCenter : Qt.AlignCenter
             antialiasing: true
+            opacity: root.running ? 1 : Theme.disabledOpacity
             Accessible.ignored: true
 
             onPaint: {
                 var context = getContext("2d")
                 context.reset()
-                var lineWidth = Math.max(1, Math.min(root.strokeWidth, Math.min(width, height) / 2))
+                var lineWidth = Math.max(Metrics.borderWidth, Math.min(root.strokeWidth, Math.min(width, height) / 2))
                 var radius = Math.max(0, (Math.min(width, height) - lineWidth) / 2)
                 if (radius <= 0)
                     return
@@ -57,7 +58,7 @@ Item {
                 context.beginPath()
                 context.arc(centerX, centerY, radius, 0, Math.PI * 2)
                 context.stroke()
-                var fraction = root.progress >= 0 ? Math.max(0, Math.min(1, root.progress)) : 5 / 6
+                var fraction = root.progress >= 0 ? Math.max(0, Math.min(1, root.progress)) : 1 / 4
                 context.strokeStyle = root.color
                 context.beginPath()
                 context.arc(centerX, centerY, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * fraction)

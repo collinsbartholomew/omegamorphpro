@@ -16,10 +16,12 @@ Card {
     readonly property bool checkoutActionAvailable: root.billing.authorizationUrl.length > 0
             && root.billing.paymentPending && (stateName === "pending" || stateName === "returning" || stateName === "error")
     readonly property string orderStatus: String(root.billing.orderStatus || "").toLowerCase()
-    // The billing service only accepts a cancellation while the order is
-    // pending. An order that is still being created cannot be cancelled, so
-    // the action is hidden instead of offering a request the service rejects.
-    readonly property bool cancelActionAvailable: root.orderStatus !== "creating"
+    // The billing service only accepts a cancellation while the order is still
+    // pending. An order that is still being created, or one the provider has
+    // already settled as paid, cannot be cancelled, so the action is hidden
+    // instead of offering a request the service rejects.
+    readonly property bool providerSettled: ["paid", "provisioning", "provisioned"].indexOf(root.orderStatus) >= 0
+    readonly property bool cancelActionAvailable: root.orderStatus !== "creating" && !root.providerSettled
     readonly property bool hasPaymentNotice: root.billing.paymentPending || root.stateName !== "idle" || root.billing.hasPaymentError || root.checkoutError.length > 0
     readonly property string titleText: {
         switch (stateName) {
@@ -93,6 +95,7 @@ Card {
     signal verifyRequested()
     signal pollRequested()
     signal cancelRequested()
+    signal retryRequested()
     signal dismissRequested()
 
     function formatPayAmount(value) {
@@ -158,7 +161,7 @@ Card {
         Text {
             Layout.fillWidth: true
             text: root.bodyText
-            color: Colors.textSecondary
+            color: Colors.mutedForeground
             font: Theme.fontBody
             wrapMode: Text.WordWrap
             textFormat: Text.PlainText
@@ -298,7 +301,7 @@ Card {
                 Layout.fillWidth: true
                 visible: root.billing.cryptoStatus.length > 0
                 text: qsTr("Provider status: %1").arg(root.billing.cryptoStatus)
-                color: Colors.textSecondary
+                color: Colors.mutedForeground
                 font: Theme.fontSmall
                 wrapMode: Text.WordWrap
                 textFormat: Text.PlainText
@@ -341,14 +344,18 @@ Card {
             framed: false
             title: qsTr("Payment service error")
             message: root.billing.paymentError.length > 0 ? root.billing.paymentError : qsTr("The billing service rejected the request.")
-            showRetry: false
+            showRetry: root.billing.paymentErrorRetryable
+            retryBusy: root.billing.orderBusy
+            onRetry: root.retryRequested()
         }
 
         Text {
             Layout.fillWidth: true
             visible: root.billing.paymentErrorCode.length > 0 || root.billing.paymentErrorStatus > 0
-            text: qsTr("Error code %1%2").arg(root.billing.paymentErrorCode.length > 0 ? root.billing.paymentErrorCode : qsTr("unknown"))
+                    || root.billing.paymentErrorOperationId > 0
+            text: qsTr("Error code %1%2%3").arg(root.billing.paymentErrorCode.length > 0 ? root.billing.paymentErrorCode : qsTr("unknown"))
                     .arg(root.billing.paymentErrorStatus > 0 ? qsTr(" · HTTP %1").arg(root.billing.paymentErrorStatus) : "")
+                    .arg(root.billing.paymentErrorOperationId > 0 ? qsTr(" · Operation %1").arg(root.billing.paymentErrorOperationId) : "")
             color: Colors.mutedForeground
             font: Theme.fontMonoSmall
             wrapMode: Text.WrapAnywhere
@@ -363,6 +370,17 @@ Card {
             title: qsTr("Browser checkout unavailable")
             message: root.checkoutError
             showRetry: false
+        }
+
+        Text {
+            Layout.fillWidth: true
+            visible: root.billing.paymentPending && root.providerSettled
+            text: qsTr("The billing service has already received this payment. Cancellation is no longer available; verification continues automatically.")
+            color: Colors.mutedForeground
+            font: Theme.fontSmall
+            wrapMode: Text.WordWrap
+            textFormat: Text.PlainText
+            Accessible.ignored: true
         }
 
         Flow {

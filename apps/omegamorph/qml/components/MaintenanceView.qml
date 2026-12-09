@@ -155,7 +155,7 @@ Item {
             Text {
                 Layout.fillWidth: true
                 text: root.messageText
-                color: Colors.textSecondary
+                color: Colors.mutedForeground
                 font: Theme.fontBody
                 lineHeight: 1.4
                 horizontalAlignment: Text.AlignHCenter

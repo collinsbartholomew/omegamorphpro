@@ -4,6 +4,7 @@
 #include <QCamera>
 #include <QCameraDevice>
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFile>
@@ -11,12 +12,15 @@
 #include <QGuiApplication>
 #include <QMediaCaptureSession>
 #include <QMediaDevices>
+#include <QMediaFormat>
 #include <QMediaPlayer>
+#include <QMediaRecorder>
 #include <QMetaObject>
 #include <QMimeDatabase>
 #include <QStandardPaths>
 #include <QTemporaryFile>
 #include <QTimer>
+#include <QVideoFrameInput>
 #include <QVideoSink>
 #include <QtCore/qpermissions.h>
 
@@ -29,7 +33,6 @@
 #include <chrono>
 #include <cmath>
 #include <limits>
-#include <thread>
 #include <utility>
 
 class MediaControllerCacheFile
@@ -125,23 +128,328 @@ struct SourceResolutionResult {
     QString message;
     std::shared_ptr<MediaControllerCacheFile> cacheFile;
 };
+} // namespace
+
+// Records the generated remote video, not the camera/input preview. Qt owns the
+// encoder thread; this class keeps producer delivery bounded to one latest-wins
+// mailbox and exposes only finalized MP4 files through MediaController.
+
+// Fixed recording grid: the recorder runs at 30 fps and every submitted frame
+// is stamped on that grid (frame N owns [N * period, (N + 1) * period) in
+// microseconds). Wall-clock stamps made the stream variable-rate, which forces
+// Qt's frame-rate adapter to re-time the input frames; the deterministic grid
+// keeps input timestamps monotonic and gives every frame a positive duration.
+constexpr qreal kRecordingFrameRate = 30.0;
+constexpr qint64 kRecordingFramePeriodUs = 1'000'000 / 30; // Qt's 30 fps slot
+
+class MediaControllerRecordingWriter : public QObject
+{
+public:
+    using TextCallback = std::function<void(const QString &)>;
+
+    explicit MediaControllerRecordingWriter(QObject *parent = nullptr)
+        : QObject(parent)
+    {
+        m_captureSession = new QMediaCaptureSession(this);
+        m_frameInput = new QVideoFrameInput(this);
+        m_recorder = new QMediaRecorder(this);
+        m_captureSession->setVideoFrameInput(m_frameInput);
+        m_captureSession->setRecorder(m_recorder);
+        connect(m_frameInput, &QVideoFrameInput::readyToSendVideoFrame,
+                this, [this]() { flushPendingFrame(); });
+        connect(m_recorder, &QMediaRecorder::recorderStateChanged,
+                this, [this](QMediaRecorder::RecorderState state) { onRecorderState(state); });
+        connect(m_recorder, &QMediaRecorder::errorOccurred, this,
+                [this](QMediaRecorder::Error, const QString &message) { fail(message); });
+        if (auto *controller = qobject_cast<MediaController *>(parent)) {
+            connect(controller, &MediaController::recordingFrameReady, this,
+                    [this](const QImage &image) { appendFrame(image); });
+        }
+    }
+
+    ~MediaControllerRecordingWriter() override
+    {
+        m_onStarted = {};
+        m_onStopped = {};
+        m_onFailed = {};
+        m_pendingFrame.reset();
+        disconnect(m_recorder, nullptr, this, nullptr);
+        if (m_recorder->recorderState() != QMediaRecorder::StoppedState)
+            m_recorder->stop();
+    }
+
+    void setCallbacks(TextCallback started, TextCallback stopped, TextCallback failed)
+    {
+        m_onStarted = std::move(started);
+        m_onStopped = std::move(stopped);
+        m_onFailed = std::move(failed);
+    }
+
+    bool start(const QString &requestedPath, QString &code, QString &message)
+    {
+        QString path = requestedPath;
+        if (path.startsWith(QLatin1String("file:"), Qt::CaseInsensitive)) {
+            const QUrl url(path);
+            if (!url.isValid() || !url.isLocalFile()) {
+                code = QStringLiteral("recording_path");
+                message = MediaController::tr("The recording location must be a local file");
+                return false;
+            }
+            path = url.toLocalFile();
+        } else if (path.contains(QLatin1String("://"))) {
+            code = QStringLiteral("recording_path");
+            message = MediaController::tr("The recording location must be a local file");
+            return false;
+        }
+
+        if (path.isEmpty()) {
+            QString directory = QStandardPaths::writableLocation(QStandardPaths::MoviesLocation);
+            if (directory.isEmpty())
+                directory = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+            if (directory.isEmpty() || !QDir().mkpath(directory)) {
+                code = QStringLiteral("recording_path");
+                message = MediaController::tr("No writable movie folder is available");
+                return false;
+            }
+            const QString base = QDir(directory).absoluteFilePath(
+                QStringLiteral("OmegaMorph-%1").arg(
+                    QDateTime::currentDateTimeUtc().toString(QStringLiteral("yyyyMMdd-hhmmss-zzz"))));
+            path = base + QStringLiteral(".mp4");
+            for (int suffix = 1; QFileInfo::exists(path) && suffix < 1000; ++suffix)
+                path = QStringLiteral("%1-%2.mp4").arg(base).arg(suffix);
+        }
+        if (QFileInfo(path).suffix().compare(QStringLiteral("mp4"), Qt::CaseInsensitive) != 0) {
+            code = QStringLiteral("recording_path");
+            message = MediaController::tr("The recording output must be an MP4 file");
+            return false;
+        }
+
+        const QFileInfo outputInfo(path);
+        m_finalPath = QDir::cleanPath(outputInfo.absoluteFilePath());
+        if ((outputInfo.exists() && outputInfo.isDir()) || !outputInfo.absoluteDir().exists()) {
+            code = QStringLiteral("recording_path");
+            message = MediaController::tr("The recording folder is not writable");
+            return false;
+        }
+
+        QTemporaryFile reservation(m_finalPath + QStringLiteral(".part-XXXXXX"));
+        reservation.setAutoRemove(false);
+        if (!reservation.open()) {
+            code = QStringLiteral("recording_path");
+            message = MediaController::tr("The recording folder is not writable");
+            return false;
+        }
+        m_workingPath = reservation.fileName();
+        reservation.close();
+        if (!QFile::remove(m_workingPath)) {
+            code = QStringLiteral("recording_path");
+            message = MediaController::tr("The temporary recording could not be created");
+            return false;
+        }
+
+        if (!m_recorder->isAvailable()) {
+            code = QStringLiteral("recording_unavailable");
+            message = MediaController::tr("No video recorder is available");
+            return false;
+        }
+
+        QMediaFormat format(QMediaFormat::MPEG4);
+        // MPEG-4 Part 2 encodes without B-frames by default. With H.264/libx264
+        // (bframes=3) Qt 6.12 estimates each output packet's duration from the
+        // previous output packet's pts, so B-frame-reordered packets carried
+        // negative durations and the muxer logged "Packet with invalid
+        // duration" warnings; Qt exposes no max_b_frames/encoder-option knob.
+        format.setVideoCodec(QMediaFormat::VideoCodec::MPEG4);
+        m_recorder->setMediaFormat(format);
+        m_recorder->setEncodingMode(QMediaRecorder::ConstantQualityEncoding);
+        m_recorder->setQuality(QMediaRecorder::HighQuality);
+        m_recorder->setVideoFrameRate(kRecordingFrameRate);
+        m_recorder->setOutputLocation(QUrl::fromLocalFile(m_workingPath));
+        m_active = true;
+        m_acceptingFrames = true;
+        m_frameCounter = 0;
+        m_recorder->record();
+        return true;
+    }
+
+    void appendFrame(const QImage &image)
+    {
+        if (!m_active || !m_acceptingFrames || image.isNull())
+            return;
+
+        QVideoFrame frame(image);
+        frame.setStreamFrameRate(kRecordingFrameRate);
+        const qint64 startUs = m_frameCounter * kRecordingFramePeriodUs;
+        frame.setStartTime(startUs);
+        frame.setEndTime(startUs + kRecordingFramePeriodUs);
+        ++m_frameCounter;
+        m_pendingFrame = std::move(frame);
+        flushPendingFrame();
+    }
+
+    void stop()
+    {
+        if (!m_active)
+            return;
+        m_stopRequested = true;
+        m_acceptingFrames = false;
+        m_pendingFrame.reset();
+        QPointer<MediaControllerRecordingWriter> self(this);
+        if (m_recorder->error() != QMediaRecorder::NoError) {
+            fail(m_recorder->errorString());
+            return;
+        }
+        if (m_recorder->recorderState() == QMediaRecorder::StoppedState)
+            finish();
+        else
+            m_recorder->stop();
+        if (self && m_active && m_recorder->error() != QMediaRecorder::NoError)
+            fail(m_recorder->errorString());
+    }
+
+private:
+    void flushPendingFrame()
+    {
+        if (m_flushingFrame || !m_active || !m_acceptingFrames || !m_pendingFrame)
+            return;
+        m_flushingFrame = true;
+        QVideoFrame candidate = std::move(*m_pendingFrame);
+        m_pendingFrame.reset();
+        if (m_frameInput->sendVideoFrame(candidate))
+            ++m_framesSubmitted;
+        else
+            m_pendingFrame = std::move(candidate);
+        m_flushingFrame = false;
+    }
+
+    void onRecorderState(QMediaRecorder::RecorderState state)
+    {
+        if (!m_active)
+            return;
+        if (state == QMediaRecorder::RecordingState && !m_stopRequested && !m_failed) {
+            if (!m_startedNotified) {
+                m_startedNotified = true;
+                if (m_onStarted)
+                    m_onStarted(m_finalPath);
+            }
+            return;
+        }
+        if (state == QMediaRecorder::StoppedState)
+            finish();
+    }
+
+    void fail(const QString &message)
+    {
+        if (!m_active || m_failed)
+            return;
+        m_failed = true;
+        m_acceptingFrames = false;
+        m_pendingFrame.reset();
+        m_failureMessage = message.isEmpty() ? MediaController::tr("The video encoder failed") : message;
+        QPointer<MediaControllerRecordingWriter> self(this);
+        notifyFailure();
+        if (!self)
+            return;
+        if (m_recorder->recorderState() == QMediaRecorder::StoppedState)
+            finish();
+        else
+            m_recorder->stop();
+    }
+
+    void notifyFailure()
+    {
+        if (m_failureNotified)
+            return;
+        m_failureNotified = true;
+        if (m_onFailed)
+            m_onFailed(m_failureMessage);
+    }
+
+    void finish()
+    {
+        if (!m_active)
+            return;
+        m_active = false;
+        m_acceptingFrames = false;
+        m_pendingFrame.reset();
+
+        if (!m_failed && m_framesSubmitted == 0) {
+            m_failed = true;
+            m_failureMessage = MediaController::tr("No video frames were recorded");
+        }
+        if (!m_failed && (!QFileInfo::exists(m_workingPath) || QFileInfo(m_workingPath).size() == 0)) {
+            m_failed = true;
+            m_failureMessage = MediaController::tr("The encoder did not create a recording");
+        }
+        if (!m_failed && QFileInfo::exists(m_finalPath) && !QFile::remove(m_finalPath)) {
+            m_failed = true;
+            m_failureMessage = MediaController::tr("The previous recording could not be replaced");
+        }
+        if (!m_failed && !QFile::rename(m_workingPath, m_finalPath)) {
+            m_failed = true;
+            m_failureMessage = MediaController::tr("The recording could not be finalized");
+        }
+
+        if (m_failed) {
+            if (!m_workingPath.isEmpty())
+                QFile::remove(m_workingPath);
+            notifyFailure();
+            return;
+        }
+        if (m_onStopped)
+            m_onStopped(m_finalPath);
+    }
+
+    QMediaCaptureSession *m_captureSession = nullptr;
+    QVideoFrameInput *m_frameInput = nullptr;
+    QMediaRecorder *m_recorder = nullptr;
+    std::optional<QVideoFrame> m_pendingFrame;
+    TextCallback m_onStarted;
+    TextCallback m_onStopped;
+    TextCallback m_onFailed;
+    QString m_finalPath;
+    QString m_workingPath;
+    QString m_failureMessage;
+    qint64 m_frameCounter = 0;
+    quint64 m_framesSubmitted = 0;
+    bool m_active = false;
+    bool m_acceptingFrames = false;
+    bool m_stopRequested = false;
+    bool m_startedNotified = false;
+    bool m_flushingFrame = false;
+    bool m_failed = false;
+    bool m_failureNotified = false;
+};
+
+namespace {
+// Each controller owns a work pool that is intentionally never destroyed:
+// deleting a QThreadPool races with its idle worker threads parked on the
+// pool's internal wait condition, and the pool must not be shared between
+// controllers either, because detached runnables outlive their owner. Workers
+// observe the per-controller cancellation state and QPointer guards, then
+// park and expire on their own (30 s). One process-lifetime pool: a
+// per-controller pool whose worker threads expire while a task is still queued
+// strands that task's queue node at process exit, and destroying a pool races
+// with its idle workers. Workers stay warm across controllers, so queued work
+// is always consumed. Queued work is dropped at shutdown; a running platform
+// probe completes on its own and never blocks the GUI thread.
+QThreadPool *sharedMediaWorkPool()
+{
+    static QThreadPool *pool = [] {
+        QThreadPool *created = new QThreadPool;
+        // At most one device probe and one content copy run concurrently.
+        created->setMaxThreadCount(2);
+        created->setExpiryTimeout(30000);
+        return created;
+    }();
+    return pool;
+}
 }
 
 MediaController::MediaController(QObject *parent)
     : QObject(parent)
-    , m_workPool(new QThreadPool, [](QThreadPool *pool) {
-        // QThreadPool waits in its destructor. Reap it away from the GUI so a
-        // blocked platform probe cannot stall MediaController destruction.
-        std::thread([pool] {
-            pool->waitForDone();
-            delete pool;
-        }).detach();
-    })
+    , m_workPool(sharedMediaWorkPool(), [](QThreadPool *) { /* pool outlives every controller */ })
 {
-    // At most one device probe and one content copy run concurrently. Refreshes
-    // and source selections are coalesced before they reach this pool.
-    m_workPool->setMaxThreadCount(2);
-    m_workPool->setExpiryTimeout(30000);
     m_captureSink = new QVideoSink(this);
     m_stageSink = new QVideoSink(this);
     m_previewSink = new QVideoSink(this);
@@ -184,6 +492,10 @@ MediaController::MediaController(QObject *parent)
 MediaController::~MediaController()
 {
     shutdown();
+    // shutdown() can return early when a reentrant callback deletes this
+    // object, which would strand a queued task's self-reference and leak it.
+    // The destructor always has the last word, so release the tasks here too.
+    releasePooledTasks();
 }
 
 DecartLiveKitSession *MediaController::peer() const
@@ -277,7 +589,7 @@ void MediaController::startDeviceRefresh()
     const quint64 generation = m_deviceGeneration;
     const auto state = m_asyncWorkState;
     QPointer<MediaController> guard(this);
-    m_workPool->start([guard, state, generation]() {
+    startPooledTask([guard, state, generation]() {
         DeviceEnumerationResult result;
         if (!state->stopping.load(std::memory_order_acquire))
             result = enumerateVideoInputs();
@@ -293,6 +605,41 @@ void MediaController::startDeviceRefresh()
                     guard->startDeviceRefresh();
             }, Qt::QueuedConnection);
     });
+}
+
+std::shared_ptr<PooledTask> MediaController::startPooledTask(std::function<void()> work)
+{
+    auto task = std::make_shared<PooledTask>();
+    task->work = std::move(work);
+    // Self-own while executing: run() takes the reference out so an early
+    // release by the controller (or shutdown) cannot free the task mid-run.
+    task->m_running = task;
+    PooledTask *raw = task.get();
+    raw->setAutoDelete(false);
+    m_workPool->start(raw);
+    m_pooledTasks.push_back(std::move(task));
+    return m_pooledTasks.back();
+}
+
+void MediaController::releasePooledTasks()
+{
+    if (!m_workPool)
+        return;
+    for (const auto &task : m_pooledTasks) {
+        // A task the pool never started keeps its self-reference alive
+        // (only run() releases it), so a queued-but-unexecuted task would
+        // leak. tryTake() atomically removes only not-yet-started work and
+        // guarantees run() will never see it; a started task is left to
+        // release itself at the end of run().
+        if (task && m_workPool->tryTake(task.get()))
+            task->m_running.reset();
+    }
+    m_workPool->clear();
+    // The pool never deletes its tasks; drop our references only after
+    // clear() so a queued task is destroyed here and a running one frees
+    // itself at the end of run().
+    m_pooledTasks.clear();
+    m_workPool.reset();
 }
 
 void MediaController::applyDeviceInputs(
@@ -1023,7 +1370,7 @@ void MediaController::startSourceResolution(PendingSourceResolution request)
     const auto state = m_asyncWorkState;
     auto result = std::make_shared<SourceResolutionResult>();
     QPointer<MediaController> guard(this);
-    m_workPool->start([guard, state, request, result]() {
+    startPooledTask([guard, state, request, result]() {
         auto cancelled = [state, request]() {
             return state->stopping.load(std::memory_order_acquire)
                 || state->sourceGeneration.load(std::memory_order_acquire) != request.generation;
@@ -1832,14 +2179,11 @@ void MediaController::shutdown()
     if (!self)
         return;
 
-    // Preserve logical player/peer teardown order, but never wait on the GUI
-    // for a blocked platform probe or content copy. Active work observes the
-    // shared cancellation state and queued completions use QPointer guards;
-    // the pool's custom deleter performs its required wait on a reaper thread.
-    if (m_workPool) {
-        m_workPool->clear();
-        m_workPool.reset();
-    }
+    // Active work observes the shared cancellation state and queued
+    // completions use QPointer guards. Releasing the pooled tasks stops queued
+    // probes promptly; the shared process-lifetime pool is never destroyed, so
+    // a blocked platform probe cannot stall controller destruction.
+    releasePooledTasks();
 }
 
 bool MediaController::startRecording(const QString &outputPath)
@@ -1864,8 +2208,14 @@ bool MediaController::startRecording(const QString &outputPath)
         return fail(QStringLiteral("remote_unavailable"), tr("Start a realtime session before recording"));
     if (outputPath.size() > 4096)
         return fail(QStringLiteral("recording_path"), tr("The recording path is too long"));
-    if (receivers(SIGNAL(recordingStartRequested(QString))) == 0
-        || receivers(SIGNAL(recordingStopRequested(QString))) == 0)
+
+    // Preserve the existing external recorder seam for embedders and deterministic
+    // state-machine tests. With no external recorder attached, use the production
+    // Qt writer rather than reporting a permanently unavailable feature.
+    const bool hasExternalStart = receivers(SIGNAL(recordingStartRequested(QString))) != 0;
+    const bool hasExternalStop = receivers(SIGNAL(recordingStopRequested(QString))) != 0;
+    const bool useNativeWriter = !hasExternalStart && !hasExternalStop;
+    if (!useNativeWriter && (!hasExternalStart || !hasExternalStop))
         return fail(QStringLiteral("recording_unavailable"), tr("Recording is unavailable"));
 
     if (m_errorDomain == ErrorDomain::Recording) {
@@ -1876,7 +2226,37 @@ bool MediaController::startRecording(const QString &outputPath)
     ++m_recordingGeneration;
     m_recordingPeer = m_peer;
     m_recordingStartPending = true;
-    emit recordingStartRequested(outputPath);
+    m_nativeRecording = useNativeWriter;
+    m_recordingWriter.reset();
+    if (!useNativeWriter) {
+        emit recordingStartRequested(outputPath);
+        return self && (m_recording || m_recordingStartPending);
+    }
+
+    auto writer = std::make_unique<MediaControllerRecordingWriter>(this);
+    writer->setCallbacks(
+        [self](const QString &path) {
+            if (self)
+                self->recordingDidStart(path);
+        },
+        [self](const QString &path) {
+            if (self)
+                self->recordingDidStop(path);
+        },
+        [self](const QString &message) {
+            if (self)
+                self->recordingDidFail(message);
+        });
+    m_recordingWriter = std::move(writer);
+    QString code;
+    QString message;
+    if (!m_recordingWriter->start(outputPath, code, message)) {
+        m_recordingStartPending = false;
+        m_recordingPeer = nullptr;
+        m_nativeRecording = false;
+        m_recordingWriter.reset();
+        return fail(code, message);
+    }
     return self && (m_recording || m_recordingStartPending);
 }
 
@@ -1887,7 +2267,7 @@ bool MediaController::stopRecording(const QString &reason)
         return true;
     if (!m_recording && !m_recordingStartPending)
         return false;
-    if (receivers(SIGNAL(recordingStopRequested(QString))) == 0) {
+    if (!m_nativeRecording && receivers(SIGNAL(recordingStopRequested(QString))) == 0) {
         const QString message = tr("The active recording cannot be stopped");
         setError(ErrorDomain::Recording, QStringLiteral("recording_unavailable"), message);
         if (!self)
@@ -1898,7 +2278,15 @@ bool MediaController::stopRecording(const QString &reason)
 
     ++m_recordingGeneration;
     m_recordingStopPending = true;
-    emit recordingStopRequested(reason.isEmpty() ? QStringLiteral("user") : reason);
+    if (m_nativeRecording) {
+        if (!m_recordingWriter) {
+            recordingDidFail(tr("The active recording cannot be stopped"));
+            return false;
+        }
+        m_recordingWriter->stop();
+    } else {
+        emit recordingStopRequested(reason.isEmpty() ? QStringLiteral("user") : reason);
+    }
     return true;
 }
 
@@ -1910,8 +2298,13 @@ void MediaController::recordingDidStart(const QString &path)
         m_recordingStartPending = false;
         m_recordingStopPending = true;
         ++m_recordingGeneration;
-        emit recordingStopRequested(m_shuttingDown ? QStringLiteral("shutdown")
-                                                   : QStringLiteral("superseded"));
+        if (m_nativeRecording) {
+            if (m_recordingWriter)
+                m_recordingWriter->stop();
+        } else {
+            emit recordingStopRequested(m_shuttingDown ? QStringLiteral("shutdown")
+                                                       : QStringLiteral("superseded"));
+        }
         return;
     }
     if (!m_recordingStartPending || m_recording)
@@ -1948,6 +2341,7 @@ void MediaController::recordingDidStop(const QString &path)
     m_recordingStopPending = false;
     m_recording = false;
     m_recordingPeer = nullptr;
+    m_nativeRecording = false;
     if (wasRecording)
         emit recordingChanged();
 
@@ -1966,13 +2360,19 @@ void MediaController::recordingDidFail(const QString &message)
         return;
     const bool emitStopped = m_recording || m_recordingStopPending;
     const bool wasRecording = m_recording;
+    const bool discardNativeOutput = m_nativeRecording && emitStopped;
     ++m_recordingGeneration;
     m_recordingStartPending = false;
     m_recordingStopPending = false;
     m_recording = false;
     m_recordingPeer = nullptr;
+    m_nativeRecording = false;
     if (wasRecording)
         emit recordingChanged();
+    if (discardNativeOutput && !m_recordingPath.isEmpty()) {
+        m_recordingPath.clear();
+        emit recordingPathChanged();
+    }
 
     const QString reason = message.isEmpty() ? tr("Recording failed") : message;
     setError(ErrorDomain::Recording, QStringLiteral("recording_failed"), reason);

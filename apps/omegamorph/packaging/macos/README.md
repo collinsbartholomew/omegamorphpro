@@ -98,7 +98,7 @@ LIVEKIT=off QTDIR="$QTDIR" \
 - `@executable_path/../Frameworks` to the main executable.
 - `@loader_path` to each LiveKit dylib.
 
-Every Mach-O file, including QML and Qt plugins, is checked. Non-system dependencies must resolve inside the app through `@rpath`, `@loader_path`, or `@executable_path`. Only `/usr/lib/` and `/System/Library/` absolute dependencies are allowed. Absolute external dependencies, absolute rpaths, unresolved transitive dependencies, and absolute or bare/relative install names are hard failures. `Contents/Resources/qt.conf` must also use literal bundle-contained paths rooted at `Contents`, with any plugin and QML import entries selecting the staged `Contents/PlugIns` and `Contents/Resources/qml` directories.
+Every Mach-O file, including QML and Qt plugins, is checked. Non-system dependencies must resolve inside the app through `@rpath`, `@loader_path`, or `@executable_path`. Only `/usr/lib/` and `/System/Library/` absolute dependencies are allowed. Absolute external dependencies, absolute rpaths, unresolved transitive dependencies, and absolute or bare/relative install names are hard failures. Qt 6.12 `macdeployqt` no longer writes a `qt.conf` into the bundle (bundle-aware `QLibraryInfo` resolves `PlugIns`, `Frameworks`, and `Resources/qml` directly), so the bundle layout itself is validated: the Cocoa platform plugin and every required QML module directory must be present. When a `qt.conf` is present anyway (Qt 6.11 or older kits, or a hand-deployed bundle), it must use literal bundle-contained paths rooted at `Contents`, with the `Prefix` entry resolving to `Contents` and the plugin and QML import entries (`Plugins`, `Imports`, `QmlImports`, or the deprecated `Qml2Imports` spelling, compared case-insensitively) selecting the staged `Contents/PlugIns` and `Contents/Resources/qml` directories.
 
 The script does **not** silently copy Homebrew, OpenSSL, or other third-party transitive dependencies and does not declare them target-system prerequisites. If the selected LiveKit SDK needs such libraries, this packaging path fails until an explicit licensed bundling step is added.
 
@@ -155,7 +155,7 @@ The notarized deliverable is the **stapled DMG**. The separately staged `.app` i
 `validate_bundle.py` checks:
 
 - plist syntax, executable/name/identifier/version fields, nonempty camera and microphone usage text, and exactly `omegamorph` plus a valid configured-product scheme or explicit omegamorph-only metadata for a URI-invalid product;
-- relocatable `qt.conf` paths, the Cocoa platform plugin, and the required Qt/QML module directories;
+- the relocatable bundle layout: a relocatable `qt.conf` when one is present, the Cocoa platform plugin, and the required Qt/QML module directories (Qt 6.12 `macdeployqt` writes no `qt.conf` at all);
 - all bundled Mach-O architectures against the main executable;
 - every direct and transitive non-system dylib/framework reference, including plugin roots;
 - relocatable rpaths/install names and containment of symlinks/dependencies;

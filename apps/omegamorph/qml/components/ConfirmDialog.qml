@@ -36,6 +36,8 @@ Dialog {
         onTriggered: {
             const item = targetItem;
             targetItem = null;
+            if (App.activeDialog.length > 0)
+                return;
             if (item && item.visible && item.enabled && item.Window.window)
                 item.forceActiveFocus();
         }
@@ -88,9 +90,9 @@ Dialog {
     }
 
     background: Rectangle {
-        color: Colors.background
+        color: Colors.popover
         border.color: Colors.border
-        border.width: 1
+        border.width: Metrics.borderWidth
         radius: Metrics.radiusBase
         clip: true
     }
@@ -136,7 +138,7 @@ Dialog {
         Accessible.name: root.title.length > 0 ? root.title : qsTr("Confirm")
         Accessible.description: root.message
         Accessible.focusable: true
-        implicitWidth: 464
+        implicitWidth: Metrics.dialogWidth
         implicitHeight: Math.min(contentColumn.implicitHeight, Math.max(0, root.maximumHeight - root.topPadding - root.bottomPadding))
 
         ColumnLayout {
@@ -188,7 +190,7 @@ Dialog {
                         text: root.message
                         color: Colors.mutedForeground
                         font: Theme.fontBody
-                        lineHeight: 1.4
+                        lineHeight: Theme.leadingNormal
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
                         Accessible.ignored: true
@@ -242,7 +244,7 @@ Dialog {
                     background: Rectangle {
                         color: !cancelButton.enabled ? Colors.mutedSurface : cancelButton.down || cancelButton.hovered ? Colors.secondary : Colors.background
                         border.color: cancelButton.activeFocus ? Colors.foreground : Colors.inputBorder
-                        border.width: cancelButton.activeFocus ? 2 : 1
+                        border.width: cancelButton.activeFocus ? Metrics.focusRingWidth : Metrics.borderWidth
                         radius: Metrics.radiusFull
                     }
 
@@ -251,7 +253,7 @@ Dialog {
 
                         text: root.cancelText
                         color: cancelButton.enabled ? Colors.foreground : Colors.mutedForeground
-                        font: Theme.fontBody
+                        font: Theme.fontButton
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
@@ -298,11 +300,11 @@ Dialog {
                             if (!confirmButton.enabled)
                                 return Colors.mutedSurface;
                             if (root.destructive)
-                                return Qt.rgba(Colors.destructive.r, Colors.destructive.g, Colors.destructive.b, confirmButton.down || confirmButton.hovered ? 0.75 : 0.6);
+                                return (confirmButton.down || confirmButton.hovered ? Colors.destructiveStrongMuted : Colors.destructiveSoftMuted);
                             return confirmButton.down || confirmButton.hovered ? Colors.accentHover : Colors.accent;
                         }
                         border.color: confirmButton.activeFocus ? Colors.foreground : root.destructive ? Colors.destructive : Colors.accent
-                        border.width: confirmButton.activeFocus ? 2 : 1
+                        border.width: confirmButton.activeFocus ? Metrics.focusRingWidth : Metrics.borderWidth
                         radius: Metrics.radiusFull
                     }
 
@@ -356,18 +358,18 @@ Dialog {
             background: Rectangle {
                 color: closeButton.down || closeButton.hovered ? Colors.secondary : Colors.transparent
                 border.color: closeButton.activeFocus ? Colors.foreground : Colors.transparent
-                border.width: closeButton.activeFocus ? 2 : 1
+                border.width: closeButton.activeFocus ? Metrics.focusRingWidth : Metrics.borderWidth
                 radius: Metrics.radiusSm
             }
 
             contentItem: Item {
-                implicitWidth: 16
-                implicitHeight: 16
+                implicitWidth: Metrics.iconSm
+                implicitHeight: Metrics.iconSm
 
                 Rectangle {
                     anchors.centerIn: parent
-                    width: 16
-                    height: 2
+                    width: Metrics.iconSm
+                    height: Metrics.borderWidthStrong
                     radius: Metrics.radiusXs
                     rotation: 45
                     color: closeButton.enabled ? Colors.mutedForeground : Colors.textDim
@@ -375,8 +377,8 @@ Dialog {
 
                 Rectangle {
                     anchors.centerIn: parent
-                    width: 16
-                    height: 2
+                    width: Metrics.iconSm
+                    height: Metrics.borderWidthStrong
                     radius: Metrics.radiusXs
                     rotation: -45
                     color: closeButton.enabled ? Colors.mutedForeground : Colors.textDim

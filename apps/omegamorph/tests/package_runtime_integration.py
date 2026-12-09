@@ -14,6 +14,7 @@ import hashlib
 import io
 import json
 import os
+import posixpath
 import re
 import shlex
 import shutil
@@ -59,6 +60,8 @@ REALTIME_LIBRARIES = ("liblivekit.so", "liblivekit_ffi.so")
 REALTIME_NOTICES = (
     "Decart.txt", "LiveKit.txt", "nlohmann_json.txt", "IXWebSocket.txt",
 )
+LIBSECRET_LIBRARIES = ("libsecret-1.so",)
+LIBSECRET_NOTICES = ("Libsecret.txt", "Libgcrypt.txt", "Libgpg-error.txt")
 BROWSER_ARTIFACTS = (
     "Qt" + "Web" + "Engine" + "Process",
     "chrome" + "-sandbox",
@@ -372,7 +375,7 @@ def validate_qt_conf(qt_conf, layout, violations, require_complete=True):
 
 def validate_relocated_tree(tree, schemes, dynamic_loader=readelf_dynamic, audit=None,
                             package_kind="tarball", expected_product=None,
-                            livekit_required=None, layout=None):
+                            livekit_required=None, libsecret_required=None, layout=None):
     """Validate an extracted tarball or CPack tree, independent of its producer."""
     import posixpath
 
@@ -454,12 +457,37 @@ def validate_relocated_tree(tree, schemes, dynamic_loader=readelf_dynamic, audit
                 f"package manifest LiveKit policy is {livekit_value}; expected {int(livekit_required)}"
             )
         livekit_required = int(livekit_value) if livekit_value in {"0", "1"} else None
+        libsecret_value = manifest.get("OMEGAMORPH_LIBSECRET_REQUIRED")
+        if libsecret_value not in {"0", "1"}:
+            violations.append("package manifest does not declare LIBSECRET_REQUIRED 0 or 1")
+        elif libsecret_required is not None and int(libsecret_value) != int(libsecret_required):
+            violations.append(
+                f"package manifest libsecret policy is {libsecret_value}; expected {int(libsecret_required)}"
+            )
+        libsecret_required = int(libsecret_value) if libsecret_value in {"0", "1"} else None
     elif expected_product is None:
         violations.append("CPack validation requires the configured product id")
     if livekit_required not in {0, 1}:
         if package_kind == "cpack":
             violations.append("CPack validation requires the configured LiveKit policy")
-    elif livekit_required == 1:
+    if libsecret_required not in {0, 1}:
+        if package_kind == "cpack":
+            violations.append("CPack validation requires the configured libsecret policy")
+    elif libsecret_required == 1:
+        for name in LIBSECRET_LIBRARIES:
+            if not list(tree.glob(f"{layout['lib']}/{name}*")):
+                violations.append(f"libsecret runtime library is missing: {name}")
+        for notice in LIBSECRET_NOTICES:
+            if not (tree / layout["data"] / "licenses" / "omegamorph" / notice).is_file():
+                violations.append(f"libsecret license notice is missing: {notice}")
+    else:
+        for name in LIBSECRET_LIBRARIES:
+            if list(tree.glob(f"{layout['lib']}/{name}*")):
+                violations.append(f"package without libsecret linkage contains {name}")
+        for notice in LIBSECRET_NOTICES:
+            if (tree / layout["data"] / "licenses" / "omegamorph" / notice).exists():
+                violations.append(f"package without libsecret linkage contains notice: {notice}")
+    if livekit_required == 1:
         for name in REALTIME_LIBRARIES:
             if not list(tree.glob(f"{layout['lib']}/{name}*")):
                 violations.append(f"realtime library is missing: {name}")
@@ -568,6 +596,7 @@ def validate_relocated_tree(tree, schemes, dynamic_loader=readelf_dynamic, audit
         audit["runtimeObjects"] = len(objects)
         audit["mainExecutableRunpath"] = main_runpaths
         audit["packageProductId"] = product
+        audit["packageLibsecretRequired"] = libsecret_required
         audit["packageKind"] = package_kind
     return launcher, violations
 
@@ -601,16 +630,25 @@ def launcher_environment(tree, temp_root=None):
     return home, environment
 
 
-def run_qml_verification(executable, log, command_runner=run_command):
+def run_qml_verification(executable, log, command_runner=run_command, layout=None):
     """Run the relocated packaged launcher, not the real ELF directly."""
     executable = Path(executable)
-    tree = executable.parent.parent
-    if executable != tree / "bin" / "omegamorph":
+    bin_dir = str((layout or {}).get("bin", "bin")).replace("\\", "/")
+    normalized_bin = PurePosixPath(bin_dir)
+    if (not bin_dir or normalized_bin.is_absolute()
+            or re.match(r"^[A-Za-z]:/", bin_dir)
+            or ".." in normalized_bin.parts):
+        raise PackagingError(f"unsafe launcher directory for runtime verification: {bin_dir!r}")
+    tree = executable.parent
+    for _ in normalized_bin.parts:
+        tree = tree.parent
+    expected_launcher = tree.joinpath(*normalized_bin.parts) / "omegamorph"
+    if executable != expected_launcher:
         raise PackagingError(
             "package runtime verification must invoke the packaged launcher "
-            f"bin/omegamorph, not {executable}"
+            f"{normalized_bin}/omegamorph, not {executable}"
         )
-    home, environment = launcher_environment(tree, executable.parent.parent.parent)
+    home, environment = launcher_environment(tree, tree.parent)
     try:
         command_runner(
             [executable, "--verify-qml"], log, 120, environment, cwd=home,
@@ -663,18 +701,18 @@ def verify_desktop_installer(tree, schemes, log):
         environment["HANDLER_LOG"] = str(handler_log)
         environment.pop("OMEGAMORPH_PRODUCT_ID", None)
         run_command([installer], log, 120, environment)
-        registered = set()
+        registered = []
         for line in handler_log.read_text(encoding="utf-8", errors="replace").splitlines():
             parts = line.split()
             if len(parts) != 3 or parts[0] != "default" or parts[1] != "omegamorph.desktop":
                 continue
             if not parts[2].startswith("x-scheme-handler/"):
                 continue
-            registered.add(parts[2].removeprefix("x-scheme-handler/"))
-        if registered != set(schemes):
+            registered.append(parts[2].removeprefix("x-scheme-handler/"))
+        if registered != list(schemes):
             raise PackagingError(
-                "packaged xdg-mime registrations must match declared handlers; "
-                f"expected={set(schemes)!r} found={sorted(registered)!r}"
+                "packaged xdg-mime registrations must contain each declared handler exactly once; "
+                f"expected={list(schemes)!r} found={registered!r}"
             )
         installed = data_home / "applications" / "omegamorph.desktop"
         if not installed.is_file():
@@ -689,6 +727,37 @@ def verify_desktop_installer(tree, schemes, log):
             )
     finally:
         shutil.rmtree(temp_root, ignore_errors=True)
+
+
+def selftest_desktop_installer(project_root, case_root):
+    """Run the shipped installer with mocked XDG tools, never host registrations."""
+    if not sys.platform.startswith("linux"):
+        return 0
+    source = Path(project_root) / "packaging" / "linux"
+    for product in ("secondary", "custom-product", "valid_product"):
+        tree = case_root / f"desktop-installer-{product}"
+        (tree / "bin").mkdir(parents=True)
+        icon = tree / "share" / "icons" / "hicolor" / "scalable" / "apps"
+        icon.mkdir(parents=True)
+        (tree / "share" / "applications").mkdir(parents=True)
+        (tree / "libexec").mkdir()
+        (icon / "omegamorph.svg").write_text("<svg/>\n", encoding="utf-8")
+        (tree / "bin" / "omegamorph").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        installer = (source / "install-desktop.sh").read_text(encoding="utf-8")
+        desktop = (source / "omegamorph.desktop").read_text(encoding="utf-8")
+        if product == "valid_product":
+            desktop = desktop.replace("x-scheme-handler/secondary;", "")
+        elif product != "secondary":
+            installer = installer.replace("secondary", product)
+            desktop = desktop.replace("secondary", product)
+        (tree / "bin" / "install-desktop.sh").write_text(installer, encoding="utf-8")
+        (tree / "bin" / "install-desktop.sh").chmod(0o755)
+        (tree / "share" / "applications" / "omegamorph.desktop").write_text(
+            desktop, encoding="utf-8",
+        )
+        with (tree / "mocked-xdg.log").open("w", encoding="utf-8") as log:
+            verify_desktop_installer(tree, expected_schemes(product), log)
+    return 3
 
 
 def build_inputs(root):
@@ -830,6 +899,7 @@ def base_evidence(package_kind, product, log_path):
         "staticValidation": "NOT_RUN",
         "runtimeObjects": 0,
         "mainExecutableRunpath": None,
+        "libsecretRequired": None,
         "checks": {
             "buildFreshness": "NOT_RUN",
             "sourceExecutableUnmodified": "NOT_RUN",
@@ -916,6 +986,17 @@ def cache_value(cache, key):
     return match.group(1) if match else None
 
 
+def cache_boolean(cache, key):
+    value = cache_value(cache, key)
+    if value is None:
+        raise PackagingError(f"CMake cache does not declare {key}")
+    if value.upper() in {"1", "ON", "YES", "TRUE", "Y"}:
+        return 1
+    if value.upper() in {"0", "OFF", "NO", "FALSE", "N", ""}:
+        return 0
+    raise PackagingError(f"CMake cache entry {key} is not boolean: {value!r}")
+
+
 def cpack_install_layout(cache):
     layout = {}
     for key, variable, default in (
@@ -950,7 +1031,7 @@ def verify_cpack_checksum(archive):
     return actual
 
 
-def audit_archive(archive, package_kind, product, livekit_required, layout,
+def audit_archive(archive, package_kind, product, livekit_required, libsecret_required, layout,
                   output_dir, log, evidence):
     """Extract, move, inspect, and launch only the persistent archive's contents."""
     schemes = expected_schemes(product)
@@ -972,7 +1053,8 @@ def audit_archive(archive, package_kind, product, livekit_required, layout,
         audit = {}
         launcher, violations = validate_relocated_tree(
             tree, schemes, audit=audit, package_kind=package_kind,
-            expected_product=product, livekit_required=livekit_required, layout=layout,
+            expected_product=product, livekit_required=livekit_required,
+            libsecret_required=libsecret_required, layout=layout,
         )
         for violation in violations:
             log.write(f"VIOLATION: {violation}\n")
@@ -989,7 +1071,7 @@ def audit_archive(archive, package_kind, product, livekit_required, layout,
             value for value in violations
             if value not in runpath_problems and value not in development_problems
             and any(token in value.lower() for token in (
-                "qml", "qt runtime", "qt plugin", "realtime", "license notice",
+                "qml", "qt runtime", "qt plugin", "realtime", "libsecret", "license notice",
                 "multimedia backend", "interactive xcb", "runtime objects",
             ))
         ]
@@ -1006,6 +1088,7 @@ def audit_archive(archive, package_kind, product, livekit_required, layout,
         evidence["runtimeObjects"] = audit["runtimeObjects"]
         evidence["mainExecutableRunpath"] = audit["mainExecutableRunpath"]
         evidence["packageProductId"] = audit["packageProductId"]
+        evidence["libsecretRequired"] = audit["packageLibsecretRequired"]
 
         # Do not execute a missing/unsafe launcher or a tree with unsafe links.
         # Other defects (for example a dependency RUNPATH) are still audited at
@@ -1025,7 +1108,7 @@ def audit_archive(archive, package_kind, product, livekit_required, layout,
                     evidence["checks"]["desktopHandlerInvocation"] = "PASS_WITH_MOCKED_XDG_HANDLERS"
                 evidence["stage"] = "isolated relocated launcher QML verification"
                 qml_attempted = True
-                run_qml_verification(launcher, log)
+                run_qml_verification(launcher, log, layout=layout)
                 evidence["relocatedQmlVerification"] = "PASS"
                 evidence["checks"]["launcherIsolation"] = "PASS"
             except Exception as error:  # noqa: BLE001 - re-raised after cleanup/evidence
@@ -1086,6 +1169,9 @@ def run_package(root, build_dir, livekit_dir, output_dir, qmake, product_id=None
             evidence["stage"] = "build freshness"
             assert_fresh_build(root, build_dir, executable, log)
             evidence["checks"]["buildFreshness"] = "PASS"
+            libsecret_required = cache_boolean(
+                build_dir / "CMakeCache.txt", "OMEGAMORPH_HAVE_LIBSECRET",
+            )
             source_fingerprint = file_preservation_fingerprint(executable)
             evidence["sourceExecutableSha256"] = source_fingerprint["sha256"]
             before = snapshot_package_outputs(output_dir)
@@ -1115,7 +1201,7 @@ def run_package(root, build_dir, livekit_dir, output_dir, qmake, product_id=None
             evidence["sha256"] = digest
             evidence["checks"]["archiveChecksum"] = "PASS"
             audit_archive(
-                archive, "tarball", product, 1,
+                archive, "tarball", product, 1, libsecret_required,
                 {"bin": "bin", "lib": "lib", "libexec": "libexec", "data": "share"},
                 output_dir, log, evidence,
             )
@@ -1171,10 +1257,8 @@ def run_cpack(root, build_dir, output_dir, product_id=None):
                 raise PackagingError("the configured CPack generator is not TGZ")
             if not re.search(r'set\(CPACK_THREADS "1"\)', config_text):
                 raise PackagingError("CPACK_THREADS must remain 1 for the capped package check")
-            livekit = cache_value(cache, "OMEGAMORPH_ENABLE_DECART_SDK")
-            if livekit is None:
-                raise PackagingError("CMake cache does not declare OMEGAMORPH_ENABLE_DECART_SDK")
-            livekit_required = 1 if livekit.upper() in {"1", "ON", "YES", "TRUE", "Y"} else 0
+            livekit_required = cache_boolean(cache, "OMEGAMORPH_ENABLE_DECART_SDK")
+            libsecret_required = cache_boolean(cache, "OMEGAMORPH_HAVE_LIBSECRET")
             layout = cpack_install_layout(cache)
             layout_overrides = {
                 "CMAKE_INSTALL_BINDIR": layout["bin"],
@@ -1230,7 +1314,7 @@ def run_cpack(root, build_dir, output_dir, product_id=None):
             evidence["sha256"] = verify_cpack_checksum(archive)
             evidence["checks"]["archiveChecksum"] = "PASS"
             audit_archive(
-                archive, "cpack", product, livekit_required, layout,
+                archive, "cpack", product, livekit_required, libsecret_required, layout,
                 output_dir, log, evidence,
             )
             evidence["stage"] = "final source and archive preservation"
@@ -1277,7 +1361,8 @@ def write_fixture(tree, product):
     (tree / "share" / "omegamorph" / "package-info.conf").write_text(
         "OMEGAMORPH_PACKAGE_KIND=linux-tarball\n"
         "OMEGAMORPH_PRODUCT_ID=" + product + "\n"
-        "OMEGAMORPH_LIVEKIT_REQUIRED=0\n",
+        "OMEGAMORPH_LIVEKIT_REQUIRED=0\n"
+        "OMEGAMORPH_LIBSECRET_REQUIRED=0\n",
         encoding="utf-8",
     )
     (tree / "share" / "applications").mkdir(parents=True)
@@ -1325,6 +1410,81 @@ def fake_dynamic(path):
     if content == b"needed":
         return "\n0x0000000000000001 (NEEDED) Shared library: [/build/sdk/libhost.so]\n"
     return "\n0x000000000000001d (RUNPATH) Library runpath: [$ORIGIN/../lib]\n" if path.name == "OmegaMorph" else ""
+
+
+def selftest_scrub_runtime_paths(project_root, case_root):
+    """Exercise the actual install scrubber only below isolated prefixes."""
+    if not sys.platform.startswith("linux"):
+        return 0
+    tools = {name: shutil.which(name) for name in ("cmake", "patchelf")}
+    if any(path is None for path in tools.values()):
+        raise AssertionError(f"Linux scrubber selftest tools are missing: {tools}")
+    scrubber = Path(project_root) / "cmake" / "ScrubRuntimePaths.cmake"
+    guard = subprocess.run(
+        [tools["cmake"], "-DCMAKE_INSTALL_PREFIX=/", "-P", str(scrubber)],
+        check=False, text=True, capture_output=True, timeout=30,
+    )
+    if guard.returncode == 0 or "non-root install prefix" not in guard.stdout + guard.stderr:
+        raise AssertionError(
+            "root install prefix was not rejected before runtime traversal: "
+            + guard.stdout + guard.stderr
+        )
+
+    layouts = (
+        (
+            "default",
+            {},
+            {
+                "libexec/OmegaMorph": "$ORIGIN/../lib",
+                "plugins/platforms/libprobe.so": "$ORIGIN/../../lib",
+                "qml/Nested/Deep/libprobe.so": "$ORIGIN/../../../lib",
+                "lib/libuntouched.so": None,
+            },
+        ),
+        (
+            "custom",
+            {
+                "QT_DEPLOY_BIN_DIR": "opt/app/libexec/nested",
+                "QT_DEPLOY_LIB_DIR": "opt/app/lib64",
+                "QT_DEPLOY_PLUGINS_DIR": "plugins",
+                "QT_DEPLOY_QML_DIR": "qml",
+            },
+            {
+                "opt/app/libexec/nested/OmegaMorph": "$ORIGIN/../../lib64",
+                "opt/app/lib64/libexisting.so": "$ORIGIN",
+                "plugins/platforms/libprobe.so": "$ORIGIN/../../opt/app/lib64",
+            },
+        ),
+    )
+    for name, variables, expected in layouts:
+        tree = case_root / f"scrub-{name}"
+        for relative in expected:
+            path = tree / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2("/bin/true", path)
+            if relative != "lib/libuntouched.so":
+                subprocess.run(
+                    [tools["patchelf"], "--set-rpath", "/build/sdk/lib", str(path)],
+                    check=True, capture_output=True, timeout=30,
+                )
+        command = [tools["cmake"], f"-DCMAKE_INSTALL_PREFIX={tree}"]
+        command.extend(f"-D{key}={value}" for key, value in variables.items())
+        command.extend(("-P", str(scrubber)))
+        completed = subprocess.run(
+            command, check=False, text=True, capture_output=True, timeout=60,
+        )
+        if completed.returncode != 0:
+            raise AssertionError(
+                f"{name} isolated scrubber fixture failed: {completed.stdout}{completed.stderr}"
+            )
+        for relative, expected_runpath in expected.items():
+            values = parse_runpaths(readelf_dynamic(tree / relative), relative)
+            wanted = [] if expected_runpath is None else [expected_runpath]
+            if values != wanted:
+                raise AssertionError(
+                    f"{name} scrubber RUNPATH for {relative}: expected {wanted}, found {values}"
+                )
+    return 3
 
 
 def expect_case(case_root, name, mutate, expected, schemes, expected_product=None):
@@ -1408,7 +1568,12 @@ def selftest():
         expect_case(case_root, "missing-runpath", lambda tree: (tree / "libexec" / "OmegaMorph").write_bytes(b"\x7fELFnone"), "has no RPATH/RUNPATH", schemes)
         expect_case(case_root, "missing-product-mime", lambda tree: (tree / "share" / "applications" / "omegamorph.desktop").write_text("[Desktop Entry]\nType=Application\nExec=omegamorph %u\nMimeType=x-scheme-handler/omegamorph;\n"), "MimeType URL handlers must be exactly", schemes)
         expect_case(case_root, "development-header", lambda tree: (tree / "include").mkdir(parents=True) or (tree / "include" / "livekit.h").write_text("dev\n"), "development-only file is packaged", schemes)
-        expect_case(case_root, "missing-realtime-library", lambda tree: (tree / "share" / "omegamorph" / "package-info.conf").write_text("OMEGAMORPH_PACKAGE_KIND=linux-tarball\nOMEGAMORPH_PRODUCT_ID=" + product + "\nOMEGAMORPH_LIVEKIT_REQUIRED=1\n"), "realtime library is missing", schemes)
+        expect_case(case_root, "missing-realtime-library", lambda tree: (tree / "share" / "omegamorph" / "package-info.conf").write_text("OMEGAMORPH_PACKAGE_KIND=linux-tarball\nOMEGAMORPH_PRODUCT_ID=" + product + "\nOMEGAMORPH_LIVEKIT_REQUIRED=1\nOMEGAMORPH_LIBSECRET_REQUIRED=0\n"), "realtime library is missing", schemes)
+        expect_case(case_root, "missing-libsecret-library", lambda tree: (tree / "share" / "omegamorph" / "package-info.conf").write_text("OMEGAMORPH_PACKAGE_KIND=linux-tarball\nOMEGAMORPH_PRODUCT_ID=" + product + "\nOMEGAMORPH_LIVEKIT_REQUIRED=0\nOMEGAMORPH_LIBSECRET_REQUIRED=1\n"), "libsecret runtime library is missing", schemes)
+        expect_case(case_root, "missing-libsecret-notice", lambda tree: (
+            (tree / "share" / "omegamorph" / "package-info.conf").write_text("OMEGAMORPH_PACKAGE_KIND=linux-tarball\nOMEGAMORPH_PRODUCT_ID=" + product + "\nOMEGAMORPH_LIVEKIT_REQUIRED=0\nOMEGAMORPH_LIBSECRET_REQUIRED=1\n"),
+            (tree / "lib" / "libsecret-1.so.0").write_bytes(b"\x7fELF"),
+        ), "libsecret license notice is missing", schemes)
         expect_case(case_root, "browser-runtime", lambda tree: (tree / "lib" / BROWSER_ARTIFACTS[2]).write_text("browser\n"), "browser runtime artifact", schemes)
         expect_case(case_root, "escaping-runpath", lambda tree: (tree / "libexec" / "OmegaMorph").write_bytes(b"\x7fELFescape"), "RPATH/RUNPATH component escapes the package", schemes)
         expect_case(case_root, "absolute-needed", lambda tree: (tree / "libexec" / "OmegaMorph").write_bytes(b"\x7fELFneeded"), "absolute DT_NEEDED dependency", schemes)
@@ -1426,7 +1591,7 @@ def selftest():
         (cpack / "share" / "omegamorph" / "package-info.conf").unlink()
         _, cpack_violations = validate_relocated_tree(
             cpack, schemes, dynamic_loader=fake_dynamic, package_kind="cpack",
-            expected_product=schemes[-1], livekit_required=0,
+            expected_product=schemes[-1], livekit_required=0, libsecret_required=0,
         )
         if cpack_violations:
             raise AssertionError(f"valid CPack fixture failed: {cpack_violations}")
@@ -1436,12 +1601,68 @@ def selftest():
         shutil.rmtree(cpack / "qml" / "QtCore")
         _, minimal_cpack_violations = validate_relocated_tree(
             cpack, schemes, dynamic_loader=fake_dynamic, package_kind="cpack",
-            expected_product=schemes[-1], livekit_required=0,
+            expected_product=schemes[-1], livekit_required=0, libsecret_required=0,
         )
         if minimal_cpack_violations:
             raise AssertionError(
                 f"Qt-generated minimal CPack metadata was rejected: {minimal_cpack_violations}"
             )
+
+        custom = case_root / "custom-cpack-layout"
+        custom.mkdir()
+        write_fixture(custom, schemes[-1])
+        custom_layout = {
+            "bin": "opt/app/bin",
+            "lib": "opt/app/lib64",
+            "libexec": "opt/app/libexec/nested",
+            "data": "opt/app/share",
+        }
+        for key, default in (("bin", "bin"), ("lib", "lib"),
+                             ("libexec", "libexec"), ("data", "share")):
+            destination = custom / custom_layout[key]
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(custom / default), str(destination))
+        (custom / "OmegaMorph").unlink()
+        (custom / custom_layout["data"] / "omegamorph" / "package-info.conf").unlink()
+        custom_launcher = custom / custom_layout["bin"] / "omegamorph"
+        custom_launcher.write_text(
+            "#!/usr/bin/env bash\nset -euo pipefail\n"
+            "SELF=\"$(readlink -f \"${BASH_SOURCE[0]}\")\"\n"
+            f"ROOT=\"$(cd \"$(dirname \"$SELF\")/{posixpath.relpath('.', custom_layout['bin'])}\" && pwd -P)\"\n"
+            f"OMEGAMORPH_LIBDIR='{custom_layout['lib']}'\n"
+            f"OMEGAMORPH_LIBEXECDIR='{custom_layout['libexec']}'\n"
+            "export LD_LIBRARY_PATH=\"$ROOT/$OMEGAMORPH_LIBDIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\n"
+            "export QT_PLUGIN_PATH=\"$ROOT/plugins\"\n"
+            "export QML2_IMPORT_PATH=\"$ROOT/qml\"\n"
+            "export QML_IMPORT_PATH=\"$ROOT/qml\"\n"
+            "exec \"$ROOT/$OMEGAMORPH_LIBEXECDIR/OmegaMorph\" \"$@\"\n",
+            encoding="utf-8",
+        )
+        custom_launcher.chmod(0o755)
+        (custom / custom_layout["libexec"] / "qt.conf").write_text(
+            "[Paths]\n"
+            f"Prefix={posixpath.relpath('.', custom_layout['libexec'])}\n"
+            f"Libraries={custom_layout['lib']}\n"
+            "Plugins=plugins\nQml2Imports=qml\n",
+            encoding="utf-8",
+        )
+        custom_main_runpath = "$ORIGIN/" + posixpath.relpath(
+            custom_layout["lib"], custom_layout["libexec"],
+        )
+
+        def custom_dynamic(path):
+            if path.name == "OmegaMorph":
+                return f"\n0x000000000000001d (RUNPATH) Library runpath: [{custom_main_runpath}]\n"
+            return fake_dynamic(path)
+
+        _, custom_violations = validate_relocated_tree(
+            custom, schemes, dynamic_loader=custom_dynamic, package_kind="cpack",
+            expected_product=schemes[-1], livekit_required=0, libsecret_required=0,
+            layout=custom_layout,
+        )
+        if custom_violations:
+            raise AssertionError(f"valid custom CPack layout failed: {custom_violations}")
+        cases += 1
         cases += len([entry for entry in case_root.iterdir() if entry.is_dir()])
 
         # Pure RUNPATH parsing rejects absolute and empty components.
@@ -1453,6 +1674,8 @@ def selftest():
         # Actual/selftest CTest package targets must support the documented
         # Ninja build-root form and prove the executable has no pending work.
         project_root = Path(__file__).resolve().parents[1]
+        cases += selftest_desktop_installer(project_root, case_root)
+        cases += selftest_scrub_runtime_paths(project_root, case_root)
         build_root = Path(temporary) / "build"
         build_root.mkdir()
         (build_root / "build.ninja").write_text("", encoding="utf-8")
@@ -1595,6 +1818,27 @@ def selftest():
                 raise AssertionError("direct ELF runtime command failed for an unrelated reason")
         else:
             raise AssertionError("direct real-ELF runtime verification was accepted")
+        cases += 1
+
+        custom_captured = {}
+
+        def capture_custom_launch(command, log_file, timeout, environment, cwd=None):
+            del log_file
+            custom_captured.update(
+                command=[str(part) for part in command], timeout=timeout,
+                environment=dict(environment), cwd=Path(cwd),
+            )
+
+        run_qml_verification(
+            custom_launcher, io.StringIO(), command_runner=capture_custom_launch,
+            layout=custom_layout,
+        )
+        if custom_captured.get("command") != [str(custom_launcher.resolve()), "--verify-qml"]:
+            raise AssertionError("custom-layout launcher was not invoked at its configured bin path")
+        if any(name in custom_captured["environment"] for name in poisoned_names):
+            raise AssertionError("custom-layout launcher inherited host runtime paths")
+        if custom_captured["cwd"].exists():
+            raise AssertionError("custom-layout launcher did not use an isolated temporary HOME")
         cases += 1
 
         timeout_log_path = Path(temporary) / "reported-command-timeout.log"

@@ -33,27 +33,37 @@ if command -v update-desktop-database >/dev/null 2>&1; then
   update-desktop-database "$APPLICATIONS" || printf 'warning: desktop database refresh failed\n' >&2
 fi
 if command -v xdg-mime >/dev/null 2>&1; then
+  registered=0
+  declare -A REGISTERED_SCHEMES=()
   # Register the native application scheme and the configured product scheme
   # (the product literal below is rewritten by package.sh when PRODUCT_ID is
   # not the default). Each registration only runs when the packaged desktop
   # entry actually declares the scheme.
   if grep -qF 'x-scheme-handler/omegamorph;' "$APPLICATIONS/omegamorph.desktop"; then
     xdg-mime default omegamorph.desktop x-scheme-handler/omegamorph
+    REGISTERED_SCHEMES[omegamorph]=1
+    registered=$((registered + 1))
   fi
   if grep -qF 'x-scheme-handler/secondary;' "$APPLICATIONS/omegamorph.desktop"; then
     xdg-mime default omegamorph.desktop x-scheme-handler/secondary
+    REGISTERED_SCHEMES[secondary]=1
+    registered=$((registered + 1))
   fi
   # Register any further declared scheme; only valid URI schemes are accepted.
   mime_line=""
   while IFS= read -r line; do
     [[ "$line" == MimeType=* ]] && mime_line="${line#MimeType=}"
   done < "$APPLICATIONS/omegamorph.desktop"
-  registered=0
   IFS=';' read -ra MIME_ENTRIES <<< "$mime_line"
   for entry in "${MIME_ENTRIES[@]}"; do
     case "$entry" in
       x-scheme-handler/*)
         scheme="${entry#x-scheme-handler/}"
+        # The explicit registrations above preserve the static package gate;
+        # do not invoke xdg-mime for those schemes a second time here.
+        if [[ -n "${REGISTERED_SCHEMES[$scheme]:-}" ]]; then
+          continue
+        fi
         if [[ "$scheme" =~ ^[a-z][a-z0-9+.-]{0,63}$ ]]; then
           xdg-mime default omegamorph.desktop "x-scheme-handler/$scheme"
           registered=$((registered + 1))
@@ -63,7 +73,7 @@ if command -v xdg-mime >/dev/null 2>&1; then
         ;;
     esac
   done
-  [[ "$registered" -ge 2 ]] || printf 'warning: fewer than two URL schemes were registered\n' >&2
+  [[ "$registered" -ge 1 ]] || printf 'warning: no declared URL schemes were registered\n' >&2
 else
   printf 'warning: xdg-mime is unavailable; register the declared x-scheme-handler entries manually\n' >&2
 fi

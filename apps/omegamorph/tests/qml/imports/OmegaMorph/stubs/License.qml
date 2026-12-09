@@ -24,10 +24,23 @@ QtObject {
     property double bonusBalance: 20
     property double totalCredits: 120
 
+    // Mirrors the LicenseController CONSTANT contract surface: generic
+    // API-key administration is never supported by the Rust service.
+    property bool genericKeyAdminSupported: false
+    property bool genericKeyAdminAvailable: false
+    property bool canCreateKey: false
+    property bool canEditKey: false
+    property bool canDeleteKey: false
+    property bool canRevokeKey: false
+    property bool canManageCreditLimits: false
+    property string genericKeyAdminUnavailableReason: "The service supports product-license activation, lookup, and status only. Generic API-key creation, editing, deletion, revocation, quotas, usage attribution, and management keys are unavailable."
+    readonly property string displayedSecret: maskedSecret.length > 0 ? maskedSecret : "Protected · plaintext not returned"
+
     property int activationCalls: 0
     property int copyCalls: 0
     property int clearCalls: 0
     property int nextOperation: 0
+    property string lastActivationKey: ""
 
     signal activationSucceeded()
     signal statusRefreshed()
@@ -35,6 +48,7 @@ QtObject {
 
     function activate(key) {
         ++activationCalls
+        lastActivationKey = String(key)
         activationOperation = ++nextOperation
         activationCompleted = false
         revealConsumed = false
@@ -124,6 +138,7 @@ QtObject {
         copyCalls = 0
         clearCalls = 0
         nextOperation = 0
+        lastActivationKey = ""
         creditsLoading = false
         creditsAvailable = true
         creditsError = ""

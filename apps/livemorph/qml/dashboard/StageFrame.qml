@@ -427,7 +427,7 @@ Rectangle {
             spacing: parent.idleCompact ? Theme.spacingMd : Theme.padSection
             width: Math.min(320, parent.width - 48)
 
-            // Brand monogram cell with a play glyph (shared BrandMark)
+            // Brand cell: the approved emblem inside the hex sculpture (shared component)
             HexSculpture {
                 size: parent.parent.idleCompact ? 96 : 148
                 illuminated: false
@@ -510,6 +510,7 @@ Rectangle {
     // ── Connecting overlay (Electron: camera behind bg-black/50 + spinner) ──
     // Visible for connecting · reconnecting · live-but-no-frames-yet.
     Item {
+        id: connectingOverlay
         anchors.fill: parent
         visible: Session.isActive
             && (Session.connectionStatus === "connecting"
@@ -519,9 +520,9 @@ Rectangle {
                     && !Session.hasFrames))
         z: Theme.zLocal6
 
-        // Electron: frozen last camera frame behind the scrim. Snapshotted on
-        // demand (~2fps only while the overlay is visible) — a per-frame
-        // dataURL binding would encode PNGs at 30fps and burn the CPU.
+        // Electron: frozen last camera frame behind the scrim. Capture only
+        // when the overlay appears (or the camera becomes ready); repeated
+        // data-URL replacement causes a visible flash on slow renderers.
         Image {
             id: freezeImg
             anchors.fill: parent
@@ -529,21 +530,23 @@ Rectangle {
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             visible: freezeImg.source.toString().length > 0
-        sourceSize: Qt.size(Math.ceil(width * 2), Math.ceil(height * 2))
+            sourceSize: Qt.size(Math.ceil(width * 2), Math.ceil(height * 2))
         }
-        Timer {
-            interval: 500
-            repeat: true
-            running: parent.visible && CameraCtrl.isActive
-            onTriggered: freezeImg.source = CameraCtrl.snapshotDataUrl(640)
+        function refreshFrozenFrame() {
+            if (CameraCtrl.isActive)
+                freezeImg.source = CameraCtrl.snapshotDataUrl(640)
         }
         // Snapshot immediately when the overlay appears — no blank stage for
-        // the first 500 ms while connecting.
+        // the first 500 ms while connecting, and no 2 fps flashing afterward.
+        onVisibleChanged: {
+            if (visible)
+                refreshFrozenFrame()
+        }
         Connections {
-            target: parent
-            function onVisibleChanged() {
-                if (parent.visible && CameraCtrl.isActive)
-                    freezeImg.source = CameraCtrl.snapshotDataUrl(640)
+            target: CameraCtrl
+            function onIsActiveChanged() {
+                if (connectingOverlay.visible && CameraCtrl.isActive)
+                    connectingOverlay.refreshFrozenFrame()
             }
         }
 

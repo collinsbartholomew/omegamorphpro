@@ -8,6 +8,7 @@ import QtQuick.Window
 Controls.Dialog {
     id: root
 
+    property string dialogId: "library-folder"
     property var presetModel: null
     property string mode: "create"
     property string folderId: ""
@@ -26,6 +27,26 @@ Controls.Dialog {
         root.errorText = ""
         nameField.text = root.initialName
         open()
+    }
+
+    function syncDialog() {
+        const data = App.dialogData !== null && App.dialogData !== undefined ? App.dialogData : ({})
+        if (data.presetModel !== undefined && data.presetModel !== null)
+            root.presetModel = data.presetModel
+        if (App.activeDialog === root.dialogId && !root.opened)
+            root.open()
+        else if (App.activeDialog !== root.dialogId && root.opened)
+            root.close()
+    }
+
+    function loadContext(data) {
+        const context = data !== null && data !== undefined ? data : ({})
+        root.mode = context.mode !== undefined && context.mode !== null ? String(context.mode) : "create"
+        root.folderId = context.folderId !== undefined && context.folderId !== null ? String(context.folderId) : ""
+        root.initialName = context.name !== undefined && context.name !== null ? String(context.name) : ""
+        root.errorText = ""
+        if (context.presetModel !== undefined && context.presetModel !== null)
+            root.presetModel = context.presetModel
     }
 
     function submit() {
@@ -79,6 +100,11 @@ Controls.Dialog {
     title: root.mode === "delete" ? qsTr("Remove folder") : root.mode === "rename" ? qsTr("Rename folder") : qsTr("New local folder")
     closePolicy: Controls.Popup.CloseOnEscape
     standardButtons: Controls.Dialog.NoButton
+    header: null
+
+    Controls.Overlay.modal: Rectangle {
+        color: Colors.scrimSoft
+    }
 
     onAboutToShow: {
         root.previousFocusItem = root.focusReturnItem
@@ -132,7 +158,7 @@ Controls.Dialog {
         Text {
             Layout.fillWidth: true
             text: root.descriptionText
-            color: Colors.textSecondary
+            color: Colors.mutedForeground
             font: Theme.fontBody
             wrapMode: Text.WordWrap
             textFormat: Text.PlainText
@@ -195,6 +221,20 @@ Controls.Dialog {
             foregroundColor: root.mode === "delete" ? Colors.destructiveForeground : Colors.textOnAccent
             implicitHeight: Metrics.minimumTouchTarget
             onClicked: root.submit()
+        }
+    }
+    Component.onCompleted: root.syncDialog()
+
+    Connections {
+        target: App
+
+        function onActiveDialogChanged() {
+            root.syncDialog()
+        }
+
+        function onDialogDataChanged() {
+            if (App.activeDialog === root.dialogId)
+                root.loadContext(App.dialogData)
         }
     }
 }

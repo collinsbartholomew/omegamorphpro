@@ -2,10 +2,12 @@
 
 #include <QCoreApplication>
 #include <QDateTime>
+#include <QEvent>
 #include <QHostAddress>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonParseError>
+#include <QUrlQuery>
 #include <QMetaType>
 #include <QNetworkReply>
 #include <QNetworkRequest>
@@ -87,6 +89,13 @@ bool qmlSensitiveField(const QString &field, bool redactLicenseFields)
         QStringLiteral("license_key"), QStringLiteral("licenseKey"),
         QStringLiteral("engine_key"), QStringLiteral("engineKey"),
         QStringLiteral("credential"), QStringLiteral("credentials"),
+        QStringLiteral("password"), QStringLiteral("passwd"),
+        QStringLiteral("secret"), QStringLiteral("client_secret"), QStringLiteral("clientSecret"),
+        QStringLiteral("authorization"),
+        QStringLiteral("code_verifier"), QStringLiteral("codeVerifier"),
+        QStringLiteral("verifier"), QStringLiteral("ticket"), QStringLiteral("state"),
+        QStringLiteral("reset_token"), QStringLiteral("resetToken"),
+        QStringLiteral("otp"), QStringLiteral("otp_code"), QStringLiteral("otpCode"),
         QStringLiteral("realtime_base_url"), QStringLiteral("realtimeBaseUrl"),
         QStringLiteral("realtime_url"), QStringLiteral("realtimeUrl"),
         QStringLiteral("livekit_room_info"), QStringLiteral("livekitRoomInfo"),
@@ -809,6 +818,14 @@ void ApiClient::dispatch(quint64 operationId)
     }
     QUrl url = m_baseUrl;
     url.setPath(operation->spec.path, QUrl::StrictMode);
+    if (!operation->spec.query.isEmpty()) {
+        // Query parameters attach through setQuery: a path carrying "?" is not
+        // a valid QUrl path in strict mode.
+        QUrlQuery query;
+        for (const auto &pair : operation->spec.query)
+            query.addQueryItem(pair.first, pair.second);
+        url.setQuery(query);
+    }
     if (!url.isValid()) {
         finishFailure(operationId, ApiResult::Failure::Configuration,
                       QStringLiteral("invalid_path"), tr("API request path is invalid"));
@@ -1030,7 +1047,7 @@ void ApiClient::replyFinished(quint64 operationId, QNetworkReply *reply)
             result.code = serverText(object, QStringLiteral("error"), 128);
             if (result.code.isEmpty())
                 result.code = QStringLiteral("request_failed");
-            result.message = localizedError(result.code, status, result.serverMessage);
+            result.message = localizedError(result.code, status);
             finish(operationId, result);
             return;
         }
@@ -1128,7 +1145,7 @@ ApiResult ApiClient::httpErrorResult(const Operation *operation, QNetworkReply *
             result.code = QStringLiteral("http_error");
     }
     result.retryAfterSeconds = parseRetryAfter(reply->rawHeader("Retry-After"));
-    result.message = localizedError(result.code, status, result.serverMessage);
+    result.message = localizedError(result.code, status);
     return result;
 }
 
@@ -1247,8 +1264,7 @@ void ApiClient::resolveRefresh()
     }
 }
 
-QString ApiClient::localizedError(const QString &code, int httpStatus,
-                                  const QString &serverMessage) const
+QString ApiClient::localizedError(const QString &code, int httpStatus) const
 {
     if (code == QLatin1String("rate_limited") || httpStatus == 429)
         return tr("Too many attempts — please wait");
@@ -1266,8 +1282,6 @@ QString ApiClient::localizedError(const QString &code, int httpStatus,
         return tr("Conflict — please try again");
     if (code == QLatin1String("internal") || httpStatus >= 500)
         return tr("Server error — please try again later");
-    if (!serverMessage.isEmpty())
-        return serverMessage;
     return tr("Request failed (HTTP %1)").arg(httpStatus);
 }
 
@@ -1299,6 +1313,8 @@ void ApiClient::shutdown()
         delete operation;
     }
     m_pendingNonResourceOperations = 0;
+    m_network.clearConnectionCache();
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
     m_bearerToken.clear();
     m_iceServers.clear();
     m_generations.clear();
@@ -1330,6 +1346,112 @@ quint64 ApiClient::registerAccount(const QString &email, const QString &password
     if (email.trimmed().isEmpty() || password.toUtf8().size() < 8
         || password.toUtf8().size() > 72 || !acceptedTerms)
         spec.validationError = tr("Registration details are invalid");
+    return enqueue(std::move(spec));
+}
+
+quint64 ApiClient::requestOtpCode(const QString &email)
+{
+    RequestSpec spec;
+    spec.method = QByteArray("POST");
+    spec.operation = QStringLiteral("auth.otp.request");
+    spec.path = endpointPath(QStringLiteral("/auth/otp/request"));
+    spec.hasBody = true;
+    spec.requiresAuth = false;
+    spec.attachToken = false;
+    spec.retryUnauthorized = false;
+    spec.timeoutMs = 45000;
+    spec.body = {
+        {QStringLiteral("email"), email.trimmed().toLower()},
+    };
+    if (email.trimmed().isEmpty())
+        spec.validationError = tr("Email is required");
+    return enqueue(std::move(spec));
+}
+
+quint64 ApiClient::verifyOtpCode(const QString &email, const QString &code)
+{
+    RequestSpec spec;
+    spec.method = QByteArray("POST");
+    spec.operation = QStringLiteral("auth.otp.verify");
+    spec.path = endpointPath(QStringLiteral("/auth/otp/verify"));
+    spec.hasBody = true;
+    spec.requiresAuth = false;
+    spec.attachToken = false;
+    spec.retryUnauthorized = false;
+    spec.timeoutMs = 45000;
+    spec.body = {
+        {QStringLiteral("email"), email.trimmed().toLower()},
+        {QStringLiteral("code"), code.trimmed()},
+        {QStringLiteral("device_id"), m_deviceId},
+    };
+    if (email.trimmed().isEmpty() || code.trimmed().isEmpty())
+        spec.validationError = tr("Email and code are required");
+    return enqueue(std::move(spec));
+}
+
+quint64 ApiClient::fetchGoogleAuthStatus()
+{
+    RequestSpec spec;
+    spec.method = QByteArray("GET");
+    spec.operation = QStringLiteral("auth.google.status");
+    spec.path = endpointPath(QStringLiteral("/auth/oauth/google/status"));
+    spec.hasBody = false;
+    spec.requiresAuth = false;
+    spec.attachToken = false;
+    spec.retryUnauthorized = false;
+    spec.timeoutMs = 20000;
+    return enqueue(std::move(spec));
+}
+
+quint64 ApiClient::startGoogleAuth()
+{
+    RequestSpec spec;
+    spec.method = QByteArray("GET");
+    spec.operation = QStringLiteral("auth.google.start");
+    spec.path = endpointPath(QStringLiteral("/auth/oauth/google/start"));
+    spec.hasBody = false;
+    spec.requiresAuth = false;
+    spec.attachToken = false;
+    spec.retryUnauthorized = false;
+    spec.timeoutMs = 20000;
+    return enqueue(std::move(spec));
+}
+
+quint64 ApiClient::pollGoogleAuth(const QString &state)
+{
+    RequestSpec spec;
+    spec.method = QByteArray("GET");
+    spec.operation = QStringLiteral("auth.google.poll");
+    spec.path = endpointPath(QStringLiteral("/auth/oauth/google/poll"));
+    spec.query = {{QStringLiteral("state"), state.trimmed()}};
+    spec.hasBody = false;
+    spec.requiresAuth = false;
+    spec.attachToken = false;
+    spec.retryUnauthorized = false;
+    spec.timeoutMs = 20000;
+    if (state.trimmed().isEmpty())
+        spec.validationError = tr("Google sign-in state is required");
+    return enqueue(std::move(spec));
+}
+
+quint64 ApiClient::exchangeGoogleAuth(const QString &ticket, const QString &verifier)
+{
+    RequestSpec spec;
+    spec.method = QByteArray("POST");
+    spec.operation = QStringLiteral("auth.google.exchange");
+    spec.path = endpointPath(QStringLiteral("/auth/oauth/google/exchange"));
+    spec.hasBody = true;
+    spec.requiresAuth = false;
+    spec.attachToken = false;
+    spec.retryUnauthorized = false;
+    spec.timeoutMs = 45000;
+    spec.body = {
+        {QStringLiteral("ticket"), ticket.trimmed()},
+        {QStringLiteral("verifier"), verifier.trimmed()},
+        {QStringLiteral("device_id"), m_deviceId},
+    };
+    if (ticket.trimmed().isEmpty() || verifier.trimmed().isEmpty())
+        spec.validationError = tr("Google sign-in credentials are required");
     return enqueue(std::move(spec));
 }
 

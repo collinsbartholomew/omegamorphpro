@@ -1,0 +1,48 @@
+{
+  "name": "livemorph-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "LiveMorph production API - TypeScript port of the Rust backend (auth, credits, catalog, Decart WS signaling proxy, payments)",
+  "engines": {
+    "bun": ">=1.4.0",
+    "node": ">=22"
+  },
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "start": "bun run src/index.ts",
+    "start:dist": "node dist/index.js",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix",
+    "test": "bun test",
+    "test:watch": "bun test --watch",
+    "verify": "bun run typecheck && bun run lint && bun run test && bun run build"
+  },
+  "dependencies": {
+    "@fastify/cors": "11.4.3",
+    "bcrypt": "^6.0.0",
+    "bcryptjs": "3.0.3",
+    "dotenv": "18.0.10",
+    "fastify": "5.12.8",
+    "jsonwebtoken": "9.0.3",
+    "mongodb": "7.10.0",
+    "mongodb-connection-string-url": "7.0.3",
+    "nodemailer": "10.6.4",
+    "pino": "10.4.0",
+    "ws": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/bun": "1.4.5",
+    "@types/jsonwebtoken": "9.0.10",
+    "@types/node": "26.6.11",
+    "@types/nodemailer": "8.0.2",
+    "@types/ws": "8.18.2",
+    "eslint": "10.16.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0"
+  }
+}

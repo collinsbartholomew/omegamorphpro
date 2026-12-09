@@ -157,8 +157,10 @@ private:
                             const QString &code, quint64 generation);
     void deliverFrame(const QImage &image, quint64 generation);
     void flushRemoteFrame();
+    void clearPendingFrames(quint64 generation);
     void setState(const QString &state, quint64 generation = 0);
-    void setError(const QString &message, const QString &code, quint64 generation = 0);
+    void setError(const QString &message, const QString &code, quint64 generation = 0,
+                  bool terminal = true);
 
     std::shared_ptr<CallbackLifetime> m_callbackLifetime;
     std::shared_ptr<ThreadState> m_threadState;

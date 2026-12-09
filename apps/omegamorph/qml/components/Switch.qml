@@ -55,9 +55,10 @@ Item {
     Rectangle {
         id: focusRing
 
+        objectName: "focusRing"
         anchors.centerIn: track
-        width: track.width + 2 * Metrics.spacingXs
-        height: track.height + 2 * Metrics.spacingXs
+        width: track.width + 2 * (Metrics.focusRingOffset + Metrics.focusRingWidth)
+        height: track.height + 2 * (Metrics.focusRingOffset + Metrics.focusRingWidth)
         radius: Metrics.radiusFull
         color: Colors.transparent
         border.width: root.activeFocus && root.enabled ? Metrics.focusRingWidth : 0
@@ -67,30 +68,37 @@ Item {
     Rectangle {
         id: track
 
+        objectName: "track"
         anchors.centerIn: parent
-        width: 32
-        height: 18.4
+        width: Metrics.switchWidth
+        height: Metrics.switchHeight
         radius: Metrics.radiusFull
-        color: root.checked ? Colors.primary
-                : Qt.rgba(Colors.inputBorder.r, Colors.inputBorder.g, Colors.inputBorder.b, 0.8)
+        color: !root.enabled ? Colors.surfaceDisabled
+                : root.checked ? Colors.primary
+                : Colors.mutedSurface
         border.width: Metrics.borderWidth
-        border.color: Colors.transparent
+        border.color: !root.enabled ? Colors.disabledBorder
+                    : mouseArea.containsMouse ? Colors.borderStrong
+                    : Colors.border
 
         Rectangle {
             id: knob
 
-            width: 16
-            height: 16
+            objectName: "knob"
+            width: Metrics.iconSm
+            height: Metrics.iconSm
             y: (track.height - height) / 2
             x: {
-                var uncheckedX = 1
-                var checkedX = track.width - width - 1
+                const inset = Metrics.borderWidth
+                const uncheckedX = inset
+                const checkedX = track.width - width - inset
                 if (root.mirrored)
                     return root.checked ? uncheckedX : checkedX
                 return root.checked ? checkedX : uncheckedX
             }
             radius: Metrics.radiusFull
-            color: root.checked ? Colors.textOnPrimary : Colors.foreground
+            color: !root.enabled ? Colors.disabledForeground
+                    : root.checked ? Colors.textOnPrimary : Colors.foreground
         }
     }
 
@@ -102,6 +110,7 @@ Item {
         hoverEnabled: true
         cursorShape: root.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
         preventStealing: true
+        Accessible.ignored: true
         onPressed: root.forceActiveFocus(Qt.MouseFocusReason)
         onClicked: root.requestToggle()
     }

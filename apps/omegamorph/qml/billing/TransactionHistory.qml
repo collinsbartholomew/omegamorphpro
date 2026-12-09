@@ -26,7 +26,7 @@ Card {
         const parsed = new Date(value)
         if (isNaN(parsed.getTime()))
             return String(value)
-        return Qt.formatDateTime(parsed, "MMM d, yyyy HH:mm")
+        return Qt.formatDateTime(parsed, "MMM d, yyyy 'at' h:mm AP")
     }
 
     function kindLabel(kind) {
@@ -226,7 +226,7 @@ Card {
                         Layout.fillWidth: root.compact
                         Layout.preferredWidth: root.compact ? -1 : Metrics.contentWidthNarrow * 0.4
                         text: root.formatDate(transaction.modelData.created_at || transaction.modelData.createdAt)
-                        color: Colors.textSecondary
+                        color: Colors.mutedForeground
                         font: Theme.fontSmall
                         elide: Text.ElideRight
                         textFormat: Text.PlainText
@@ -285,7 +285,7 @@ Card {
                         text: root.hasBalanceAfter(transaction.modelData)
                                 ? qsTr("Balance %1").arg(root.formatCredits(transaction.modelData.balance_after, false))
                                 : qsTr("Balance not recorded")
-                        color: Colors.textSecondary
+                        color: Colors.mutedForeground
                         font: Theme.fontSmall
                         horizontalAlignment: root.compact ? Text.AlignLeft : Text.AlignRight
                         elide: Text.ElideRight

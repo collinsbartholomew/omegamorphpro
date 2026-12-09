@@ -76,6 +76,10 @@ BillingModel::BillingModel(ApiClient *apiClient, QObject *parent)
     , m_api(apiClient)
     , m_settings(QStringLiteral("OmegaMorph"), QStringLiteral("OmegaMorph"))
 {
+    m_lowCreditThreshold = m_settings.value(QStringLiteral("billing/lowCreditThreshold"),
+                                             m_lowCreditThreshold).toInt();
+    m_criticalCreditThreshold = m_settings.value(QStringLiteral("billing/criticalCreditThreshold"),
+                                                  m_criticalCreditThreshold).toInt();
     m_pollTimer.setSingleShot(true);
     connect(&m_pollTimer, &QTimer::timeout, this, [this] {
         m_nextPollDelayMs = 0;
@@ -105,6 +109,8 @@ double BillingModel::totalCredits() const { return m_totalCredits; }
 QString BillingModel::plan() const { return m_plan; }
 bool BillingModel::balanceLoaded() const { return m_balanceLoaded; }
 QString BillingModel::balanceError() const { return m_balanceError; }
+int BillingModel::lowCreditThreshold() const { return m_lowCreditThreshold; }
+int BillingModel::criticalCreditThreshold() const { return m_criticalCreditThreshold; }
 
 bool BillingModel::balanceLoading() const
 {
@@ -402,6 +408,19 @@ bool BillingModel::applyBalanceUpdate(const QVariantMap &balance)
     if (!recognized || !std::isfinite(total))
         return false;
 
+    int lowThreshold = m_lowCreditThreshold;
+    int criticalThreshold = m_criticalCreditThreshold;
+    if (values.contains(QStringLiteral("low_credit_threshold"))) {
+        const auto parsed = number(values.value(QStringLiteral("low_credit_threshold")));
+        if (parsed && *parsed >= 0.0)
+            lowThreshold = static_cast<int>(*parsed);
+    }
+    if (values.contains(QStringLiteral("critical_credit_threshold"))) {
+        const auto parsed = number(values.value(QStringLiteral("critical_credit_threshold")));
+        if (parsed && *parsed >= 0.0)
+            criticalThreshold = static_cast<int>(*parsed);
+    }
+
     const bool valuesChanged = m_creditBalance != credit || m_bonusBalance != bonus || m_totalCredits != total;
     const bool loadedChanged = !m_balanceLoaded;
     m_creditBalance = credit;
@@ -409,6 +428,11 @@ bool BillingModel::applyBalanceUpdate(const QVariantMap &balance)
     m_totalCredits = total;
     m_balanceLoaded = true;
     ++m_balanceEpoch;
+    if (m_lowCreditThreshold != lowThreshold || m_criticalCreditThreshold != criticalThreshold) {
+        m_lowCreditThreshold = lowThreshold;
+        m_criticalCreditThreshold = criticalThreshold;
+        emit creditThresholdsChanged();
+    }
     if (values.contains(QStringLiteral("plan"))) {
         const QVariant planValue = values.value(QStringLiteral("plan"));
         const QString nextPlan = planValue.isNull() ? QString() : boundedText(planValue, 128);

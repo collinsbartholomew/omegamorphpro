@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(LiveMorph VERSION 1.8.0 LANGUAGES CXX)
+project(LiveMorph VERSION 1.0.0 LANGUAGES CXX)
 
 set(LIVEMORPH_ENV_FILE "${CMAKE_CURRENT_SOURCE_DIR}/.env" CACHE FILEPATH "Frontend build environment file")
 if(NOT EXISTS "${LIVEMORPH_ENV_FILE}")
@@ -197,6 +197,11 @@ qt_add_executable(LiveMorph
     ${SOURCES}
     ${HEADERS}
 )
+
+# Windows executable icon: embeds the brand emblem as a Win32 icon resource.
+if(WIN32)
+    target_sources(LiveMorph PRIVATE resources/app.rc)
+endif()
 
 # Custom Info.plist so the omegarevelation:// URL scheme (OAuth/payment callbacks)
 # is registered in the macOS bundle.

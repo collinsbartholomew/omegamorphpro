@@ -98,7 +98,8 @@ void finishIntent(SessionFixture &fixture, quint64 operationId, const QString &c
     result.path = QString::fromLatin1(kSessionStartPath);
     result.data = {
         {QStringLiteral("session_id"), QStringLiteral("intent-recovery")},
-        {QStringLiteral("realtime_base_url"), QStringLiteral("wss://backend.test/api/v1/realtime")},
+        {QStringLiteral("realtime_base_url"),
+         QStringLiteral("ws://127.0.0.1:%1/api/v1/realtime").arg(fixture.rest.port())},
         {QStringLiteral("api_key"), credential},
         {QStringLiteral("model"), QStringLiteral("lucy-2.6")},
         {QStringLiteral("tier"), QStringLiteral("standard")}

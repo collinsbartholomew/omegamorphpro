@@ -15,6 +15,7 @@ Controls.Button {
     property url iconSource
     property url hoverIconSource
     property string route: ""
+    property var badges: []
     property bool reducedMotion: false
     readonly property bool previewActive: !root.reducedMotion && (root.hovered || root.activeFocus || root.pressed)
     readonly property real mediaAspectRatio: 296.0 / 170.0
@@ -30,7 +31,17 @@ Controls.Button {
 
     Accessible.role: Accessible.Button
     Accessible.name: root.title + ". " + root.description
-    Accessible.description: qsTr("Open model")
+    Accessible.description: qsTr("Open the %1 workspace").arg(root.title)
+    Keys.onReturnPressed: function(event) {
+        if (!event.isAutoRepeat && root.enabled)
+            root.clicked();
+        event.accepted = root.enabled;
+    }
+    Keys.onEnterPressed: function(event) {
+        if (!event.isAutoRepeat && root.enabled)
+            root.clicked();
+        event.accepted = root.enabled;
+    }
 
     function syncPreview() {
         if (root.visible && root.previewActive) {
@@ -60,8 +71,10 @@ Controls.Button {
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: width / root.mediaAspectRatio
-            color: Colors.black
+            color: Colors.mutedSurface
             radius: Metrics.radiusMd
+            border.width: Metrics.borderWidth
+            border.color: Colors.hairline
             clip: true
             Accessible.ignored: true
 
@@ -72,6 +85,7 @@ Controls.Button {
                 fillMode: Image.PreserveAspectCrop
                 sourceSize.width: Math.max(1, Math.round(width))
                 sourceSize.height: Math.max(1, Math.round(height))
+                Accessible.ignored: true
             }
 
             VideoOutput {
@@ -80,6 +94,7 @@ Controls.Button {
                 anchors.fill: parent
                 visible: root.previewActive && preview.mediaStatus !== MediaPlayer.InvalidMedia
                 fillMode: VideoOutput.PreserveAspectCrop
+                Accessible.ignored: true
             }
 
             MediaPlayer {
@@ -128,6 +143,42 @@ Controls.Button {
                     elide: Text.ElideRight
                     textFormat: Text.PlainText
                     Accessible.ignored: true
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Metrics.spacingXs
+
+                    Repeater {
+                        model: root.badges
+
+                        Badge {
+                            required property var modelData
+
+                            text: String(modelData)
+                            variant: "outline"
+                            maxWidth: Metrics.contentWidthNarrow / 2
+                            Accessible.ignored: true
+                        }
+                    }
+
+                    Text {
+                        id: cardCta
+
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignVCenter
+                        horizontalAlignment: root.badges.length === 0 ? Text.AlignLeft : Text.AlignRight
+                        text: qsTr("Open workspace →")
+                        color: root.previewActive ? Colors.foreground : Colors.mutedForeground
+                        font.family: Theme.fontCaption.family
+                        font.pixelSize: Theme.fontCaption.pixelSize
+                        font.weight: Theme.fontCaption.weight
+                        font.letterSpacing: Theme.fontCaption.letterSpacing
+                        elide: Text.ElideRight
+                        maximumLineCount: 1
+                        textFormat: Text.PlainText
+                        Accessible.ignored: true
+                    }
                 }
             }
 

@@ -24,14 +24,14 @@ Item {
     property int maximumColumns: compact ? 4 : 3
     // Set to 0 to restore an unbounded, fully expanded grid.
     property int maximumVisibleRows: compact ? 4 : 6
-    property int spacing: compact ? 12 : 16
+    property int spacing: compact ? Metrics.spacingMd : Metrics.spacingLg
     property int focusRequestSerial: 0
     property alias currentIndex: grid.currentIndex
 
     readonly property var effectiveModel: root.model !== null && root.model !== undefined ? root.model : root.presets
     readonly property int columnCount: Math.max(1, Math.min(root.maximumColumns, Math.floor((width + root.spacing) / (root.minimumTileWidth + root.spacing))))
     readonly property real tileWidth: Math.floor((width - root.spacing * (root.columnCount - 1)) / root.columnCount)
-    readonly property real tileHeight: Math.ceil(root.tileWidth * (root.compact ? 1 : 9 / 16)) + 20 + 12 + (root.compact ? 30 : 48)
+    readonly property real tileHeight: Math.ceil(root.tileWidth * (root.compact ? 1 : 9 / 16)) + 20 + Metrics.spacingMd + (root.compact ? 30 : Metrics.spacing3xl)
     readonly property var modelOptions: root.availableModelOptions()
     readonly property real targetHeight: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
     readonly property int rowCount: Math.ceil(grid.count / root.columnCount)
@@ -194,7 +194,7 @@ Item {
             root.selectedPresetId = String(root.model.selectedPresetId)
     }
 
-    implicitWidth: 720
+    implicitWidth: Metrics.contentWidth
     implicitHeight: layout.implicitHeight
 
     onSearchTextChanged: {
@@ -243,7 +243,7 @@ Item {
         GridLayout {
             visible: root.showTabs || root.showSearch || root.showModelFilter
             Layout.fillWidth: true
-            columns: width < 560 ? 1 : 2
+            columns: width < Metrics.breakpointSm ? 1 : 2
             columnSpacing: Metrics.spacingMd
             rowSpacing: Metrics.spacingMd
 
@@ -260,6 +260,8 @@ Item {
                     ]
 
                     Button {
+                        id: tabButton
+
                         required property var modelData
 
                         Layout.fillWidth: true
@@ -268,27 +270,40 @@ Item {
                         text: modelData.label
                         checkable: true
                         checked: root.activeTab === modelData.value
+                        Accessible.role: Accessible.Button
+                        Accessible.checkable: true
+                        Accessible.checked: root.activeTab === modelData.value
                         Accessible.name: modelData.label
+                        Keys.onReturnPressed: function(event) {
+                            if (!event.isAutoRepeat && tabButton.enabled)
+                                tabButton.clicked();
+                            event.accepted = tabButton.enabled;
+                        }
+                        Keys.onEnterPressed: function(event) {
+                            if (!event.isAutoRepeat && tabButton.enabled)
+                                tabButton.clicked();
+                            event.accepted = tabButton.enabled;
+                        }
                         onClicked: root.selectTab(modelData.value)
 
                         background: Rectangle {
                             radius: Metrics.radiusSm
-                            color: parent.checked ? Colors.secondary : parent.hovered ? Colors.mutedSurface : Colors.transparent
-                            border.width: parent.activeFocus ? 2 : 0
+                            color: tabButton.checked ? Colors.secondary : tabButton.hovered ? Colors.mutedSurface : Colors.transparent
+                            border.width: tabButton.activeFocus ? Metrics.focusRingWidth : 0
                             border.color: Colors.foreground
 
                             Rectangle {
                                 anchors.left: parent.left
                                 anchors.right: parent.right
                                 anchors.bottom: parent.bottom
-                                height: 2
-                                color: parent.parent.checked ? Colors.accent : Colors.transparent
+                                height: Metrics.borderWidthStrong
+                                color: tabButton.checked ? Colors.accent : Colors.transparent
                             }
                         }
 
                         contentItem: Text {
-                            text: parent.text
-                            color: parent.checked ? Colors.foreground : Colors.mutedForeground
+                            text: tabButton.text
+                            color: tabButton.checked ? Colors.foreground : Colors.mutedForeground
                             font: Theme.fontBody
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
@@ -324,7 +339,7 @@ Item {
                 background: Rectangle {
                     radius: Metrics.radiusField
                     color: Colors.card
-                    border.width: searchField.activeFocus ? 2 : 1
+                    border.width: searchField.activeFocus ? Metrics.focusRingWidth : Metrics.borderWidth
                     border.color: searchField.activeFocus ? Colors.foreground : Colors.inputBorder
                 }
 
@@ -332,24 +347,35 @@ Item {
                     id: clearSearchButton
 
                     anchors.right: parent.right
-                    anchors.rightMargin: 4
+                    anchors.rightMargin: Metrics.spacingXs
                     anchors.verticalCenter: parent.verticalCenter
-                    width: Platform.mobile ? Metrics.minimumTouchTarget : 36
-                    height: Platform.mobile ? Metrics.minimumTouchTarget : 36
+                    width: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.inputHeightCompact
+                    height: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.inputHeightCompact
                     visible: searchField.text.length > 0
                     text: "×"
+                    Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Clear search")
+                    Keys.onReturnPressed: function(event) {
+                        if (!event.isAutoRepeat && clearSearchButton.enabled)
+                            clearSearchButton.clicked();
+                        event.accepted = clearSearchButton.enabled;
+                    }
+                    Keys.onEnterPressed: function(event) {
+                        if (!event.isAutoRepeat && clearSearchButton.enabled)
+                            clearSearchButton.clicked();
+                        event.accepted = clearSearchButton.enabled;
+                    }
                     onClicked: root.clearSearch()
 
                     background: Rectangle {
                         radius: Metrics.radiusSm
-                        color: parent.down || parent.hovered ? Colors.secondary : Colors.transparent
-                        border.width: parent.activeFocus ? 2 : 0
+                        color: clearSearchButton.down || clearSearchButton.hovered ? Colors.secondary : Colors.transparent
+                        border.width: clearSearchButton.activeFocus ? Metrics.focusRingWidth : 0
                         border.color: Colors.foreground
                     }
 
                     contentItem: Text {
-                        text: parent.text
+                        text: clearSearchButton.text
                         color: Colors.mutedForeground
                         font: Theme.fontTitle
                         horizontalAlignment: Text.AlignHCenter
@@ -367,6 +393,8 @@ Item {
                 Layout.preferredHeight: Math.max(Metrics.inputHeight, root.targetHeight)
                 model: root.modelOptions
                 displayText: root.modelLabel(root.modelFilter)
+                Accessible.role: Accessible.ComboBox
+                Accessible.description: qsTr("Use the up and down arrow keys to change the model filter")
                 Accessible.name: qsTr("Filter presets by model")
                 onActivated: function(index) {
                     root.selectModel(String(root.modelOptions[index]))
@@ -386,8 +414,8 @@ Item {
                 }
 
                 contentItem: Text {
-                    leftPadding: 12
-                    rightPadding: modelCombo.indicator.width + 12
+                    leftPadding: Metrics.spacingMd
+                    rightPadding: modelCombo.indicator.width + Metrics.spacingMd
                     text: modelCombo.displayText
                     color: Colors.foreground
                     font: Theme.fontBody
@@ -398,7 +426,7 @@ Item {
                 background: Rectangle {
                     radius: Metrics.radiusField
                     color: Colors.card
-                    border.width: modelCombo.activeFocus ? 2 : 1
+                    border.width: modelCombo.activeFocus ? Metrics.focusRingWidth : Metrics.borderWidth
                     border.color: modelCombo.activeFocus ? Colors.foreground : Colors.inputBorder
                 }
             }
@@ -496,7 +524,7 @@ Item {
         ColumnLayout {
             visible: root.busy || grid.count === 0
             Layout.fillWidth: true
-            Layout.preferredHeight: 144
+            Layout.preferredHeight: Metrics.placeholderHeight
             spacing: Metrics.spacingMd
 
             Item {
@@ -515,18 +543,46 @@ Item {
             }
 
             Button {
+                id: clearSearchEmptyButton
+
                 Layout.alignment: Qt.AlignHCenter
                 Layout.minimumHeight: root.targetHeight
                 visible: !root.busy && root.searchText.length > 0
                 text: qsTr("Clear search")
+                Accessible.role: Accessible.Button
+                Accessible.name: qsTr("Clear search")
+                Keys.onReturnPressed: function(event) {
+                    if (!event.isAutoRepeat && clearSearchEmptyButton.enabled)
+                        clearSearchEmptyButton.clicked();
+                    event.accepted = clearSearchEmptyButton.enabled;
+                }
+                Keys.onEnterPressed: function(event) {
+                    if (!event.isAutoRepeat && clearSearchEmptyButton.enabled)
+                        clearSearchEmptyButton.clicked();
+                    event.accepted = clearSearchEmptyButton.enabled;
+                }
                 onClicked: root.clearSearch()
             }
 
             Button {
+                id: createPresetButton
+
                 Layout.alignment: Qt.AlignHCenter
                 Layout.minimumHeight: root.targetHeight
                 visible: !root.busy && root.searchText.length === 0 && root.showCreateAction && root.activeTab !== "builtin"
                 text: qsTr("Create a preset")
+                Accessible.role: Accessible.Button
+                Accessible.name: qsTr("Create a preset")
+                Keys.onReturnPressed: function(event) {
+                    if (!event.isAutoRepeat && createPresetButton.enabled)
+                        createPresetButton.clicked();
+                    event.accepted = createPresetButton.enabled;
+                }
+                Keys.onEnterPressed: function(event) {
+                    if (!event.isAutoRepeat && createPresetButton.enabled)
+                        createPresetButton.clicked();
+                    event.accepted = createPresetButton.enabled;
+                }
                 onClicked: root.createRequested()
             }
 

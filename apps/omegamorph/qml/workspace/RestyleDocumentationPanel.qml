@@ -12,6 +12,8 @@ Item {
     property string surface: "api"
     property string currentVersion: ""
     property string apiSurface: "realtime"
+    property string generationSurface: "realtime"
+    property var generationSurfaceChangeHandler: null
     property alias panelItem: contentLoader.item
     readonly property int horizontalMargin: Morph.Metrics.spacingLg
     readonly property int topMargin: Morph.Metrics.spacingMd
@@ -23,6 +25,14 @@ Item {
     readonly property var media: root.registry !== null && root.registry !== undefined
                                  && root.registry.media !== undefined && root.registry.media !== null
                                  ? root.registry.media : ({})
+
+    function changeApiSurface(value) {
+        const normalized = String(value) === "batch" ? "batch" : "realtime"
+        root.apiSurface = normalized
+        root.generationSurface = normalized
+        if (root.generationSurfaceChangeHandler !== null && root.generationSurfaceChangeHandler !== undefined)
+            root.generationSurfaceChangeHandler(normalized)
+    }
 
     function resolveVersion() {
         const requested = root.currentVersion.length > 0 ? root.currentVersion
@@ -41,6 +51,8 @@ Item {
         }
         return fallback
     }
+
+    onGenerationSurfaceChanged: root.apiSurface = root.generationSurface === "batch" ? "batch" : "realtime"
 
     RestyleRegistry {
         id: content
@@ -62,7 +74,7 @@ Item {
 
             ColumnLayout {
                 anchors.fill: parent
-                spacing: 0
+                spacing: Morph.Metrics.spacingNone
 
                 Morph.SegmentedControl {
                     Layout.leftMargin: root.horizontalMargin
@@ -76,7 +88,7 @@ Item {
                     variant: "toggle"
                     accessibleName: qsTr("Lucy Restyle API surface")
                     onActivated: function(value) {
-                        root.apiSurface = String(value)
+                        root.changeApiSurface(String(value))
                     }
                 }
 
@@ -101,6 +113,7 @@ Item {
         RestyleAboutPanel {
             modelFamily: root.modelFamily
             family: root.registry
+            generationSurface: root.generationSurface
             headline: root.registry.aboutHeadline
             description: root.registry.aboutDescription
             aboutClips: root.media.aboutClips !== undefined ? root.media.aboutClips : []

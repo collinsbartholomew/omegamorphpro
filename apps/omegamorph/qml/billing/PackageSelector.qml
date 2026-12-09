@@ -45,6 +45,36 @@ Card {
             root.billing.selectPackage(packageKey)
     }
 
+    // Savings is derived from the server prices in the same catalog response:
+    // the first listed pack is the comparison baseline, so the badge can never
+    // drift from what the billing service actually charges.
+    readonly property var baselinePackage: root.billing.packages.length > 0 ? root.billing.packages[0] : null
+    readonly property real baselinePerCredit: {
+        if (root.baselinePackage === null)
+            return 0
+        const price = Number(root.baselinePackage.price_usd)
+        const credits = Number(root.baselinePackage.credits)
+        if (!isFinite(price) || !isFinite(credits) || price <= 0 || credits <= 0)
+            return 0
+        return price / credits
+    }
+
+    function savingsPercentFor(packageData) {
+        if (packageData === null || packageData === undefined || root.baselinePerCredit <= 0)
+            return 0
+        const price = Number(packageData.price_usd)
+        const credits = Number(packageData.credits)
+        if (!isFinite(price) || !isFinite(credits) || price <= 0 || credits <= 0)
+            return 0
+        const perCredit = price / credits
+        if (!isFinite(perCredit) || perCredit <= 0)
+            return 0
+        return Math.round((1 - perCredit / root.baselinePerCredit) * 100)
+    }
+
+    readonly property string currencyHint: root.billing.currency.length > 0
+            ? qsTr("Package prices are shown in USD and charged in %1.").arg(root.billing.currency) : ""
+
     objectName: "billingPackageSelector"
     contentPadding: Metrics.cardPadding
     implicitHeight: layout.implicitHeight + 2 * contentPadding
@@ -143,6 +173,7 @@ Card {
                     Layout.fillWidth: true
                     Layout.columnSpan: 1
                     packageData: modelData
+                    savingsPercent: root.savingsPercentFor(modelData)
                     selected: !root.billing.customSelected && root.billing.selectedPackageKey === packageKey
                     enabled: !root.billing.paymentPending && !root.billing.orderBusy
                     onPackageChosen: function(packageKey) {
@@ -156,6 +187,7 @@ Card {
                 Layout.columnSpan: 1
                 customPack: true
                 customAmountUsd: root.billing.customAmountUsd
+                customUnavailableReason: root.billing.customUnavailableReason
                 selected: root.billing.customSelected
                 enabled: !root.billing.paymentPending && !root.billing.orderBusy
                 onPackageChosen: function(packageKey) {
@@ -235,6 +267,17 @@ Card {
                 text: qsTr("Payment provider")
                 color: Colors.foreground
                 font: Theme.fontLabel
+                textFormat: Text.PlainText
+                Accessible.ignored: true
+            }
+
+            Text {
+                Layout.fillWidth: true
+                visible: root.currencyHint.length > 0
+                text: root.currencyHint
+                color: Colors.mutedForeground
+                font: Theme.fontSmall
+                wrapMode: Text.WordWrap
                 textFormat: Text.PlainText
                 Accessible.ignored: true
             }

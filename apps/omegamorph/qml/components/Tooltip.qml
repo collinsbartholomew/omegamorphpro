@@ -20,8 +20,8 @@ ToolTip {
     implicitHeight: label.implicitHeight + topPadding + bottomPadding
     leftPadding: Metrics.spacingMd
     rightPadding: Metrics.spacingMd
-    topPadding: 6
-    bottomPadding: 6
+    topPadding: Metrics.spacingSm
+    bottomPadding: Metrics.spacingSm
     delay: 0
     timeout: -1
     closePolicy: Popup.CloseOnEscape
@@ -31,7 +31,8 @@ ToolTip {
         id: label
 
         text: root.text
-        color: Colors.background
+        width: Math.min(implicitWidth, root.effectiveMaxWidth - root.leftPadding - root.rightPadding)
+        color: Colors.textPrimary
         font: Theme.fontSmall
         wrapMode: Text.Wrap
         horizontalAlignment: Text.AlignHCenter
@@ -42,7 +43,9 @@ ToolTip {
     }
 
     background: Rectangle {
-        color: Colors.foreground
+        color: Colors.surfaceElevated
+        border.color: Colors.border
+        border.width: Metrics.borderWidth
         radius: Metrics.radiusMd
         Accessible.ignored: true
 

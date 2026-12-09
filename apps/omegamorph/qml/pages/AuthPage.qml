@@ -17,17 +17,30 @@ FocusScope {
     property alias accountEmail: emailField.text
     property alias resetToken: resetTokenField.text
     property alias emailInput: emailField
+    property alias codeInput: codeField
     property alias passwordInput: passwordField
     property alias personalAccount: accountView
-    readonly property bool compact: width < Metrics.mobileBreakpoint
-    readonly property int pagePadding: compact ? Metrics.pagePaddingMobile : width >= Metrics.wideBreakpoint ? Metrics.pagePaddingWide : Metrics.pagePadding
+    property var platform: Platform
+    readonly property bool windowCompact: App.windowWidth < Metrics.mobileBreakpoint
+    readonly property int pagePadding: windowCompact ? Metrics.pagePaddingMobile : App.windowWidth >= Metrics.wideBreakpoint ? Metrics.pagePaddingWide : Metrics.pagePadding
     readonly property bool credentialPending: pendingAction === "login" || pendingAction === "register"
             || pendingAction === "reset-request" || pendingAction === "reset-complete"
+            || pendingAction === "code-request" || pendingAction === "code-verify"
+            || pendingAction === "google"
+    readonly property bool actionPending: pendingAction.length > 0
+    readonly property bool controlsLocked: actionPending || Auth.restoring
+    readonly property bool rateLimited: !Auth.authenticated && Auth.errorCode === "rate_limited" && Auth.errorMessage.length > 0
+    readonly property bool submitLocked: controlsLocked || rateLimited
+    readonly property bool codeSentForEmail: Auth.otpCodeSent && Auth.pendingOtpEmail === normalizedEmail()
     readonly property string title: mode === "register" ? qsTr("Create your account")
-            : mode === "reset-request" || mode === "reset" ? qsTr("Reset your password") : qsTr("Welcome back")
+            : mode === "reset-request" || mode === "reset" ? qsTr("Reset your password")
+            : mode === "code" ? qsTr("Check your email") : qsTr("Welcome back")
     readonly property string subtitle: mode === "register" ? qsTr("Create a personal account to continue.")
             : mode === "reset-request" ? qsTr("Enter your account email to request reset instructions.")
             : mode === "reset" ? qsTr("Enter the token from your reset email and choose a new password.")
+            : mode === "code" ? qsTr(root.codeSentForEmail
+                    ? qsTr("Enter the sign-in code we sent to %1.").arg(Auth.pendingOtpEmail)
+                    : qsTr("We will email you a sign-in code for a password-free sign-in."))
             : qsTr("Sign in to continue to your personal workspace.")
 
     objectName: "authPage"
@@ -53,18 +66,21 @@ FocusScope {
     }
 
     function clearSecrets() {
+        displayNameField.clear()
+        referralField.clear()
         passwordField.clear()
         confirmPasswordField.clear()
         newPasswordField.clear()
         confirmNewPasswordField.clear()
         resetTokenField.clear()
+        codeField.clear()
         passwordField.passwordVisible = false
         newPasswordField.passwordVisible = false
     }
 
     function setMode(next) {
         if (credentialPending || next === mode
-                || (next !== "login" && next !== "register" && next !== "reset-request" && next !== "reset"))
+                || (next !== "login" && next !== "register" && next !== "reset-request" && next !== "reset" && next !== "code"))
             return false
         const resetSuccess = mode === "reset-request" && next === "reset" ? successMessage : ""
         clearFeedback()
@@ -120,6 +136,8 @@ FocusScope {
             newPasswordField.focusInput()
         else if (field === "confirmNewPassword")
             confirmNewPasswordField.focusInput()
+        else if (field === "code")
+            codeField.focusInput()
         else if (field === "terms")
             termsCheck.forceActiveFocus()
         return false
@@ -181,7 +199,7 @@ FocusScope {
     }
 
     function submitLogin() {
-        if (credentialPending)
+        if (submitLocked)
             return 0
         clearFeedback()
         if (!checkEmail(false) || !checkPassword(passwordField.text, "password", qsTr("Password")))
@@ -191,7 +209,7 @@ FocusScope {
     }
 
     function submitRegistration() {
-        if (credentialPending)
+        if (submitLocked)
             return 0
         clearFeedback()
         if (displayNameField.text.trim().length > 160)
@@ -210,7 +228,7 @@ FocusScope {
     }
 
     function submitResetRequest() {
-        if (credentialPending)
+        if (submitLocked)
             return 0
         clearFeedback()
         if (!checkEmail(false))
@@ -220,7 +238,7 @@ FocusScope {
     }
 
     function submitPasswordReset() {
-        if (credentialPending)
+        if (submitLocked)
             return 0
         clearFeedback()
         if (!validResetSecret(resetTokenField.text))
@@ -240,11 +258,43 @@ FocusScope {
             return submitResetRequest()
         if (mode === "reset")
             return submitPasswordReset()
+        if (mode === "code")
+            return root.codeSentForEmail ? submitCodeVerify() : submitCodeRequest()
         return submitLogin()
     }
 
+    function submitCodeRequest() {
+        if (submitLocked)
+            return 0
+        clearFeedback()
+        if (!checkEmail(false))
+            return 0
+        pendingAction = "code-request"
+        return start("code-request", Auth.requestOtpCode(normalizedEmail()))
+    }
+
+    function submitCodeVerify() {
+        if (submitLocked)
+            return 0
+        clearFeedback()
+        if (!checkEmail(false))
+            return 0
+        if (codeField.text.trim().length < 4)
+            return fail("code", qsTr("Enter the sign-in code from your email.")) && 0
+        pendingAction = "code-verify"
+        return start("code-verify", Auth.verifyOtpCode(normalizedEmail(), codeField.text))
+    }
+
+    function startGoogleSignIn() {
+        if (submitLocked || !Auth.googleAuthAvailable || Auth.googleAuthPending)
+            return 0
+        clearFeedback()
+        pendingAction = "google"
+        return start("google", Auth.startGoogleAuth())
+    }
+
     function restoreSavedSession() {
-        if (credentialPending)
+        if (actionPending || Auth.restoring)
             return 0
         clearFeedback()
         pendingAction = "restore"
@@ -276,7 +326,7 @@ FocusScope {
     }
 
     function readyToSubmit() {
-        if (credentialPending)
+        if (controlsLocked)
             return false
         if (mode === "register")
             return accountEmail.trim().length > 0 && passwordField.text.length > 0 && confirmPasswordField.text.length > 0
@@ -284,6 +334,8 @@ FocusScope {
             return accountEmail.trim().length > 0
         if (mode === "reset")
             return resetTokenField.text.length > 0 && newPasswordField.text.length > 0 && confirmNewPasswordField.text.length > 0
+        if (mode === "code")
+            return accountEmail.trim().length > 0 && (!root.codeSentForEmail || codeField.text.trim().length > 0)
         return accountEmail.trim().length > 0 && passwordField.text.length > 0
     }
 
@@ -296,12 +348,20 @@ FocusScope {
             return qsTr("Requesting reset")
         if (pendingAction === "reset-complete")
             return qsTr("Updating password")
+        if (pendingAction === "code-request")
+            return qsTr("Sending code")
+        if (pendingAction === "code-verify")
+            return qsTr("Verifying code")
+        if (pendingAction === "google")
+            return qsTr("Waiting for Google")
         if (mode === "register")
             return qsTr("Create account")
         if (mode === "reset-request")
             return qsTr("Send reset instructions")
         if (mode === "reset")
             return qsTr("Update password")
+        if (mode === "code")
+            return root.codeSentForEmail ? qsTr("Verify code") : qsTr("Email me a code")
         return qsTr("Sign in")
     }
 
@@ -320,21 +380,61 @@ FocusScope {
             restoreSavedSession()
         else
             focusCurrent()
+        Auth.refreshGoogleAuthAvailability()
     }
 
     Connections {
         target: Auth
 
         function onErrorChanged() {
-            if (Auth.errorMessage.length > 0 && root.credentialPending) {
+            if (Auth.errorMessage.length > 0 && root.actionPending) {
                 root.pendingAction = ""
                 root.successMessage = ""
+            }
+        }
+        function onGoogleAuthAvailabilityChanged() {
+            if (!Auth.googleAuthAvailable && root.pendingAction === "google") {
+                root.pendingAction = ""
+                Auth.cancelGoogleAuth()
             }
         }
         function onLoginCompleted() {
             root.pendingAction = ""
             root.clearSecrets()
             root.successMessage = qsTr("Signed in. Continuing to %1.").arg(root.continuationName())
+        }
+        function onOtpCodeRequested(email) {
+            root.pendingAction = ""
+            root.successMessage = qsTr("We sent a sign-in code to %1. Enter it below to continue.").arg(email)
+            if (root.mode === "code")
+                Qt.callLater(function() { codeField.focusInput() })
+        }
+        function onOtpCodeVerified() {
+            root.pendingAction = ""
+            root.clearSecrets()
+            root.successMessage = qsTr("Code verified. Continuing to %1.").arg(root.continuationName())
+        }
+        function onGoogleAuthUrlReceived(url) {
+            root.pendingAction = ""
+            if (url.toString().length === 0)
+                return
+            if (!root.platform.openExternal(url.toString())) {
+                root.noticeMessage = root.platform.lastError.length > 0
+                        ? root.platform.lastError
+                        : qsTr("The system browser could not open the Google sign-in page.")
+                root.noticeKind = "error"
+                Auth.cancelGoogleAuth()
+                return
+            }
+            root.noticeMessage = qsTr("Complete the Google sign-in in your browser. This window updates automatically.")
+            root.noticeKind = "info"
+        }
+        function onGoogleAuthFailed(message) {
+            root.pendingAction = ""
+            if (message.length > 0) {
+                root.noticeMessage = message
+                root.noticeKind = "error"
+            }
         }
         function onRegistrationCompleted() {
             root.pendingAction = ""
@@ -456,7 +556,7 @@ FocusScope {
                     Layout.fillWidth: true
                     text: root.title
                     color: Colors.foreground
-                    font: root.compact ? Theme.fontHeadline : Theme.fontDisplay
+                    font: root.windowCompact ? Theme.fontHeadline : Theme.fontDisplay
                     wrapMode: Text.WordWrap
                     Accessible.role: Accessible.Heading
                     Accessible.name: root.title
@@ -519,11 +619,11 @@ FocusScope {
 
                     SecondaryButton {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: root.compact ? Metrics.minimumTouchTarget : implicitHeight
+                        Layout.preferredHeight: root.windowCompact ? Metrics.minimumTouchTarget : implicitHeight
                         visible: Auth.hasStoredSession && !Auth.restoring
                         text: root.pendingAction === "restore" ? qsTr("Restoring session") : qsTr("Retry saved session")
                         busy: root.pendingAction === "restore"
-                        enabled: !root.credentialPending && root.pendingAction.length === 0
+                        enabled: !root.controlsLocked
                         onClicked: root.restoreSavedSession()
                     }
                 }
@@ -532,7 +632,7 @@ FocusScope {
             Card {
                 visible: !Auth.authenticated
                 Layout.fillWidth: true
-                contentPadding: root.compact ? Metrics.cardPaddingCompact : Metrics.cardPadding
+                contentPadding: root.windowCompact ? Metrics.cardPaddingCompact : Metrics.cardPadding
                 implicitHeight: formLayout.implicitHeight + contentPadding * 2
 
                 ColumnLayout {
@@ -544,7 +644,7 @@ FocusScope {
                     SegmentedControl {
                         Layout.fillWidth: true
                         visible: root.mode === "login" || root.mode === "register"
-                        enabled: !root.credentialPending
+                        enabled: !root.controlsLocked
                         equalWidths: true
                         variant: "toggle"
                         accessibleName: qsTr("Authentication action")
@@ -557,7 +657,7 @@ FocusScope {
                         id: displayNameField
                         Layout.fillWidth: true
                         visible: root.mode === "register"
-                        enabled: !root.credentialPending
+                        enabled: !root.controlsLocked
                         label: qsTr("Display name (optional)")
                         placeholderText: qsTr("Your name")
                         maximumLength: 161
@@ -569,7 +669,7 @@ FocusScope {
                     AuthField {
                         id: emailField
                         Layout.fillWidth: true
-                        enabled: !root.credentialPending
+                        enabled: !root.controlsLocked
                         label: root.mode === "reset" ? qsTr("Account email (optional)") : qsTr("Email address")
                         placeholderText: qsTr("you@example.com")
                         inputMethodHints: Qt.ImhEmailCharactersOnly | Qt.ImhNoPredictiveText
@@ -583,7 +683,7 @@ FocusScope {
                         id: passwordField
                         Layout.fillWidth: true
                         visible: root.mode === "login" || root.mode === "register"
-                        enabled: !root.credentialPending
+                        enabled: !root.controlsLocked
                         password: true
                         label: qsTr("Password")
                         placeholderText: qsTr("8 to 72 UTF-8 bytes")
@@ -596,7 +696,7 @@ FocusScope {
                         id: confirmPasswordField
                         Layout.fillWidth: true
                         visible: root.mode === "register"
-                        enabled: !root.credentialPending
+                        enabled: !root.controlsLocked
                         password: true
                         label: qsTr("Confirm password")
                         placeholderText: qsTr("Repeat your password")
@@ -609,7 +709,7 @@ FocusScope {
                         id: referralField
                         Layout.fillWidth: true
                         visible: root.mode === "register"
-                        enabled: !root.credentialPending
+                        enabled: !root.controlsLocked
                         label: qsTr("Referral code (optional)")
                         placeholderText: qsTr("Referral code")
                         maximumLength: 129
@@ -626,7 +726,7 @@ FocusScope {
                         Controls.CheckBox {
                             id: termsCheck
                             Layout.fillWidth: true
-                            enabled: !root.credentialPending
+                            enabled: !root.controlsLocked
                             text: qsTr("I accept the Terms and Conditions")
                             font: Theme.fontBody
                             padding: 0
@@ -683,7 +783,7 @@ FocusScope {
                         id: resetTokenField
                         Layout.fillWidth: true
                         visible: root.mode === "reset"
-                        enabled: !root.credentialPending
+                        enabled: !root.controlsLocked
                         label: qsTr("Reset token")
                         placeholderText: qsTr("Token from your reset email")
                         errorText: root.errorField === "resetToken" ? root.fieldError : ""
@@ -695,7 +795,7 @@ FocusScope {
                         id: newPasswordField
                         Layout.fillWidth: true
                         visible: root.mode === "reset"
-                        enabled: !root.credentialPending
+                        enabled: !root.controlsLocked
                         password: true
                         label: qsTr("New password")
                         placeholderText: qsTr("8 to 72 UTF-8 bytes")
@@ -708,7 +808,7 @@ FocusScope {
                         id: confirmNewPasswordField
                         Layout.fillWidth: true
                         visible: root.mode === "reset"
-                        enabled: !root.credentialPending
+                        enabled: !root.controlsLocked
                         password: true
                         label: qsTr("Confirm new password")
                         placeholderText: qsTr("Repeat your new password")
@@ -717,38 +817,86 @@ FocusScope {
                         onAccepted: root.submitCurrent()
                     }
 
+                    AuthField {
+                        id: codeField
+                        Layout.fillWidth: true
+                        visible: root.mode === "code"
+                        enabled: !root.controlsLocked
+                        label: qsTr("Sign-in code")
+                        placeholderText: qsTr("Code from your email")
+                        inputMethodHints: Qt.ImhDigitsOnly | Qt.ImhNoPredictiveText
+                        maximumLength: 12
+                        errorText: root.errorField === "code" ? root.fieldError : ""
+                        onEdited: root.edited("code")
+                        onAccepted: root.submitCurrent()
+                    }
+
                     PrimaryButton {
                         Layout.fillWidth: true
                         Layout.preferredHeight: Metrics.minimumTouchTarget
                         text: root.primaryText()
                         busy: root.credentialPending
-                        enabled: root.readyToSubmit()
+                        enabled: root.readyToSubmit() && !root.rateLimited
                         onClicked: root.submitCurrent()
                     }
 
                     GhostButton {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: root.compact ? Metrics.minimumTouchTarget : implicitHeight
-                        visible: root.mode === "login"
-                        enabled: !root.credentialPending
+                        Layout.preferredHeight: root.windowCompact ? Metrics.minimumTouchTarget : implicitHeight
+                        visible: root.mode === "code" && root.codeSentForEmail
+                        enabled: !root.controlsLocked && !root.rateLimited
+                        text: qsTr("Resend code")
+                        onClicked: root.submitCodeRequest()
+                    }
+
+                    GhostButton {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: root.windowCompact ? Metrics.minimumTouchTarget : implicitHeight
+                        visible: root.mode === "login" || root.mode === "code"
+                        enabled: !root.controlsLocked
                         text: qsTr("Forgot password?")
                         onClicked: root.setMode("reset-request")
                     }
 
                     SecondaryButton {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: root.compact ? Metrics.minimumTouchTarget : implicitHeight
+                        Layout.preferredHeight: root.windowCompact ? Metrics.minimumTouchTarget : implicitHeight
+                        visible: root.mode === "login" || root.mode === "register"
+                        enabled: !root.controlsLocked
+                        text: qsTr("Email me a sign-in code")
+                        accessibleDescription: qsTr("Sign in with a one-time code emailed to you instead of a password")
+                        onClicked: {
+                            root.clearFeedback()
+                            root.clearSecrets()
+                            root.mode = "code"
+                            Qt.callLater(root.focusCurrent)
+                        }
+                    }
+
+                    SecondaryButton {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: root.windowCompact ? Metrics.minimumTouchTarget : implicitHeight
+                        visible: (root.mode === "login" || root.mode === "register") && Auth.googleAuthAvailable
+                        enabled: !root.controlsLocked && !Auth.googleAuthPending
+                        text: qsTr("Continue with Google")
+                        accessibleDescription: qsTr("Sign in with your Google account in the system browser")
+                        onClicked: root.startGoogleSignIn()
+                    }
+
+                    SecondaryButton {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: root.windowCompact ? Metrics.minimumTouchTarget : implicitHeight
                         visible: root.mode === "reset-request" && root.successMessage.length > 0
-                        enabled: !root.credentialPending
+                        enabled: !root.controlsLocked
                         text: qsTr("I have a reset token")
                         onClicked: root.setMode("reset")
                     }
 
                     GhostButton {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: root.compact ? Metrics.minimumTouchTarget : implicitHeight
-                        visible: root.mode === "reset-request" || root.mode === "reset"
-                        enabled: !root.credentialPending
+                        Layout.preferredHeight: root.windowCompact ? Metrics.minimumTouchTarget : implicitHeight
+                        visible: root.mode === "reset-request" || root.mode === "reset" || root.mode === "code"
+                        enabled: !root.controlsLocked
                         text: qsTr("Back to sign in")
                         onClicked: root.setMode("login")
                     }
@@ -766,7 +914,6 @@ FocusScope {
                 noticeKind: root.noticeKind
                 onRefreshRequested: root.refreshSession()
                 onLogoutRequested: root.logout()
-                onLogoutAllRequested: root.logoutAll()
             }
 
             Text {

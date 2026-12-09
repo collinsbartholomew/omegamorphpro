@@ -73,10 +73,10 @@ Item {
     readonly property bool showSurfaceToggle: root.hasRealtime && root.hasBatch
     readonly property string codeLanguageLabel: {
         if (root.codeLanguage === "python")
-            return "Python"
+            return qsTr("Python")
         if (root.codeLanguage === "curl")
-            return "curl"
-        return "TypeScript"
+            return qsTr("curl")
+        return qsTr("TypeScript")
     }
     readonly property bool loadingVisible: root.loading
     readonly property bool errorVisible: !root.loading && root.error.length > 0
@@ -227,9 +227,9 @@ Item {
         case "enumeration":
             return "enum"
         case "videostream":
-            return "video stream"
+            return qsTr("video stream")
         case "imagebase64":
-            return "base64 image"
+            return qsTr("base64 image")
         default:
             return text(value, "")
         }
@@ -366,9 +366,9 @@ Item {
     }
 
     readonly property var codeLanguages: [
-        { value: "typescript", label: "TypeScript" },
-        { value: "python", label: "Python" },
-        { value: "curl", label: "curl" }
+        { value: "typescript", label: qsTr("TypeScript") },
+        { value: "python", label: qsTr("Python") },
+        { value: "curl", label: qsTr("curl") }
     ]
 
     BusyIndicator {
@@ -762,7 +762,7 @@ Item {
                                     rowSpacing: Metrics.spacingXs
 
                                     Text {
-                                        Layout.preferredWidth: 150
+                                        Layout.preferredWidth: Metrics.apiParamColumnWidth
                                         Layout.minimumWidth: 0
                                         text: qsTr("Parameter")
                                         color: Colors.mutedForeground
@@ -772,7 +772,7 @@ Item {
                                         Accessible.ignored: true
                                     }
                                     Text {
-                                        Layout.preferredWidth: 110
+                                        Layout.preferredWidth: Metrics.apiTypeColumnWidth
                                         Layout.minimumWidth: 0
                                         text: qsTr("Type")
                                         color: Colors.mutedForeground
@@ -782,7 +782,7 @@ Item {
                                         Accessible.ignored: true
                                     }
                                     Text {
-                                        Layout.preferredWidth: 80
+                                        Layout.preferredWidth: Metrics.apiNarrowColumnWidth
                                         Layout.minimumWidth: 0
                                         text: qsTr("In")
                                         color: Colors.mutedForeground
@@ -792,7 +792,7 @@ Item {
                                         Accessible.ignored: true
                                     }
                                     Text {
-                                        Layout.preferredWidth: 80
+                                        Layout.preferredWidth: Metrics.apiNarrowColumnWidth
                                         Layout.minimumWidth: 0
                                         text: qsTr("Required")
                                         color: Colors.mutedForeground
@@ -832,7 +832,7 @@ Item {
                                             rowSpacing: Metrics.spacingXs
 
                                             Text {
-                                                Layout.preferredWidth: 150
+                                                Layout.preferredWidth: Metrics.apiParamColumnWidth
                                                 Layout.minimumWidth: 0
                                                 text: root.text(parameterColumn.parameter.name, "")
                                                 color: Colors.foreground
@@ -841,7 +841,7 @@ Item {
                                                 textFormat: Text.PlainText
                                             }
                                             Text {
-                                                Layout.preferredWidth: 110
+                                                Layout.preferredWidth: Metrics.apiTypeColumnWidth
                                                 Layout.minimumWidth: 0
                                                 text: root.typeLabel(parameterColumn.parameter.type)
                                                 color: Colors.foreground
@@ -850,7 +850,7 @@ Item {
                                                 textFormat: Text.PlainText
                                             }
                                             Text {
-                                                Layout.preferredWidth: 80
+                                                Layout.preferredWidth: Metrics.apiNarrowColumnWidth
                                                 Layout.minimumWidth: 0
                                                 text: root.locationLabel(parameterColumn.parameter.location)
                                                 color: Colors.foreground
@@ -859,7 +859,7 @@ Item {
                                                 textFormat: Text.PlainText
                                             }
                                             Text {
-                                                Layout.preferredWidth: 80
+                                                Layout.preferredWidth: Metrics.apiNarrowColumnWidth
                                                 Layout.minimumWidth: 0
                                                 text: parameterColumn.parameter.required ? qsTr("Yes") : qsTr("No")
                                                 color: parameterColumn.parameter.required ? Colors.foreground : Colors.mutedForeground

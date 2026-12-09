@@ -16,15 +16,13 @@ Rectangle {
     readonly property int targetHeight: Platform.mobile || root.width < Metrics.mobileBreakpoint ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
 
     signal stopRequested()
-    signal fullscreenRequested()
-    signal downloadRequested(string path)
     signal layoutRequested(string mode)
 
     implicitHeight: Math.max(Metrics.toolbarHeight, controlFlow.implicitHeight + 2 * Metrics.spacingSm)
     height: implicitHeight
     color: Colors.card
     border.color: Colors.border
-    border.width: 1
+    border.width: Metrics.borderWidth
     clip: true
 
     Accessible.role: Accessible.ToolBar
@@ -39,7 +37,6 @@ Rectangle {
     function requestFullscreen() {
         if (root.videoSurface !== null && root.videoSurface !== undefined && root.videoSurface.toggleFullscreen !== undefined)
             root.videoSurface.toggleFullscreen()
-        root.fullscreenRequested()
     }
 
     function localFileUrl(path) {
@@ -59,7 +56,6 @@ Rectangle {
             return
         if (root.openRecordingOnDownload)
             Qt.openUrlExternally(root.localFileUrl(path))
-        root.downloadRequested(path)
     }
 
     function selectLayout(mode) {
@@ -89,15 +85,26 @@ Rectangle {
             visible: Session.active
             enabled: Session.active
             text: qsTr("Stop session")
-            font: Theme.fontSmall
+            font: Theme.fontButton
+            Accessible.role: Accessible.Button
             Accessible.name: qsTr("Stop session")
             Accessible.description: qsTr("Stop the realtime session and its recording")
+            Keys.onReturnPressed: function(event) {
+                if (!event.isAutoRepeat && stopButton.enabled)
+                    stopButton.clicked();
+                event.accepted = stopButton.enabled;
+            }
+            Keys.onEnterPressed: function(event) {
+                if (!event.isAutoRepeat && stopButton.enabled)
+                    stopButton.clicked();
+                event.accepted = stopButton.enabled;
+            }
             onClicked: root.stopSession()
             background: Rectangle {
                 color: stopButton.down ? Colors.mutedSurface : Colors.secondary
                 radius: Metrics.radiusFull
                 border.color: Colors.destructive
-                border.width: 1
+                border.width: Metrics.borderWidth
             }
             contentItem: Text {
                 text: stopButton.text
@@ -111,24 +118,52 @@ Rectangle {
         }
 
         Button {
+            id: fullscreenButton
+
             width: Math.max(implicitWidth, root.targetHeight)
             height: Math.max(implicitHeight, root.targetHeight)
             visible: Session.active || root.hasRecording
+            enabled: root.videoSurface !== null && root.videoSurface.toggleFullscreen !== undefined
             text: root.fullscreenActive ? qsTr("Exit fullscreen") : qsTr("Expand video")
-            font: Theme.fontSmall
+            font: Theme.fontButton
+            Accessible.role: Accessible.Button
             Accessible.name: root.fullscreenActive ? qsTr("Exit fullscreen") : qsTr("Expand video")
             Accessible.pressed: root.fullscreenActive
+            Keys.onReturnPressed: function(event) {
+                if (!event.isAutoRepeat && fullscreenButton.enabled)
+                    fullscreenButton.clicked();
+                event.accepted = fullscreenButton.enabled;
+            }
+            Keys.onEnterPressed: function(event) {
+                if (!event.isAutoRepeat && fullscreenButton.enabled)
+                    fullscreenButton.clicked();
+                event.accepted = fullscreenButton.enabled;
+            }
             onClicked: root.requestFullscreen()
         }
 
         Button {
+            id: downloadRecordingButton
+
             width: Math.max(implicitWidth, root.targetHeight)
             height: Math.max(implicitHeight, root.targetHeight)
             visible: root.hasRecording && !Session.active && !Media.recording
+            enabled: Media.recordingPath.length > 0 && !Media.recording
             text: qsTr("Download recording")
-            font: Theme.fontSmall
+            font: Theme.fontButton
+            Accessible.role: Accessible.Button
             Accessible.name: qsTr("Download recording")
             Accessible.description: qsTr("Open the saved recording from the previous session")
+            Keys.onReturnPressed: function(event) {
+                if (!event.isAutoRepeat && downloadRecordingButton.enabled)
+                    downloadRecordingButton.clicked();
+                event.accepted = downloadRecordingButton.enabled;
+            }
+            Keys.onEnterPressed: function(event) {
+                if (!event.isAutoRepeat && downloadRecordingButton.enabled)
+                    downloadRecordingButton.clicked();
+                event.accepted = downloadRecordingButton.enabled;
+            }
             onClicked: root.downloadRecording()
         }
 
@@ -137,28 +172,58 @@ Rectangle {
         }
 
         Button {
+            id: sideBySideButton
+
             width: Math.max(implicitWidth, root.targetHeight)
             height: Math.max(implicitHeight, root.targetHeight)
             visible: root.showLayoutControls
             text: root.width < Metrics.mobileBreakpoint ? qsTr("Split") : qsTr("Side by side")
-            font: Theme.fontSmall
+            font: Theme.fontButton
             checkable: true
             checked: root.layoutMode === "side-by-side"
             ButtonGroup.group: layoutGroup
+            Accessible.role: Accessible.Button
+            Accessible.checkable: true
+            Accessible.checked: root.layoutMode === "side-by-side"
             Accessible.name: qsTr("Use side-by-side input and output layout")
+            Keys.onReturnPressed: function(event) {
+                if (!event.isAutoRepeat && sideBySideButton.enabled)
+                    sideBySideButton.clicked();
+                event.accepted = sideBySideButton.enabled;
+            }
+            Keys.onEnterPressed: function(event) {
+                if (!event.isAutoRepeat && sideBySideButton.enabled)
+                    sideBySideButton.clicked();
+                event.accepted = sideBySideButton.enabled;
+            }
             onClicked: root.selectLayout("side-by-side")
         }
 
         Button {
+            id: pipButton
+
             width: Math.max(implicitWidth, root.targetHeight)
             height: Math.max(implicitHeight, root.targetHeight)
             visible: root.showLayoutControls
             text: qsTr("PiP")
-            font: Theme.fontSmall
+            font: Theme.fontButton
             checkable: true
             checked: root.layoutMode === "pip"
             ButtonGroup.group: layoutGroup
+            Accessible.role: Accessible.Button
+            Accessible.checkable: true
+            Accessible.checked: root.layoutMode === "pip"
             Accessible.name: qsTr("Use picture-in-picture input layout")
+            Keys.onReturnPressed: function(event) {
+                if (!event.isAutoRepeat && pipButton.enabled)
+                    pipButton.clicked();
+                event.accepted = pipButton.enabled;
+            }
+            Keys.onEnterPressed: function(event) {
+                if (!event.isAutoRepeat && pipButton.enabled)
+                    pipButton.clicked();
+                event.accepted = pipButton.enabled;
+            }
             onClicked: root.selectLayout("pip")
         }
     }

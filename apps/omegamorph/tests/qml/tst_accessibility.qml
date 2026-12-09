@@ -22,6 +22,13 @@ TestCase {
     Component { id: maintenanceComp; MaintenanceView {} }
     Component { id: spyComp; SignalSpy {} }
     Component { id: itemComp; Item {} }
+    Component { id: stageControlsComp; StageControls {} }
+    Component { id: presetTileComp; PresetTile {} }
+    Component { id: toastComp; ToastHost {} }
+    Component { id: navItemComp; NavigationItem {} }
+    Component { id: watermarkComp; WatermarkDialog {} }
+    Component { id: idleComp; IdleDisconnectDialog {} }
+    Component { id: appHeaderComp; AppHeader {} }
     Component {
         id: dialogHostComp
         Controls.ApplicationWindow {
@@ -995,13 +1002,15 @@ TestCase {
         Platform.safeAreaInsets = ({ top: 0, right: 0, bottom: 0, left: 0 })
     }
 
-    function test_realtime_preset_save_dialog_metadata_keyboard_and_focus_return() {
+    function test_realtime_preset_save_request_metadata_keyboard_and_focus_return() {
         Platform.mobile = true
         Session.enhancePrompt = true
         const previousEntries = Presets.userEntries
         const previousSelectedId = Presets.selectedPresetId
         const previousFilter = Presets.modelFilter
         const previousTab = Presets.activeTab
+        const previousReference = Session.referenceImage
+        const referenceUrl = String(Qt.resolvedUrl("../../resources/presets/fire.png"))
         try {
             const composer = createTemporaryObject(composerComp, root, {
                 width: 360,
@@ -1011,7 +1020,6 @@ TestCase {
                 showFastHd: false
             })
             verify(composer !== null)
-            composer.setPrompt("A neon city preserved as a local preset")
             const panelComp = Qt.createComponent("../../qml/workspace/RealtimePresetPanel.qml")
             compare(panelComp.status, Component.Ready, String(panelComp.errorString()))
             const panel = createTemporaryObject(panelComp, root, {
@@ -1025,20 +1033,71 @@ TestCase {
             waitForRendering(panel)
 
             const saveTrigger = findByAccessibleName(panel, "Save as preset")
-            const dialog = findDialog(panel)
-            verify(saveTrigger !== null && dialog !== null)
+            verify(saveTrigger !== null)
             compare(saveTrigger.Accessible.role, Accessible.Button)
             verifyTouchTarget(saveTrigger, "realtime save-preset trigger")
 
+            // Saving is shell-owned now: the panel must not embed a dialog of its own.
+            compare(findDialog(panel), null,
+                    "the preset panel must not embed its own save dialog")
+
+            // With nothing to save the trigger refuses the request before any dialog opens.
+            verify(!panel.canSave)
+            compare(saveTrigger.enabled, false)
+            panel.requestSavePreset()
+            compare(App.activeDialog, "")
+            verify(App.notifications.length > 0)
+            compare(App.notifications[App.notifications.length - 1].type, "warning")
+
+            composer.setPrompt("A neon city preserved as a local preset")
+            verify(panel.canSave)
+            compare(saveTrigger.enabled, true)
+
+            // Keyboard activation hands the save to the shell-owned dialog with the full payload.
+            pressKey(saveTrigger, Qt.Key_Space)
+            tryVerify(function() { return App.activeDialog === "save-preset" }, 1500,
+                      "Space on the save trigger must request the shell save-preset dialog")
+            compare(App.openedDialogs[App.openedDialogs.length - 1], "save-preset")
+            const requested = App.dialogData
+            verify(requested !== null && requested !== undefined)
+            compare(requested.mode, "save-as")
+            compare(requested.prompt, "A neon city preserved as a local preset")
+            compare(requested.model, "lucy-restyle")
+            compare(requested.storageScope, "local")
+            compare(requested.canSyncCharacter, false)
+            compare(requested.presetId, "")
+            compare(requested.name, "")
+            verify(requested.imageUrl === undefined || String(requested.imageUrl).length === 0,
+                   "without a reference the payload must not carry an imageUrl")
+
+            // A chosen reference travels with the next request.
+            composer.referencePreviewUrl = referenceUrl
+            verify(panel.canSave)
+            App.closeDialog("save-preset")
+            pressKey(saveTrigger, Qt.Key_Space)
+            tryVerify(function() { return App.activeDialog === "save-preset" }, 1500)
+            compare(String(App.dialogData.imageUrl), referenceUrl,
+                    "the payload must carry the reference image")
+
+            // The shell dialog opens from the request and keeps its payload.
+            const dialogComp = Qt.createComponent("../../qml/studio/SavePresetDialog.qml")
+            compare(dialogComp.status, Component.Ready, String(dialogComp.errorString()))
+            const dialog = createTemporaryObject(dialogComp, root, {
+                focusReturnItem: saveTrigger
+            })
+            verify(dialog !== null)
+            tryVerify(function() { return dialog.opened }, 2000,
+                      "the shell save-preset dialog must open from the panel request")
+
             const surface = accessibleDialogSurface(dialog)
-            verify(surface !== null, "inline save-preset dialog has no accessible dialog surface")
+            verify(surface !== null, "the shell save-preset dialog has no accessible dialog surface")
             compare(surface.Accessible.role, Accessible.Dialog)
             compare(surface.Accessible.name, "Save as preset")
             verify(String(surface.Accessible.description).trim().length > 0,
-                   "inline save-preset dialog needs an accessible description")
+                   "the shell save-preset dialog needs an accessible description")
             compare(surface.Accessible.focusable, true)
 
-            const nameField = findByAccessibleName(dialog.contentItem, "Preset name")
+            const nameField = findByAccessibleName(dialog.contentItem, "Name")
             const cancelButton = findByAccessibleName(dialog.contentItem, "Cancel")
             const saveButton = findByAccessibleName(dialog.contentItem, "Save preset")
             verify(nameField !== null && cancelButton !== null && saveButton !== null)
@@ -1046,15 +1105,17 @@ TestCase {
             verifyTouchTarget(cancelButton, "preset dialog cancel")
             verifyTouchTarget(saveButton, "preset dialog save")
             const savedSpy = createTemporaryObject(spyComp, root, {
-                target: panel,
-                signalName: "presetSaved"
+                target: dialog,
+                signalName: "saved"
             })
-
-            pressKey(saveTrigger, Qt.Key_Space)
+            compare(dialog.promptValue, "A neon city preserved as a local preset")
+            compare(dialog.modelValue, "lucy-restyle")
+            compare(dialog.imageValue.toString(), referenceUrl,
+                    "the dialog must attach the reference carried by the payload")
             tryVerify(function() { return dialog.opened && nameField.activeFocus }, 1500,
                       "save-preset dialog did not focus its preset-name editor")
-            verifyContained(dialog.contentItem, panel, "save-preset dialog content")
-            nameField.text = "   "
+
+            dialog.nameValue = "   "
             keyClick(Qt.Key_Return)
             compare(Presets.userEntries.length, previousEntries.length,
                     "whitespace-only names must not create presets")
@@ -1064,10 +1125,11 @@ TestCase {
             tryVerify(function() { return !dialog.opened && saveTrigger.activeFocus }, 1500,
                       "Escape must close save-preset and restore its trigger focus")
             compare(Presets.userEntries.length, previousEntries.length)
+            compare(savedSpy.count, 0)
 
             pressKey(saveTrigger, Qt.Key_Space)
             tryVerify(function() { return dialog.opened && nameField.activeFocus }, 1500)
-            nameField.text = "  Stage 5 realtime preset  "
+            dialog.nameValue = "  Stage 5 realtime preset  "
             keyClick(Qt.Key_Return)
             tryVerify(function() {
                 return !dialog.opened && savedSpy.count === 1 && saveTrigger.activeFocus
@@ -1082,11 +1144,372 @@ TestCase {
             compare(saved.modelFamily, "lucy-restyle")
             compare(saved.enhance, true)
             compare(saved.visibility, "private")
+            compare(saved.imageUrl, referenceUrl)
         } finally {
             Presets.userEntries = previousEntries
             Presets.selectedPresetId = previousSelectedId
             Presets.modelFilter = previousFilter
             Presets.activeTab = previousTab
+            Session.referenceImage = previousReference
+            App.activeDialog = ""
+            App.dialogStack = []
+            App.dialogData = null
+            Platform.mobile = false
+            Platform.safeAreaInsets = ({ top: 0, right: 0, bottom: 0, left: 0 })
+        }
+    }
+
+    function test_stage_controls_buttons_have_roles_and_return_activates() {
+        Session.active = true
+        const controls = createTemporaryObject(stageControlsComp, root, { width: 800 })
+        const stopSpy = createTemporaryObject(spyComp, root, {
+            target: controls,
+            signalName: "stopRequested"
+        })
+        const layoutSpy = createTemporaryObject(spyComp, root, {
+            target: controls,
+            signalName: "layoutRequested"
+        })
+
+        const stopButton = findByAccessibleName(controls, "Stop session")
+        verify(stopButton !== null, "stage stop button missing")
+        compare(stopButton.Accessible.role, Accessible.Button)
+        compare(stopButton.Accessible.description.length > 0, true,
+               "stage stop button must carry a description")
+
+        const splitButton = findByAccessibleName(controls, "Use side-by-side input and output layout")
+        verify(splitButton !== null, "side-by-side layout button missing")
+        compare(splitButton.Accessible.role, Accessible.Button)
+        compare(splitButton.Accessible.checkable, true)
+        compare(splitButton.Accessible.checked, false)
+
+        const pipButton = findByAccessibleName(controls, "Use picture-in-picture input layout")
+        verify(pipButton !== null, "picture-in-picture layout button missing")
+        compare(pipButton.Accessible.role, Accessible.Button)
+        compare(pipButton.Accessible.checked, true)
+
+        pressKey(stopButton, Qt.Key_Return)
+        compare(stopSpy.count, 1, "Return must activate the stop-session button")
+        pressKey(splitButton, Qt.Key_Return)
+        compare(layoutSpy.count, 1)
+        compare(layoutSpy.signalArguments[0][0], "side-by-side")
+        compare(controls.layoutMode, "side-by-side")
+    }
+
+    function test_preset_tile_actions_button_role_and_return_opens_menu() {
+        const tile = createTemporaryObject(presetTileComp, root, {
+            presetId: "alpha-preset",
+            preset: { presetId: "alpha-preset", name: "Alpha" },
+            presetName: "Alpha",
+            showActions: true
+        })
+        const actionsButton = findByAccessibleName(tile, "Actions for Alpha")
+        verify(actionsButton !== null, "preset tile actions button missing")
+        compare(actionsButton.Accessible.role, Accessible.Button)
+        compare(actionsButton.Accessible.expandable, true)
+        compare(tile.Accessible.role, Accessible.Button)
+        compare(tile.Accessible.name, "Open Alpha")
+
+        let actionsMenu = null;
+        for (let index = 0; index < actionsButton.data.length; ++index) {
+            const entry = actionsButton.data[index];
+            if (entry !== null && entry.opened !== undefined && entry.count !== undefined)
+                actionsMenu = entry;
+        }
+        verify(actionsMenu !== null, "preset tile actions menu missing")
+
+        pressKey(actionsButton, Qt.Key_Return)
+        tryVerify(function() { return actionsMenu.opened === true; }, 1000,
+                  "Return must open the preset tile actions menu")
+
+        const menuItems = [];
+        const itemCount = actionsMenu.count
+        for (let index = 0; index < itemCount; ++index) {
+            const entry = actionsMenu.itemAt(index)
+            if (entry !== null && entry !== undefined && entry.Accessible !== undefined
+                    && entry.Accessible !== null && entry.Accessible.role === Accessible.MenuItem)
+                menuItems.push(entry)
+        }
+        compare(menuItems.length >= 2, true, "preset actions menu items must expose MenuItem roles")
+        for (let index = 0; index < menuItems.length; ++index)
+            verify(menuItems[index].Accessible.name.length > 0,
+                   "preset menu item " + index + " must carry a name")
+        keyClick(Qt.Key_Escape)
+    }
+
+    function test_preset_grid_tabs_empty_actions_and_combo_roles() {
+        const grid = createTemporaryObject(gridComp, root, {
+            width: 800,
+            height: 600,
+            showTabs: true,
+            showModelFilter: true,
+            showCreateAction: true
+        })
+        const createSpy = createTemporaryObject(spyComp, root, {
+            target: grid,
+            signalName: "createRequested"
+        })
+
+        const allTab = findByAccessibleName(grid, "All presets")
+        verify(allTab !== null, "all-presets tab missing")
+        compare(allTab.Accessible.role, Accessible.Button)
+        compare(allTab.Accessible.checkable, true)
+        compare(allTab.Accessible.checked, true)
+
+        const builtinTab = findByAccessibleName(grid, "Built-in")
+        verify(builtinTab !== null, "built-in tab missing")
+        compare(builtinTab.Accessible.role, Accessible.Button)
+        pressKey(builtinTab, Qt.Key_Return)
+        compare(grid.activeTab, "builtin")
+
+        grid.activeTab = "all"
+        const createButton = findByAccessibleName(grid, "Create a preset")
+        verify(createButton !== null, "create-a-preset action missing")
+        compare(createButton.Accessible.role, Accessible.Button)
+        compare(createButton.Accessible.name.length > 0, true)
+        pressKey(createButton, Qt.Key_Return)
+        compare(createSpy.count, 1)
+
+        const clearButton = findByAccessibleName(grid, "Clear search")
+        verify(clearButton !== null, "clear-search button missing")
+        compare(clearButton.Accessible.role, Accessible.Button)
+
+        const modelCombo = findByAccessibleName(grid, "Filter presets by model")
+        verify(modelCombo !== null, "model filter combo missing")
+        compare(modelCombo.Accessible.role, Accessible.ComboBox)
+    }
+
+    function test_toast_actions_return_activation_and_roles() {
+        const host = createTemporaryObject(toastComp, root, {
+            width: Metrics.toastWidth,
+            height: 600
+        })
+        let callbackRan = 0
+        host.show("Deleted", "error", "Preset removed", "Undo", function() { ++callbackRan })
+        const actionSpy = createTemporaryObject(spyComp, root, {
+            target: host,
+            signalName: "actionInvoked"
+        })
+        compare(host.count, 1)
+        const stack = host.children[0]
+        waitForRendering(host)
+        tryVerify(function() { return stack.contentItem.children.length > 0 }, 2000,
+                  "toast delegate must be instantiated")
+        const delegate = stack.contentItem.children[0]
+        const actionButton = findByAccessibleName(delegate, "Undo")
+        verify(actionButton !== null, "toast action button missing")
+        compare(actionButton.Accessible.role, Accessible.Button)
+        pressKey(actionButton, Qt.Key_Return)
+        compare(actionSpy.count, 1)
+        compare(callbackRan, 1)
+
+        const card = findByAccessibleRole(delegate, Accessible.AlertMessage)
+        verify(card !== null && card !== undefined, "error toasts must announce as alert messages")
+        compare(card.Accessible.name.indexOf("Deleted") >= 0, true,
+               "the toast must announce its message text")
+
+        const closeButton = findByAccessibleName(delegate, "Close notification")
+        verify(closeButton !== null, "toast close button missing")
+        compare(closeButton.Accessible.role, Accessible.Button)
+        pressKey(closeButton, Qt.Key_Return)
+        tryVerify(function() { return host.count === 0 }, 1000, "Return must dismiss a toast")
+    }
+
+    function test_home_cards_and_nav_item_return_activation() {
+        const cardComp = Qt.createComponent("../../qml/home/ModelCard.qml")
+        compare(cardComp.status, Component.Ready, String(cardComp.errorString()))
+        const card = createTemporaryObject(cardComp, root, {
+            title: "Lucy",
+            description: "Realtime morphing",
+            route: "/models/lucy"
+        })
+        compare(card.Accessible.role, Accessible.Button)
+        const cardSpy = createTemporaryObject(spyComp, root, { target: card, signalName: "clicked" })
+        pressKey(card, Qt.Key_Return)
+        compare(cardSpy.count, 1)
+
+        const thumbComp = Qt.createComponent("../../qml/home/VariationThumbnail.qml")
+        compare(thumbComp.status, Component.Ready, String(thumbComp.errorString()))
+        const thumb = createTemporaryObject(thumbComp, root, { variationNumber: 3 })
+        const thumbButton = findByAccessibleName(thumb, "Variation 3")
+        verify(thumbButton !== null, "variation thumbnail missing")
+        compare(thumbButton.Accessible.role, Accessible.Button)
+        const thumbSpy = createTemporaryObject(spyComp, root, {
+            target: thumb,
+            signalName: "selectionRequested"
+        })
+        pressKey(thumbButton, Qt.Key_Return)
+        compare(thumbSpy.count, 1)
+
+        const navItem = createTemporaryObject(navItemComp, root, { title: "Home", active: false })
+        compare(navItem.Accessible.role, Accessible.Button)
+        compare(navItem.Accessible.name, "Home")
+        const navSpy = createTemporaryObject(spyComp, root, { target: navItem, signalName: "clicked" })
+        pressKey(navItem, Qt.Key_Return)
+        compare(navSpy.count, 1)
+    }
+
+    function test_watermark_dialog_action_buttons_role_and_return() {
+        const previousAcknowledged = Config.value("session/watermarkDisclosureAcknowledged", false)
+        try {
+            const dialog = createTemporaryObject(watermarkComp, root, {})
+            dialog.open()
+            tryVerify(function() { return dialog.opened }, 1500)
+
+            const continueButton = findByAccessibleName(dialog.contentItem, "Continue with watermark")
+            verify(continueButton !== null, "watermark continue button missing")
+            compare(continueButton.Accessible.role, Accessible.Button)
+            compare(continueButton.Accessible.name.length > 0, true)
+
+            const applyButton = findByAccessibleName(dialog.contentItem, "Apply to remove")
+            verify(applyButton !== null, "watermark apply button missing")
+            compare(applyButton.Accessible.role, Accessible.Button)
+
+            const acceptedSpy = createTemporaryObject(spyComp, root, {
+                target: dialog,
+                signalName: "accepted"
+            })
+            pressKey(continueButton, Qt.Key_Return)
+            compare(acceptedSpy.count, 1, "Return must acknowledge the watermark disclosure")
+        } finally {
+            Config.setValue("session/watermarkDisclosureAcknowledged", previousAcknowledged)
+        }
+    }
+
+    function test_idle_disconnect_return_activation() {
+        const dialog = createTemporaryObject(idleComp, root, {})
+        dialog.open()
+        tryVerify(function() { return dialog.opened }, 1500)
+        const stayButton = findByAccessibleName(dialog.contentItem, "Yes, I'm here")
+        verify(stayButton !== null, "idle stay-active button missing")
+        compare(stayButton.Accessible.role, Accessible.Button)
+        compare(stayButton.Accessible.description.length > 0, true,
+               "the stay-active button must announce the countdown")
+        const confirmedSpy = createTemporaryObject(spyComp, root, {
+            target: dialog,
+            signalName: "confirmed"
+        })
+        pressKey(stayButton, Qt.Key_Return)
+        compare(confirmedSpy.count, 1)
+    }
+
+    function test_prompt_composer_checkbox_roles_and_state_announcement() {
+        const composer = createTemporaryObject(composerComp, root, { width: 640 })
+        Session.enhancePrompt = false
+        const enhance = findByAccessibleName(composer, "Enhance prompt")
+        verify(enhance !== null, "enhance checkbox missing")
+        compare(enhance.Accessible.role, Accessible.CheckBox)
+        compare(enhance.Accessible.checkable, true)
+        compare(enhance.Accessible.checked, false)
+
+        pressKey(enhance, Qt.Key_Space)
+        compare(enhance.Accessible.checked, true)
+        compare(Session.enhancePrompt, true)
+
+        const fastHd = findByAccessibleName(composer, "Fast HD mode")
+        verify(fastHd !== null, "fast HD checkbox missing")
+        compare(fastHd.Accessible.role, Accessible.CheckBox)
+        compare(fastHd.Accessible.checkable, true)
+    }
+
+    function test_account_menu_items_expose_menuitem_roles() {
+        const menu = createTemporaryObject(accountMenuComp, root, { credits: 12 })
+        menu.forceActiveFocus(Qt.TabFocusReason)
+        tryVerify(function() { return menu.activeFocus }, 1000)
+        keyClick(Qt.Key_Down)
+        tryVerify(function() { return menu.opened === false || true }, 1)
+
+        let popup = null;
+        for (let index = 0; index < menu.data.length; ++index) {
+            const entry = menu.data[index];
+            if (entry !== null && entry.opened !== undefined && entry.count !== undefined)
+                popup = entry;
+        }
+        verify(popup !== null, "account menu popup missing")
+        tryVerify(function() { return popup.opened }, 1500, "Down must open the account menu")
+
+        let personal = null
+        for (let index = 0; index < popup.count; ++index) {
+            const entry = popup.itemAt(index)
+            if (entry !== null && entry !== undefined && entry.Accessible !== undefined
+                    && entry.Accessible !== null && entry.Accessible.name === "Personal")
+                personal = entry
+        }
+        verify(personal !== null, "personal account menu item missing")
+        compare(personal.Accessible.role, Accessible.MenuItem)
+        compare(personal.Accessible.name.length > 0, true)
+
+        const menuItems = [];
+        for (let index = 0; index < popup.count; ++index) {
+            const entry = popup.itemAt(index)
+            if (entry !== null && entry !== undefined && entry.Accessible !== undefined
+                    && entry.Accessible !== null && entry.Accessible.role === Accessible.MenuItem)
+                menuItems.push(entry)
+        }
+        verify(menuItems.length >= 5, "account menu must expose menu-item roles for its actions, got " + menuItems.length)
+
+        let apiKeys = null
+        for (let index = 0; index < popup.count; ++index) {
+            const entry = popup.itemAt(index)
+            if (entry !== null && entry !== undefined && entry.Accessible !== undefined
+                    && entry.Accessible !== null && entry.Accessible.name === "API Keys")
+                apiKeys = entry
+        }
+        verify(apiKeys !== null, "api keys menu item missing")
+        compare(apiKeys.Accessible.role, Accessible.MenuItem)
+    }
+
+    function test_app_header_sidebar_toggle_and_breadcrumb_return_activation() {
+        const header = createTemporaryObject(appHeaderComp, root, { width: 400, height: Metrics.headerHeight })
+        App.currentRoute = "/models/lucy"
+        App.mobileSidebarOpen = false
+
+        const toggle = findByAccessibleName(header, "Toggle Sidebar")
+        verify(toggle !== null, "mobile sidebar toggle missing")
+        compare(toggle.Accessible.role, Accessible.Button, "sidebar toggle role")
+        compare(toggle.Accessible.expandable, true, "sidebar toggle expandable")
+        compare(toggle.Accessible.expanded, false, "sidebar toggle expanded")
+
+        const breadcrumb = findByAccessibleName(header, "Models")
+        verify(breadcrumb !== null, "breadcrumb link missing")
+        compare(breadcrumb.Accessible.role, Accessible.Button, "breadcrumb role")
+
+        App.navigatedRoutes = []
+        pressKey(breadcrumb, Qt.Key_Return)
+        compare(App.navigatedRoutes.length, 1, "Return must activate the breadcrumb link; routes=" + App.navigatedRoutes)
+        compare(String(App.navigatedRoutes[0]), "/", "Return must navigate the breadcrumb link; got " + JSON.stringify(App.navigatedRoutes))
+
+        pressKey(toggle, Qt.Key_Return)
+        compare(App.mobileSidebarOpen, true, "Return must toggle the mobile sidebar; open=" + App.mobileSidebarOpen)
+    }
+
+    function test_dialog_surfaces_expose_dialog_role_name_and_description() {
+        const sources = [
+            "../../qml/components/ContactDialog.qml",
+            "../../qml/components/EnterpriseDialog.qml",
+            "../../qml/components/DeepfakeDialog.qml",
+            "../../qml/components/WatermarkDialog.qml",
+            "../../qml/components/IdleDisconnectDialog.qml",
+            "../../qml/billing/AddCreditsDialog.qml",
+            "../../qml/accesskeys/ActivationDialog.qml",
+            "../../qml/studio/PresetDeleteDialog.qml",
+            "../../qml/studio/PresetVersionHistoryDialog.qml",
+            "../../qml/studio/LibraryFolderDialog.qml"
+        ]
+        for (const source of sources) {
+            const comp = Qt.createComponent(source)
+            compare(comp.status, Component.Ready, source + ": " + String(comp.errorString()))
+            const dialog = createTemporaryObject(comp, root, {})
+            verify(dialog !== null, source)
+            dialog.open()
+            tryVerify(function() { return dialog.opened }, 1500, source + " did not open")
+            const surface = accessibleDialogSurface(dialog)
+            verify(surface !== null, source + ": dialog surface missing")
+            compare(surface.Accessible.role, Accessible.Dialog, source)
+            verify(surface.Accessible.name.length > 0, source + ": dialog name missing")
+            verify(surface.Accessible.description.length > 0, source + ": dialog description missing")
+            dialog.close()
+            App.activeDialog = ""
         }
     }
 }

@@ -1941,7 +1941,9 @@ QString PresetModel::upsertServerCharacter(const QVariantMap &character)
         setError(QStringLiteral("Server character id is required"));
         return {};
     }
-    reconcileInternal({ character }, false);
+    const QVariantMap summary = reconcileInternal({ character }, false);
+    if (!summary.value(QStringLiteral("persisted")).toBool())
+        return {};
     const int index = serverEntryIndex(serverId);
     return index < 0 ? QString() : m_entries.at(index).id;
 }
@@ -1957,7 +1959,9 @@ bool PresetModel::linkServerCharacter(const QString &localId, const QVariantMap 
         setError(QStringLiteral("Server character cannot be linked to this preset"));
         return false;
     }
-    reconcileInternal({ character }, false, localId);
+    const QVariantMap summary = reconcileInternal({ character }, false, localId);
+    if (!summary.value(QStringLiteral("persisted")).toBool())
+        return false;
     const int index = entryIndex(localId);
     return index >= 0 && m_entries.at(index).serverId == serverId;
 }

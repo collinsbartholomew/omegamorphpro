@@ -9,6 +9,7 @@
 #include <QPointer>
 #include <QString>
 #include <QStringList>
+#include <QRunnable>
 #include <QThreadPool>
 #include <QUrl>
 #include <QVariantList>
@@ -21,15 +22,40 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <vector>
 
 class DecartLiveKitSession;
 class MediaControllerCacheFile;
+class MediaControllerRecordingWriter;
 class QPermission;
 class QCamera;
 class QMediaCaptureSession;
 class QMediaDevices;
 class QMediaPlayer;
 class QVideoSink;
+
+// A pool task that owns itself for as long as it is relevant: the pool never
+// destroys it (autoDelete off), the work pool is process-lifetime, and the
+// controller releases its reference at shutdown. The run keeps a local
+// reference so an early release by the controller cannot free the object while
+// run() is still executing.
+class PooledTask final : public QRunnable
+{
+public:
+    void run() override
+    {
+        const auto running = m_running;
+        m_running.reset();
+        if (work)
+            work();
+    }
+
+    std::function<void()> work;
+
+private:
+    std::shared_ptr<PooledTask> m_running;
+    friend class MediaController;
+};
 
 class MediaController : public QObject
 {
@@ -230,6 +256,8 @@ private:
                                    QString &code, QString &message,
                                    std::function<bool()> cancelled = {});
     void startSourceResolution(PendingSourceResolution request);
+    std::shared_ptr<PooledTask> startPooledTask(std::function<void()> work);
+    void releasePooledTasks();
     void startPlayer(const ResolvedSource &resolved);
     void startDeviceRefresh();
     void applyDeviceInputs(const QList<QCameraDevice> &inputs,
@@ -302,6 +330,7 @@ private:
     quint64 m_nextSourceTicket = 0;
     std::shared_ptr<AsyncWorkState> m_asyncWorkState = std::make_shared<AsyncWorkState>();
     std::shared_ptr<QThreadPool> m_workPool;
+    std::vector<std::shared_ptr<PooledTask>> m_pooledTasks;
     Qt::PermissionStatus m_cameraPermission = Qt::PermissionStatus::Undetermined;
     Qt::PermissionStatus m_microphonePermission = Qt::PermissionStatus::Undetermined;
 
@@ -325,6 +354,8 @@ private:
     QString m_recordingPath;
     quint64 m_recordingGeneration = 0;
     QPointer<DecartLiveKitSession> m_recordingPeer;
+    std::unique_ptr<MediaControllerRecordingWriter> m_recordingWriter;
+    bool m_nativeRecording = false;
     qint64 m_recordingCapMs = kMaximumRecordingDurationMs;
 
     static constexpr qint64 kMaximumSourceBytes = 500LL * 1024LL * 1024LL;

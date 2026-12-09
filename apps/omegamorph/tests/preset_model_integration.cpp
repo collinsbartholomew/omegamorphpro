@@ -890,4 +890,3 @@ void PresetModelIntegration::applicationScopeSelectionDoesNotLeak()
 }
 
 QTEST_MAIN(PresetModelIntegration)
-#include "preset_model_integration.moc"

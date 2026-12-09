@@ -13,6 +13,7 @@ Rectangle {
     property bool authenticated: Auth.authenticated
     property bool authPending: !Auth.ready
     property bool compact: root.width < Metrics.mobileBreakpoint
+    property bool mobileLayout: root.compact
     property alias accountMenuControl: accountMenu
     property alias creditBalanceControl: headerCredits
     readonly property string profileName: valueFromProfile(["display_name", "displayName", "name", "full_name"])
@@ -22,6 +23,20 @@ Rectangle {
     implicitHeight: Metrics.headerHeight
     height: implicitHeight
     color: Colors.background
+
+    // Reference chrome carries a hairline bottom edge (TitleBar/TopBar
+    // border-b); keep the header anchored on the pure black canvas.
+    Rectangle {
+        objectName: "headerSeparator"
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: Metrics.dividerHeight
+        color: Colors.border
+
+        Accessible.ignored: true
+    }
 
     Accessible.role: Accessible.ToolBar
     Accessible.name: qsTr("Application header")
@@ -96,45 +111,43 @@ Rectangle {
 
         objectName: "mobileSidebarButton"
         anchors.left: parent.left
-        anchors.leftMargin: 12
+        anchors.leftMargin: Metrics.spacingMd
         anchors.verticalCenter: parent.verticalCenter
-        visible: root.compact
+        visible: root.mobileLayout
         width: root.compact ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
         height: root.compact ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
         padding: 0
         focusPolicy: Qt.StrongFocus
 
+        Accessible.role: Accessible.Button
         Accessible.name: qsTr("Toggle Sidebar")
         Accessible.expandable: true
         Accessible.expanded: App.mobileSidebarOpen
 
-        contentItem: Shape {
+        Keys.onReturnPressed: function(event) {
+            if (!event.isAutoRepeat && mobileSidebarButton.enabled)
+                mobileSidebarButton.clicked();
+            event.accepted = mobileSidebarButton.enabled;
+        }
+        Keys.onEnterPressed: function(event) {
+            if (!event.isAutoRepeat && mobileSidebarButton.enabled)
+                mobileSidebarButton.clicked();
+            event.accepted = mobileSidebarButton.enabled;
+        }
+
+        contentItem: Icon {
             anchors.centerIn: parent
-            width: 16
-            height: 16
-            transform: Scale {
-                xScale: 16 / 24
-                yScale: 16 / 24
-            }
-
-            ShapePath {
-                strokeColor: mobileSidebarButton.hovered || mobileSidebarButton.activeFocus ? Colors.primary : Colors.foreground
-                strokeWidth: 2
-                fillColor: Colors.transparent
-                capStyle: ShapePath.RoundCap
-                joinStyle: ShapePath.RoundJoin
-
-                PathSvg {
-                    path: "M5 3 H19 A2 2 0 0 1 21 5 V19 A2 2 0 0 1 19 21 H5 A2 2 0 0 1 3 19 V5 A2 2 0 0 1 5 3 M9 3 V21"
-                }
-            }
+            name: "sidebar"
+            size: Metrics.iconSm
+            color: mobileSidebarButton.hovered || mobileSidebarButton.activeFocus ? Colors.primary : Colors.foreground
+            Accessible.ignored: true
         }
 
         background: Rectangle {
-            radius: width / 2
+            radius: Metrics.radiusFull
             color: mobileSidebarButton.hovered || mobileSidebarButton.activeFocus ? Colors.secondary : Colors.transparent
             border.color: Colors.accent
-            border.width: mobileSidebarButton.activeFocus ? 2 : 0
+            border.width: mobileSidebarButton.activeFocus ? Metrics.focusRingWidth : 0
         }
 
         onClicked: App.toggleMobileSidebar()
@@ -144,27 +157,123 @@ Rectangle {
         id: mobileSeparator
 
         anchors.left: mobileSidebarButton.right
-        anchors.leftMargin: 12
+        anchors.leftMargin: Metrics.spacingMd
         anchors.verticalCenter: parent.verticalCenter
-        visible: root.compact
-        width: 1
-        height: 16
+        visible: root.mobileLayout
+        width: Metrics.dividerHeight
+        height: Metrics.iconSm
         color: Colors.border
 
         Accessible.ignored: true
     }
 
     Row {
+        id: historyNav
+
+        objectName: "historyNav"
+        anchors.left: root.mobileLayout ? mobileSeparator.right : parent.left
+        anchors.leftMargin: root.mobileLayout ? Metrics.spacingSm : Metrics.spacingLg
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: Metrics.spacing2xs
+
+        Button {
+            id: headerBackButton
+
+            objectName: "headerBackButton"
+            implicitWidth: root.compact ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
+            implicitHeight: root.compact ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
+            width: implicitWidth
+            height: implicitHeight
+            padding: 0
+            enabled: App.canGoBack === true
+            focusPolicy: Qt.StrongFocus
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Back")
+            Keys.onReturnPressed: function(event) {
+                if (!event.isAutoRepeat && headerBackButton.enabled)
+                    headerBackButton.clicked();
+                event.accepted = headerBackButton.enabled;
+            }
+            Keys.onEnterPressed: function(event) {
+                if (!event.isAutoRepeat && headerBackButton.enabled)
+                    headerBackButton.clicked();
+                event.accepted = headerBackButton.enabled;
+            }
+            onClicked: App.goBack()
+
+            contentItem: Icon {
+                anchors.centerIn: parent
+                name: "back"
+                size: Metrics.iconMd
+                color: headerBackButton.enabled
+                       ? (headerBackButton.hovered || headerBackButton.activeFocus ? Colors.foreground : Colors.mutedForeground)
+                       : Colors.textDim
+                Accessible.ignored: true
+            }
+
+            background: Rectangle {
+                radius: Metrics.radiusFull
+                color: headerBackButton.hovered || headerBackButton.activeFocus ? Colors.secondary : Colors.transparent
+                border.color: Colors.accent
+                border.width: headerBackButton.activeFocus ? Metrics.focusRingWidth : 0
+            }
+        }
+
+        Button {
+            id: headerForwardButton
+
+            objectName: "headerForwardButton"
+            implicitWidth: root.compact ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
+            implicitHeight: root.compact ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
+            width: implicitWidth
+            height: implicitHeight
+            padding: 0
+            enabled: App.canGoForward === true
+            focusPolicy: Qt.StrongFocus
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Forward")
+            Keys.onReturnPressed: function(event) {
+                if (!event.isAutoRepeat && headerForwardButton.enabled)
+                    headerForwardButton.clicked();
+                event.accepted = headerForwardButton.enabled;
+            }
+            Keys.onEnterPressed: function(event) {
+                if (!event.isAutoRepeat && headerForwardButton.enabled)
+                    headerForwardButton.clicked();
+                event.accepted = headerForwardButton.enabled;
+            }
+            onClicked: App.goForward()
+
+            contentItem: Icon {
+                anchors.centerIn: parent
+                name: "forward"
+                size: Metrics.iconMd
+                color: headerForwardButton.enabled
+                       ? (headerForwardButton.hovered || headerForwardButton.activeFocus ? Colors.foreground : Colors.mutedForeground)
+                       : Colors.textDim
+                Accessible.ignored: true
+            }
+
+            background: Rectangle {
+                radius: Metrics.radiusFull
+                color: headerForwardButton.hovered || headerForwardButton.activeFocus ? Colors.secondary : Colors.transparent
+                border.color: Colors.accent
+                border.width: headerForwardButton.activeFocus ? Metrics.focusRingWidth : 0
+            }
+        }
+    }
+
+    Row {
         id: breadcrumbs
 
         objectName: "breadcrumbs"
-        anchors.left: root.compact ? mobileSeparator.right : parent.left
-        anchors.leftMargin: root.compact ? 12 : Metrics.spacingLg
+        anchors.left: historyNav.right
+        anchors.leftMargin: Metrics.spacingMd
         anchors.right: accountArea.left
         anchors.rightMargin: Metrics.spacingLg
         anchors.verticalCenter: parent.verticalCenter
         height: root.compact ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
-        spacing: 6
+        spacing: Metrics.spacingSm
         clip: true
 
         Accessible.role: Accessible.Grouping
@@ -180,7 +289,7 @@ Rectangle {
                 required property var modelData
 
                 height: root.compact ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
-                spacing: 6
+                spacing: Metrics.spacingSm
                 visible: !(root.compact && breadcrumbDelegate.index === 0 && !breadcrumbDelegate.modelData.isLast)
 
                 Button {
@@ -190,11 +299,22 @@ Rectangle {
                     width: visible ? implicitWidth : 0
                     height: root.compact ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
                     implicitWidth: linkText.implicitWidth + breadcrumbLink.leftPadding + breadcrumbLink.rightPadding
-                    padding: 2
+                    padding: Metrics.spacing2xs
                     text: breadcrumbDelegate.modelData.label
                     focusPolicy: Qt.StrongFocus
 
+                    Accessible.role: Accessible.Button
                     Accessible.name: text
+                    Keys.onReturnPressed: function(event) {
+                        if (!event.isAutoRepeat && breadcrumbLink.enabled)
+                            breadcrumbLink.clicked();
+                        event.accepted = breadcrumbLink.enabled;
+                    }
+                    Keys.onEnterPressed: function(event) {
+                        if (!event.isAutoRepeat && breadcrumbLink.enabled)
+                            breadcrumbLink.clicked();
+                        event.accepted = breadcrumbLink.enabled;
+                    }
 
                     contentItem: Text {
                         id: linkText
@@ -210,7 +330,7 @@ Rectangle {
                         radius: Metrics.radiusSm
                         color: breadcrumbLink.hovered ? Colors.secondary : Colors.transparent
                         border.color: Colors.accent
-                        border.width: breadcrumbLink.activeFocus ? 1 : 0
+                        border.width: breadcrumbLink.activeFocus ? Metrics.focusRingWidth : Metrics.spacingNone
                     }
 
                     onClicked: App.navigateTo(breadcrumbDelegate.modelData.href)
@@ -231,19 +351,19 @@ Rectangle {
 
                 Shape {
                     visible: !breadcrumbDelegate.modelData.isLast
-                    width: visible ? 14 : 0
-                    height: 14
+                    width: visible ? Metrics.iconSm : 0
+                    height: Metrics.iconSm
                     anchors.verticalCenter: parent.verticalCenter
                     transform: Scale {
-                        xScale: 14 / 24
-                        yScale: 14 / 24
+                        xScale: Metrics.iconSm / 24
+                        yScale: Metrics.iconSm / 24
                     }
 
                     Accessible.ignored: true
 
                     ShapePath {
                         strokeColor: Colors.mutedForeground
-                        strokeWidth: 2
+                        strokeWidth: Metrics.iconStroke
                         fillColor: Colors.transparent
                         capStyle: ShapePath.RoundCap
                         joinStyle: ShapePath.RoundJoin
@@ -288,8 +408,8 @@ Rectangle {
 
         Rectangle {
             visible: root.authPending
-            width: 36
-            height: 36
+            width: Metrics.inputHeightCompact
+            height: Metrics.inputHeightCompact
             radius: Metrics.radiusFull
             color: Colors.secondary
 
@@ -306,18 +426,29 @@ Rectangle {
             implicitHeight: root.compact ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
             width: implicitWidth
             height: implicitHeight
-            leftPadding: 12
-            rightPadding: 4
-            topPadding: 0
-            bottomPadding: 0
+            leftPadding: Metrics.controlPaddingCompact
+            rightPadding: Metrics.spacingXs
+            topPadding: Metrics.spacingNone
+            bottomPadding: Metrics.spacingNone
             focusPolicy: Qt.StrongFocus
 
+            Accessible.role: Accessible.Button
             Accessible.name: qsTr("Sign in")
+            Keys.onReturnPressed: function(event) {
+                if (!event.isAutoRepeat && signInButton.enabled)
+                    signInButton.clicked();
+                event.accepted = signInButton.enabled;
+            }
+            Keys.onEnterPressed: function(event) {
+                if (!event.isAutoRepeat && signInButton.enabled)
+                    signInButton.clicked();
+                event.accepted = signInButton.enabled;
+            }
 
             contentItem: Row {
                 id: signInContent
 
-                spacing: 4
+                spacing: Metrics.spacingXs
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
@@ -329,8 +460,8 @@ Rectangle {
                 }
 
                 Rectangle {
-                    width: 28
-                    height: 28
+                    width: Metrics.chipHeight
+                    height: Metrics.chipHeight
                     anchors.verticalCenter: parent.verticalCenter
                     radius: Metrics.radiusFull
                     color: Colors.transparent
@@ -340,7 +471,7 @@ Rectangle {
                         text: "→"
                         color: Colors.foreground
                         font.family: Theme.fontFamilyBody
-                        font.pixelSize: 16
+                        font.pixelSize: Theme.fontSizeBodyLarge
 
                         Accessible.ignored: true
                     }
@@ -348,10 +479,10 @@ Rectangle {
             }
 
             background: Rectangle {
-                radius: signInButton.height / 2
+                radius: Metrics.radiusFull
                 color: signInButton.hovered || signInButton.activeFocus ? Colors.secondary : Colors.transparent
                 border.color: signInButton.activeFocus ? Colors.accent : Colors.secondary
-                border.width: signInButton.activeFocus ? 2 : 1
+                border.width: signInButton.activeFocus ? Metrics.focusRingWidth : Metrics.borderWidth
             }
 
             onClicked: App.openAuth()

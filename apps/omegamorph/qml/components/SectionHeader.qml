@@ -16,7 +16,10 @@ Item {
     readonly property bool mirrored: Application.layoutDirection === Qt.RightToLeft
 
     implicitWidth: heading.implicitWidth + (actions.width > 0 ? actions.width + Metrics.spacingLg : 0)
-    implicitHeight: layout.height + (showRule ? Metrics.spacingSm + 1 : 0)
+    // An empty header still occupies its title line, so the rule and the
+    // heading below it never collapse.
+    implicitHeight: Math.max(Theme.lineHeightTitle, layout.height)
+            + (showRule ? Metrics.spacingSm + Metrics.dividerHeight : 0)
     LayoutMirroring.enabled: mirrored
     LayoutMirroring.childrenInherit: true
 
@@ -76,7 +79,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        height: root.showRule ? 1 : 0
+        height: root.showRule ? Metrics.dividerHeight : 0
         visible: root.showRule
         color: root.lineColor
     }

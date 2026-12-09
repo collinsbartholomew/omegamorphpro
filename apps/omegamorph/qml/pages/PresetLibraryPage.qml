@@ -15,13 +15,12 @@ Controls.Page {
     property string activeTab: "builtin"
     property string selectedPresetId: ""
     property var selectedPreset: null
-    property Item folderDialogReturnFocus: null
     property Item presetDeleteReturnFocus: null
     property bool presetDeleteFocusPending: false
 
-    readonly property bool compact: width < Metrics.mobileBreakpoint
-    readonly property bool narrowLayout: width < Metrics.tabletBreakpoint
-    readonly property int pagePadding: compact ? Metrics.pagePaddingMobile : width >= Metrics.wideBreakpoint ? Metrics.pagePaddingWide : Metrics.pagePadding
+    readonly property bool windowCompact: App.windowWidth < Metrics.mobileBreakpoint
+    readonly property bool windowNarrowLayout: App.windowWidth < Metrics.tabletBreakpoint
+    readonly property int pagePadding: windowCompact ? Metrics.pagePaddingMobile : App.windowWidth >= Metrics.wideBreakpoint ? Metrics.pagePaddingWide : Metrics.pagePadding
     readonly property int builtInCount: root.presetModel !== null && root.presetModel !== undefined ? Number(root.presetModel.builtInCount) : 0
     readonly property int userCount: root.presetModel !== null && root.presetModel !== undefined ? Number(root.presetModel.userCount) : 0
     readonly property int totalCount: root.presetModel !== null && root.presetModel !== undefined ? Number(root.presetModel.totalCount) : 0
@@ -39,19 +38,13 @@ Controls.Page {
         { value: "mine", label: qsTr("My presets (%1)").arg(root.userCount) }
     ]
 
-    signal dialogRequested(string dialogId, var dialogData)
-    signal notificationRequested(string message, string type)
-    signal playgroundRequested(string presetId)
-
     function notify(message, type) {
         const level = type || "info"
-        root.notificationRequested(message, level)
         if (root.appController !== null && root.appController !== undefined && typeof root.appController.notify === "function")
             root.appController.notify(message, level)
     }
 
     function openDialog(dialogId, data) {
-        root.dialogRequested(dialogId, data)
         if (root.appController !== null && root.appController !== undefined && typeof root.appController.openDialog === "function")
             root.appController.openDialog(dialogId, data)
         else
@@ -222,6 +215,7 @@ Controls.Page {
             name: copyName,
             prompt: String(root.field(source, ["prompt"], "")),
             model: String(root.field(source, ["modelFamily", "model", "family"], "lucy")),
+            imageUrl: String(root.field(source, ["imageUrl", "referenceImage", "image"], "")),
             storageScope: "local",
             canSyncCharacter: true
         })
@@ -419,7 +413,6 @@ Controls.Page {
             return
         root.selectPreset(presetId)
         const family = String(root.field(entry, ["modelFamily", "model", "family"], "lucy"))
-        root.playgroundRequested(String(presetId))
         if (root.appController !== null && root.appController !== undefined && typeof root.appController.openModel === "function")
             root.appController.openModel(family)
         else if (root.appController !== null && root.appController !== undefined && typeof root.appController.navigateTo === "function")
@@ -522,20 +515,11 @@ Controls.Page {
     }
 
     function presentFolderDialog(mode, folderId, folderName) {
-        folderDialogReturnFocus = root.Window.window ? root.Window.window.activeFocusItem : null
-        folderDialog.present(mode, folderId, folderName)
-    }
-
-    function restoreFolderDialogFocus() {
-        const item = folderDialogReturnFocus
-        folderDialogReturnFocus = null
-        Qt.callLater(function() {
-            if (!root.Window.window)
-                return
-            if (item && item.visible && item.enabled && item.Window.window)
-                item.forceActiveFocus(Qt.OtherFocusReason)
-            else
-                newPresetButton.forceActiveFocus(Qt.OtherFocusReason)
+        root.openDialog("library-folder", {
+            mode: mode,
+            folderId: String(folderId || ""),
+            name: String(folderName || ""),
+            presetModel: root.presetModel
         })
     }
 
@@ -601,13 +585,12 @@ Controls.Page {
 
             x: Math.max(root.pagePadding, (flickable.width - width) / 2)
             y: root.pagePadding
-            width: Math.max(0, Math.min(Metrics.contentMaxWidth, flickable.width - root.pagePadding * 2 - (root.compact ? Metrics.scrollBarSize + Metrics.spacingSm : 0)))
+            width: Math.max(0, Math.min(Metrics.contentMaxWidth, flickable.width - 2 * root.pagePadding - (root.windowCompact ? Metrics.scrollBarSize + Metrics.spacingSm : 0)))
             spacing: Metrics.spacingXl
-            Layout.rightMargin: root.compact ? Metrics.scrollBarSize + Metrics.spacingSm : 0
 
             GridLayout {
                 Layout.fillWidth: true
-                columns: root.compact ? 1 : 2
+                columns: root.windowCompact ? 1 : 2
                 columnSpacing: Metrics.spacingLg
                 rowSpacing: Metrics.spacingMd
 
@@ -621,8 +604,8 @@ Controls.Page {
                         Layout.fillWidth: true
                         activeFocusOnTab: false
                         text: qsTr("Preset Studio")
-                        color: Colors.textCloud
-                        font: root.compact ? Theme.fontHeadline : Theme.fontDisplay
+                        color: Colors.foreground
+                        font: root.windowCompact ? Theme.fontHeading : Theme.fontHeadline
                         wrapMode: Text.WordWrap
                         elide: Text.ElideRight
                         textFormat: Text.PlainText
@@ -646,7 +629,7 @@ Controls.Page {
                     id: newPresetButton
 
                     Layout.alignment: parent.columns === 1 ? Qt.AlignLeft : Qt.AlignRight | Qt.AlignBottom
-                    Layout.fillWidth: root.compact
+                    Layout.fillWidth: root.windowCompact
                     Layout.maximumWidth: parent.width
                     Layout.preferredHeight: Metrics.minimumTouchTarget
                     text: qsTr("New preset")
@@ -690,14 +673,14 @@ Controls.Page {
 
                 GridLayout {
                     Layout.fillWidth: true
-                    columns: root.compact ? 1 : 2
+                    columns: root.windowCompact ? 1 : 2
                     columnSpacing: Metrics.spacingSm
                     rowSpacing: Metrics.spacing2xs
 
                     Text {
                         Layout.fillWidth: true
                         text: qsTr("%1 shown").arg(root.resultCount)
-                        color: Colors.textSecondary
+                        color: Colors.mutedForeground
                         font: Theme.fontSmall
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
@@ -705,12 +688,12 @@ Controls.Page {
                     }
 
                     Text {
-                        Layout.fillWidth: root.compact
-                        Layout.alignment: root.compact ? Qt.AlignLeft : Qt.AlignRight
+                        Layout.fillWidth: root.windowCompact
+                        Layout.alignment: root.windowCompact ? Qt.AlignLeft : Qt.AlignRight
                         text: root.activeTab === "builtin" ? qsTr("Bundled with the app") : qsTr("Stored on this device")
                         color: Colors.mutedForeground
                         font: Theme.fontSmall
-                        horizontalAlignment: root.compact ? Text.AlignLeft : Text.AlignRight
+                        horizontalAlignment: root.windowCompact ? Text.AlignLeft : Text.AlignRight
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
                         Accessible.ignored: true
@@ -732,76 +715,68 @@ Controls.Page {
                 id: libraryBody
 
                 Layout.fillWidth: true
-                columns: root.narrowLayout || !root.showPreview ? 1 : 2
+                columns: root.windowNarrowLayout || !root.showPreview ? 1 : 2
                 columnSpacing: Metrics.spacingXl
                 rowSpacing: Metrics.spacingXl
 
-                Item {
+                ColumnLayout {
+                    id: browserColumn
+
                     Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignTop
-                    implicitHeight: browserColumn.implicitHeight
                     Layout.preferredHeight: implicitHeight
+                    spacing: Metrics.spacingLg
 
-                    ColumnLayout {
-                        id: browserColumn
+                    PresetFolderSections {
+                        id: presetFolderSections
 
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        spacing: Metrics.spacingLg
-
-                        PresetFolderSections {
-                            id: presetFolderSections
-
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: implicitHeight
-                            visible: !root.loading && root.resultCount > 0
-                            model: root.presetModel
-                            folders: root.presetModel !== null && root.presetModel !== undefined ? root.presetModel.folders : []
-                            family: root.currentModelFilter
-                            selectedPresetId: root.selectedPresetId
-                            readOnly: root.activeTab === "builtin"
-                            showFolderActions: root.activeTab === "mine"
-                            hideEmptyFolders: true
-                            collapsible: true
-                            onOpenRequested: function(presetId) {
-                                root.selectPreset(presetId)
-                            }
-                            onEditRequested: function(presetId) {
-                                root.openEditor(presetId)
-                            }
-                            onTestRequested: function(presetId) {
-                                root.useInPlayground(presetId)
-                            }
-                            onDeleteRequested: function(presetId) {
-                                root.requestDelete(presetId)
-                            }
-                            onCreateFolderRequested: root.presentFolderDialog("create", "", "")
-                            onRenameFolderRequested: function(folderId, folderName) {
-                                root.presentFolderDialog("rename", folderId, folderName)
-                            }
-                            onDeleteFolderRequested: function(folderId, folderName) {
-                                root.presentFolderDialog("delete", folderId, folderName)
-                            }
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: implicitHeight
+                        visible: !root.loading && root.resultCount > 0
+                        model: root.presetModel
+                        folders: root.presetModel !== null && root.presetModel !== undefined ? root.presetModel.folders : []
+                        family: root.currentModelFilter
+                        selectedPresetId: root.selectedPresetId
+                        readOnly: root.activeTab === "builtin"
+                        showFolderActions: root.activeTab === "mine"
+                        hideEmptyFolders: true
+                        collapsible: true
+                        onOpenRequested: function(presetId) {
+                            root.selectPreset(presetId)
                         }
-
-                        Studio.LibraryStateView {
-                            Layout.fillWidth: true
-                            visible: root.loading || (root.resultCount === 0 && !presetFolderSections.hasSections)
-                            kind: root.loading ? "loading" : root.errorText.length > 0 && root.totalCount === 0 ? "error" : "empty"
-                            title: root.stateTitle()
-                            body: root.stateBody()
-                            actionText: root.stateActionText()
-                            secondaryActionText: !root.loading && root.filtersActive && root.activeTab === "mine" ? qsTr("Create a preset") : ""
-                            onAction: root.runStateAction()
-                            onSecondaryAction: root.openCreate()
+                        onEditRequested: function(presetId) {
+                            root.openEditor(presetId)
                         }
+                        onTestRequested: function(presetId) {
+                            root.useInPlayground(presetId)
+                        }
+                        onDeleteRequested: function(presetId) {
+                            root.requestDelete(presetId)
+                        }
+                        onCreateFolderRequested: root.presentFolderDialog("create", "", "")
+                        onRenameFolderRequested: function(folderId, folderName) {
+                            root.presentFolderDialog("rename", folderId, folderName)
+                        }
+                        onDeleteFolderRequested: function(folderId, folderName) {
+                            root.presentFolderDialog("delete", folderId, folderName)
+                        }
+                    }
+
+                    Studio.LibraryStateView {
+                        Layout.fillWidth: true
+                        visible: root.loading || (root.resultCount === 0 && !presetFolderSections.hasSections)
+                        kind: root.loading ? "loading" : root.errorText.length > 0 && root.totalCount === 0 ? "error" : "empty"
+                        title: root.stateTitle()
+                        body: root.stateBody()
+                        actionText: root.stateActionText()
+                        secondaryActionText: !root.loading && root.filtersActive && root.activeTab === "mine" ? qsTr("Create a preset") : ""
+                        onAction: root.runStateAction()
+                        onSecondaryAction: root.openCreate()
                     }
                 }
 
                 Studio.LibraryPreviewPane {
-                    Layout.fillWidth: root.narrowLayout
-                    Layout.preferredWidth: root.narrowLayout ? -1 : Metrics.drawerWidth
+                    Layout.fillWidth: root.windowNarrowLayout
+                    Layout.preferredWidth: root.windowNarrowLayout ? -1 : Metrics.drawerWidth
                     Layout.alignment: Qt.AlignTop
                     visible: root.showPreview
                     preset: root.selectedPreset
@@ -862,7 +837,7 @@ Controls.Page {
                         Layout.fillWidth: true
                         text: qsTr("Local library and server characters")
                         color: Colors.foreground
-                        font: Theme.fontStrong
+                        font: Theme.fontTitle
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
                         Accessible.role: Accessible.Heading
@@ -882,15 +857,5 @@ Controls.Page {
                 }
             }
         }
-    }
-
-    Studio.LibraryFolderDialog {
-        id: folderDialog
-
-        presetModel: root.presetModel
-        onSucceeded: function(message) {
-            root.notify(message, "success")
-        }
-        onClosed: root.restoreFolderDialogFocus()
     }
 }

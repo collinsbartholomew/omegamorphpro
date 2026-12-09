@@ -140,6 +140,11 @@ PACKAGING_IMAGE_FILES = {
 }
 PACKAGING_IMAGE_DIRS = {
     "packaging/ios/Assets.xcassets/AppIcon.appiconset/",
+    "packaging/android/res/mipmap-mdpi/",
+    "packaging/android/res/mipmap-hdpi/",
+    "packaging/android/res/mipmap-xhdpi/",
+    "packaging/android/res/mipmap-xxhdpi/",
+    "packaging/android/res/mipmap-xxxhdpi/",
 }
 # Platform icon directories whose contents are declared by a committed
 # catalog file.  Declared files must exist and no undeclared image may be
@@ -364,16 +369,38 @@ def looks_like_placeholder(value: str) -> bool:
 # --------------------------------------------------------------------------
 
 
+def lupdate_is_qt6(path: str) -> bool:
+    """True only for a Qt 6 ``lupdate`` binary.
+
+    A Qt 5 lupdate (common as /usr/bin/lupdate on Qt 6 hosts) cannot parse
+    ``pragma ComponentBehavior`` and would misreport the catalog as drifted.
+    Candidates that fail this check are skipped so the sync verdict is always
+    produced by the Qt 6 toolchain the application is built with.
+    """
+    try:
+        result = subprocess.run([path, "-version"], capture_output=True,
+                                text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    output = (result.stdout + result.stderr).strip()
+    return output.startswith("lupdate version 6.")
+
+
 def find_lupdate() -> str | None:
     """Locate a Qt 6 ``lupdate`` binary, or None when it is unavailable."""
     for candidate in LUPDATE_CANDIDATES:
         if os.path.isabs(candidate):
             if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
-                return candidate
-            continue
-        found = shutil.which(candidate)
-        if found:
-            return found
+                path = candidate
+            else:
+                continue
+        else:
+            found = shutil.which(candidate)
+            if not found:
+                continue
+            path = found
+        if lupdate_is_qt6(path):
+            return path
     return None
 
 
@@ -1244,7 +1271,7 @@ class Checker:
         lupdate = find_lupdate()
         if lupdate is None:
             self.notes.append(
-                "lupdate was not found: the translation catalog sync "
+                "no Qt 6 lupdate was found: the translation catalog sync "
                 "(zero new source texts) could not be verified")
             return
         for catalog in catalogs:

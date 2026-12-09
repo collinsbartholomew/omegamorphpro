@@ -6,7 +6,19 @@ QtObject {
     property string productId: "omegamorph"
     property string defaultModel: "lucy-2.6"
     property bool rtcEnabled: true
-    property var capabilities: ({ rtc: true, recording: true })
+    property var capabilities: ({
+        rtc: true,
+        recording: true,
+        obs_mjpeg: false,
+        global_shortcuts: false,
+        desktop: true,
+        mobile: false,
+        native_window: true,
+        native_file_pickers: true,
+        deep_links: true,
+        rich_camera_controls: true,
+        safe_area: false
+    })
 
     function hasCapability(name) {
         return capabilities[name] === true

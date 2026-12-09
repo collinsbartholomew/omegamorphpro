@@ -13,6 +13,7 @@
 
 #include <algorithm>
 #include <array>
+#include <limits>
 #include <optional>
 
 namespace {
@@ -188,8 +189,8 @@ void ModelRegistryIntegrationTest::rates_and_capabilities()
 {
     struct ExpectedContract {
         const char *key;
-        int standardCredits;
-        std::optional<int> fastCredits;
+        double standardCredits;
+        std::optional<double> fastCredits;
         bool referenceImages;
     };
     const std::array expected{
@@ -224,7 +225,7 @@ void ModelRegistryIntegrationTest::rates_and_capabilities()
         QVERIFY(ModelRegistry::resolutions(version).contains(ModelResolution::Hd720));
         QCOMPARE(ModelRegistry::creditsPerSecond(version, ModelSpeed::Standard).value(),
                  expectedIt->standardCredits);
-        const std::optional<int> fast = ModelRegistry::creditsPerSecond(version, ModelSpeed::Fast);
+        const std::optional<double> fast = ModelRegistry::creditsPerSecond(version, ModelSpeed::Fast);
         QCOMPARE(fast.has_value(), expectedIt->fastCredits.has_value());
         if (expectedIt->fastCredits)
             QCOMPARE(fast.value(), expectedIt->fastCredits.value());
@@ -287,6 +288,54 @@ void ModelRegistryIntegrationTest::rates_and_capabilities()
             QVERIFY(parameterNamed(*reference, QStringLiteral("prompt")));
         }
     }
+}
+
+void ModelRegistryIntegrationTest::billing_rates_follow_bootstrap_values()
+{
+    const ModelVersion *lucy = ModelRegistry::version(QStringLiteral("lucy-2.6"), ModelSurface::Realtime);
+    const ModelVersion *restyle = ModelRegistry::version(QStringLiteral("lucy-restyle-2"), ModelSurface::Realtime);
+    const ModelVersion *oldLucy = ModelRegistry::version(QStringLiteral("lucy-2.1"), ModelSurface::Realtime);
+    const ModelVersion *batchLucy = ModelRegistry::version(QStringLiteral("lucy-2.6"), ModelSurface::Batch);
+    QVERIFY(lucy && restyle && oldLucy && batchLucy);
+
+    QCOMPARE(ModelRegistry::creditsPerSecond(*lucy, ModelSpeed::Standard).value(), 2.0);
+    QCOMPARE(ModelRegistry::creditsPerSecond(*lucy, ModelSpeed::Fast).value(), 4.0);
+    QCOMPARE(ModelRegistry::creditsPerSecond(*restyle, ModelSpeed::Standard).value(), 1.0);
+    QCOMPARE(ModelRegistry::creditsPerSecond(*batchLucy, ModelSpeed::Standard).value(), 4.0);
+
+    ModelRegistry::setBillingRates(6.0, 1.5);
+    QCOMPARE(ModelRegistry::creditsPerSecond(*lucy, ModelSpeed::Standard).value(), 6.0);
+    QCOMPARE(ModelRegistry::creditsPerSecond(*lucy, ModelSpeed::Fast).value(), 9.0);
+    QCOMPARE(ModelRegistry::creditsPerSecond(*restyle, ModelSpeed::Standard).value(), 6.0);
+    QCOMPARE(ModelRegistry::creditsPerSecond(*batchLucy, ModelSpeed::Standard).value(), 6.0);
+    QVERIFY(!ModelRegistry::creditsPerSecond(*oldLucy, ModelSpeed::Fast).has_value());
+    QVERIFY(!ModelRegistry::creditsPerSecond(*batchLucy, ModelSpeed::Fast).has_value());
+
+    const QVector<ModelSpeed> lucySpeeds = ModelRegistry::speeds(*lucy, ModelResolution::Hd720);
+    QCOMPARE(lucySpeeds.size(), 2);
+    QVERIFY(lucySpeeds.contains(ModelSpeed::Standard));
+    QVERIFY(lucySpeeds.contains(ModelSpeed::Fast));
+    const QVector<ModelSpeed> oldLucySpeeds = ModelRegistry::speeds(*oldLucy, ModelResolution::Hd720);
+    QCOMPARE(oldLucySpeeds.size(), 1);
+    QVERIFY(oldLucySpeeds.contains(ModelSpeed::Standard));
+    QVERIFY(ModelRegistry::validateRealtimeSelection(QStringLiteral("lucy-2.6"), ModelSpeed::Fast,
+                                                      ModelResolution::Hd720, {}).isValid());
+    QCOMPARE(ModelRegistry::validateRealtimeSelection(QStringLiteral("lucy-2.1"), ModelSpeed::Fast,
+                                                       ModelResolution::Hd720, {}).error,
+             ModelValidationError::SpeedUnsupported);
+
+    ModelRegistry::setBillingRates(6.5, 2.0);
+    QCOMPARE(ModelRegistry::creditsPerSecond(*lucy, ModelSpeed::Standard).value(), 6.5);
+    QCOMPARE(ModelRegistry::creditsPerSecond(*lucy, ModelSpeed::Fast).value(), 13.0);
+
+    ModelRegistry::setBillingRates(std::numeric_limits<double>::quiet_NaN(), 1.5);
+    QCOMPARE(ModelRegistry::creditsPerSecond(*lucy, ModelSpeed::Standard).value(), 6.5);
+    ModelRegistry::setBillingRates(6.0, 0.0);
+    QCOMPARE(ModelRegistry::creditsPerSecond(*lucy, ModelSpeed::Standard).value(), 6.5);
+    ModelRegistry::setBillingRates(-1.0, 1.5);
+    QCOMPARE(ModelRegistry::creditsPerSecond(*lucy, ModelSpeed::Fast).value(), 13.0);
+    ModelRegistry::setBillingRates(std::numeric_limits<double>::infinity(), 1.5);
+    QCOMPARE(ModelRegistry::creditsPerSecond(*lucy, ModelSpeed::Standard).value(), 6.5);
 }
 
 void ModelRegistryIntegrationTest::media_and_resource_paths()
@@ -531,4 +580,3 @@ void ModelRegistryIntegrationTest::bootstrap_and_prompt_validation()
 }
 
 QTEST_GUILESS_MAIN(ModelRegistryIntegrationTest)
-#include "model_registry_integration.moc"

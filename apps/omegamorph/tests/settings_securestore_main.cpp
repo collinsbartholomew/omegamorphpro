@@ -126,6 +126,10 @@ extern "C" void secret_password_wipe(gchar *password)
     volatile char *bytes = reinterpret_cast<volatile char *>(password);
     for (qsizetype index = 0, size = static_cast<qsizetype>(std::strlen(password)); index < size; ++index)
         bytes[index] = 0;
+}
+
+extern "C" void secret_password_free(gchar *password)
+{
     g_free(password);
 }
 #endif

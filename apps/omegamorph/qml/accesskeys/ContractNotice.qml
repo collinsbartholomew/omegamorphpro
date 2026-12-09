@@ -6,7 +6,13 @@ import QtQuick.Layouts
 Card {
     id: root
 
-    readonly property string reason: qsTr("The Rust service supports product-license activation, lookup, and status only. It has no production contract for generic API-key lists, creation, editing, deletion or revocation, credit quotas, reset periods, per-key usage, or management keys. Those operations are unavailable and are never attempted.")
+    property var licenseController: License
+    readonly property string adminUnavailableReason: root.licenseController !== null
+            && root.licenseController.genericKeyAdminUnavailableReason !== undefined
+            ? String(root.licenseController.genericKeyAdminUnavailableReason) : ""
+    readonly property string reason: adminUnavailableReason.length > 0
+            ? adminUnavailableReason
+            : qsTr("The Rust service supports product-license activation, lookup, and status only. It has no production contract for generic API-key lists, creation, editing, deletion or revocation, credit quotas, reset periods, per-key usage, or management keys. Those operations are unavailable and are never attempted.")
 
     objectName: "accessKeysContractNotice"
     contentPadding: Metrics.cardPadding
@@ -70,7 +76,7 @@ Card {
             Text {
                 Layout.fillWidth: true
                 text: qsTr("Development or administrative key issuance is also excluded; no administrator credential is collected or sent.")
-                color: Colors.textSecondary
+                color: Colors.mutedForeground
                 font: Theme.fontSmall
                 lineHeight: Theme.leadingNormal
                 wrapMode: Text.WordWrap

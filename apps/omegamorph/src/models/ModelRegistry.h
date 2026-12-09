@@ -203,7 +203,8 @@ public:
 
     [[nodiscard]] static QVector<ModelResolution> resolutions(const ModelVersion &version);
     [[nodiscard]] static QVector<ModelSpeed> speeds(const ModelVersion &version, ModelResolution resolution);
-    [[nodiscard]] static std::optional<int> creditsPerSecond(const ModelVersion &version, ModelSpeed speed, ModelResolution resolution = ModelResolution::Hd720) noexcept;
+    static void setBillingRates(double creditsPerSecond, double hdMultiplier);
+    [[nodiscard]] static std::optional<double> creditsPerSecond(const ModelVersion &version, ModelSpeed speed, ModelResolution resolution = ModelResolution::Hd720) noexcept;
 
     [[nodiscard]] static QStringList allowedModelIds(const QVariantMap &bootstrap);
     [[nodiscard]] static QString defaultModelId(const QVariantMap &bootstrap);

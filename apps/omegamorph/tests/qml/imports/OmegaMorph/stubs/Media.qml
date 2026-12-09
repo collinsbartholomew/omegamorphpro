@@ -19,6 +19,8 @@ QtObject {
     property string microphonePermissionStatus: "granted"
     property bool permissionSettingsAvailable: true
     property int openPermissionSettingsCalls: 0
+    property int requestCameraPermissionCalls: 0
+    property int requestMicrophonePermissionCalls: 0
     property int startRecordingCalls: 0
     property int stopRecordingCalls: 0
     property int stopCameraCalls: 0
@@ -30,6 +32,18 @@ QtObject {
     }
     function refreshDevices() {
         deviceCount = cameras.length
+    }
+    function requestCameraPermission() {
+        ++requestCameraPermissionCalls
+        if (permissionStatus === "undetermined")
+            permissionStatus = "granted"
+        return true
+    }
+    function requestMicrophonePermission() {
+        ++requestMicrophonePermissionCalls
+        if (microphonePermissionStatus === "undetermined")
+            microphonePermissionStatus = "granted"
+        return true
     }
     function startCamera(deviceId) {
         const selectedId = String(deviceId === undefined || deviceId === null ? "" : deviceId)
@@ -151,6 +165,8 @@ QtObject {
         microphonePermissionStatus = "granted"
         permissionSettingsAvailable = true
         openPermissionSettingsCalls = 0
+        requestCameraPermissionCalls = 0
+        requestMicrophonePermissionCalls = 0
         startRecordingCalls = 0
         stopRecordingCalls = 0
         stopCameraCalls = 0

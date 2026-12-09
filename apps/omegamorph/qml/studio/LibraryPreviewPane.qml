@@ -10,7 +10,6 @@ Rectangle {
     property string folderName: ""
     property bool authenticated: false
     property bool busy: false
-    property url sampleSource: "qrc:/presets/unfortunate-model.jpg"
     property int padding: Metrics.spacingLg
 
     readonly property bool hasPreset: root.preset !== null && root.preset !== undefined && root.presetId.length > 0
@@ -153,11 +152,11 @@ Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: implicitHeight
             visible: root.hasPreset
-            beforeSource: root.sampleSource
+            beforeSource: ""
             afterSource: root.comparisonSource
-            beforeLabel: qsTr("Sample")
+            beforeLabel: qsTr("Stored")
             afterLabel: root.referenceOnly ? qsTr("Reference") : qsTr("Preset preview")
-            comparisonLabel: root.referenceOnly ? qsTr("Compare the local sample with the preset reference") : qsTr("Compare the local sample with local preset artwork")
+            comparisonLabel: root.referenceOnly ? qsTr("Compare the stored preset with the reference image") : qsTr("Compare the stored preset with local preset artwork")
             enabled: root.comparisonSource.length > 0
         }
 
@@ -217,7 +216,7 @@ Rectangle {
             Text {
                 Layout.fillWidth: true
                 text: root.builtIn ? qsTr("Read-only") : qsTr("%1 · %2 saved").arg(root.currentVersion).arg(root.versionCount)
-                color: Colors.textSecondary
+                color: Colors.mutedForeground
                 font: Theme.fontSmall
                 horizontalAlignment: Text.AlignRight
                 elide: Text.ElideRight
@@ -232,7 +231,7 @@ Rectangle {
             Text {
                 Layout.fillWidth: true
                 text: root.builtIn ? qsTr("Built-in library") : root.folderName.length > 0 ? root.folderName : qsTr("General")
-                color: Colors.textSecondary
+                color: Colors.mutedForeground
                 font: Theme.fontSmall
                 horizontalAlignment: Text.AlignRight
                 elide: Text.ElideRight

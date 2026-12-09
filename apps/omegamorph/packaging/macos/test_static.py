@@ -228,16 +228,38 @@ class QtLayoutTests(unittest.TestCase):
         plugin.write_bytes(MACHO64)
         for relative in validator.REQUIRED_QML_DIRECTORIES:
             (contents / "Resources" / "qml" / relative).mkdir(parents=True, exist_ok=True)
-        (contents / "Resources" / "qt.conf").write_text(qt_conf, encoding="utf-8")
+        if qt_conf is not None:
+            (contents / "Resources" / "qt.conf").write_text(qt_conf, encoding="utf-8")
         return app
 
     def test_standard_macdeployqt_configuration_passes(self):
         with tempfile.TemporaryDirectory(prefix="omegamorph-macos-qt-") as temporary:
             app = self.make_app(
                 temporary,
-                "[Paths]\nPlugins = PlugIns\nImports = Resources/qml\nQml2Imports = Resources/qml\n",
+                "[Paths]\nPlugins = PlugIns\nImports = Resources/qml\nQmlImports = Resources/qml\n",
             )
             validator.validate_qt_layout(app)
+
+    def test_qt6_12_bundle_without_qt_conf_passes(self):
+        # Qt 6.12+ macdeployqt no longer writes a qt.conf; the bundle layout
+        # itself must be accepted, and the platform plugin must still be there.
+        with tempfile.TemporaryDirectory(prefix="omegamorph-macos-qt-") as temporary:
+            app = self.make_app(temporary, None)
+            validator.validate_qt_layout(app)
+
+    def test_missing_cocoa_platform_plugin_fails(self):
+        with tempfile.TemporaryDirectory(prefix="omegamorph-macos-qt-") as temporary:
+            app = self.make_app(temporary, None)
+            (app / "Contents" / "PlugIns" / "platforms" / "libqcocoa.dylib").unlink()
+            with self.assertRaisesRegex(RuntimeError, "macdeployqt layout is incomplete"):
+                validator.validate_qt_layout(app)
+
+    def test_missing_qml_module_directory_fails(self):
+        with tempfile.TemporaryDirectory(prefix="omegamorph-macos-qt-") as temporary:
+            app = self.make_app(temporary, None)
+            (app / "Contents" / "Resources" / "qml" / "QtMultimedia").rmdir()
+            with self.assertRaisesRegex(RuntimeError, "Required QML module directory is missing"):
+                validator.validate_qt_layout(app)
 
     def test_host_dependent_escaping_and_decoy_qt_paths_fail(self):
         cases = (
@@ -245,6 +267,8 @@ class QtLayoutTests(unittest.TestCase):
             ("[Paths]\nPrefix = ../..\n", "escapes the app"),
             ("[Paths]\nPlugins = $HOME/Qt/plugins\n", "environment expansion"),
             ("[Paths]\nQml2Imports = Resources/other-qml\n", "does not select"),
+            ("[Paths]\nQmlImports = Resources/other-qml\n", "does not select"),
+            ("[Paths]\nqmlimports = Resources/other-qml\n", "does not select"),
             ("Plugins = PlugIns\n", "Cannot parse relocatable Qt configuration"),
         )
         for qt_conf, expected in cases:

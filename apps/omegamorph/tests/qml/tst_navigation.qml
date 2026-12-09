@@ -14,7 +14,6 @@ TestCase {
 
     Component { id: navItemComp; NavigationItem {} }
     Component { id: sidebarComp; Sidebar {} }
-    Component { id: crumbsComp; Breadcrumbs {} }
     Component { id: segmentedComp; SegmentedControl {} }
     Component { id: drawerComp; MobileDrawer {} }
     Component { id: headerComp; AppHeader {} }
@@ -148,6 +147,7 @@ TestCase {
         click(billing)
         verify(App.navigatedRoutes.indexOf("/billing") >= 0)
         compare(App.currentRoute, "/billing")
+        sidebar.currentRoute = App.currentRoute
         compare(sidebar.isActive("/billing"), true)
         App.currentRoute = "/"
     }
@@ -162,21 +162,6 @@ TestCase {
         verify(App.openedDialogs.indexOf("contact") >= 0)
         compare(App.activeDialog, "contact")
         App.activeDialog = ""
-    }
-
-    function test_breadcrumbs_labels() {
-        const crumbs = createTemporaryObject(crumbsComp, root)
-        compare(crumbs.labelForRoute("/models/lucy"), "Lucy")
-        compare(crumbs.labelForRoute("/models/lucy-vton"), "Virtual Try-On")
-        compare(crumbs.labelForRoute("/models/lucy-restyle"), "Restyle")
-        compare(crumbs.labelForRoute("/studio"), "Preset Studio")
-        compare(crumbs.labelForRoute("/api-keys"), "API Keys")
-        compare(crumbs.labelForRoute("/usage"), "Usage")
-        compare(crumbs.labelForRoute("/billing"), "Billing")
-        compare(crumbs.labelForRoute("/auth"), "Account")
-        crumbs.homeLabel = "Welcome!"
-        compare(crumbs.labelForRoute("/"), "Welcome!")
-        compare(crumbs.labelForRoute("/unknown"), "Welcome!")
     }
 
     function test_route_titles_are_unique() {
@@ -208,25 +193,6 @@ TestCase {
             titles.push(last.label)
         }
         compare(titles.length, routes.length)
-    }
-
-    function test_breadcrumbs_model_route_and_signal() {
-        const crumbs = createTemporaryObject(crumbsComp, root)
-        const spy = createTemporaryObject(navSpyComp, root, { target: crumbs, signalName: "navigateRequested" })
-        crumbs.route = "/models/lucy"
-        compare(crumbs.modelRoute, true)
-        compare(crumbs.currentLabel, "Lucy")
-        const modelsLink = findByAccessibleName(crumbs, "Models")
-        verify(modelsLink !== null)
-        compare(modelsLink.visible, true)
-        click(modelsLink)
-        compare(spy.count, 1)
-        compare(spy.signalArguments[0][0], "/")
-        crumbs.route = "/billing"
-        compare(crumbs.modelRoute, false)
-        crumbs.mobile = true
-        crumbs.route = "/models/lucy"
-        compare(findByAccessibleName(crumbs, "Models").visible, false)
     }
 
     function test_segmented_control_model_api() {

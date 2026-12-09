@@ -7,6 +7,7 @@
 #include <QPainter>
 
 #include <cstring>
+#include <limits>
 #include <optional>
 #include <utility>
 
@@ -20,6 +21,27 @@ QString errorCode(const decart::ErrorCode &code)
 DecartCppDriver::~DecartCppDriver()
 {
     disconnect();
+}
+
+QImage DecartCppDriver::copyRemoteFrame(const livekit::VideoFrame &frame)
+{
+    const int width = frame.width();
+    const int height = frame.height();
+    if (width <= 0 || height <= 0 || frame.type() != livekit::VideoBufferType::RGBA || !frame.data())
+        return {};
+    if (width > std::numeric_limits<int>::max() / 4)
+        return {};
+    const size_t rowBytes = static_cast<size_t>(width) * 4;
+    if (static_cast<size_t>(height) > std::numeric_limits<size_t>::max() / rowBytes)
+        return {};
+    const size_t frameBytes = rowBytes * static_cast<size_t>(height);
+    if (frameBytes > static_cast<size_t>(std::numeric_limits<qsizetype>::max())
+        || frame.dataSize() < frameBytes) {
+        return {};
+    }
+    const QImage image(frame.data(), width, height, static_cast<int>(rowBytes),
+                       QImage::Format_RGBA8888);
+    return image.copy();
 }
 
 void DecartCppDriver::connect(const DecartConnectConfig &config, const DecartDriverCallbacks &callbacks)
@@ -92,12 +114,9 @@ void DecartCppDriver::connect(const DecartConnectConfig &config, const DecartDri
     options.onRemoteFrame = [callbackState](const livekit::VideoFrame &frame, std::int64_t) {
         if (!callbackState->m_active.load() || !callbackState->m_callbacks.onFrame)
             return;
-        const int width = frame.width();
-        const int height = frame.height();
-        if (width <= 0 || height <= 0 || !frame.data())
-            return;
-        QImage image(frame.data(), width, height, width * 4, QImage::Format_RGBA8888);
-        callbackState->m_callbacks.onFrame(image.copy());
+        QImage image = copyRemoteFrame(frame);
+        if (!image.isNull())
+            callbackState->m_callbacks.onFrame(std::move(image));
     };
 
     {

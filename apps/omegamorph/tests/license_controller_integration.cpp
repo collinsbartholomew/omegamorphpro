@@ -351,4 +351,3 @@ void LicenseControllerIntegrationTest::stale_results_and_shutdown()
 }
 
 QTEST_MAIN(LicenseControllerIntegrationTest)
-#include "license_controller_integration.moc"

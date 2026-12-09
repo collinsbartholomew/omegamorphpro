@@ -96,6 +96,11 @@ the operating system has launched it. Rebuild and reinstallation are required.
   supplies application identifier, team, and Keychain entitlements; the validator
   rejects undeclared privileged entitlements, `get-task-allow=true`, unexpected
   background modes, app extensions, and unsupported device capabilities.
+- Provisioning profiles are classified honestly: enterprise (in-house) profiles
+  set `ProvisionsAllDevices`; App Store distribution profiles carry neither
+  `ProvisionsAllDevices` nor `ProvisionedDevices`; ad-hoc/development profiles
+  enumerate `ProvisionedDevices` and are recorded as device-limited with the
+  exact number of registered devices. Expired or team-less profiles always fail.
 
 ## Icons
 

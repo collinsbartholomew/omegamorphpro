@@ -7,8 +7,8 @@ import QtQuick.Shapes
 Rectangle {
     id: root
 
-    property string currentRoute: App.currentRoute
-    property bool collapsed: App.sidebarCollapsed
+    property string currentRoute
+    property bool collapsed
     property bool mobile: false
 
     signal closeRequested()
@@ -24,8 +24,6 @@ Rectangle {
     }
 
     function openLocalDialog(id) {
-        if (root.mobile)
-            root.closeRequested()
         App.openDialog(id)
     }
 
@@ -54,7 +52,7 @@ Rectangle {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        height: Metrics.headerHeight + (root.collapsed ? 1 : 0)
+        height: Metrics.headerHeight + (root.collapsed ? Metrics.dividerHeight : 0)
 
         AbstractButton {
             id: homeButton
@@ -68,21 +66,32 @@ Rectangle {
             hoverEnabled: true
             focusPolicy: Qt.StrongFocus
             KeyNavigation.backtab: root.mobile ? contactNavigationItem : null
-            Accessible.name: qsTr("Home")
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("OmegaMorph")
+            Keys.onReturnPressed: function(event) {
+                if (!event.isAutoRepeat && homeButton.enabled)
+                    homeButton.clicked();
+                event.accepted = homeButton.enabled;
+            }
+            Keys.onEnterPressed: function(event) {
+                if (!event.isAutoRepeat && homeButton.enabled)
+                    homeButton.clicked();
+                event.accepted = homeButton.enabled;
+            }
             onClicked: root.navigate("/")
 
             background: Rectangle {
                 radius: Metrics.radiusSm
                 color: Colors.transparent
-                border.width: homeButton.activeFocus ? 1 : 0
+                border.width: homeButton.activeFocus ? Metrics.borderWidth : 0
                 border.color: Colors.mutedForeground
             }
 
             contentItem: Text {
-                text: root.collapsed ? "OM" : "OmegaMorph"
+                text: root.collapsed ? qsTr("OM") : qsTr("OmegaMorph")
                 color: root.collapsed ? Colors.accent : homeButton.hovered ? Colors.primary : Colors.foreground
                 font.family: Theme.fontFamilyBody
-                font.pixelSize: root.collapsed ? 16 : 15
+                font.pixelSize: root.collapsed ? Theme.fontSizeBodyLarge : Theme.fontSizeBody
                 font.weight: Theme.fontWeightMedium
                 horizontalAlignment: root.collapsed ? Text.AlignHCenter : Text.AlignLeft
                 verticalAlignment: Text.AlignVCenter
@@ -101,28 +110,39 @@ Rectangle {
             height: root.mobile || Platform.mobile ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
             hoverEnabled: true
             focusPolicy: Qt.StrongFocus
+            Accessible.role: Accessible.Button
             Accessible.name: root.mobile ? qsTr("Close navigation") : qsTr("Collapse navigation")
+            Keys.onReturnPressed: function(event) {
+                if (!event.isAutoRepeat && collapseButton.enabled)
+                    collapseButton.clicked();
+                event.accepted = collapseButton.enabled;
+            }
+            Keys.onEnterPressed: function(event) {
+                if (!event.isAutoRepeat && collapseButton.enabled)
+                    collapseButton.clicked();
+                event.accepted = collapseButton.enabled;
+            }
             onClicked: root.mobile ? root.closeRequested() : App.toggleSidebar()
 
             background: Rectangle {
                 radius: Metrics.radiusFull
                 color: collapseButton.down ? Colors.secondary : Colors.transparent
-                border.width: 1
+                border.width: Metrics.borderWidth
                 border.color: collapseButton.activeFocus ? Colors.mutedForeground : Colors.border
             }
 
             contentItem: Item {
                 Shape {
                     anchors.centerIn: parent
-                    width: 14
-                    height: 12
+                    width: Metrics.iconXs
+                    height: Metrics.iconXs
                     asynchronous: false
                     vendorExtensionsEnabled: false
 
                     ShapePath {
-                        scale: Qt.size(14 / 13.2, 12 / 11.7)
+                        scale: Qt.size(Metrics.iconXs / 13.2, Metrics.iconXs / 11.7)
                         strokeColor: collapseButton.hovered || collapseButton.activeFocus ? Colors.foreground : Colors.mutedForeground
-                        strokeWidth: 1.125
+                        strokeWidth: Metrics.iconStroke
                         fillColor: Colors.transparent
                         capStyle: ShapePath.RoundCap
                         PathSvg {
@@ -138,7 +158,7 @@ Rectangle {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            height: 1
+            height: Metrics.dividerHeight
             color: Colors.border
         }
     }
@@ -156,17 +176,30 @@ Rectangle {
         flickableDirection: Flickable.VerticalFlick
         boundsBehavior: Flickable.StopAtBounds
         interactive: contentHeight > height
+        activeFocusOnTab: interactive
+        focusPolicy: activeFocusOnTab ? Qt.StrongFocus : Qt.NoFocus
+
+        Accessible.focusable: activeFocusOnTab
+
+        Keys.onUpPressed: function(event) {
+            contentY = Math.max(0, contentY - Metrics.minimumTouchTarget)
+            event.accepted = interactive
+        }
+        Keys.onDownPressed: function(event) {
+            contentY = Math.max(0, Math.min(contentHeight - height, contentY + Metrics.minimumTouchTarget))
+            event.accepted = interactive
+        }
 
         ColumnLayout {
             id: navigationColumn
 
             width: navigationFlickable.width
-            spacing: 0
+            spacing: Metrics.spacingNone
 
             Item {
                 visible: root.collapsed
                 Layout.fillWidth: true
-                Layout.preferredHeight: visible ? 40 : 0
+                Layout.preferredHeight: visible ? Metrics.controlHeightMd : 0
 
                 AbstractButton {
                     id: expandButton
@@ -178,27 +211,38 @@ Rectangle {
                     height: Metrics.desktopTargetMin
                     hoverEnabled: true
                     focusPolicy: Qt.StrongFocus
+                    Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Expand navigation")
+                    Keys.onReturnPressed: function(event) {
+                        if (!event.isAutoRepeat && expandButton.enabled)
+                            expandButton.clicked();
+                        event.accepted = expandButton.enabled;
+                    }
+                    Keys.onEnterPressed: function(event) {
+                        if (!event.isAutoRepeat && expandButton.enabled)
+                            expandButton.clicked();
+                        event.accepted = expandButton.enabled;
+                    }
                     onClicked: App.toggleSidebar()
 
                     background: Rectangle {
                         radius: Metrics.radiusFull
                         color: expandButton.down ? Colors.secondary : Colors.transparent
-                        border.width: 1
+                        border.width: Metrics.borderWidth
                         border.color: expandButton.activeFocus ? Colors.mutedForeground : Colors.border
                     }
 
                     contentItem: Item {
                         Shape {
                             anchors.centerIn: parent
-                            width: 12
-                            height: 12
+                            width: Metrics.iconXs
+                            height: Metrics.iconXs
                             asynchronous: false
                             vendorExtensionsEnabled: false
 
                             ShapePath {
                                 strokeColor: expandButton.hovered || expandButton.activeFocus ? Colors.foreground : Colors.mutedForeground
-                                strokeWidth: 1.75
+                                strokeWidth: Metrics.iconStroke
                                 fillColor: Colors.transparent
                                 capStyle: ShapePath.RoundCap
                                 joinStyle: ShapePath.RoundJoin
@@ -243,7 +287,7 @@ Rectangle {
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.topMargin: root.collapsed ? Metrics.spacingSm : Metrics.spacingMd
-                spacing: 0
+                spacing: Metrics.spacingNone
 
                 Text {
                     visible: !root.collapsed

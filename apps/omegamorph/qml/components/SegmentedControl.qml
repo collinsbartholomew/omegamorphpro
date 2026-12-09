@@ -13,12 +13,17 @@ Item {
     readonly property int count: model && model.length !== undefined ? model.length : 0
     readonly property bool mirrored: Application.layoutDirection === Qt.RightToLeft
     readonly property color transparentColor: Colors.transparent
-    readonly property color brandColor: Colors.accentHover
-    readonly property real trackHeight: variant === "underline" ? 44 : Platform.mobile ? segmentHeight + 2 * trackPadding : variant === "toggle" ? 32 : 36
-    readonly property real trackPadding: variant === "default" ? Metrics.spacingXs - 1
+    readonly property color brandColor: Colors.accent
+    readonly property real trackHeight: variant === "underline" ? Metrics.minimumTouchTarget
+            : Platform.mobile ? segmentHeight + 2 * trackPadding
+            : variant === "toggle" ? Metrics.controlHeightSm : Metrics.inputHeightCompact
+    readonly property real trackPadding: variant === "default" ? Metrics.spacingXs - Metrics.borderWidth
             : variant === "toggle" ? Metrics.radiusXs : 0
-    readonly property real segmentHeight: variant === "underline" ? 44
-            : Platform.mobile ? Metrics.minimumTouchTarget : variant === "toggle" ? 28 : variant === "pills" ? 32 : 29
+    readonly property real segmentHeight: variant === "underline" ? Metrics.minimumTouchTarget
+            : Platform.mobile ? Metrics.minimumTouchTarget
+            : variant === "toggle" ? Metrics.chipHeight
+            : variant === "pills" ? Metrics.controlHeightSm
+            : Metrics.chipHeight + Metrics.borderWidth
     readonly property real segmentSpacing: variant === "pills" ? Metrics.spacingXs : 0
     readonly property real segmentHorizontalPadding: variant === "pills" ? Metrics.spacingMd
             : variant === "underline" ? (width >= Metrics.mobileBreakpoint ? Metrics.spacingXl : Metrics.spacingLg)
@@ -123,7 +128,7 @@ Item {
         var result = 2 * trackPadding + Math.max(0, repeater.count - 1) * segmentSpacing
         for (let i = 0; i < repeater.count; ++i) {
             const segment = repeater.itemAt(i)
-            result += segment ? segment.implicitWidth : 44
+            result += segment ? segment.implicitWidth : Metrics.minimumTouchTarget
         }
         return result
     }
@@ -160,6 +165,7 @@ Item {
     Rectangle {
         id: track
 
+        objectName: "track"
         anchors.centerIn: parent
         width: root.width
         height: root.trackHeight
@@ -188,7 +194,7 @@ Item {
                 required property int index
                 readonly property bool selected: root.currentValue === root.valueAt(index)
                 readonly property bool enabledItem: root.itemEnabled(index)
-                readonly property real naturalWidth: root.variant === "toggle" ? 80
+                readonly property real naturalWidth: root.variant === "toggle" ? Metrics.spacing5xl
                         : Math.max(Metrics.minimumTouchTarget, label.implicitWidth + 2 * root.segmentHorizontalPadding)
 
                 implicitWidth: naturalWidth
@@ -196,7 +202,7 @@ Item {
                 width: root.equalWidths ? Math.max(0, (row.width - Math.max(0, root.count - 1)
                         * root.segmentSpacing) / Math.max(1, root.count)) : naturalWidth
                 height: row.height
-                opacity: enabledItem ? 1 : 0.5
+                opacity: enabledItem ? 1 : Theme.disabledOpacity
 
                 Accessible.role: Accessible.PageTab
                 Accessible.name: root.labelAt(index)
@@ -212,11 +218,10 @@ Item {
                     anchors.centerIn: parent
                     width: parent.width
                     height: root.segmentHeight
-                    color: !segment.selected ? root.transparentColor
-                            : root.variant === "toggle" ? Colors.foreground
+                    color: !segment.selected ? (segMa.containsMouse && segment.enabledItem ? Colors.hoverOverlay : root.transparentColor)
+                            : root.variant === "toggle" ? Colors.primary
                             : root.variant === "pills" ? Colors.background
-                            : root.variant === "default" ? Qt.rgba(Colors.inputBorder.r,
-                                    Colors.inputBorder.g, Colors.inputBorder.b, 0.3)
+                            : root.variant === "default" ? Colors.selectedOverlay
                             : root.transparentColor
                     border.width: segment.selected && (root.variant === "default" || root.variant === "pills") ? Metrics.borderWidth : 0
                     border.color: root.variant === "default" ? Colors.inputBorder : Colors.border
@@ -232,7 +237,8 @@ Item {
                             - 2 * root.segmentHorizontalPadding))
                     text: root.labelAt(segment.index)
                     textFormat: Text.PlainText
-                    color: segment.selected ? root.variant === "toggle" ? Colors.card : Colors.foreground
+                    color: segment.selected ? root.variant === "toggle" ? Colors.primaryForeground : Colors.foreground
+                            : segMa.containsMouse && segment.enabledItem ? Colors.textSecondary
                             : Colors.mutedForeground
                     font.family: Theme.fontBody.family
                     font.pixelSize: Theme.fontBody.pixelSize
@@ -252,6 +258,8 @@ Item {
                 }
 
                 MouseArea {
+                    id: segMa
+
                     anchors.centerIn: parent
                     width: parent.width
                     height: root.height
@@ -259,6 +267,7 @@ Item {
                     hoverEnabled: true
                     cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                     preventStealing: true
+                    Accessible.ignored: true
                     onPressed: root.forceActiveFocus(Qt.MouseFocusReason)
                     onClicked: root.activateIndex(segment.index)
                 }
@@ -267,10 +276,13 @@ Item {
     }
 
     Rectangle {
+        id: focusRing
+
+        objectName: "focusRing"
         anchors.centerIn: track
-        width: Math.min(track.width + 2 * Metrics.focusRingOffset, root.width)
-        height: Math.min(track.height + 2 * Metrics.focusRingOffset, root.height)
-        radius: track.radius > 0 ? track.radius + Metrics.focusRingOffset : Metrics.radiusNone
+        width: track.width + 2 * (Metrics.focusRingOffset + Metrics.focusRingWidth)
+        height: track.height + 2 * (Metrics.focusRingOffset + Metrics.focusRingWidth)
+        radius: track.radius > 0 ? track.radius + Metrics.focusRingOffset + Metrics.focusRingWidth : Metrics.radiusNone
         color: root.transparentColor
         border.width: root.activeFocus && root.enabled ? Metrics.focusRingWidth : 0
         border.color: Colors.focusRingStrong

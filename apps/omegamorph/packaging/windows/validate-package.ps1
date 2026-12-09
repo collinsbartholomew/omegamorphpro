@@ -32,17 +32,28 @@ function Invoke-QmlVerification([string]$Directory) {
 }
 
 $stage = (Resolve-Path -LiteralPath $PackageDir).Path
+# Every Qt module the build links (CMakeLists OMEGAMORPH_QT_COMPONENTS) must be
+# deployed beside the executable; the Linux runtime validator requires the same
+# set, so a partial windeployqt cannot pass here by deploying only the obvious
+# subset.
 $required = @(
     "OmegaMorph.exe",
     "Register-OmegaMorph.ps1",
     "Unregister-OmegaMorph.ps1",
     "Qt6Core.dll",
     "Qt6Gui.dll",
-    "Qt6Network.dll",
+    "Qt6Widgets.dll",
     "Qt6Qml.dll",
     "Qt6Quick.dll",
+    "Qt6QuickControls2.dll",
+    "Qt6QuickDialogs2.dll",
+    "Qt6QuickLayouts.dll",
+    "Qt6QuickShapes.dll",
+    "Qt6QuickTemplates2.dll",
     "Qt6Multimedia.dll",
+    "Qt6Network.dll",
     "Qt6WebSockets.dll",
+    "Qt6Concurrent.dll",
     "Qt6Svg.dll",
     "licenses\Qt.txt",
     "licenses\OpenSSL.txt",
@@ -60,7 +71,33 @@ if ($LiveKit -eq "required") {
 foreach ($relative in $required) {
     Assert-Condition (Test-Path -LiteralPath (Join-Path $stage $relative) -PathType Leaf) "Packaged runtime is missing $relative."
 }
-Assert-Condition (Test-Path -LiteralPath (Join-Path $stage "qml\QtQuick\Controls") -PathType Container) "Qt Quick Controls QML files were not deployed."
+# QML modules: the same deployment closure the Linux package validates, plus the
+# Basic style this validator forces during --verify-qml (QT_QUICK_CONTROLS_STYLE=Basic).
+$requiredQmlDirectories = @(
+    "qml\QtCore",
+    "qml\QtQml",
+    "qml\QtQml\Models",
+    "qml\QtQml\WorkerScript",
+    "qml\QtQuick",
+    "qml\QtQuick\Controls",
+    "qml\QtQuick\Controls\Basic",
+    "qml\QtQuick\Templates",
+    "qml\QtQuick\Layouts",
+    "qml\QtQuick\Window",
+    "qml\QtQuick\Dialogs",
+    "qml\QtQuick\Shapes",
+    "qml\QtMultimedia"
+)
+foreach ($relative in $requiredQmlDirectories) {
+    Assert-Condition (Test-Path -LiteralPath (Join-Path $stage $relative) -PathType Container) "Deployed QML module directory is missing $relative."
+}
+# windeployqt deploys at most qwindows.dll under platforms, and one TLS backend
+# (Schannel by default) under tls; the exact backend is kit-dependent, so the
+# directories must each contain at least one Qt plugin.
+foreach ($pluginType in @("platforms", "tls")) {
+    $plugins = @(Get-ChildItem -LiteralPath (Join-Path $stage $pluginType) -Filter "*.dll" -File -ErrorAction SilentlyContinue)
+    Assert-Condition ($plugins.Count -gt 0) "No Qt $pluginType plugin was deployed under $pluginType\."
+}
 
 # Array-wrap pipeline results so .Count is strict-mode safe; evaluate the
 # detail message only in the failure branch (argument subexpressions are

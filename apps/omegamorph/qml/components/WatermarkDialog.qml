@@ -33,6 +33,8 @@ Dialog {
         onTriggered: {
             const item = targetItem;
             targetItem = null;
+            if (App.activeDialog.length > 0)
+                return;
             if (item && item.visible && item.enabled && item.Window.window)
                 item.forceActiveFocus();
         }
@@ -148,8 +150,8 @@ Dialog {
         returnFocusTimer.stop();
         returnFocusTimer.targetItem = null;
         root.previousFocusItem = root.focusReturnItem;
-        if (!root.previousFocusItem && flick.Window.window)
-            root.previousFocusItem = flick.Window.window.activeFocusItem;
+        if (!root.previousFocusItem && dialogContent.Window.window)
+            root.previousFocusItem = dialogContent.Window.window.activeFocusItem;
     }
     onOpened: {
         preview.play();
@@ -176,10 +178,11 @@ Dialog {
     }
 
     background: Rectangle {
-        color: Colors.background
+        color: Colors.popover
         border.color: Colors.border
-        border.width: 1
-        radius: Metrics.radiusMd
+        border.width: Metrics.borderWidth
+        radius: Metrics.radiusBase
+        clip: true
     }
 
     contentItem: Item {
@@ -224,16 +227,14 @@ Dialog {
 
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: 8
+                        spacing: Metrics.spacingSm
 
                         Text {
                             Layout.fillWidth: true
                             text: root.titleText
                             color: Colors.foreground
-                            font.family: Theme.fontTitle.family
-                            font.pixelSize: 18
-                            font.weight: Font.DemiBold
-                            lineHeight: 1
+                                font: Theme.fontTitle
+                            lineHeight: Theme.leadingNormal
                             wrapMode: Text.WrapAnywhere
                             Accessible.role: Accessible.Heading
                             Accessible.name: text
@@ -244,7 +245,7 @@ Dialog {
                             text: root.descriptionText
                             color: Colors.mutedForeground
                             font: Theme.fontBody
-                            lineHeight: 1.4
+                            lineHeight: Theme.leadingNormal
                             wrapMode: Text.WordWrap
                         }
                     }
@@ -261,7 +262,7 @@ Dialog {
                             anchors.fill: parent
                             color: Colors.black
                             border.color: Colors.border
-                            border.width: 1
+                            border.width: Metrics.borderWidth
                             radius: Metrics.radiusMd
                             clip: true
 
@@ -277,24 +278,24 @@ Dialog {
                             }
 
                             Rectangle {
-                                x: 8
-                                y: 8
-                                width: watermarkText.implicitWidth + 16
-                                height: 22
+                                x: Metrics.spacingSm
+                                y: Metrics.spacingSm
+                                width: watermarkText.implicitWidth + 2 * Metrics.spacingSm
+                                height: Metrics.watermarkChipHeight
                                 radius: Metrics.radiusMd - Metrics.radiusXs
-                                color: Qt.rgba(Colors.black.r, Colors.black.g, Colors.black.b, 0.55)
+                                color: Colors.blackSoftMuted
                                 border.color: Colors.pressedOverlay
-                                border.width: 1
+                                border.width: Metrics.borderWidth
 
                                 Text {
                                     id: watermarkText
                                     anchors.centerIn: parent
                                     text: qsTr("AI generated")
-                                    color: Qt.rgba(Colors.white.r, Colors.white.g, Colors.white.b, 0.9)
+                                    color: Colors.whiteMuted
                                     Accessible.ignored: true
                                     font.family: Theme.fontSmall.family
-                                    font.pixelSize: 12
-                                    font.weight: Font.Medium
+                                    font.pixelSize: Theme.fontSizeSmall
+                                    font.weight: Theme.fontWeightMedium
                                     font.letterSpacing: 0.25
                                 }
                             }
@@ -324,16 +325,27 @@ Dialog {
                     visible: !root.statusLoading
                     enabled: !root.statusLoading
                     activeFocusOnTab: true
+                    Accessible.role: Accessible.Button
                     Accessible.name: root.grandfathered ? qsTr("Got it") : qsTr("Continue with watermark")
                     KeyNavigation.tab: applyButton
                     KeyNavigation.backtab: applyButton
+                    Keys.onReturnPressed: function(event) {
+                        if (!event.isAutoRepeat && continueButton.enabled)
+                            continueButton.clicked();
+                        event.accepted = continueButton.enabled;
+                    }
+                    Keys.onEnterPressed: function(event) {
+                        if (!event.isAutoRepeat && continueButton.enabled)
+                            continueButton.clicked();
+                        event.accepted = continueButton.enabled;
+                    }
                     onClicked: root.acknowledge()
 
                     background: Rectangle {
                         radius: Metrics.radiusFull
                         color: continueButton.hovered || continueButton.pressed ? Colors.mutedSurface : Colors.background
                         border.color: continueButton.activeFocus ? Colors.accent : Colors.inputBorder
-                        border.width: continueButton.activeFocus ? 3 : 1
+                        border.width: continueButton.activeFocus ? Metrics.borderWidthStrong2 : Metrics.borderWidth
                     }
 
                     contentItem: Text {
@@ -342,7 +354,7 @@ Dialog {
                         color: Colors.foreground
                         font.family: Theme.fontBody.family
                         font.pixelSize: Theme.fontBody.pixelSize
-                        font.weight: Font.Medium
+                        font.weight: Theme.fontWeightMedium
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
@@ -359,16 +371,27 @@ Dialog {
                     visible: !root.statusLoading
                     enabled: !root.statusLoading
                     activeFocusOnTab: true
+                    Accessible.role: Accessible.Button
                     Accessible.name: root.grandfathered ? qsTr("Apply now") : qsTr("Apply to remove")
                     KeyNavigation.tab: continueButton
                     KeyNavigation.backtab: continueButton
+                    Keys.onReturnPressed: function(event) {
+                        if (!event.isAutoRepeat && applyButton.enabled)
+                            applyButton.clicked();
+                        event.accepted = applyButton.enabled;
+                    }
+                    Keys.onEnterPressed: function(event) {
+                        if (!event.isAutoRepeat && applyButton.enabled)
+                            applyButton.clicked();
+                        event.accepted = applyButton.enabled;
+                    }
                     onClicked: root.applyForRemoval()
 
                     background: Rectangle {
                         radius: Metrics.radiusFull
-                        color: applyButton.pressed ? Colors.accent : (applyButton.hovered ? Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.9) : Colors.accent)
+                        color: applyButton.pressed ? Colors.accent : (applyButton.hovered ? Colors.whiteMuted : Colors.accent)
                         border.color: applyButton.activeFocus ? Colors.foreground : Colors.accent
-                        border.width: applyButton.activeFocus ? 3 : 0
+                        border.width: applyButton.activeFocus ? Metrics.borderWidthStrong2 : 0
                     }
 
                     contentItem: Text {
@@ -377,7 +400,7 @@ Dialog {
                         color: Colors.textOnAccent
                         font.family: Theme.fontBody.family
                         font.pixelSize: Theme.fontBody.pixelSize
-                        font.weight: Font.Medium
+                        font.weight: Theme.fontWeightMedium
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight

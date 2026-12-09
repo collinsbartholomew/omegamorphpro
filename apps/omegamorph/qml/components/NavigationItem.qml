@@ -14,7 +14,7 @@ AbstractButton {
     property bool compact: false
     property bool mobile: false
     readonly property color foregroundColor: root.active || root.hovered || root.activeFocus ? Colors.foreground : Colors.mutedForeground
-    readonly property int iconPixelSize: root.collapsed ? 20 : 16
+    readonly property int iconPixelSize: root.collapsed ? Metrics.iconMd : Metrics.iconSm
     readonly property real iconViewSize: root.iconName === "studio" ? 24 : root.iconName === "billing" ? 14 : root.iconName === "documentation" ? 12 : 16.3
     readonly property real iconScale: root.iconPixelSize / root.iconViewSize
     readonly property string fillPath: root.fillPathForIcon(root.iconName)
@@ -52,26 +52,38 @@ AbstractButton {
         return ""
     }
 
-    implicitWidth: root.collapsed ? 48 : 174
-    implicitHeight: root.collapsed ? 52 : root.mobile || Platform.mobile ? Metrics.minimumTouchTarget
-            : root.compact ? Metrics.desktopTargetMin : 38
+    implicitWidth: root.collapsed ? Metrics.sidebarCollapsedWidth : Metrics.sidebarWidth - Metrics.spacingXl
+    implicitHeight: root.collapsed ? Metrics.sidebarCollapsedWidth + Metrics.spacingXs
+            : root.mobile || Platform.mobile ? Metrics.minimumTouchTarget
+            : root.compact ? Metrics.desktopTargetMin : Metrics.rowHeightCompact + Metrics.spacing2xs
     width: implicitWidth
     height: implicitHeight
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
     checkable: false
     checked: root.active
+    Accessible.role: Accessible.Button
     Accessible.name: root.title
     Accessible.checked: root.active
     Accessible.selectable: true
     Accessible.selected: root.active
+    Keys.onReturnPressed: function(event) {
+        if (!event.isAutoRepeat && root.enabled)
+            root.clicked();
+        event.accepted = root.enabled;
+    }
+    Keys.onEnterPressed: function(event) {
+        if (!event.isAutoRepeat && root.enabled)
+            root.clicked();
+        event.accepted = root.enabled;
+    }
 
     background: Rectangle {
         radius: root.compact && !root.collapsed ? Metrics.radiusBase : Metrics.radiusMd
         color: root.active ? Colors.sidebarAccent
-                : root.down ? Qt.rgba(Colors.black.r, Colors.black.g, Colors.black.b, 0.2)
-                : root.hovered ? Qt.rgba(Colors.black.r, Colors.black.g, Colors.black.b, 0.075) : Colors.transparent
-        border.width: root.activeFocus ? 1 : 0
+                : root.down ? Colors.blackPressedMuted
+                : root.hovered ? Colors.blackHoverMuted : Colors.transparent
+        border.width: root.activeFocus ? Metrics.borderWidth : 0
         border.color: Colors.mutedForeground
     }
 
@@ -84,8 +96,8 @@ AbstractButton {
 
             width: root.iconPixelSize
             height: root.iconPixelSize
-            x: root.collapsed ? (parent.width - width) / 2 : root.compact ? 12 : 12
-            y: root.collapsed ? 8 : (parent.height - height) / 2
+            x: root.collapsed ? (parent.width - width) / 2 : Metrics.spacingMd
+            y: root.collapsed ? Metrics.spacingSm : (parent.height - height) / 2
             asynchronous: false
             vendorExtensionsEnabled: false
             Accessible.ignored: true
@@ -101,7 +113,7 @@ AbstractButton {
             ShapePath {
                 scale: Qt.size(root.iconScale, root.iconScale)
                 strokeColor: root.strokePath.length > 0 ? root.foregroundColor : Colors.transparent
-                strokeWidth: root.iconName === "studio" ? 2 : 1.2
+                strokeWidth: root.iconName === "studio" ? Metrics.iconStrokeStrong : Metrics.iconStroke
                 fillColor: Colors.transparent
                 capStyle: ShapePath.RoundCap
                 joinStyle: ShapePath.RoundJoin
@@ -110,14 +122,16 @@ AbstractButton {
         }
 
         Text {
-            x: root.collapsed ? 0 : root.compact ? 36 : 40
-            y: root.collapsed ? 32 : 0
-            width: root.collapsed ? parent.width : parent.width - x - (root.compact ? 12 : 4)
-            height: root.collapsed ? 12 : parent.height
+            x: root.collapsed ? 0
+                              : Metrics.spacingMd + root.iconPixelSize
+                                + (root.compact ? Metrics.spacingSm : Metrics.spacingMd)
+            y: root.collapsed ? Metrics.spacing2xl : 0
+            width: root.collapsed ? parent.width : parent.width - x - (root.compact ? Metrics.spacingMd : Metrics.spacingXs)
+            height: root.collapsed ? Metrics.spacingMd : parent.height
             text: root.collapsed && root.collapsedTitle.length > 0 ? root.collapsedTitle : root.title
             color: root.foregroundColor
             font.family: Theme.fontFamilyBody
-            font.pixelSize: root.collapsed ? 10 : 14
+            font.pixelSize: root.collapsed ? Theme.fontSizeMicro : Theme.fontSizeBody
             font.weight: root.active && !root.collapsed ? Theme.fontWeightMedium : Theme.fontWeightRegular
             horizontalAlignment: root.collapsed ? Text.AlignHCenter : Text.AlignLeft
             verticalAlignment: Text.AlignVCenter

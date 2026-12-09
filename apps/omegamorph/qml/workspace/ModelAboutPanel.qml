@@ -13,6 +13,7 @@ Item {
     property var familyRegistry: null
     property var modelVersion: null
     property var selectedVersion: null
+    property string generationSurface: "realtime"
     property string headline: ""
     property string description: ""
     property var aboutClips: []
@@ -129,7 +130,7 @@ Item {
                         Layout.fillWidth: true
                         visible: root.effectiveTagline.length > 0
                         text: root.effectiveTagline
-                        color: Colors.textSecondary
+                        color: Colors.mutedForeground
                         font: Theme.fontBodyLarge
                         wrapMode: Text.Wrap
                         textFormat: Text.PlainText
@@ -139,7 +140,7 @@ Item {
                         Layout.fillWidth: true
                         visible: root.effectiveDescription.length > 0
                         text: root.effectiveDescription
-                        color: Colors.textSecondary
+                        color: Colors.mutedForeground
                         font: Theme.fontBody
                         lineHeight: Theme.leadingNormal
                         wrapMode: Text.Wrap
@@ -188,8 +189,8 @@ Item {
                         readonly property bool available: clipVideo.mediaStatus !== MediaPlayer.InvalidMedia
                                                        && clipVideo.error === MediaPlayer.NoError
 
-                        width: Math.min(393, Math.max(0, contentColumn.width))
-                        height: 222
+                        width: Math.min(Metrics.clipPreviewWidth, Math.max(0, contentColumn.width))
+                        height: Metrics.clipPreviewHeight
                         color: Colors.background
                         border.color: Colors.border
                         border.width: Metrics.borderWidth
@@ -262,6 +263,7 @@ Item {
                             anchors.fill: parent
                             enabled: clipCard.available
                             hoverEnabled: true
+                            Accessible.ignored: true
                             onEntered: clipVideo.play()
                             onExited: {
                                 clipVideo.pause()
@@ -276,7 +278,7 @@ Item {
                             width: Metrics.desktopTargetMin + Metrics.spacingSm
                             height: width
                             radius: Metrics.radiusFull
-                            color: Qt.alpha(Colors.foreground, 0.1)
+                            color: Colors.whiteSubtleMuted
 
                             Icon {
                                 anchors.centerIn: parent
@@ -290,7 +292,7 @@ Item {
                         Rectangle {
                             anchors.fill: parent
                             visible: !clipCard.available
-                            color: Qt.alpha(Colors.black, 0.6)
+                            color: Colors.blackStrongMuted
 
                             ColumnLayout {
                                 anchors.centerIn: parent

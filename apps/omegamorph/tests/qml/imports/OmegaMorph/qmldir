@@ -19,7 +19,6 @@ Avatar 1.0 ../../../../qml/components/Avatar.qml
 Badge 1.0 ../../../../qml/components/Badge.qml
 BeforeAfterSlider 1.0 ../../../../qml/components/BeforeAfterSlider.qml
 BrandMark 1.0 ../../../../qml/components/BrandMark.qml
-Breadcrumbs 1.0 ../../../../qml/components/Breadcrumbs.qml
 BusyIndicator 1.0 ../../../../qml/components/BusyIndicator.qml
 Card 1.0 ../../../../qml/components/Card.qml
 ConfirmDialog 1.0 ../../../../qml/components/ConfirmDialog.qml
@@ -36,7 +35,6 @@ Icon 1.0 ../../../../qml/components/Icon.qml
 IconButton 1.0 ../../../../qml/components/IconButton.qml
 IdleDisconnectDialog 1.0 ../../../../qml/components/IdleDisconnectDialog.qml
 InputPip 1.0 ../../../../qml/components/InputPip.qml
-InputSelector 1.0 ../../../../qml/components/InputSelector.qml
 MobileDrawer 1.0 ../../../../qml/components/MobileDrawer.qml
 NavigationItem 1.0 ../../../../qml/components/NavigationItem.qml
 PresetFolderSections 1.0 ../../../../qml/components/PresetFolderSections.qml
@@ -64,5 +62,6 @@ MaintenanceView 1.0 ../../../../qml/components/MaintenanceView.qml
 UpdateDialog 1.0 ../../../../qml/components/UpdateDialog.qml
 BatchEditor 1.0 ../../../../qml/workspace/BatchEditor.qml
 LucyRegistry 1.0 ../../../../qml/workspace/LucyRegistry.qml
+ModelPricingTable 1.0 ../../../../qml/workspace/ModelPricingTable.qml
 RestyleRegistry 1.0 ../../../../qml/workspace/RestyleRegistry.qml
 TryOnRegistry 1.0 ../../../../qml/workspace/TryOnRegistry.qml

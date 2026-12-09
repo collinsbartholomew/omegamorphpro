@@ -2,6 +2,8 @@
 #include <QColor>
 #include <QCryptographicHash>
 #include <QDir>
+#include <QElapsedTimer>
+#include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
 #include <QImage>
@@ -22,8 +24,10 @@
 #include <QQuickWindow>
 #include <QRandomGenerator>
 #include <QSaveFile>
+#include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include <QThread>
 #include <QTimer>
 #include <QtQml>
 
@@ -130,35 +134,13 @@ QString deepLinkSchemeOf(const QString &argument)
     return PlatformServices::isValidDeepLinkScheme(scheme) ? scheme : QString();
 }
 
-bool isAcceptedDeepLinkArgument(const QString &argument, const QStringList &schemes)
-{
-    return schemes.contains(deepLinkSchemeOf(argument));
-}
-
 // The access token is bound to the product the server issued it for. Read the
 // audience claim without verifying the signature; the signature is the
-// server's business and the bootstrap already established the tenant.
+// server's business and the bootstrap already established the tenant. The
+// parsing lives with AuthSession so the shipped client has one implementation.
 QString tokenAudience(const QString &token)
 {
-    const qsizetype first = token.indexOf(QLatin1Char('.'));
-    const qsizetype second = first >= 0 ? token.indexOf(QLatin1Char('.'), first + 1) : -1;
-    if (first <= 0 || second <= first + 1)
-        return {};
-    const QByteArray payload = token.mid(first + 1, second - first - 1).toUtf8();
-    const QByteArray decoded = QByteArray::fromBase64(
-        payload, QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
-    const QJsonDocument document = QJsonDocument::fromJson(decoded);
-    if (!document.isObject())
-        return {};
-    const QJsonValue audience = document.object().value(QStringLiteral("aud"));
-    if (audience.isString())
-        return audience.toString().trimmed();
-    if (audience.isArray()) {
-        const QJsonArray values = audience.toArray();
-        if (!values.isEmpty() && values.at(0).isString())
-            return values.at(0).toString().trimmed();
-    }
-    return {};
+    return AuthSession::accessTokenAudience(token);
 }
 
 QStringList commandLineDeepLinks(const QStringList &arguments)
@@ -175,10 +157,27 @@ QStringList commandLineDeepLinks(const QStringList &arguments)
     return links;
 }
 
+constexpr qsizetype kMaximumDeferredDeepLinks = 8;
+
+void dispatchApplicationDeepLink(PlatformServices *platform, QStringList *deferred,
+                                 const QString &link)
+{
+    if (!platform || !deferred || deepLinkSchemeOf(link).isEmpty())
+        return;
+    if (platform->deepLinkSchemes().contains(deepLinkSchemeOf(link))) {
+        platform->handleDeepLink(link);
+        return;
+    }
+    // A distinct canonical product scheme is unknown until bootstrap. Bound
+    // and coalesce that queue so local socket clients cannot grow it forever.
+    if (deferred->size() < kMaximumDeferredDeepLinks && !deferred->contains(link))
+        deferred->append(link);
+}
+
 // Mobile builds do not use a desktop local socket as a substitute for native
-// Activity/UIApplication URL delivery. Android VIEW/onNewIntent forwarding is
-// not implemented; iOS QFileOpenEvent delivery is coded in PlatformServices but
-// still requires a target-device run to verify cold and warm launches.
+// Activity/UIApplication URL delivery. Android has a cold-intent pull and a
+// packaged activity/JNI bridge for onNewIntent; iOS uses QFileOpenEvent. Both
+// still require target integration and device runs before delivery is claimed.
 #if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
 constexpr qint64 kMaximumDesktopDeepLinkLine = 8192;
 constexpr int kMaximumDesktopDeepLinksPerConnection = 8;
@@ -255,89 +254,110 @@ bool forwardDesktopDeepLinks(const QString &serverName, const QString &dataPath,
     if (links.size() > kMaximumDesktopDeepLinksPerConnection)
         return false;
 
-    QLocalSocket socket;
-    socket.connectToServer(serverName);
-    if (!socket.waitForConnected(1000))
-        return false;
+    // The owner creates its secret and endpoint after taking the process lock.
+    // Retry only connection setup, never an already-written URL, so a slow cold
+    // start cannot drop a return and a timeout cannot duplicate payment work.
+    QElapsedTimer timer;
+    timer.start();
+    for (;;) {
+        const QByteArray secret = readDesktopInstanceSecret(dataPath);
+        if (!secret.isEmpty()) {
+            QLocalSocket socket;
+            socket.connectToServer(serverName);
+            if (socket.waitForConnected(150)) {
+                auto writeLine = [&socket](const QByteArray &line) {
+                    return socket.write(line) == line.size() && socket.write("\n", 1) == 1;
+                };
+                if (!writeLine(secret))
+                    return false;
 
-    auto writeLine = [&socket](const QByteArray &line) {
-        return socket.write(line) == line.size() && socket.write("\n", 1) == 1;
-    };
-    const QByteArray secret = readDesktopInstanceSecret(dataPath);
-    if (secret.isEmpty() || !writeLine(secret))
-        return false;
-
-    for (const QString &link : links) {
-        const QByteArray encoded = link.toUtf8();
-        if (encoded.isEmpty() || encoded.size() >= kMaximumDesktopDeepLinkLine
-            || encoded.contains('\n') || encoded.contains('\r') || encoded.contains('\0')
-            || !writeLine(encoded)) {
-            return false;
+                for (const QString &link : links) {
+                    const QByteArray encoded = link.toUtf8();
+                    if (encoded.isEmpty() || encoded.size() >= kMaximumDesktopDeepLinkLine
+                        || encoded.contains('\n') || encoded.contains('\r') || encoded.contains('\0')
+                        || !writeLine(encoded)) {
+                        return false;
+                    }
+                }
+                socket.flush();
+                // QLocalSocket::waitForBytesWritten() can remain blocked before the
+                // application event loop starts. Poll the finished-write buffer
+                // while processing this socket's events, with a bounded limit.
+                QElapsedTimer writeTimer;
+                writeTimer.start();
+                while (socket.bytesToWrite() > 0 && writeTimer.elapsed() < 1000) {
+                    socket.flush();
+                    QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+                }
+                if (socket.bytesToWrite() != 0)
+                    return false;
+                socket.disconnectFromServer();
+                return true;
+            }
         }
+        if (timer.elapsed() >= 3000)
+            return false;
+        QThread::msleep(25);
     }
-    socket.flush();
-    if (!socket.waitForBytesWritten(1000))
-        return false;
-    socket.disconnectFromServer();
-    return true;
 }
 
 void connectDesktopDeepLinkServer(QLocalServer *server, PlatformServices *platform,
-                                  const QByteArray &secret)
+                                  const QByteArray &secret, QStringList *deferred)
 {
-    QObject::connect(server, &QLocalServer::newConnection, platform,
-        [server, platform, secret] {
-            while (QLocalSocket *client = server->nextPendingConnection()) {
-                client->setReadBufferSize(kMaximumDesktopDeepLinkLine);
-                client->setProperty("authenticated", false);
-                client->setProperty("deepLinkCount", 0);
-                QObject::connect(client, &QLocalSocket::disconnected,
-                                 client, &QLocalSocket::deleteLater);
-                QObject::connect(client, &QLocalSocket::readyRead, platform,
-                    [client, platform, secret] {
-                        if (!client->canReadLine()
-                            && client->bytesAvailable() >= kMaximumDesktopDeepLinkLine) {
+    const auto acceptConnections = [server, platform, secret, deferred] {
+        while (QLocalSocket *client = server->nextPendingConnection()) {
+            client->setReadBufferSize(kMaximumDesktopDeepLinkLine);
+            client->setProperty("authenticated", false);
+            client->setProperty("deepLinkCount", 0);
+            QObject::connect(client, &QLocalSocket::disconnected,
+                             client, &QLocalSocket::deleteLater);
+            const auto readClient = [client, platform, secret, deferred] {
+                if (!client->canReadLine()
+                    && client->bytesAvailable() >= kMaximumDesktopDeepLinkLine) {
+                    client->disconnectFromServer();
+                    return;
+                }
+                while (client->canReadLine()) {
+                    QByteArray line = client->readLine();
+                    if (line.size() > kMaximumDesktopDeepLinkLine) {
+                        client->disconnectFromServer();
+                        return;
+                    }
+                    line = line.trimmed();
+                    if (line.isEmpty())
+                        continue;
+
+                    if (!client->property("authenticated").toBool()) {
+                        if (!desktopSecretMatches(line, secret)) {
                             client->disconnectFromServer();
                             return;
                         }
-                        while (client->canReadLine()) {
-                            QByteArray line = client->readLine();
-                            if (line.size() > kMaximumDesktopDeepLinkLine) {
-                                client->disconnectFromServer();
-                                return;
-                            }
-                            line = line.trimmed();
-                            if (line.isEmpty())
-                                continue;
+                        client->setProperty("authenticated", true);
+                        continue;
+                    }
 
-                            if (!client->property("authenticated").toBool()) {
-                                if (!desktopSecretMatches(line, secret)) {
-                                    client->disconnectFromServer();
-                                    return;
-                                }
-                                client->setProperty("authenticated", true);
-                                continue;
-                            }
-
-                            const int count = client->property("deepLinkCount").toInt();
-                            if (count >= kMaximumDesktopDeepLinksPerConnection) {
-                                client->disconnectFromServer();
-                                return;
-                            }
-                            client->setProperty("deepLinkCount", count + 1);
-                            const QString link = QString::fromUtf8(line);
-                            // The scheme list grows with the canonical product
-                            // identity the server confirms, so it is read
-                            // from the platform service on every link.
-                            if (!isAcceptedDeepLinkArgument(link, platform->deepLinkSchemes()))
-                                continue;
-                            QMetaObject::invokeMethod(platform, [platform, link] {
-                                platform->handleDeepLink(link);
-                            }, Qt::QueuedConnection);
-                        }
-                    });
-            }
-        });
+                    const int count = client->property("deepLinkCount").toInt();
+                    if (count >= kMaximumDesktopDeepLinksPerConnection) {
+                        client->disconnectFromServer();
+                        return;
+                    }
+                    client->setProperty("deepLinkCount", count + 1);
+                    const QString link = QString::fromUtf8(line);
+                    if (deepLinkSchemeOf(link).isEmpty())
+                        continue;
+                    QMetaObject::invokeMethod(platform, [platform, deferred, link] {
+                        dispatchApplicationDeepLink(platform, deferred, link);
+                    }, Qt::QueuedConnection);
+                }
+            };
+            QObject::connect(client, &QLocalSocket::readyRead, platform, readClient);
+            // Bytes and even whole connections may have arrived before the
+            // handlers were attached. Drain both levels explicitly.
+            readClient();
+        }
+    };
+    QObject::connect(server, &QLocalServer::newConnection, platform, acceptConnections);
+    acceptConnections();
 }
 #endif
 
@@ -346,6 +366,38 @@ void applyBootstrap(const QVariantMap &data, Settings &settings, AppController &
     settings.applyBootstrapFeatures(data.value(QStringLiteral("features")).toMap());
     settings.setServerDefaultModel(data.value(QStringLiteral("decart")).toMap()
         .value(QStringLiteral("default_model")).toString());
+    // The backend is the only source of truth for billing rates. The registry
+    // keeps its compiled defaults until a snapshot arrives.
+    const QVariant credits = data.value(QStringLiteral("credits"));
+    if (credits.metaType().id() == QMetaType::QVariantMap) {
+        const QVariantMap creditMap = credits.toMap();
+        const double creditsPerSecond =
+            creditMap.value(QStringLiteral("credits_per_second")).toDouble();
+        const double hdMultiplier =
+            creditMap.value(QStringLiteral("hd_multiplier")).toDouble();
+        ModelRegistry::setBillingRates(creditsPerSecond, hdMultiplier);
+        controller.setBillingRates(creditsPerSecond, hdMultiplier);
+    }
+    // The backend reports which checkout providers are actually configured. The
+    // billing model offers only a provider whose gateway flag is true, so the
+    // snapshot seeds the persisted gates before any package list is fetched.
+    const QVariant payments = data.value(QStringLiteral("payments"));
+    if (payments.metaType().id() == QMetaType::QVariantMap) {
+        const QVariantMap paymentMap = payments.toMap();
+        QSettings gatewaySettings;
+        const auto seedGateway = [&paymentMap, &gatewaySettings](const QString &key,
+                                                                 const QString &provider) {
+            const QVariant value = paymentMap.value(key);
+            if (value.metaType().id() == QMetaType::Bool)
+                gatewaySettings.setValue(QStringLiteral("billing/gateway/") + provider,
+                                         value.toBool());
+        };
+        seedGateway(QStringLiteral("paystack"), QStringLiteral("paystack"));
+        seedGateway(QStringLiteral("flutterwave"), QStringLiteral("flutterwave"));
+        seedGateway(QStringLiteral("nowpayments"), QStringLiteral("nowpayments"));
+        seedGateway(QStringLiteral("crypto"), QStringLiteral("nowpayments"));
+        seedGateway(QStringLiteral("crypto_enabled"), QStringLiteral("nowpayments"));
+    }
     // The server's allowlist decides which models may be offered at all.
     controller.applyAllowedModels(data);
     QVariant maintenance = data.value(QStringLiteral("maintenance"));
@@ -737,20 +789,27 @@ int main(int argc, char *argv[])
     auto settings = std::make_unique<Settings>();
     QStringList deepLinkSchemes = applicationDeepLinkSchemes(settings->productId());
     const QStringList startupDeepLinks = commandLineDeepLinks(application.arguments());
+    // Install native URL filtering before any platform events or secondary
+    // instance connections can be dispatched during application startup.
+    auto platform = std::make_unique<PlatformServices>();
+    platform->setDeepLinkSchemes(deepLinkSchemes);
+    // Unknown canonical product schemes are retried after tenant validation.
+    // The same bounded queue serves argv and secondary-instance delivery.
+    QStringList deferredDeepLinks;
     FontRegistry::registerFonts();
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 
     QPalette palette;
-    palette.setColor(QPalette::Window, QColor(QStringLiteral("#171719")));
+    palette.setColor(QPalette::Window, QColor(QStringLiteral("#000000")));
     palette.setColor(QPalette::WindowText, QColor(QStringLiteral("#ffffff")));
-    palette.setColor(QPalette::Base, QColor(QStringLiteral("#1f2225")));
-    palette.setColor(QPalette::AlternateBase, QColor(QStringLiteral("#262a2e")));
+    palette.setColor(QPalette::Base, QColor(QStringLiteral("#080808")));
+    palette.setColor(QPalette::AlternateBase, QColor(QStringLiteral("#181818")));
     palette.setColor(QPalette::Text, QColor(QStringLiteral("#ffffff")));
-    palette.setColor(QPalette::Button, QColor(QStringLiteral("#1f2225")));
+    palette.setColor(QPalette::Button, QColor(QStringLiteral("#080808")));
     palette.setColor(QPalette::ButtonText, QColor(QStringLiteral("#ffffff")));
-    palette.setColor(QPalette::Highlight, QColor(QStringLiteral("#0037ff")));
-    palette.setColor(QPalette::HighlightedText, QColor(QStringLiteral("#ffffff")));
-    palette.setColor(QPalette::PlaceholderText, QColor(QStringLiteral("#78838e")));
+    palette.setColor(QPalette::Highlight, QColor(QStringLiteral("#ffffff")));
+    palette.setColor(QPalette::HighlightedText, QColor(QStringLiteral("#000000")));
+    palette.setColor(QPalette::PlaceholderText, QColor(QStringLiteral("#8c8c8c")));
     application.setPalette(palette);
 
     const QString dataPath = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
@@ -777,6 +836,7 @@ int main(int argc, char *argv[])
             if (!forwardDesktopDeepLinks(desktopServerName, dataPath, startupDeepLinks)) {
                 qWarning().noquote()
                     << "Could not deliver the OmegaMorph deep link to the running instance.";
+                return 2;
             }
             return 0;
         }
@@ -815,11 +875,9 @@ int main(int argc, char *argv[])
     auto usage = std::make_unique<UsageModel>();
     auto billing = std::make_unique<BillingModel>(api.get());
     auto controller = std::make_unique<AppController>(auth.get());
-    auto platform = std::make_unique<PlatformServices>();
     // The payment return links the backend builds use the configured product
     // id as their scheme; the native application scheme stays valid.
     controller->setDeepLinkSchemes(deepLinkSchemes);
-    platform->setDeepLinkSchemes(deepLinkSchemes);
     // The live balance channel is independent of the Decart/LiveKit control
     // socket: it only carries the bearer token for account balance updates.
     auto balanceSocket = std::make_unique<BalanceWebSocketClient>();
@@ -860,10 +918,8 @@ int main(int argc, char *argv[])
         [billing = billing.get()](const QString &orderId, const QString &reference) {
             billing->handlePaymentReturn(orderId, reference);
         });
-    QObject::connect(platform.get(), &PlatformServices::paymentReturnReceived, billing.get(),
-        [billing = billing.get()](const QString &orderId, const QString &reference) {
-            billing->handlePaymentReturn(orderId, reference);
-        });
+    QObject::connect(platform.get(), &PlatformServices::paymentReturnReceived,
+                     controller.get(), &AppController::handlePaymentReturn);
     QObject::connect(platform.get(), &PlatformServices::deepLinkRejected, controller.get(),
         [controller = controller.get()](const QString &reason) {
             controller->notify(reason, QStringLiteral("error"));
@@ -879,7 +935,7 @@ int main(int argc, char *argv[])
 #if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
     if (desktopDeepLinkServer) {
         connectDesktopDeepLinkServer(desktopDeepLinkServer.get(), platform.get(),
-                                     desktopInstanceSecret);
+                                     desktopInstanceSecret, &deferredDeepLinks);
     }
 #endif
 #if OMEGAMORPH_HAVE_LICENSE_CONTROLLER
@@ -972,11 +1028,6 @@ int main(int argc, char *argv[])
     bool tenantRejected = false;
     int bootstrapAttempts = 0;
     QVariantMap bootstrapPayload;
-    // A deep link that uses the canonical product scheme cannot be recognized
-    // before the server has confirmed the product identity. Such a link is
-    // retried once the tenant has been verified.
-    QStringList deferredDeepLinks;
-
     // All entry points coalesce onto BillingModel's single bounded poll timer.
     // In particular, do not start a poll between a payment return's pending-id
     // update and its initial status request; orderUpdated/orderFailed resume it.
@@ -1054,11 +1105,12 @@ int main(int argc, char *argv[])
     };
 
     // The access token is bound to the product the server issued it for. A
-    // session that belongs to another product is never accepted.
+    // session that belongs to another product is never accepted, and a token
+    // without an audience claim is not a token this backend ever issues.
     auto verifySessionTenant = [&] {
         const QString audience = tokenAudience(auth->accessToken());
         if (audience.isEmpty())
-            return true;
+            return false;
         return ApiClient::productIdentityMatches(settings->productId(), audience);
     };
 
@@ -1126,7 +1178,10 @@ int main(int argc, char *argv[])
             if (!verifySessionTenant()) {
                 controller->notify(QObject::tr("This account belongs to another product and cannot be used here."),
                                    QStringLiteral("error"));
-                auth->shutdown();
+                // The mismatch is a session-level condition, not an application
+                // shutdown: the stored credential is dropped and the session
+                // stays usable for a fresh sign-in.
+                auth->rejectTenantMismatch(QStringLiteral("product_mismatch"));
                 handleAuthenticationLoss();
                 return;
             }
@@ -1148,6 +1203,13 @@ int main(int argc, char *argv[])
         [billing = billing.get()](const QVariantMap &balance) {
             if (!billing->applyBalanceUpdate(balance))
                 billing->refreshBalance();
+        });
+    // The session gates its local insufficient-credit state on the live
+    // balance, so balance pushes are forwarded to the session controller.
+    QObject::connect(billing.get(), &BillingModel::balanceChanged, &application,
+        [billing = billing.get(), session = session.get()]() {
+            if (billing && session)
+                session->setAvailableCredits(billing->totalCredits());
         });
     QObject::connect(balanceSocket.get(), &BalanceWebSocketClient::bootstrapRefreshRequested,
                      &application, [&] { api->fetchBootstrap(); });
@@ -1220,6 +1282,14 @@ int main(int argc, char *argv[])
             controller->setDeepLinkSchemes(deepLinkSchemes);
             platform->setDeepLinkSchemes(deepLinkSchemes);
         }
+        // The backend payment return links use the canonical product scheme,
+        // so the native handler must accept it in addition to omegamorph.
+        if (platform) {
+            QString paymentScheme = AppController::canonicalProductId(result.data).trimmed();
+            if (paymentScheme.isEmpty())
+                paymentScheme = settings->productId().trimmed();
+            platform->setPaymentReturnScheme(paymentScheme);
+        }
         applyBootstrap(result.data, *settings, *controller);
         // Every accepted snapshot authorizes and canonicalizes the realtime
         // session start, its deferred start and its credential rotation.
@@ -1236,6 +1306,14 @@ int main(int argc, char *argv[])
             api->fetchPlatformSettings();
             api->fetchStreamingAvailability();
             api->checkUpdate(DeviceIdentity::platform());
+            // The deepfake disclosure is a first-run compliance gate. It is
+            // deliberately suppressed in the capture and verification
+            // harnesses, which drive their own dialog states.
+            if (!shotMode && !verifyQml
+                && !settings->value(QStringLiteral("session/deepfakeDisclosureAcknowledged"), false).toBool()
+                && controller->activeDialog().isEmpty()) {
+                controller->openDialog(QStringLiteral("deepfake-disclosure"));
+            }
         }
         // A deep link of the canonical product scheme is handled now.
         if (!deferredDeepLinks.isEmpty()) {
@@ -1309,6 +1387,20 @@ int main(int argc, char *argv[])
         shutdown();
         return 3;
     }
+    if (auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst())) {
+        platform->setSafeAreaWindow(window);
+        // The shell's window geometry is the only valid reference for
+        // responsive decisions: a page's own width is already inset by the
+        // sidebar, so deriving breakpoints from it misclassifies the form
+        // factor on every screen.
+        auto syncWindowGeometry = [controller = controller.get(), window] {
+            controller->setWindowWidth(static_cast<int>(window->width()));
+            controller->setWindowHeight(static_cast<int>(window->height()));
+        };
+        syncWindowGeometry();
+        QObject::connect(window, &QQuickWindow::widthChanged, &application, syncWindowGeometry);
+        QObject::connect(window, &QQuickWindow::heightChanged, &application, syncWindowGeometry);
+    }
 
     if (verifyQml) {
         startVerification(application, engine, *controller);
@@ -1324,15 +1416,8 @@ int main(int argc, char *argv[])
         if (!startupDeepLinks.isEmpty()) {
             QTimer::singleShot(0, &application,
                 [platform = platform.get(), startupDeepLinks, &deferredDeepLinks] {
-                    for (const QString &link : startupDeepLinks) {
-                        if (platform->deepLinkSchemes().contains(deepLinkSchemeOf(link))) {
-                            platform->handleDeepLink(link);
-                            continue;
-                        }
-                        // The link may use the canonical product scheme, which
-                        // is only known once the server has confirmed it.
-                        deferredDeepLinks.append(link);
-                    }
+                    for (const QString &link : startupDeepLinks)
+                        dispatchApplicationDeepLink(platform, &deferredDeepLinks, link);
                 });
         }
     }

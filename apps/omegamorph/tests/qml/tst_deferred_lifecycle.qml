@@ -307,7 +307,7 @@ TestCase {
         invoker.enabled = true
     }
 
-    function test_realtime_preset_save_dialog_open_close_same_turn_destruction() {
+    function test_realtime_preset_save_request_survives_same_turn_panel_destruction() {
         failOnWarning(/QQmlVMEMetaObject: Internal error - attempted to evaluate a function in an invalid context/)
         failOnWarning(/TypeError: .*exception occurred during delayed function evaluation/)
         failOnWarning(/TypeError: (?:Cannot read property|Cannot call method).*?(?:null|undefined)/)
@@ -317,13 +317,15 @@ TestCase {
         compare(panelComp.status, Component.Ready, String(panelComp.errorString()))
         const previousFilter = Presets.modelFilter
         for (let mode = 0; mode < 2; ++mode) {
+            App.activeDialog = ""
+            App.dialogStack = []
             const composer = createTemporaryObject(composerComp, root, {
                 showImageReference: false,
                 allowToggleEnhance: false,
                 showFastHd: false
             })
             verify(composer !== null)
-            composer.setPrompt("Deferred inline preset")
+            composer.setPrompt("Deferred preset request")
             const panel = createTemporaryObject(panelComp, root, {
                 width: 390,
                 height: 600,
@@ -331,18 +333,28 @@ TestCase {
                 presetModel: Presets
             })
             verify(panel !== null)
-            const dialog = findDialog(panel)
+            // The panel delegates saving to the shell; it embeds no dialog of its own,
+            // so same-turn destruction can only strand a plain shell request.
+            compare(findDialog(panel), null,
+                    "the preset panel must not embed a dialog the shell would have to clean up")
             const trigger = findByAccessibleName(panel, "Save as preset")
-            verify(dialog !== null && trigger !== null)
-            dialog.enter = null
-            dialog.exit = null
+            verify(trigger !== null)
             trigger.forceActiveFocus()
-            dialog.open()
+            tryVerify(function() { return trigger.activeFocus }, 1000)
+            keyClick(Qt.Key_Space)
+            compare(App.activeDialog, "save-preset")
+            const requested = App.dialogData
+            verify(requested !== null && requested !== undefined)
+            compare(String(requested.prompt), "Deferred preset request")
             if (mode === 1)
-                dialog.close()
+                App.closeDialog("save-preset")
             panel.destroy()
             wait(50)
+            compare(App.activeDialog, mode === 1 ? "" : "save-preset",
+                    "destroying the requesting panel must leave the shell dialog request untouched")
         }
+        App.activeDialog = ""
+        App.dialogStack = []
         Presets.modelFilter = previousFilter
     }
 

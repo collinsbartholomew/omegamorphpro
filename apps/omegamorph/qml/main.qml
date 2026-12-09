@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import OmegaMorph
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Layouts
 
 ApplicationWindow {
     id: root
@@ -30,29 +31,43 @@ ApplicationWindow {
     palette.text: Colors.foreground
 
     onMobileLayoutChanged: {
-        if (!root.mobileLayout)
-            App.closeMobileSidebar()
+        if (root.mobileLayout)
+            return
+        App.closeMobileSidebar()
+        // The mobile rail disappears with the drawer, so focus has to move to a
+        // control that survives the resize instead of staying on the hidden
+        // mobile menu button.
+        Qt.callLater(root.focusDesktopSidebar)
+    }
+
+    function focusDesktopSidebar() {
+        const sidebar = desktopSidebar
+        if (sidebar === null || typeof sidebar.focusInitialItem !== "function")
+            return
+        if (!sidebar.visible)
+            return
+        sidebar.focusInitialItem()
     }
 
     function loadDialog(loader, source, initialProperties) {
-        const focusReturn = root.mobileLayout ? mobileDrawer.previousFocusItem : null
+        // The opener is the item that had focus when the dialog was requested,
+        // on any layout; the drawer only keeps a snapshot for the mobile case.
+        let focusReturn = mobileDrawer.previousFocusItem
+        if (!focusReturn)
+            focusReturn = root.activeFocusItem
         if (focusReturn)
             mobileDrawer.previousFocusItem = null
-        if (String(loader.source).length > 0) {
-            if (loader.item && focusReturn)
-                loader.item.focusReturnItem = focusReturn
-            else if (loader.item && !loader.item.opened)
-                loader.item.focusReturnItem = null
+        if (String(loader.source).length > 0)
             return
-        }
         if (initialProperties === undefined) {
             if (focusReturn)
                 loader.setSource(source, { "focusReturnItem": focusReturn })
             else
                 loader.source = source
         } else {
-            initialProperties.focusReturnItem = focusReturn
-            loader.setSource(source, initialProperties)
+            const properties = Object.assign({}, initialProperties)
+            properties.focusReturnItem = focusReturn
+            loader.setSource(source, properties)
         }
     }
 
@@ -68,6 +83,8 @@ ApplicationWindow {
         root.closeInactiveDialog(addCreditsDialog, "add-credits")
         root.closeInactiveDialog(updateDialog, "update-available")
         root.closeInactiveDialog(documentationDialog, "documentation")
+        root.closeInactiveDialog(libraryFolderDialog, "library-folder")
+        root.closeInactiveDialog(logoutAllDialog, "logout-all")
         root.closeInactiveDialog(insufficientCreditsDialog, "insufficient-credits")
         root.closeInactiveDialog(presetEditorDialog, "preset-editor")
         root.closeInactiveDialog(savePresetDialog, "save-preset")
@@ -118,6 +135,18 @@ ApplicationWindow {
         case "documentation":
             root.loadDialog(documentationDialog, "components/DocumentationDialog.qml")
             break
+        case "library-folder":
+            root.loadDialog(libraryFolderDialog, "studio/LibraryFolderDialog.qml")
+            break
+        case "logout-all":
+            root.loadDialog(logoutAllDialog, "components/ConfirmDialog.qml", {
+                "title": qsTr("Sign out on all devices?"),
+                "message": qsTr("This ends every active session for your account, including this one. You will need your password to sign in again."),
+                "confirmText": qsTr("Sign out everywhere"),
+                "cancelText": qsTr("Keep sessions"),
+                "destructive": true
+            })
+            break
         case "insufficient-credits":
             root.loadDialog(insufficientCreditsDialog, "components/InsufficientCreditsDialog.qml")
             break
@@ -154,6 +183,26 @@ ApplicationWindow {
     Component.onCompleted: root.syncDialogs()
     Component.onDestruction: root.teardownStarted = true
 
+    Connections {
+        target: deepfakeDialog.item
+
+        function onTermsRequested() {
+            App.openDialog("documentation")
+        }
+
+        function onAcceptableUseRequested() {
+            App.openDialog("documentation")
+        }
+    }
+
+    Connections {
+        target: watermarkDialog.item
+
+        function onApplyRequested() {
+            App.openDialog("contact")
+        }
+    }
+
     Sidebar {
         id: desktopSidebar
 
@@ -185,14 +234,155 @@ ApplicationWindow {
         z: Theme.zHeader
         sourceComponent: AppHeader {
             route: App.currentRoute
-            compact: root.mobileLayout
+            mobileLayout: root.mobileLayout
+        }
+    }
+
+    // Window-level payment-in-flight strip: an order stays visible from every
+    // screen so a checkout the user left in the browser is never orphaned.
+    // Collapsed to zero height when no order is pending so the shell layout
+    // below is untouched.
+    Rectangle {
+        id: paymentBanner
+
+        objectName: "paymentBanner"
+
+        readonly property bool paymentActive: Billing.paymentPending
+        readonly property string orderId: String(Billing.currentOrderId || "")
+        readonly property string statusText: {
+            const providerStatus = String(Billing.cryptoStatus || "")
+            if (providerStatus.length > 0)
+                return providerStatus
+            switch (String(Billing.orderStatus || "").toLowerCase()) {
+            case "creating": return qsTr("Creating payment order")
+            case "pending": return qsTr("Payment pending")
+            case "returning": return qsTr("Payment return received")
+            case "verifying": return qsTr("Verifying payment")
+            case "paid": return qsTr("Payment received")
+            case "provisioning": return qsTr("Adding credits")
+            case "provisioned": return qsTr("Payment complete")
+            case "cancelling": return qsTr("Cancelling payment")
+            case "cancelled": return qsTr("Payment cancelled")
+            case "failed": return qsTr("Payment failed")
+            case "expired": return qsTr("Payment expired")
+            case "refunded": return qsTr("Payment refunded")
+            }
+            return qsTr("Payment in progress")
+        }
+
+        property int elapsedSec: 0
+
+        function elapsedText() {
+            const minutes = Math.floor(paymentBanner.elapsedSec / 60)
+            const seconds = paymentBanner.elapsedSec % 60
+            return (minutes < 10 ? "0" : "") + minutes + ":" + (seconds < 10 ? "0" : "") + seconds
+        }
+
+        function openBillingRoute() {
+            if (typeof App.openBilling === "function")
+                App.openBilling()
+            else
+                App.navigateTo("/billing")
+        }
+
+        visible: paymentBanner.paymentActive
+        height: paymentBanner.paymentActive
+               ? ((root.mobileLayout || Platform.mobile) ? Metrics.minimumTouchTarget
+                                                         : Metrics.rowHeightCompact)
+               : Metrics.spacingNone
+        anchors.top: headerLoader.bottom
+        anchors.left: root.mobileLayout ? parent.left : desktopSidebar.right
+        anchors.right: parent.right
+        anchors.topMargin: Metrics.spacingNone
+        anchors.leftMargin: root.mobileLayout ? Platform.safeAreaInsets.left : Metrics.spacingNone
+        anchors.rightMargin: Platform.safeAreaInsets.right
+        color: Colors.card
+        border.width: paymentBanner.paymentActive ? Metrics.borderWidth : Metrics.spacingNone
+        border.color: Colors.borderSubtle
+        z: Theme.zSticky
+        clip: true
+
+        Accessible.role: Accessible.StaticText
+        Accessible.name: paymentBanner.statusText
+
+        onPaymentActiveChanged: {
+            if (paymentBanner.paymentActive) {
+                paymentBanner.elapsedSec = 0
+                elapsedTimer.restart()
+            } else {
+                elapsedTimer.stop()
+                paymentBanner.elapsedSec = 0
+            }
+        }
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: Metrics.spacingMd
+            anchors.rightMargin: Metrics.spacingSm
+            spacing: Metrics.spacingSm
+
+            Text {
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                text: paymentBanner.statusText
+                color: Colors.foreground
+                font.family: Theme.fontBody.family
+                font.pixelSize: Theme.fontSizeMono
+                font.weight: Theme.fontWeightMedium
+                elide: Text.ElideRight
+                maximumLineCount: 1
+                textFormat: Text.PlainText
+                Accessible.ignored: true
+            }
+
+            Text {
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                visible: paymentBanner.orderId.length > 0
+                text: qsTr("Order %1").arg(paymentBanner.orderId)
+                color: Colors.mutedForeground
+                font.family: Theme.fontMono.family
+                font.pixelSize: Theme.fontSizeMonoSmall
+                elide: Text.ElideMiddle
+                maximumLineCount: 1
+                textFormat: Text.PlainText
+                Accessible.ignored: true
+            }
+
+            Text {
+                Layout.alignment: Qt.AlignVCenter
+                text: paymentBanner.elapsedText()
+                color: Colors.mutedForeground
+                font.family: Theme.fontMono.family
+                font.pixelSize: Theme.fontSizeMonoSmall
+                textFormat: Text.PlainText
+                Accessible.ignored: true
+            }
+
+            SecondaryButton {
+                Layout.alignment: Qt.AlignVCenter
+                compact: true
+                text: qsTr("Resume")
+                accessibleName: qsTr("Resume payment")
+                accessibleDescription: qsTr("Open billing to finish this payment")
+                onClicked: paymentBanner.openBillingRoute()
+            }
+        }
+
+        Timer {
+            id: elapsedTimer
+
+            running: paymentBanner.paymentActive
+            interval: 1000
+            repeat: true
+            onTriggered: paymentBanner.elapsedSec += 1
         }
     }
 
     Rectangle {
         id: contentSurface
 
-        anchors.top: headerLoader.bottom
+        anchors.top: paymentBanner.bottom
         anchors.left: root.mobileLayout ? parent.left : desktopSidebar.right
         anchors.right: parent.right
         anchors.bottom: parent.bottom
@@ -201,6 +391,7 @@ ApplicationWindow {
         anchors.bottomMargin: Platform.safeAreaInsets.bottom
         color: Colors.background
         clip: true
+        enabled: !(root.mobileLayout && App.mobileSidebarOpen)
 
         Loader {
             id: contentLoader
@@ -211,12 +402,43 @@ ApplicationWindow {
             source: root.contentSource
         }
 
-        Text {
+        ColumnLayout {
             anchors.centerIn: parent
+            spacing: Metrics.spacingSm
             visible: root.pageItem === null
-            text: App.currentRoute
-            color: Colors.mutedForeground
-            font: Theme.fontBody
+
+            Text {
+                Layout.alignment: Qt.AlignHCenter
+                horizontalAlignment: Text.AlignHCenter
+                text: {
+                    const router = root.routerItem
+                    if (router === null || router.pageAvailable)
+                        return router !== null && router.pageError ? qsTr("This screen could not be loaded.") : qsTr("Loading…")
+                    return qsTr("This page is not available.")
+                }
+                color: Colors.mutedForeground
+                font: Theme.fontBody
+                textFormat: Text.PlainText
+                Accessible.ignored: true
+            }
+
+            SecondaryButton {
+                Layout.alignment: Qt.AlignHCenter
+                visible: root.routerItem !== null && root.routerItem.pageError
+                text: qsTr("Try again")
+                accessibleName: text
+                accessibleDescription: qsTr("Retry loading this screen")
+                onClicked: root.routerItem.retryPage()
+            }
+
+            SecondaryButton {
+                Layout.alignment: Qt.AlignHCenter
+                visible: root.routerItem !== null && !root.routerItem.pageAvailable
+                text: qsTr("Go to Home")
+                accessibleName: text
+                accessibleDescription: qsTr("Return to the home screen")
+                onClicked: App.goHome()
+            }
         }
     }
 
@@ -274,6 +496,26 @@ ApplicationWindow {
 
         asynchronous: false
     }
+
+    Loader {
+        id: libraryFolderDialog
+
+        asynchronous: false
+    }
+
+    Connections {
+        target: libraryFolderDialog.item
+
+        function onSucceeded(message) {
+            App.notify(message, "success")
+        }
+
+        function onClosed() {
+            if (App.activeDialog === "library-folder")
+                App.closeDialog("library-folder")
+        }
+    }
+
 
     Loader {
         id: documentationDialog
@@ -373,6 +615,28 @@ ApplicationWindow {
     }
 
     Loader {
+        id: logoutAllDialog
+
+        asynchronous: false
+    }
+
+    Connections {
+        target: logoutAllDialog.item
+
+        function onConfirmed() {
+            if (root.pageItem && typeof root.pageItem.logoutAll === "function")
+                root.pageItem.logoutAll()
+            else
+                Auth.logoutAll()
+        }
+
+        function onClosed() {
+            if (App.activeDialog === "logout-all")
+                App.closeDialog("logout-all")
+        }
+    }
+
+    Loader {
         id: idleDisconnectDialog
 
         asynchronous: false
@@ -389,6 +653,8 @@ ApplicationWindow {
 
     ToastHost {
         id: toastHost
+
+        parent: contentSurface
     }
 
     MaintenanceView {
@@ -401,6 +667,20 @@ ApplicationWindow {
             if (App.activeDialog === "update-available")
                 toastHost.clear()
             root.syncDialogs()
+        }
+
+        function onDialogDataChanged() {
+            if (App.activeDialog !== "library-folder")
+                return
+            const dialog = libraryFolderDialog.item
+            if (!dialog)
+                return
+            const context = App.dialogData
+            dialog.presetModel = context && context.presetModel !== undefined ? context.presetModel : null
+            if (context && context.mode !== undefined && String(context.mode).length > 0)
+                dialog.present(String(context.mode),
+                               String(context.folderId !== undefined ? context.folderId : ""),
+                               String(context.name !== undefined ? context.name : ""))
         }
 
         function onNotification(message, type) {
@@ -429,7 +709,7 @@ ApplicationWindow {
             if (root.mobileLayout) {
                 if (App.activeDialog.length === 0)
                     App.toggleMobileSidebar()
-            } else {
+            } else if (App.activeDialog.length === 0) {
                 App.toggleSidebar()
             }
         }
@@ -438,6 +718,9 @@ ApplicationWindow {
     Shortcut {
         sequence: "Escape"
         context: Qt.ApplicationShortcut
+        // One funnel for the whole close stack, top-most first: the dialog
+        // stack (the top dialog), then the mobile drawer, then any page-level
+        // overlay the shell reaches through App's escape signal.
         onActivated: App.requestEscape()
     }
 }

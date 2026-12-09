@@ -6,12 +6,12 @@ Rectangle {
 
     default property alias contentData: content.data
     property alias contentItem: content
-    property real contentPadding: Metrics.spacingXl
+    property real contentPadding: Metrics.cardPadding
 
     implicitWidth: content.childrenRect.width + 2 * contentPadding
     implicitHeight: content.childrenRect.height + 2 * contentPadding
     color: Colors.card
-    border.width: 1
+    border.width: Metrics.borderWidth
     border.color: Colors.border
     radius: Metrics.radiusBase
 

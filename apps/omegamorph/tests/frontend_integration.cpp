@@ -101,11 +101,12 @@ private:
     int m_disconnectCount = 0;
 };
 
-QVariantMap sessionStartData(const QString &sessionId, const QString &credential)
+QVariantMap sessionStartData(const QString &sessionId, const QString &credential,
+                             const QString &realtimeUrl)
 {
     return {
         {QStringLiteral("session_id"), sessionId},
-        {QStringLiteral("realtime_base_url"), QStringLiteral("wss://backend.test/api/v1/realtime")},
+        {QStringLiteral("realtime_base_url"), realtimeUrl},
         {QStringLiteral("api_key"), credential},
         {QStringLiteral("model"), QStringLiteral("lucy-2.6")},
         {QStringLiteral("credits_per_second"), 2.0},
@@ -180,9 +181,16 @@ bool startLoopback(LoopbackApi &api)
         && origin.path().isEmpty() && !origin.hasQuery() && !origin.hasFragment();
 }
 
-QByteArray sessionStartJson(const QString &sessionId, const QString &credential)
+QString sameOriginRealtimeUrl(const LoopbackApi &server)
 {
-    return QJsonDocument::fromVariant(sessionStartData(sessionId, credential))
+    return QStringLiteral("ws://127.0.0.1:%1/api/v1/realtime").arg(server.port());
+}
+
+QByteArray sessionStartJson(const QString &sessionId, const QString &credential,
+                            const LoopbackApi &server)
+{
+    return QJsonDocument::fromVariant(sessionStartData(sessionId, credential,
+                                                       sameOriginRealtimeUrl(server)))
         .toJson(QJsonDocument::Compact);
 }
 
@@ -355,11 +363,12 @@ void FrontendIntegrationTest::liveKitCredentialCreationAndRotation()
     LoopbackApi server;
     QVERIFY(startLoopback(server));
     int startCalls = 0;
-    server.responder = [&startCalls](const RecordedApiRequest &request) {
+    server.responder = [&](const RecordedApiRequest &request) {
         if (request.path == QLatin1String("/api/v1/streaming/session-start")) {
             ++startCalls;
             return jsonResponse(200, sessionStartJson(QStringLiteral("intent-1"),
-                                                      QStringLiteral("credential-%1").arg(startCalls)));
+                                                      QStringLiteral("credential-%1").arg(startCalls),
+                                                      server));
         }
         if (request.path == QLatin1String("/api/v1/streaming/end"))
             return jsonResponse(204, QByteArray());

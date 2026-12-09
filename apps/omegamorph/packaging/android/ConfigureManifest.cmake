@@ -139,6 +139,21 @@ endif()
 get_filename_component(_OMEGAMORPH_ANDROID_OUTPUT_DIRECTORY "${OMEGAMORPH_ANDROID_MANIFEST}" DIRECTORY)
 file(MAKE_DIRECTORY "${_OMEGAMORPH_ANDROID_OUTPUT_DIRECTORY}")
 configure_file("${OMEGAMORPH_ANDROID_TEMPLATE}" "${OMEGAMORPH_ANDROID_MANIFEST}" @ONLY NEWLINE_STYLE UNIX)
+# The Qt package overlay must carry more than the manifest: androiddeployqt
+# bundles the launcher icon from overlay res/. Mirror the source res/ tree
+# into the build-tree overlay directory. The packaged Java activity subclass
+# under src/ is copied by the top-level Android branch in CMakeLists.txt and
+# must not be duplicated here. A standalone run that writes next to the
+# template already has res/ in place and must not copy a directory onto
+# itself.
+if(NOT _OMEGAMORPH_ANDROID_OUTPUT_DIRECTORY STREQUAL _OMEGAMORPH_ANDROID_DIR)
+    foreach(_OMEGAMORPH_ANDROID_OVERLAY_ITEM res)
+        if(EXISTS "${_OMEGAMORPH_ANDROID_DIR}/${_OMEGAMORPH_ANDROID_OVERLAY_ITEM}")
+            file(COPY "${_OMEGAMORPH_ANDROID_DIR}/${_OMEGAMORPH_ANDROID_OVERLAY_ITEM}"
+                DESTINATION "${_OMEGAMORPH_ANDROID_OUTPUT_DIRECTORY}")
+        endif()
+    endforeach()
+endif()
 if(OMEGAMORPH_PRODUCT_URI_SCHEME STREQUAL "")
     message(STATUS "OmegaMorph Android URL schemes: omegamorph only (configured product ID is not URI-scheme compatible)")
 elseif(OMEGAMORPH_PRODUCT_URI_SCHEME STREQUAL "omegamorph")

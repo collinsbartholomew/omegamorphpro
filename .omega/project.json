@@ -1,0 +1,19 @@
+{
+  "project": "/home/omega/@OMEGA/@PROJECTS/@LIVE_MORPH",
+  "agents": [
+    "crush"
+  ],
+  "generated_at": "2026-12-09T16:09:55Z",
+  "generated_by": "omega-auto-services",
+  "settings": {
+    "families": [
+      "COARENA",
+      "HMS",
+      "NVIDIA",
+      "TOKENHARBOR"
+    ],
+    "models_policy": "free_only",
+    "memory_enabled": true,
+    "bridge_url": "http://127.0.0.1:8091/v1"
+  }
+}

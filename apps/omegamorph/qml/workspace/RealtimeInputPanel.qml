@@ -12,6 +12,8 @@ ScrollView {
 
     readonly property bool compact: width < Metrics.contentWidthNarrow
     readonly property bool permissionDenied: Media.permissionStatus === "denied" || Media.microphonePermissionStatus === "denied"
+    readonly property bool permissionUndetermined: !root.permissionDenied
+            && (Media.permissionStatus === "undetermined" || Media.microphonePermissionStatus === "undetermined")
 
     property string modelFamily: "lucy"
     property var examples: []
@@ -184,8 +186,9 @@ ScrollView {
             currentIndex: root.cameraIndex()
             displayText: Media.currentDeviceName.length > 0 ? Media.currentDeviceName : qsTr("Choose camera")
             font: Theme.fontSmall
+            Accessible.role: Accessible.ComboBox
             Accessible.name: qsTr("Camera device")
-            Accessible.description: qsTr("Select which camera to open")
+            Accessible.description: qsTr("Select which camera to open. Use the up and down arrow keys to change the selection.")
             onActivated: function(index) {
                 const deviceId = cameraCombo.valueAt(index)
                 if (deviceId !== undefined)
@@ -240,6 +243,37 @@ ScrollView {
             font: Theme.fontSmall
             wrapMode: Text.WordWrap
             textFormat: Text.PlainText
+        }
+
+        Text {
+            Layout.fillWidth: true
+            visible: root.permissionUndetermined
+            text: qsTr("Camera and microphone access has not been decided yet. Grant access to use your camera, or upload a video instead.")
+            color: Colors.warning
+            font: Theme.fontSmall
+            wrapMode: Text.WordWrap
+            textFormat: Text.PlainText
+        }
+
+        Flow {
+            Layout.fillWidth: true
+            visible: root.permissionUndetermined
+            spacing: Metrics.spacingSm
+
+            SecondaryButton {
+                objectName: "requestPermissionsButton"
+                Layout.minimumHeight: Metrics.minimumTouchTarget
+                text: qsTr("Request access")
+                accessibleDescription: qsTr("Ask the system for camera and microphone access, then open the selected camera")
+                onClicked: {
+                    if (typeof Media.requestCameraPermission === "function")
+                        Media.requestCameraPermission()
+                    if (typeof Media.requestMicrophonePermission === "function")
+                        Media.requestMicrophonePermission()
+                    if (!root.selectCamera(Media.currentDeviceId) && Media.lastError.length > 0)
+                        App.notify(Media.lastError, "error")
+                }
+            }
         }
 
         Flow {

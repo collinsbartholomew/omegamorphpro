@@ -2,8 +2,10 @@ import QtQuick
 import OmegaMorph
 
 PrimaryButton {
+    quiet: true
     normalBackground: Colors.secondary
-    hoveredBackground: Qt.rgba(Colors.secondary.r, Colors.secondary.g, Colors.secondary.b, 0.8)
+    hoveredBackground: Colors.secondaryMuted
+    pressedBackground: Colors.surfaceActive
     selectedBackground: Colors.accent
     foregroundColor: Colors.foreground
     selectedForegroundColor: Colors.textOnAccent

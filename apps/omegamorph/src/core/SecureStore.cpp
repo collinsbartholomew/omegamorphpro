@@ -698,6 +698,7 @@ SecureStore::NativeResult SecureStore::nativeRead(const QString &key)
             clearBytes(bytes);
         }
         secret_password_wipe(secret);
+        secret_password_free(secret);
     }
     if (error)
         g_error_free(error);

@@ -1,5 +1,5 @@
+pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Controls
 import OmegaMorph
 
 Rectangle {
@@ -66,23 +66,25 @@ Rectangle {
         return 0
     }
     readonly property color tone: {
+        if (root.reconnecting || root.connectionState === "reconnecting")
+            return Colors.statusWarning
         if (root.connectionState === "error" || root.quality === "critical")
             return Colors.destructive
         if (root.quality === "poor")
-            return Colors.accent
+            return Colors.statusWarning
         if (root.connectionState === "idle" || root.quality === "unknown")
             return Colors.mutedForeground
         return Colors.foreground
     }
 
     implicitWidth: Math.min(root.maxWidth, contentRow.implicitWidth + 2 * Metrics.spacingMd)
-    implicitHeight: 32
+    implicitHeight: Metrics.controlHeightSm
     width: implicitWidth
     height: implicitHeight
     radius: Metrics.radiusFull
     color: Colors.card
     border.color: root.tone === Colors.mutedForeground ? Colors.border : root.tone
-    border.width: 1
+    border.width: Metrics.borderWidth
     clip: true
 
     Accessible.role: Accessible.StaticText
@@ -98,7 +100,7 @@ Rectangle {
         Row {
             id: signalBars
 
-            spacing: 2
+            spacing: Metrics.spacing2xs
             anchors.verticalCenter: parent.verticalCenter
             Accessible.ignored: true
 
@@ -106,8 +108,8 @@ Rectangle {
                 model: 4
                 delegate: Rectangle {
                     required property int index
-                    width: 2
-                    height: 4 + index * 2
+                    width: Metrics.borderWidthStrong
+                    height: Metrics.spacingXs + index * Metrics.borderWidthStrong
                     radius: Metrics.radiusFull
                     color: index < root.barCount ? root.tone : Colors.border
                 }
@@ -132,12 +134,13 @@ Rectangle {
         anchors.fill: parent
         acceptedButtons: Qt.NoButton
         hoverEnabled: true
+        Accessible.ignored: true
     }
 
-    ToolTip {
-        visible: hoverArea.containsMouse
-        delay: 0
+    Tooltip {
+        x: Math.max(0, (root.width - width) / 2)
+        y: -implicitHeight - Metrics.spacingXs
         text: root.fullDetail
-        font: Theme.fontSmall
+        shown: hoverArea.containsMouse
     }
 }

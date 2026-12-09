@@ -95,7 +95,7 @@ TestCase {
 
     function test_empty_state_action() {
         const empty = createTemporaryObject(emptyComp, root)
-        compare(empty.implicitWidth, 320)
+        compare(empty.implicitWidth, Metrics.dialogWidthSmall)
         compare(empty.framed, true)
         empty.actionText = "Create preset"
         const spy = createTemporaryObject(spyComp, root, { target: empty, signalName: "action" })
@@ -124,7 +124,7 @@ TestCase {
 
     function test_form_field_value_flow() {
         const field = createTemporaryObject(formComp, root)
-        compare(field.controlHeight, 40)
+        compare(field.controlHeight, Metrics.inputHeight)
         field.multiline = true
         compare(field.controlHeight, 120)
         field.multiline = false
@@ -350,7 +350,7 @@ TestCase {
     function test_avatar_initials() {
         const avatar = createTemporaryObject(avatarComp, root)
         compare(avatar.objectName, "avatar")
-        compare(avatar.implicitWidth, 28)
+        compare(avatar.implicitWidth, Metrics.avatarSizeMd)
         compare(avatar.displayName, "User")
         compare(avatar.initials, "U")
         avatar.profile = null

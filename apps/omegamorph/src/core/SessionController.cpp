@@ -5,8 +5,10 @@
 #include "../services/ApiClient.h"
 #include "../services/RealtimeSignaling.h"
 
+#include <QDateTime>
 #include <QHostAddress>
 #include <QRandomGenerator>
+#include <QScopeGuard>
 #include <QUrl>
 
 #include <cmath>
@@ -18,6 +20,49 @@ bool isLoopbackHost(const QString &host)
 {
     return host.compare(QStringLiteral("localhost"), Qt::CaseInsensitive) == 0
         || QHostAddress(host).isLoopback();
+}
+
+bool sameOriginHost(const QString &left, const QString &right)
+{
+    const QString first = left.trimmed().toLower();
+    const QString second = right.trimmed().toLower();
+    if (first == second)
+        return true;
+    return isLoopbackHost(first) && isLoopbackHost(second);
+}
+
+int effectivePort(const QUrl &url, int defaultPort)
+{
+    const int port = url.port(-1);
+    return port < 0 ? defaultPort : port;
+}
+
+bool realtimeOriginTrusted(const QString &apiOrigin, const QString &realtimeUrl)
+{
+    const QUrl api(apiOrigin.trimmed(), QUrl::StrictMode);
+    const QUrl realtime(realtimeUrl.trimmed(), QUrl::StrictMode);
+    if (!api.isValid() || api.host().isEmpty() || !realtime.isValid()
+        || realtime.host().isEmpty())
+        return false;
+    const bool apiLoopback = isLoopbackHost(api.host());
+    const QString apiScheme = api.scheme().toLower();
+    const bool secure = apiScheme == QLatin1String("https");
+    if (!secure && !(apiLoopback && apiScheme == QLatin1String("http")))
+        return false;
+    if (realtime.scheme().toLower() != (secure ? QLatin1String("wss") : QLatin1String("ws")))
+        return false;
+    if (!sameOriginHost(api.host(), realtime.host()))
+        return false;
+    const int apiPort = secure ? 443 : 80;
+    return effectivePort(api, apiPort) == effectivePort(realtime, apiPort);
+}
+
+QDateTime handshakeExpiryFrom(const QVariant &value)
+{
+    const QString text = value.toString().trimmed();
+    if (text.isEmpty())
+        return {};
+    return QDateTime::fromString(text, Qt::ISODate);
 }
 
 ModelSpeed realtimeSpeed(bool fastHd)
@@ -43,8 +88,8 @@ QString normalizedRealtimeUrl(const QString &value)
         return {};
     if (url.scheme() != QLatin1String("ws") && url.scheme() != QLatin1String("wss"))
         return {};
-    if (url.scheme() == QLatin1String("ws") && !isLoopbackHost(url.host()))
-        return {};
+    // A non-loopback ws:// origin is syntactically valid here so the caller's
+    // origin-trust check can reject it distinctly rather than as a parse error.
     // Preserve the backend-issued origin and proxy path. The Decart SDK appends
     // /v1/stream itself; query and fragment are not part of its base URL.
     url.setQuery(QString());
@@ -98,6 +143,10 @@ void SessionController::configureTimers()
     connect(&m_connectTimer, &QTimer::timeout,
             this, &SessionController::onConnectTimeout);
 
+    m_handshakeTimer.setSingleShot(true);
+    connect(&m_handshakeTimer, &QTimer::timeout,
+            this, &SessionController::onHandshakeRotationTimeout);
+
     m_idleTimer.setInterval(1000);
     m_promptTimer.setSingleShot(true);
     m_promptTimer.setInterval(kPromptDebounceMs);
@@ -116,11 +165,14 @@ void SessionController::configureTimers()
         if (remaining != 0)
             return;
         const quint64 lifecycle = m_lifecycle;
+        QPointer<SessionController> guarded(this);
         emit idleTimedOut();
+        if (!guarded)
+            return;
         if (m_active && m_lifecycle == lifecycle && m_idleConfirmationOpen
             && !m_applicationSuspended) {
             stopSession(QStringLiteral("idle"));
-        } else if (m_idleConfirmationOpen) {
+        } else if (m_lifecycle == lifecycle && m_idleConfirmationOpen) {
             setIdleConfirmation(false);
         }
     });
@@ -440,6 +492,16 @@ void SessionController::setAccessToken(const QString &token)
     }
 }
 
+void SessionController::setAvailableCredits(double credits)
+{
+    if (!std::isfinite(credits) || credits < 0.0)
+        return;
+    if (qFuzzyCompare(m_availableCredits, credits))
+        return;
+    m_availableCredits = credits;
+    emit billingChanged();
+}
+
 void SessionController::setModel(const QString &model)
 {
     if (m_active)
@@ -705,8 +767,15 @@ bool SessionController::start()
 bool SessionController::startSession(const QString &model, const QString &characterId,
                                      const QString &requestedTier)
 {
-    if (m_active || m_cleaningUp)
+    if (m_active || m_cleaningUp || m_starting)
         return false;
+
+    QPointer<SessionController> guarded(this);
+    m_starting = true;
+    const auto startingGuard = qScopeGuard([guarded]() {
+        if (guarded)
+            guarded->m_starting = false;
+    });
 
     const QString selectedModel = model.trimmed().isEmpty() ? m_model : model.trimmed();
     const QString selectedTier = requestedTier.trimmed().isEmpty()
@@ -761,6 +830,7 @@ bool SessionController::startSession(const QString &model, const QString &charac
     const quint64 lifecycle = m_lifecycle;
     clearErrorState();
     m_reconnectTimer.stop();
+    stopHandshakeRotation();
     m_firstFrameTimer.stop();
     m_connectTimer.stop();
     setIdleConfirmation(false);
@@ -844,9 +914,15 @@ bool SessionController::requestInitialCredential()
 
 void SessionController::cancelStartRequest()
 {
+    QPointer<SessionController> guarded(this);
+    // Invalidate the old ticket before notifying observers. An observer may
+    // immediately create its replacement, whose enqueue can complete the old
+    // operation synchronously as stale.
+    const quint64 operation = std::exchange(m_startOperation, quint64(0));
     m_startPending = false;
     updateReconnectAvailability();
-    const quint64 operation = std::exchange(m_startOperation, quint64(0));
+    if (!guarded)
+        return;
     if (operation != 0 && m_api)
         m_api->cancelOperation(operation);
 }
@@ -890,16 +966,24 @@ void SessionController::onRequestFinished(quint64 operationId, const ApiResult &
         return;
     }
 
-    m_startPending = false;
-    m_startOperation = 0;
-    updateReconnectAvailability();
-    if (!m_active) {
-        discardSupersededIntent(result);
-        return;
-    }
+    QPointer<SessionController> guarded(this);
     const quint64 lifecycle = m_lifecycle;
     const QString expectedSessionId = m_intentSessionId;
+    const QString expectedModel = m_model;
+    const bool expectedFastHd = m_fastHd;
     const bool rotatingCredential = !expectedSessionId.isEmpty();
+    m_startPending = false;
+    m_startOperation = 0;
+    const auto resultIsCurrent = [this, &guarded, lifecycle]() {
+        return guarded && m_active && m_lifecycle == lifecycle
+            && !m_startPending && m_startOperation == 0 && !m_dialActive;
+    };
+    updateReconnectAvailability();
+    if (!resultIsCurrent()) {
+        if (guarded)
+            discardSupersededIntent(result);
+        return;
+    }
     if (!result.ok) {
         const QString message = !result.message.isEmpty()
             ? result.message
@@ -918,10 +1002,10 @@ void SessionController::onRequestFinished(quint64 operationId, const ApiResult &
             m_realtimeCredential.clear();
             setError(message, result.code.isEmpty() ? QStringLiteral("credential_refresh_failed")
                                                    : result.code);
-            if (!m_active || m_lifecycle != lifecycle)
+            if (!resultIsCurrent())
                 return;
             setState(State::Reconnecting, message);
-            if (!m_active || m_lifecycle != lifecycle)
+            if (!resultIsCurrent())
                 return;
             scheduleReconnect();
         } else {
@@ -936,22 +1020,29 @@ void SessionController::onRequestFinished(quint64 operationId, const ApiResult &
     const QString realtimeUrl = normalizedRealtimeUrl(suppliedRealtimeUrl);
     const QString credential = result.data.value(QStringLiteral("api_key")).toString().trimmed();
     const QString resolvedModel = result.data.value(QStringLiteral("model")).toString().trimmed();
-    const QString resolvedTier = result.data.value(QStringLiteral("tier")).toString().trimmed().toLower();
-    const bool resolvedHd = resolvedTier.isEmpty() ? m_fastHd : resolvedTier == QLatin1String("hd");
     const ModelVersion *resolvedVersion = resolvedModel.size() <= 64
-        ? resolveRealtimeSelection(resolvedModel.isEmpty() ? m_model : resolvedModel,
-                                   resolvedHd, m_bootstrap)
+        ? resolveRealtimeSelection(resolvedModel.isEmpty() ? expectedModel : resolvedModel,
+                                   expectedFastHd, m_bootstrap)
         : nullptr;
     if (sessionId.isEmpty() || sessionId.size() > 128 || realtimeUrl.isEmpty()
         || credential.isEmpty() || credential.size() > 16384
         || (rotatingCredential && sessionId != expectedSessionId)
         || !resolvedVersion
-        || (!resolvedTier.isEmpty() && resolvedTier != QLatin1String("standard")
-            && resolvedTier != QLatin1String("hd"))) {
+        || (rotatingCredential && resolvedVersion->id != expectedModel)) {
         if (!sessionId.isEmpty() && sessionId.size() <= 128 && sessionId != expectedSessionId)
             endIntent(sessionId, QStringLiteral("invalid_intent"));
         terminate(State::Error, tr("The session intent returned an invalid response"),
                   QStringLiteral("invalid_response"), QStringLiteral("invalid_intent"));
+        return;
+    }
+    // The backend reports no tier, so the selection is always resolved locally.
+    // A realtime origin that is not the configured API origin must never be
+    // dialed: a hostile or misconfigured backend would otherwise receive the
+    // single-use handshake credential.
+    if (!realtimeOriginTrusted(m_api ? m_api->baseUrl() : QString(), realtimeUrl)) {
+        endIntent(sessionId, QStringLiteral("invalid_intent"));
+        terminate(State::Error, tr("The realtime origin is not trusted"),
+                  QStringLiteral("untrusted_realtime_url"), QStringLiteral("invalid_intent"));
         return;
     }
 
@@ -960,25 +1051,21 @@ void SessionController::onRequestFinished(quint64 operationId, const ApiResult &
     m_realtimeUrl = realtimeUrl;
     m_realtimeCredential = credential;
     updateReconnectAvailability();
+    if (!resultIsCurrent()) {
+        discardSupersededIntent(result);
+        return;
+    }
     if (sessionIdChanged) {
         emit this->sessionIdChanged();
-        if (!m_active || m_lifecycle != lifecycle)
+        if (!resultIsCurrent())
             return;
     }
 
     if (resolvedVersion->id != m_model) {
         m_model = resolvedVersion->id;
         emit modelChanged();
-        if (!m_active || m_lifecycle != lifecycle)
+        if (!resultIsCurrent())
             return;
-    }
-    if (!resolvedTier.isEmpty()) {
-        if (m_fastHd != resolvedHd) {
-            m_fastHd = resolvedHd;
-            emit tierChanged();
-            if (!m_active || m_lifecycle != lifecycle)
-                return;
-        }
     }
 
     bool rateValid = false;
@@ -1004,7 +1091,7 @@ void SessionController::onRequestFinished(quint64 operationId, const ApiResult &
         m_availableCredits = balance;
     if (rateChanged || balanceChanged) {
         emit billingChanged();
-        if (!m_active || m_lifecycle != lifecycle)
+        if (!resultIsCurrent())
             return;
     }
 
@@ -1019,7 +1106,11 @@ void SessionController::onRequestFinished(quint64 operationId, const ApiResult &
 
     setState(rotatingCredential ? State::Reconnecting : State::Connecting,
              tr("Connecting realtime signaling"));
-    if (!m_active || m_lifecycle != lifecycle)
+    if (!resultIsCurrent())
+        return;
+    scheduleHandshakeRotation(
+        handshakeExpiryFrom(result.data.value(QStringLiteral("handshake_expires_at"))));
+    if (!resultIsCurrent())
         return;
     m_dialActive = true;
     openSignaling();
@@ -1032,6 +1123,7 @@ void SessionController::requestCredentialRotation()
         return;
     const quint64 lifecycle = m_lifecycle;
     m_reconnectTimer.stop();
+    m_handshakeTimer.stop();
     m_answerReceived = false;
     m_targetsDirty = true;
     m_realtimeCredential.clear();
@@ -1059,6 +1151,8 @@ void SessionController::requestCredentialRotation()
 
     m_startPending = true;
     updateReconnectAvailability();
+    if (!m_active || m_lifecycle != lifecycle || m_applicationSuspended || !m_startPending)
+        return;
     setState(State::Reconnecting, tr("Refreshing realtime credentials"));
     if (!m_active || m_lifecycle != lifecycle || m_applicationSuspended || !m_startPending)
         return;
@@ -1070,6 +1164,39 @@ void SessionController::requestCredentialRotation()
         return;
     }
     m_connectTimer.start();
+}
+
+void SessionController::scheduleHandshakeRotation(const QDateTime &expiry)
+{
+    stopHandshakeRotation();
+    if (!expiry.isValid() || expiry < QDateTime::currentDateTime())
+        return;
+    m_handshakeExpiry = expiry;
+    const qint64 remainingMs = QDateTime::currentDateTime().msecsTo(expiry);
+    const qint64 intervalMs = qBound(static_cast<qint64>(kMinimumHandshakeRotationMs),
+                                     remainingMs * kHandshakeRotationPercent / 100,
+                                     static_cast<qint64>(kMaximumHandshakeRotationMs));
+    m_handshakeTimer.start(static_cast<int>(intervalMs));
+}
+
+void SessionController::stopHandshakeRotation()
+{
+    m_handshakeTimer.stop();
+    m_handshakeExpiry = QDateTime();
+}
+
+void SessionController::onHandshakeRotationTimeout()
+{
+    if (!m_active || m_cleaningUp || m_intentSessionId.isEmpty())
+        return;
+    if (m_dialActive || m_startPending || m_applicationSuspended) {
+        // A dial or an in-flight rotation owns the credential. Defer the
+        // rotation instead of dropping the pending handshake expiry.
+        m_handshakeTimer.start(kHandshakeDeferMs);
+        return;
+    }
+    m_handshakeTimer.stop();
+    requestCredentialRotation();
 }
 
 void SessionController::openSignaling()
@@ -1215,6 +1342,8 @@ void SessionController::onConnectTimeout()
         // A rotation timeout is recoverable. Invalidate the old operation before
         // cancelling so a late same-intent response cannot consume or end it.
         cancelStartRequest();
+        if (!m_active || m_lifecycle != lifecycle || m_applicationSuspended)
+            return;
         setError(message, QStringLiteral("connection_timeout"));
         if (!m_active || m_lifecycle != lifecycle || m_applicationSuspended)
             return;
@@ -1658,6 +1787,7 @@ void SessionController::suspendSession()
     const quint64 lifecycle = m_lifecycle;
     m_reconnectOnResume = true;
     m_reconnectTimer.stop();
+    stopHandshakeRotation();
     m_firstFrameTimer.stop();
     m_connectTimer.stop();
     m_promptTimer.stop();
@@ -1809,6 +1939,7 @@ void SessionController::cleanup(const QString &reason)
         return;
     ++m_lifecycle;
     m_reconnectTimer.stop();
+    stopHandshakeRotation();
     m_firstFrameTimer.stop();
     m_framesChangedTimer.stop();
     m_connectTimer.stop();

@@ -90,8 +90,22 @@ physical-device behavior remain unverified.
   override Android's cleartext policy. Do not assume the current loopback
   development origin works on Android; use the production HTTPS origin or a
   separately configured and target-tested debug network policy.
-- The Qt permission/feature merge markers and Qt activity metadata are kept so
+- The Qt permission/feature merge markers and Qt application metadata are kept so
   `androiddeployqt` can add module requirements.
+- The activity is the packaged subclass `org.omegamorph.app.OmegaMorphActivity`
+  (`packaging/android/src/org/omegamorph/app/OmegaMorphActivity.java`). It
+  extends `org.qtproject.qt.android.bindings.QtActivity`, so the Qt
+  application/activity binding is unchanged, and it forwards warm singleTop
+  VIEW intents to the JNI receiver
+  `Java_org_omegamorph_app_OmegaMorphActivity_nativeUrlReceived` in
+  `src/core/PlatformServices.cpp`. Cold VIEW intents are read directly from the
+  launching intent by the native code. Forwarding code is not evidence of
+  delivery: cold/warm deep-link behavior on a device remains unverified, and
+  the native capability profile still advertises `deep_links` on desktop only.
+- `android:icon="@mipmap/ic_launcher"` is declared with opaque 8-bit RGB
+  launcher icons in `res/mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher.png`
+  (48/72/96/144/192 px), generated from `packaging/linux/omegamorph.svg` with
+  the same treatment as the iOS icon catalog.
 - Application media, fonts, presets, icons, and QML are compiled through
   `resources/resources.qrc` and `qt_add_qml_module`; they are local Qt resources,
   not remote downloads and not a second Android `assets/` copy.
@@ -101,3 +115,20 @@ For a real package, use a Qt 6.12 for Android kit, its supported NDK/JDK/Gradle
 stack, and an installed Android 37 platform, then run the manifest generator
 before CMake and build Qt's `apk` or `aab` target. A host Qt installation and
 Android SDK/NDK without the matching Qt for Android kit are insufficient.
+
+## Package-source overlay contents
+
+`QT_ANDROID_PACKAGE_SOURCE_DIR` points at the build tree's `android-package`
+overlay. The overlay ends up containing:
+
+- `AndroidManifest.xml`, generated from `AndroidManifest.xml.in` by
+  `ConfigureManifest.cmake`;
+- `src/org/omegamorph/app/OmegaMorphActivity.java`, copied by the top-level
+  Android branch in `CMakeLists.txt`, which also tracks `packaging/android/src`
+  via `CMAKE_CONFIGURE_DEPENDS`;
+- `res/mipmap-*/ic_launcher.png`, mirrored from this directory by
+  `ConfigureManifest.cmake` at configure time.
+
+androiddeployqt compiles the overlay Java sources under `src/` and bundles
+`res/` alongside the manifest. Editing the Java subclass or icon resources
+requires a CMake reconfigure before repackaging.

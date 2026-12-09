@@ -18,12 +18,19 @@ Item {
     property string localSurface: "realtime"
     property string localGenerationSurface: "realtime"
     property string localVersion: ""
-    property string surface: root.applicationSurface.length > 0 ? root.applicationSurface : root.localSurface
-    property string currentVersion: root.applicationVersion.length > 0 ? root.applicationVersion : root.localVersion.length > 0 ? root.localVersion : root.defaultVersionId()
+    readonly property string surface: root.applicationSurface.length > 0
+        ? root.applicationSurface : root.localSurface
+    readonly property string currentVersion: root.applicationVersion.length > 0
+        ? root.applicationVersion : root.localVersion.length > 0
+        ? root.localVersion : root.defaultVersionId()
     property alias realtimeItem: realtimeLoader.item
     property alias batchItem: batchLoader.item
     property alias documentationItem: documentationLoader.item
     property alias aboutItem: aboutLoader.item
+    property bool realtimeSurfaceRetained: false
+    property bool batchSurfaceRetained: false
+    property bool documentationSurfaceRetained: false
+    property bool aboutSurfaceRetained: false
 
     readonly property string applicationSurface: App.currentSurface !== undefined ? root.normalizedSurface(App.currentSurface) : ""
     readonly property string applicationVersion: App.currentVersion !== undefined ? String(App.currentVersion) : ""
@@ -229,15 +236,13 @@ Item {
 
     function selectSurface(surfaceName) {
         const normalized = root.normalizedSurface(surfaceName)
-        if (normalized.length === 0 || normalized === root.surface)
+        if (normalized.length === 0 || normalized === root.surface || Session.active)
             return false
         if (normalized === "realtime" || normalized === "batch")
             root.localGenerationSurface = normalized
         root.localSurface = normalized
         if (typeof App.setCurrentSurface === "function")
             App.setCurrentSurface(normalized)
-        else if (App.currentSurface !== undefined)
-            App.currentSurface = normalized
         root.surfaceChangeRequested(normalized)
         return true
     }
@@ -261,8 +266,6 @@ Item {
         root.localVersion = id
         if (typeof App.setCurrentVersion === "function")
             App.setCurrentVersion(id)
-        else if (App.currentVersion !== undefined)
-            App.currentVersion = id
         if (typeof Session.setModel === "function")
             Session.setModel(id)
         root.versionChangeRequested(id)
@@ -271,29 +274,27 @@ Item {
 
     function openBatchNavigation() {
         root.batchNavigationRequested(root.batchNavigationRoute)
-        if (root.batchNavigationRoute.length > 0 && typeof App.navigateTo === "function")
-            App.navigateTo(root.batchNavigationRoute)
     }
 
     function configureExternalLoader(loader) {
         const item = loader.item
         if (item === null || item === undefined)
             return
-        if (item.modelFamily !== undefined)
+        if ("modelFamily" in item)
             item.modelFamily = root.modelFamily
-        if (item.registry !== undefined)
+        if ("registry" in item)
             item.registry = root.registry
-        if (item.surface !== undefined)
+        if ("surface" in item)
             item.surface = root.surface
-        if (item.currentVersion !== undefined)
+        if ("currentVersion" in item)
             item.currentVersion = root.selectedVersionId
-        if (item.generationSurface !== undefined)
+        if ("generationSurface" in item)
             item.generationSurface = root.currentGenerationSurface
-        if (item.generationSurfaceChangeHandler !== undefined)
+        if ("generationSurfaceChangeHandler" in item)
             item.generationSurfaceChangeHandler = root.selectGenerationSurface
-        if (item.version !== undefined)
+        if ("version" in item)
             item.version = root.selectedVersion
-        if (item.selectedVersion !== undefined)
+        if ("selectedVersion" in item)
             item.selectedVersion = root.selectedVersion
     }
 
@@ -343,7 +344,7 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        spacing: 0
+        spacing: Metrics.spacingNone
 
         Rectangle {
             Layout.fillWidth: true
@@ -428,6 +429,7 @@ Item {
                     displayText: root.versionLabel(root.selectedVersion)
                     enabled: !Session.active && root.versionOptions.length > 0
                     font: Theme.fontBody
+                    Accessible.role: Accessible.ComboBox
                     Accessible.name: qsTr("Model version")
                     Accessible.description: Session.active ? qsTr("Stop the session before changing model version") : root.versionDescription(root.selectedVersion)
                     onActivated: function(index) {
@@ -496,6 +498,8 @@ Item {
             variant: "underline"
             equalWidths: root.compact
             accessibleName: qsTr("Model workspace sections")
+            enabled: !Session.active
+            Accessible.description: Session.active ? qsTr("Stop the session before switching sections") : ""
             onActivated: function(value) {
                 root.selectSurface(String(value))
             }
@@ -521,7 +525,7 @@ Item {
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                active: root.surfaceIndex === 0
+                active: root.surfaceIndex === 0 || root.realtimeSurfaceRetained
                 asynchronous: false
                 sourceComponent: RealtimeWorkspace {
                     modelFamily: root.modelFamily
@@ -529,6 +533,7 @@ Item {
                     currentVersion: root.selectedVersionId
                     version: root.selectedVersion
                 }
+                onLoaded: root.realtimeSurfaceRetained = true
             }
 
             Loader {
@@ -536,10 +541,13 @@ Item {
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                active: root.surfaceIndex === 1
+                active: root.surfaceIndex === 1 || root.batchSurfaceRetained
                 asynchronous: false
                 sourceComponent: root.batchComponent !== null ? root.batchComponent : batchFallback
-                onLoaded: root.configureExternalLoader(batchLoader)
+                onLoaded: {
+                    root.batchSurfaceRetained = true
+                    root.configureExternalLoader(batchLoader)
+                }
             }
 
             Loader {
@@ -547,10 +555,13 @@ Item {
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                active: root.surfaceIndex === 2
+                active: root.surfaceIndex === 2 || root.documentationSurfaceRetained
                 asynchronous: false
                 sourceComponent: root.apiAboutComponent !== null ? root.apiAboutComponent : apiFallback
-                onLoaded: root.configureExternalLoader(documentationLoader)
+                onLoaded: {
+                    root.documentationSurfaceRetained = true
+                    root.configureExternalLoader(documentationLoader)
+                }
             }
 
             Loader {
@@ -558,10 +569,13 @@ Item {
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                active: root.surfaceIndex === 3
+                active: root.surfaceIndex === 3 || root.aboutSurfaceRetained
                 asynchronous: false
                 sourceComponent: root.apiAboutComponent !== null ? root.apiAboutComponent : aboutFallback
-                onLoaded: root.configureExternalLoader(aboutLoader)
+                onLoaded: {
+                    root.aboutSurfaceRetained = true
+                    root.configureExternalLoader(aboutLoader)
+                }
             }
         }
     }
@@ -601,6 +615,8 @@ Item {
             property string selectedClip: root.registryText("heroVideo", "")
 
             contentWidth: availableWidth
+            padding: App.windowWidth < Metrics.mobileBreakpoint ? Metrics.pagePaddingMobile
+                    : App.windowWidth >= Metrics.wideBreakpoint ? Metrics.pagePaddingWide : Metrics.pagePadding
             clip: true
 
             ColumnLayout {

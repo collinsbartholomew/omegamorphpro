@@ -337,6 +337,13 @@ void verifyRecursiveQmlSecretBoundary()
         QStringLiteral("livekit_token"), QStringLiteral("livekitToken"),
         QStringLiteral("room_url"), QStringLiteral("roomUrl"),
         QStringLiteral("room_token"), QStringLiteral("roomToken"),
+        QStringLiteral("password"), QStringLiteral("passwd"),
+        QStringLiteral("secret"), QStringLiteral("client_secret"), QStringLiteral("clientSecret"),
+        QStringLiteral("authorization"),
+        QStringLiteral("code_verifier"), QStringLiteral("codeVerifier"),
+        QStringLiteral("verifier"), QStringLiteral("ticket"), QStringLiteral("state"),
+        QStringLiteral("reset_token"), QStringLiteral("resetToken"),
+        QStringLiteral("otp"), QStringLiteral("otp_code"), QStringLiteral("otpCode"),
     };
     QVariantMap everyContractField;
     for (const QString &field : contractFields)
@@ -447,6 +454,56 @@ void verifyRecursiveQmlSecretBoundary()
     packages.items = {QVariantMap{{QStringLiteral("key"), QStringLiteral("pack-1")},
                                   {QStringLiteral("name"), QStringLiteral("Starter")}}};
     QCOMPARE(packages.qmlItems(), packages.items);
+}
+
+void verifyUnknownErrorCodeUsesGenericMessage()
+{
+    const QString jwt = QStringLiteral("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9."
+                                       "eyJzdWIiOiJ1c2VyLTEiLCJzZWNyZXQiOiJ4In0."
+                                       "fake-signature");
+    LoopbackApi api;
+    QVERIFY(api.start());
+    api.responder = [&](const RecordedApiRequest &) {
+        return LoopbackResponse{418, QStringLiteral(
+            "{\"error\":\"mystery_code\",\"message\":\"Bearer %1 session detail\"}")
+            .arg(jwt).toUtf8()};
+    };
+    ApiClient client;
+    configure(client, api);
+    QList<ApiResult> results;
+    QObject::connect(&client, &ApiClient::requestFinished, &client,
+                     [&results](quint64, const ApiResult &result) { results.append(result); });
+    client.fetchCurrentUser();
+    QTRY_COMPARE_WITH_TIMEOUT(results.size(), 1, 5000);
+    const ApiResult &result = results.constFirst();
+    QVERIFY(!result.ok);
+    QCOMPARE(result.httpStatus, 418);
+    QCOMPARE(result.code, QStringLiteral("mystery_code"));
+    QVERIFY(result.serverMessage.contains(jwt));
+    QCOMPARE(result.message, QStringLiteral("Request failed (HTTP 418)"));
+    QVERIFY(!result.message.contains(QStringLiteral("Bearer")));
+    QVERIFY(!result.message.contains(jwt));
+    QVERIFY(!result.message.contains(QStringLiteral("session detail")));
+
+    LoopbackApi okFalseApi;
+    QVERIFY(okFalseApi.start());
+    okFalseApi.responder = [&](const RecordedApiRequest &) {
+        return LoopbackResponse{200, QStringLiteral(
+            "{\"ok\":false,\"error\":\"mystery_code\",\"message\":\"Bearer %1\"}")
+            .arg(jwt).toUtf8()};
+    };
+    ApiClient okFalseClient;
+    configure(okFalseClient, okFalseApi);
+    QList<ApiResult> okFalseResults;
+    QObject::connect(&okFalseClient, &ApiClient::requestFinished, &okFalseClient,
+                     [&okFalseResults](quint64, const ApiResult &entry) { okFalseResults.append(entry); });
+    okFalseClient.fetchHealth();
+    QTRY_COMPARE_WITH_TIMEOUT(okFalseResults.size(), 1, 5000);
+    const ApiResult &okFalse = okFalseResults.constFirst();
+    QVERIFY(!okFalse.ok);
+    QCOMPARE(okFalse.code, QStringLiteral("mystery_code"));
+    QCOMPARE(okFalse.message, QStringLiteral("Request failed (HTTP 200)"));
+    QVERIFY(!okFalse.message.contains(jwt));
 }
 
 void verifyOriginChangeClearsIceCredentials()
@@ -1142,6 +1199,8 @@ void ApiClientIntegrationTest::internalErrorsUseSafeLocalMessage()
     QCOMPARE(result.serverMessage, QStringLiteral("private database detail"));
     QCOMPARE(result.message, QStringLiteral("Server error — please try again later"));
     QVERIFY(!result.message.contains(QStringLiteral("database"), Qt::CaseInsensitive));
+
+    verifyUnknownErrorCodeUsesGenericMessage();
 }
 
 void ApiClientIntegrationTest::redirectsAreRejected()

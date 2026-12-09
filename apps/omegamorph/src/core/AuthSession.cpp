@@ -2,7 +2,15 @@
 
 #include "SecureStore.h"
 
+#include <QByteArray>
+#include <QCoreApplication>
 #include <QDateTime>
+#include <QElapsedTimer>
+#include <QEventLoop>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonValue>
 #include <QRegularExpression>
 #include <QSettings>
 
@@ -13,6 +21,11 @@
 namespace {
 const QString kRefreshKey = QStringLiteral("auth.refresh.v1");
 const QString kProfileKey = QStringLiteral("auth/publicProfile");
+constexpr int kShutdownRefreshDrainMs = 3000;
+// Google sign-in polls the server while the user completes consent in the
+// browser; the attempt bound keeps a dead tab from polling forever.
+constexpr int kGooglePollIntervalMs = 1500;
+constexpr int kGooglePollAttempts = 40;
 
 QString boundedText(const QVariant &value, qsizetype maximum)
 {
@@ -35,6 +48,29 @@ bool validEmail(const QString &email)
         QRegularExpression::CaseInsensitiveOption);
     return email.size() <= 320 && expression.match(email).hasMatch();
 }
+
+QString tokenAudience(const QString &token)
+{
+    const qsizetype first = token.indexOf(QLatin1Char('.'));
+    const qsizetype second = first >= 0 ? token.indexOf(QLatin1Char('.'), first + 1) : -1;
+    if (first <= 0 || second <= first + 1)
+        return {};
+    const QByteArray payload = token.mid(first + 1, second - first - 1).toUtf8();
+    const QByteArray decoded = QByteArray::fromBase64(
+        payload, QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
+    const QJsonDocument document = QJsonDocument::fromJson(decoded);
+    if (!document.isObject())
+        return {};
+    const QJsonValue audience = document.object().value(QStringLiteral("aud"));
+    if (audience.isString())
+        return audience.toString().trimmed();
+    if (audience.isArray()) {
+        const QJsonArray values = audience.toArray();
+        if (!values.isEmpty() && values.at(0).isString())
+            return values.at(0).toString().trimmed();
+    }
+    return {};
+}
 }
 
 AuthSession::AuthSession(ApiClient *api, QObject *parent)
@@ -45,6 +81,9 @@ AuthSession::AuthSession(ApiClient *api, QObject *parent)
     connect(&m_refreshTimer, &QTimer::timeout, this, [this] {
         beginRefresh(false);
     });
+    m_googlePollTimer.setSingleShot(false);
+    m_googlePollTimer.setInterval(kGooglePollIntervalMs);
+    connect(&m_googlePollTimer, &QTimer::timeout, this, &AuthSession::pollGoogleAuthTick);
     if (m_api) {
         connect(m_api, &ApiClient::requestFinished,
                 this, &AuthSession::handleRequestFinished);
@@ -67,15 +106,31 @@ AuthSession::~AuthSession()
 
 void AuthSession::shutdown()
 {
-    if (m_shuttingDown)
+    if (m_shuttingDown || m_shutdownDraining)
         return;
+    const quint64 pendingRefresh = m_refreshOperation;
+    QPointer<ApiClient> api = m_api;
+    bool drainUnresolved = false;
+    if (pendingRefresh != 0 && api) {
+        m_shutdownDraining = true;
+        QElapsedTimer drainElapsed;
+        drainElapsed.start();
+        while (m_refreshOperation == pendingRefresh
+               && drainElapsed.elapsed() < kShutdownRefreshDrainMs)
+            QCoreApplication::processEvents(QEventLoop::AllEvents, 25);
+        m_shutdownDraining = false;
+        drainUnresolved = m_refreshOperation != 0;
+    }
     m_shuttingDown = true;
     m_refreshTimer.stop();
     advanceEpoch(m_epoch);
 
     QList<quint64> cancelled {m_refreshOperation, m_credentialOperation,
                               m_resetOperation, m_logoutOperation,
-                              m_logoutAllOperation, m_profileOperation};
+                              m_logoutAllOperation, m_profileOperation,
+                              m_otpRequestOperation, m_otpVerifyOperation,
+                              m_googleStatusOperation, m_googleStartOperation,
+                              m_googlePollOperation, m_googleExchangeOperation};
     cancelled.removeAll(quint64{0});
     m_refreshOperation = 0;
     m_refreshEpoch = 0;
@@ -92,21 +147,43 @@ void AuthSession::shutdown()
     m_logoutAllEpoch = 0;
     m_profileOperation = 0;
     m_profileEpoch = 0;
+    m_otpRequestOperation = 0;
+    m_otpRequestEpoch = 0;
+    m_otpVerifyOperation = 0;
+    m_otpVerifyEpoch = 0;
+    m_googleStatusOperation = 0;
+    m_googleStatusEpoch = 0;
+    m_googleStartOperation = 0;
+    m_googleStartEpoch = 0;
+    m_googleExchangeOperation = 0;
+    m_googleExchangeEpoch = 0;
+    stopGooglePolling();
+    m_googleAuthPending = false;
+    setOtpCodeSent(false);
     updateBusy();
     setRestoring(false);
     setReady(true);
 
-    QPointer<ApiClient> api = m_api;
     if (api) {
         for (const quint64 operation : cancelled)
             api->cancelOperation(operation);
         if (api->refreshPending())
             api->failRefresh();
     }
+    if (drainUnresolved) {
+        SecureStore::remove(kRefreshKey);
+        setStoredSession(false);
+    }
     m_accessToken.clear();
     m_refreshToken.clear();
     if (api)
         api->clearBearerToken();
+    // A drained rotation can re-authenticate the session inside the drain
+    // window; shutdown always ends de-authenticated.
+    if (m_authenticated) {
+        m_authenticated = false;
+        emit authenticatedChanged();
+    }
 }
 
 void AuthSession::handleApiIdentityChanged()
@@ -195,7 +272,10 @@ void AuthSession::setBusy(bool busy)
 void AuthSession::updateBusy()
 {
     setBusy(m_refreshOperation != 0 || m_credentialOperation != 0
-            || m_resetOperation != 0 || m_logoutAllOperation != 0);
+            || m_resetOperation != 0 || m_logoutAllOperation != 0
+            || m_otpRequestOperation != 0 || m_otpVerifyOperation != 0
+            || m_googleStatusOperation != 0 || m_googleStartOperation != 0
+            || m_googlePollOperation != 0 || m_googleExchangeOperation != 0);
 }
 
 void AuthSession::setStoredSession(bool stored)
@@ -307,6 +387,11 @@ bool AuthSession::validSecret(const QString &value)
             return false;
     }
     return true;
+}
+
+QString AuthSession::accessTokenAudience(const QString &token)
+{
+    return tokenAudience(token);
 }
 
 quint64 AuthSession::registerAccount(const QString &email, const QString &password,
@@ -561,6 +646,446 @@ void AuthSession::handleResetFinished(const ApiResult &result, bool completion, 
     }
 }
 
+quint64 AuthSession::requestOtpCode(const QString &email)
+{
+    if (m_shuttingDown)
+        return 0;
+    const QString normalizedEmail = email.trimmed().toLower();
+    if (!validEmail(normalizedEmail)) {
+        setError(QStringLiteral("invalid_email"), tr("Enter a valid account email address."));
+        return 0;
+    }
+    if (m_otpRequestOperation != 0)
+        return m_otpRequestOperation;
+    if (m_googleAuthPending) {
+        setError(QStringLiteral("request_in_progress"),
+                 tr("Finish the Google sign-in before requesting an email code."));
+        return 0;
+    }
+    if (!m_api) {
+        setError(QStringLiteral("configuration"), tr("Email code sign-in is unavailable."));
+        return 0;
+    }
+    clearError();
+    advanceEpoch(m_epoch);
+    const quint64 supersededCredential = m_credentialOperation;
+    m_credentialOperation = 0;
+    m_credentialEpoch = 0;
+    if (supersededCredential != 0)
+        m_api->cancelOperation(supersededCredential);
+    const quint64 operation = m_api->requestOtpCode(normalizedEmail);
+    if (operation == 0) {
+        setError(QStringLiteral("request_rejected"), tr("The code request could not be started."));
+        updateBusy();
+        return 0;
+    }
+    m_otpRequestOperation = operation;
+    m_otpRequestEpoch = m_epoch;
+    updateBusy();
+    return operation;
+}
+
+quint64 AuthSession::verifyOtpCode(const QString &email, const QString &code)
+{
+    if (m_shuttingDown)
+        return 0;
+    const QString normalizedEmail = email.trimmed().toLower();
+    QString normalizedCode;
+    normalizedCode.reserve(code.size());
+    for (const QChar ch : code) {
+        if (!ch.isSpace() && ch != QLatin1Char('-'))
+            normalizedCode.append(ch);
+    }
+    if (!validEmail(normalizedEmail)) {
+        setError(QStringLiteral("invalid_email"), tr("Enter a valid account email address."));
+        return 0;
+    }
+    if (normalizedCode.isEmpty()) {
+        setError(QStringLiteral("invalid_code"), tr("Enter the code from your email."));
+        return 0;
+    }
+    if (m_otpVerifyOperation != 0)
+        return m_otpVerifyOperation;
+    if (m_otpRequestOperation != 0) {
+        setError(QStringLiteral("request_in_progress"),
+                 tr("Wait for the current code request to finish."));
+        return 0;
+    }
+    if (!m_api) {
+        setError(QStringLiteral("configuration"), tr("Email code sign-in is unavailable."));
+        return 0;
+    }
+    clearError();
+    advanceEpoch(m_epoch);
+    const quint64 supersededRefresh = m_refreshOperation;
+    const quint64 supersededProfile = m_profileOperation;
+    m_refreshOperation = 0;
+    m_refreshEpoch = 0;
+    m_profileOperation = 0;
+    m_profileEpoch = 0;
+    m_refreshTimer.stop();
+    if (supersededRefresh != 0)
+        m_api->cancelOperation(supersededRefresh);
+    if (supersededProfile != 0)
+        m_api->cancelOperation(supersededProfile);
+    if (m_api->refreshPending())
+        m_api->failRefresh();
+    finishRestore();
+    const quint64 operation = m_api->verifyOtpCode(normalizedEmail, normalizedCode);
+    if (operation == 0) {
+        setError(QStringLiteral("request_rejected"), tr("The code verification could not be started."));
+        updateBusy();
+        return 0;
+    }
+    m_otpVerifyOperation = operation;
+    m_otpVerifyEpoch = m_epoch;
+    updateBusy();
+    return operation;
+}
+
+void AuthSession::setOtpCodeSent(bool sent, const QString &email)
+{
+    if (m_otpCodeSent == sent && m_pendingOtpEmail == email)
+        return;
+    m_otpCodeSent = sent;
+    m_pendingOtpEmail = sent ? email : QString();
+    emit otpStateChanged();
+}
+
+void AuthSession::handleOtpRequestFinished(const ApiResult &result, quint64 epoch)
+{
+    if (!isCurrentEpoch(epoch))
+        return;
+    if (result.stale || result.cancelled)
+        return;
+    if (!result.ok) {
+        setOtpCodeSent(false);
+        if (result.httpStatus == 429) {
+            setError(QStringLiteral("rate_limited"), tr("Too many code requests. Wait before trying again."));
+        } else if (result.httpStatus == 400 || result.httpStatus == 422) {
+            setError(QStringLiteral("invalid_email"), tr("That email cannot receive a sign-in code."));
+        } else if (result.httpStatus == 500 || result.httpStatus == 503) {
+            setError(QStringLiteral("otp_unavailable"),
+                     tr("Email code delivery is unavailable right now. Try again later."));
+        } else if (result.failure == ApiResult::Failure::Transport
+                   || result.failure == ApiResult::Failure::Timeout) {
+            setError(QStringLiteral("otp_unconfirmed"),
+                     tr("The server could not be reached. No code was sent."));
+        } else {
+            setError(QStringLiteral("otp_request_failed"), tr("The code could not be requested."));
+        }
+        return;
+    }
+    const QString email = result.data.value(QStringLiteral("email")).toString();
+    setOtpCodeSent(true, email);
+    clearError();
+    emit otpCodeRequested(email);
+}
+
+void AuthSession::handleOtpVerifyFinished(const ApiResult &result, quint64 epoch)
+{
+    const bool requestEpoch = epoch;
+    if (!isCurrentEpoch(epoch))
+        return;
+    if (result.stale || result.cancelled) {
+        return;
+    }
+    if (!result.ok) {
+        if (result.httpStatus == 400 || result.httpStatus == 401 || result.httpStatus == 422) {
+            setError(QStringLiteral("invalid_code"), tr("That code is incorrect or expired. Request a new one."));
+            setOtpCodeSent(false);
+        } else if (result.httpStatus == 429) {
+            setError(QStringLiteral("rate_limited"), tr("Too many attempts. Wait before trying again."));
+        } else if (result.httpStatus == 410) {
+            setError(QStringLiteral("code_expired"), tr("The code expired. Request a new one."));
+            setOtpCodeSent(false);
+        } else if (result.failure == ApiResult::Failure::Transport
+                   || result.failure == ApiResult::Failure::Timeout) {
+            setError(QStringLiteral("otp_unconfirmed"),
+                     tr("The server could not be reached. The code was not verified."));
+        } else {
+            setError(QStringLiteral("otp_failed"), tr("The code could not be verified."));
+        }
+        Q_UNUSED(requestEpoch)
+        return;
+    }
+    if (!applyAuthPayload(result.data, false, epoch)) {
+        if (!isCurrentEpoch(epoch))
+            return;
+        return;
+    }
+    if (!isCurrentEpoch(epoch))
+        return;
+    setOtpCodeSent(false);
+    clearError();
+    fetchCurrentProfile();
+    emit otpCodeVerified();
+    emit loginCompleted();
+    emit signedIn();
+}
+
+quint64 AuthSession::refreshGoogleAuthAvailability()
+{
+    if (m_shuttingDown)
+        return 0;
+    if (m_googleStatusOperation != 0)
+        return m_googleStatusOperation;
+    if (!m_api)
+        return 0;
+    advanceEpoch(m_epoch);
+    const quint64 operation = m_api->fetchGoogleAuthStatus();
+    if (operation == 0)
+        return 0;
+    m_googleStatusOperation = operation;
+    m_googleStatusEpoch = m_epoch;
+    updateBusy();
+    return operation;
+}
+
+void AuthSession::handleGoogleStatusFinished(const ApiResult &result, quint64 epoch)
+{
+    if (!isCurrentEpoch(epoch))
+        return;
+    if (result.stale || result.cancelled)
+        return;
+    if (!result.ok) {
+        if (m_googleAuthAvailable) {
+            m_googleAuthAvailable = false;
+            emit googleAuthAvailabilityChanged();
+        }
+        return;
+    }
+    const bool enabled = result.data.value(QStringLiteral("enabled")).toBool();
+    if (m_googleAuthAvailable != enabled) {
+        m_googleAuthAvailable = enabled;
+        emit googleAuthAvailabilityChanged();
+    }
+}
+
+quint64 AuthSession::startGoogleAuth()
+{
+    if (m_shuttingDown)
+        return 0;
+    if (m_googleStartOperation != 0)
+        return m_googleStartOperation;
+    if (!m_api) {
+        setError(QStringLiteral("configuration"), tr("Google sign-in is unavailable."));
+        return 0;
+    }
+    clearError();
+    advanceEpoch(m_epoch);
+    const quint64 operation = m_api->startGoogleAuth();
+    if (operation == 0) {
+        setError(QStringLiteral("request_rejected"), tr("Google sign-in could not be started."));
+        updateBusy();
+        return 0;
+    }
+    m_googleStartOperation = operation;
+    m_googleStartEpoch = m_epoch;
+    updateBusy();
+    return operation;
+}
+
+void AuthSession::handleGoogleStartFinished(const ApiResult &result, quint64 epoch)
+{
+    if (!isCurrentEpoch(epoch))
+        return;
+    if (result.stale || result.cancelled)
+        return;
+    if (!result.ok) {
+        if (result.httpStatus == 400) {
+            setError(QStringLiteral("google_unavailable"),
+                     tr("Google sign-in is not available on this server."));
+        } else if (result.httpStatus == 429) {
+            setError(QStringLiteral("rate_limited"), tr("Too many attempts. Wait before trying again."));
+        } else {
+            setError(QStringLiteral("google_failed"), tr("Google sign-in could not be started."));
+        }
+        return;
+    }
+    m_googleState = result.data.value(QStringLiteral("state")).toString();
+    m_googleVerifier = result.data.value(QStringLiteral("code_verifier")).toString();
+    const QString urlText = result.data.value(QStringLiteral("authorization_url")).toString();
+    if (m_googleState.isEmpty() || m_googleVerifier.isEmpty() || urlText.isEmpty()) {
+        m_googleState.clear();
+        m_googleVerifier.clear();
+        setError(QStringLiteral("google_failed"), tr("Google sign-in could not be started."));
+        return;
+    }
+    m_googlePollAttempts = 0;
+    setGoogleAuthPending(true);
+    emit googleAuthUrlReceived(QUrl(urlText));
+}
+
+void AuthSession::setGoogleAuthPending(bool pending)
+{
+    if (m_googleAuthPending == pending)
+        return;
+    m_googleAuthPending = pending;
+    if (!pending) {
+        stopGooglePolling();
+        m_googleState.clear();
+        m_googleVerifier.clear();
+        m_googlePollAttempts = 0;
+    } else {
+        m_googlePollTimer.start();
+    }
+    emit googleAuthPendingChanged();
+    updateBusy();
+}
+
+void AuthSession::stopGooglePolling()
+{
+    if (m_googlePollOperation != 0 && m_api) {
+        m_api->cancelOperation(m_googlePollOperation);
+        m_googlePollOperation = 0;
+    }
+    m_googlePollEpoch = 0;
+    m_googlePollTimer.stop();
+}
+
+quint64 AuthSession::pollGoogleAuth()
+{
+    if (m_shuttingDown)
+        return 0;
+    if (!m_googleAuthPending || m_googleState.isEmpty())
+        return 0;
+    if (m_googlePollOperation != 0)
+        return m_googlePollOperation;
+    if (!m_api)
+        return 0;
+    const quint64 operation = m_api->pollGoogleAuth(m_googleState);
+    if (operation == 0)
+        return 0;
+    m_googlePollOperation = operation;
+    m_googlePollEpoch = m_epoch;
+    updateBusy();
+    return operation;
+}
+
+void AuthSession::pollGoogleAuthTick()
+{
+    if (!m_googleAuthPending)
+        return;
+    if (m_googlePollAttempts >= kGooglePollAttempts) {
+        setGoogleAuthPending(false);
+        setError(QStringLiteral("google_timeout"),
+                 tr("Google sign-in timed out. Try again."));
+        emit googleAuthFailed(tr("Google sign-in timed out. Try again."));
+        return;
+    }
+    ++m_googlePollAttempts;
+    pollGoogleAuth();
+}
+
+void AuthSession::handleGooglePollFinished(const ApiResult &result, quint64 epoch)
+{
+    if (!isCurrentEpoch(epoch))
+        return;
+    if (result.stale || result.cancelled || !m_googleAuthPending)
+        return;
+    if (!result.ok) {
+        if (result.httpStatus == 429) {
+            m_googlePollTimer.start();
+            return;
+        }
+        setGoogleAuthPending(false);
+        setError(QStringLiteral("google_failed"), tr("Google sign-in could not be completed."));
+        emit googleAuthFailed(tr("Google sign-in could not be completed."));
+        return;
+    }
+    const QString ticket = result.data.value(QStringLiteral("ticket")).toString();
+    if (ticket.isEmpty()) {
+        m_googlePollTimer.start();
+        return;
+    }
+    m_googlePollTimer.stop();
+    const quint64 exchange = exchangeGoogleAuth(ticket, m_googleVerifier);
+    if (exchange == 0) {
+        setGoogleAuthPending(false);
+        emit googleAuthFailed(tr("Google sign-in could not be completed."));
+    }
+}
+
+quint64 AuthSession::exchangeGoogleAuth(const QString &ticket, const QString &verifier)
+{
+    if (m_shuttingDown)
+        return 0;
+    if (m_googleExchangeOperation != 0)
+        return m_googleExchangeOperation;
+    if (!m_api)
+        return 0;
+    advanceEpoch(m_epoch);
+    const quint64 supersededRefresh = m_refreshOperation;
+    const quint64 supersededProfile = m_profileOperation;
+    m_refreshOperation = 0;
+    m_refreshEpoch = 0;
+    m_profileOperation = 0;
+    m_profileEpoch = 0;
+    m_refreshTimer.stop();
+    if (supersededRefresh != 0)
+        m_api->cancelOperation(supersededRefresh);
+    if (supersededProfile != 0)
+        m_api->cancelOperation(supersededProfile);
+    if (m_api->refreshPending())
+        m_api->failRefresh();
+    finishRestore();
+    const quint64 operation = m_api->exchangeGoogleAuth(ticket, verifier);
+    if (operation == 0) {
+        setError(QStringLiteral("request_rejected"), tr("Google sign-in could not be completed."));
+        updateBusy();
+        return 0;
+    }
+    m_googleExchangeOperation = operation;
+    m_googleExchangeEpoch = m_epoch;
+    updateBusy();
+    return operation;
+}
+
+void AuthSession::handleGoogleExchangeFinished(const ApiResult &result, quint64 epoch)
+{
+    if (!isCurrentEpoch(epoch))
+        return;
+    setGoogleAuthPending(false);
+    if (result.stale || result.cancelled)
+        return;
+    if (!result.ok) {
+        if (result.httpStatus == 400 || result.httpStatus == 401 || result.httpStatus == 410) {
+            setError(QStringLiteral("google_expired"),
+                     tr("The Google sign-in expired. Try again."));
+        } else if (result.httpStatus == 429) {
+            setError(QStringLiteral("rate_limited"), tr("Too many attempts. Wait before trying again."));
+        } else if (result.failure == ApiResult::Failure::Transport
+                   || result.failure == ApiResult::Failure::Timeout) {
+            setError(QStringLiteral("google_unconfirmed"),
+                     tr("The server could not be reached. Sign-in was not completed."));
+        } else {
+            setError(QStringLiteral("google_failed"), tr("Google sign-in could not be completed."));
+        }
+        emit googleAuthFailed(errorMessage());
+        return;
+    }
+    if (!applyAuthPayload(result.data, false, epoch)) {
+        if (isCurrentEpoch(epoch))
+            emit googleAuthFailed(errorMessage());
+        return;
+    }
+    if (!isCurrentEpoch(epoch))
+        return;
+    clearError();
+    fetchCurrentProfile();
+    emit signedIn();
+    emit loginCompleted();
+}
+
+void AuthSession::cancelGoogleAuth()
+{
+    if (!m_googleAuthPending)
+        return;
+    setGoogleAuthPending(false);
+    clearError();
+}
+
 quint64 AuthSession::logout()
 {
     if (m_shuttingDown)
@@ -671,6 +1196,14 @@ quint64 AuthSession::restoreSession()
 {
     if (m_shuttingDown)
         return 0;
+    if (!SecureStore::isOsBacked()) {
+        SecureStore::remove(kRefreshKey);
+        setStoredSession(false);
+        setError(QStringLiteral("storage_not_os_backed"),
+                 tr("The saved session could not be read. Please sign in again."));
+        finishRestore();
+        return 0;
+    }
     const quint64 restoreEpoch = m_epoch;
     if (m_credentialOperation != 0) {
         finishRestore();
@@ -775,6 +1308,16 @@ quint64 AuthSession::beginRefresh(bool restoring)
             finishRestore();
         return 0;
     }
+    if (!SecureStore::remove(kRefreshKey)) {
+        setError(QStringLiteral("storage_unavailable"),
+                 tr("Secure credential storage is unavailable. Any saved session was kept; try again when it is available."));
+        if (m_api->refreshPending())
+            m_api->failRefresh();
+        if (restoring)
+            finishRestore();
+        return 0;
+    }
+    setStoredSession(false);
     const quint64 operation = m_api->refreshSession(m_refreshToken);
     if (operation == 0) {
         setError(QStringLiteral("request_rejected"), tr("The refresh request could not be started."));
@@ -838,6 +1381,54 @@ void AuthSession::handleRequestFinished(quint64 operationId, const ApiResult &re
         handleCredentialFinished(operationId, result);
         return;
     }
+    if (operationId != 0 && operationId == m_otpRequestOperation) {
+        const quint64 epoch = m_otpRequestEpoch;
+        m_otpRequestOperation = 0;
+        m_otpRequestEpoch = 0;
+        updateBusy();
+        handleOtpRequestFinished(result, epoch);
+        return;
+    }
+    if (operationId != 0 && operationId == m_otpVerifyOperation) {
+        const quint64 epoch = m_otpVerifyEpoch;
+        m_otpVerifyOperation = 0;
+        m_otpVerifyEpoch = 0;
+        updateBusy();
+        handleOtpVerifyFinished(result, epoch);
+        return;
+    }
+    if (operationId != 0 && operationId == m_googleStatusOperation) {
+        const quint64 epoch = m_googleStatusEpoch;
+        m_googleStatusOperation = 0;
+        m_googleStatusEpoch = 0;
+        updateBusy();
+        handleGoogleStatusFinished(result, epoch);
+        return;
+    }
+    if (operationId != 0 && operationId == m_googleStartOperation) {
+        const quint64 epoch = m_googleStartEpoch;
+        m_googleStartOperation = 0;
+        m_googleStartEpoch = 0;
+        updateBusy();
+        handleGoogleStartFinished(result, epoch);
+        return;
+    }
+    if (operationId != 0 && operationId == m_googlePollOperation) {
+        const quint64 epoch = m_googlePollEpoch;
+        m_googlePollOperation = 0;
+        m_googlePollEpoch = 0;
+        updateBusy();
+        handleGooglePollFinished(result, epoch);
+        return;
+    }
+    if (operationId != 0 && operationId == m_googleExchangeOperation) {
+        const quint64 epoch = m_googleExchangeEpoch;
+        m_googleExchangeOperation = 0;
+        m_googleExchangeEpoch = 0;
+        updateBusy();
+        handleGoogleExchangeFinished(result, epoch);
+        return;
+    }
     if (operationId != 0 && operationId == m_profileOperation) {
         const quint64 epoch = m_profileEpoch;
         m_profileOperation = 0;
@@ -859,23 +1450,18 @@ void AuthSession::handleRequestFinished(quint64 operationId, const ApiResult &re
         setResultError(result);
         if (!isCurrentEpoch(requestEpoch))
             return;
-        if (result.httpStatus == 401 || result.httpStatus == 403) {
-            clearSession();
-        } else {
-            if (m_api && m_api->refreshPending()) {
+        const bool superseded = result.cancelled || result.stale;
+        if (!superseded) {
+            if (m_api && m_api->refreshPending())
                 m_api->failRefresh();
-                if (!isCurrentEpoch(requestEpoch))
-                    return;
-            }
-            if (!result.cancelled && !result.stale)
-                scheduleRefreshRetry(result.retryAfterSeconds);
+            if (!isCurrentEpoch(requestEpoch))
+                return;
+            clearSession();
         }
         if (restoring)
             finishRestore();
-        if (result.httpStatus != 401 && result.httpStatus != 403
-            && !isCurrentEpoch(requestEpoch)) {
+        if (superseded && !isCurrentEpoch(requestEpoch))
             return;
-        }
         emit refreshCompleted(false);
         return;
     }
@@ -888,11 +1474,9 @@ void AuthSession::handleRequestFinished(quint64 operationId, const ApiResult &re
             if (!isCurrentEpoch(requestEpoch))
                 return;
         }
-        scheduleRefreshRetry();
+        clearSession();
         if (restoring)
             finishRestore();
-        if (!isCurrentEpoch(requestEpoch))
-            return;
         emit refreshCompleted(false);
         return;
     }
@@ -921,6 +1505,20 @@ bool AuthSession::applyAuthPayload(const QVariantMap &payload, bool requireCurre
     if (requireCurrentIdentity && m_authenticated && !userId().isEmpty()
         && boundedText(user.value(QStringLiteral("id")), 160) != userId()) {
         setError(QStringLiteral("invalid_response"),
+                 tr("The authentication server returned an invalid account profile."));
+        return false;
+    }
+    const QString audience = tokenAudience(access);
+    if (audience.isEmpty() || !m_api
+        || !ApiClient::productIdentityMatches(m_api->productId(), audience)) {
+        setError(QStringLiteral("invalid_token_audience"),
+                 tr("The authentication server returned an incomplete session."));
+        return false;
+    }
+    const QString product = boundedText(user.value(QStringLiteral("product")), 64);
+    if (!product.isEmpty()
+        && !ApiClient::productIdentityMatches(m_api->productId(), product)) {
+        setError(QStringLiteral("invalid_token_product"),
                  tr("The authentication server returned an invalid account profile."));
         return false;
     }
@@ -1029,11 +1627,8 @@ bool AuthSession::persistRefreshToken()
         setStoredSession(true);
         return true;
     }
-    // A failed atomic write can leave a previous credential intact and
-    // recoverable. Removing it turns a temporary vault/keyring outage into
-    // permanent credential loss and is never a valid rollback of a rotation.
-    // Keep the previous stored-session state until a later write succeeds or
-    // an explicit sign-out/terminal authentication failure clears it.
+    SecureStore::remove(kRefreshKey);
+    setStoredSession(false);
     setError(QStringLiteral("session_not_persisted"),
              tr("Secure credential storage is unavailable. Any saved session was kept; try again when it is available."));
     return false;
@@ -1127,12 +1722,16 @@ void AuthSession::scheduleRefresh(qint64 expiresInSeconds)
     m_refreshTimer.start(static_cast<int>(delayMs));
 }
 
-void AuthSession::scheduleRefreshRetry(int retryAfterSeconds)
+void AuthSession::rejectTenantMismatch(const QString &reason)
 {
-    if (m_shuttingDown || m_refreshToken.isEmpty())
+    if (m_shuttingDown)
         return;
-    const int seconds = retryAfterSeconds > 0 ? std::clamp(retryAfterSeconds, 5, 3600) : 30;
-    m_refreshTimer.start(seconds * 1000);
+    const bool announce = m_authenticated || m_hasStoredSession
+        || !m_accessToken.isEmpty() || !m_refreshToken.isEmpty() || m_restoring;
+    setError(QStringLiteral("tenant_mismatch"), sanitizedMessage(reason));
+    clearSession(true);
+    if (!announce)
+        emit signedOut();
 }
 
 void AuthSession::finishRestore()

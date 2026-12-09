@@ -32,7 +32,7 @@
         "expectZeroWidth": true
       },
       "firstObserved": "2026-11-30",
-      "notes": "Fixed in qml/pages/AccessKeysPage.qml during the audit window: the action-row Flow now declares Layout.fillWidth plus Layout.preferredWidth (min(contentColumn.width, tooltipMaxWidth)) in the non-compact two-column path, so the buttons no longer collapse. Re-verified in the QML harness at 1280x800 by test_zzz_approved_defect_register_is_truthful: Revalidate 102x44, Activate license 136x44. The preserved r2-stage5-shots-final baseline still shows the pre-fix defect in desktop-access-keys.png; a refresh capture of the fixed UI is blocked because the current tree does not compile (src/services/BalanceWebSocketClient.cpp:340 shadows line 320, -Werror=shadow) in a file outside this lane.",
+      "notes": "Fixed in qml/pages/AccessKeysPage.qml during the audit window: the action-row Flow now declares Layout.fillWidth plus Layout.preferredWidth (min(contentColumn.width, tooltipMaxWidth)) in the non-compact two-column path, so the buttons no longer collapse. Re-verified in the QML harness at 1280x800 by test_zzz_approved_defect_register_is_truthful: Revalidate 102x44, Activate license 136x44. The fresh 30-state capture at /home/omega/tmp-build/r2-stage6-integrated/shots passed structural and state-expectation verification on 2026-12-01 and received an independent read-only UI_PARITY_DONE review; the desktop action row is visible and consistent with tablet/mobile.",
       "matchPattern": "action row missing or zero-size",
       "fixedOn": "2026-11-30",
       "reverifyAfterFix": {

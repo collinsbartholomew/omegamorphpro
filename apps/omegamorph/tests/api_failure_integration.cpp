@@ -7,6 +7,7 @@
 #include "services/ApiClient.h"
 
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QDir>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -16,6 +17,7 @@
 #include <QSettings>
 #include <QSignalSpy>
 #include <QTemporaryDir>
+#include <QUuid>
 #include <QtTest/QtTest>
 
 #include <algorithm>
@@ -38,10 +40,33 @@ const QString kCatalogPath = QStringLiteral("/api/v1/catalog");
 const QString kBalancePath = QStringLiteral("/api/v1/credits/balance");
 const QString kLedgerPath = QStringLiteral("/api/v1/credits/ledger");
 
-const QString kAccess1 = QStringLiteral("access-one");
-const QString kAccess2 = QStringLiteral("access-two");
-const QString kAccess3 = QStringLiteral("access-three");
-const QString kAccess4 = QStringLiteral("access-four");
+// The shipped AuthSession rejects access tokens without an audience claim,
+// mirroring the backend's aud requirement, so fixtures mint opaque test JWTs.
+QString opaqueAccessToken(const QString &label, const QString &audience = QStringLiteral("secondary"))
+{
+    static quint64 serial = 0;
+    ++serial;
+    const QByteArray input = label.toUtf8() + QByteArray::number(serial)
+        + QUuid::createUuid().toByteArray(QUuid::WithoutBraces);
+    const QByteArray seed = QCryptographicHash::hash(input, QCryptographicHash::Sha256).toHex();
+    const auto encode = [](const QJsonObject &object) {
+        return QJsonDocument(object).toJson(QJsonDocument::Compact)
+            .toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
+    };
+    const QByteArray header = encode({{QStringLiteral("alg"), QStringLiteral("HS256")},
+                                      {QStringLiteral("typ"), QStringLiteral("JWT")}});
+    const QByteArray body = encode({{QStringLiteral("sub"), QString::fromLatin1(seed.left(24))},
+                                    {QStringLiteral("email"), QStringLiteral("user@example.com")},
+                                    {QStringLiteral("typ"), QStringLiteral("access")},
+                                    {QStringLiteral("aud"), audience}});
+    return QString::fromLatin1(header) + QLatin1Char('.') + QString::fromLatin1(body)
+        + QLatin1Char('.') + QString::fromLatin1(seed.left(43));
+}
+
+const QString kAccess1 = opaqueAccessToken(QStringLiteral("access-one"));
+const QString kAccess2 = opaqueAccessToken(QStringLiteral("access-two"));
+const QString kAccess3 = opaqueAccessToken(QStringLiteral("access-three"));
+const QString kAccess4 = opaqueAccessToken(QStringLiteral("access-four"));
 const QString kRefresh1 = QStringLiteral("refresh-one");
 const QString kRefresh2 = QStringLiteral("refresh-two");
 const QString kRefresh3 = QStringLiteral("refresh-three");
@@ -668,6 +693,7 @@ void ApiFailureIntegrationTest::queuedOlderGenerationNeverDispatches()
     QVERIFY(stale->stale);
     QCOMPARE(stale->failure, ApiResult::Failure::Stale);
     QCOMPARE(stale->code, QStringLiteral("stale_response"));
+    const quint64 staleGeneration = stale->generation;
     QCOMPARE(fixture.server.count(kBalancePath), 0);
 
     QTRY_COMPARE_WITH_TIMEOUT(fixture.results.size(), 2, kWaitMs);
@@ -675,7 +701,7 @@ void ApiFailureIntegrationTest::queuedOlderGenerationNeverDispatches()
     QVERIFY(current);
     QVERIFY(current->ok);
     QCOMPARE(current->data.value(QStringLiteral("credit_balance")).toInt(), 2);
-    QVERIFY(current->generation > stale->generation);
+    QVERIFY(current->generation > staleGeneration);
     QCOMPARE(fixture.client.currentGeneration(QStringLiteral("credits.balance")), current->generation);
     QCOMPARE(fixture.server.count(kBalancePath), 1);
     QTest::qWait(75);
@@ -886,7 +912,7 @@ void ApiFailureIntegrationTest::refreshFailureLifecycle_data()
     QTest::addColumn<int>("status");
     QTest::addColumn<bool>("sessionSurvives");
     QTest::newRow("rejected refresh expires session") << 401 << false;
-    QTest::newRow("temporary refresh failure preserves session") << 503 << true;
+    QTest::newRow("ambiguous refresh failure expires session") << 503 << false;
 }
 
 void ApiFailureIntegrationTest::refreshFailureLifecycle()
@@ -1133,10 +1159,16 @@ void ApiFailureIntegrationTest::refreshSingleFlightRotationAndShutdown()
     QVERIFY(!fixture.client.hasBearerToken());
     QVERIFY(session->accessToken().isEmpty());
     QVERIFY(session->tokenProvider()().isEmpty());
-    const ApiResult *cancelled = findResult(fixture.results, interruptedRefresh);
-    QVERIFY(cancelled);
-    QVERIFY(cancelled->cancelled);
-    QCOMPARE(refreshCompleted.size(), 2);
+    const ApiResult *drained = findResult(fixture.results, interruptedRefresh);
+    QVERIFY(drained);
+    // The shipped shutdown drains the in-flight rotation and persists its
+    // definitive result instead of cancelling a consumed-token request.
+    QVERIFY(drained->ok);
+    QVERIFY(!drained->cancelled);
+    QCOMPARE(refreshCompleted.size(), 3);
+    QCOMPARE(session->hasStoredSession(), SecureStore::isAvailable());
+    if (SecureStore::isAvailable())
+        QCOMPARE(SecureStore::read(kRefreshStorageKey), kRefresh4);
     QCOMPARE(session->refreshSession(), quint64{0});
     QCOMPARE(session->restoreSession(), quint64{0});
     QCOMPARE(session->login(QStringLiteral("user@example.com"), QStringLiteral("correct-horse-42")),
@@ -1147,7 +1179,7 @@ void ApiFailureIntegrationTest::refreshSingleFlightRotationAndShutdown()
     QTest::qWait(350);
     QCOMPARE(fixture.server.requests().size(), requestCount);
     QCOMPARE(fixture.results.size(), resultCount);
-    QCOMPARE(refreshCompleted.size(), 2);
+    QCOMPARE(refreshCompleted.size(), 3);
     QVERIFY(session->accessToken().isEmpty());
     QVERIFY(!fixture.client.hasBearerToken());
 }

@@ -15,8 +15,9 @@ Item {
     property bool loading: billingModel && billingModel.ledgerLoading !== undefined ? billingModel.ledgerLoading : false
     property bool loaded: billingModel && billingModel.ledgerLoaded !== undefined ? billingModel.ledgerLoaded : false
     property string errorMessage: billingModel && billingModel.ledgerError !== undefined ? billingModel.ledgerError : ""
-    readonly property bool compact: width < Metrics.mobileBreakpoint
-    readonly property int pagePadding: compact ? Metrics.pagePaddingMobile : width >= Metrics.wideBreakpoint ? Metrics.pagePaddingWide : Metrics.pagePadding
+    readonly property bool windowCompact: App.windowWidth < Metrics.mobileBreakpoint
+    readonly property int pagePadding: windowCompact ? Metrics.pagePaddingMobile : App.windowWidth >= Metrics.wideBreakpoint ? Metrics.pagePaddingWide : Metrics.pagePadding
+    readonly property bool deferredState: root.displayState === "error" || root.displayState === "empty"
     readonly property var chartData: usageModel && usageModel.chartData !== undefined ? usageModel.chartData : []
     readonly property var chartSeries: usageModel && usageModel.chartSeries !== undefined ? usageModel.chartSeries : []
     readonly property int ledgerCount: usageModel && usageModel.ledgerCount !== undefined ? usageModel.ledgerCount : 0
@@ -36,8 +37,6 @@ Item {
     ]
     readonly property var modelOptions: buildModelOptions()
     readonly property var keyOptions: buildKeyOptions()
-
-    signal refreshRequested()
 
     objectName: "usagePage"
     implicitWidth: Metrics.contentWidth
@@ -122,7 +121,6 @@ Item {
     function refresh() {
         if (root.teardownStarted)
             return 0
-        refreshRequested()
         if (billingModel && billingModel.refreshLedger !== undefined)
             return billingModel.refreshLedger()
         return 0
@@ -157,17 +155,18 @@ Item {
             accessibleName: qsTr("Usage vertical scroll bar")
         }
 
-        Column {
+        ColumnLayout {
             id: contentColumn
 
-            x: root.pagePadding
+            x: Math.max(root.pagePadding, (flickable.width - width) / 2)
             y: root.pagePadding
-            width: Math.max(0, flickable.width - root.pagePadding * 2)
+            width: Math.max(0, Math.min(Metrics.contentWidthWide, flickable.width - 2 * root.pagePadding))
+            height: Math.max(implicitHeight, flickable.height - 2 * root.pagePadding)
             spacing: Metrics.contentGap
 
             GridLayout {
-                width: parent.width
-                columns: root.compact ? 1 : 2
+                Layout.fillWidth: true
+                columns: root.windowCompact ? 1 : 2
                 columnSpacing: Metrics.spacingLg
                 rowSpacing: Metrics.spacingMd
 
@@ -204,9 +203,9 @@ Item {
 
                 SecondaryButton {
                     objectName: "usageRefreshButton"
-                    Layout.alignment: root.compact ? Qt.AlignLeft : Qt.AlignRight | Qt.AlignVCenter
-                    Layout.maximumWidth: parent.width
-                    Layout.preferredHeight: root.compact ? Metrics.minimumTouchTarget : implicitHeight
+                    Layout.alignment: root.windowCompact ? Qt.AlignLeft : Qt.AlignRight | Qt.AlignVCenter
+                    Layout.maximumWidth: contentColumn.width
+                    Layout.preferredHeight: root.windowCompact ? Metrics.minimumTouchTarget : implicitHeight
                     text: root.loading ? qsTr("Refreshing…") : qsTr("Refresh")
                     compact: true
                     busy: root.loading
@@ -217,8 +216,8 @@ Item {
             }
 
             Item {
-                width: parent.width
-                height: Metrics.spacing6xl * 3
+                Layout.fillWidth: true
+                Layout.preferredHeight: Metrics.spacing6xl * 3
                 visible: root.displayState === "loading"
 
                 BusyIndicator {
@@ -231,24 +230,12 @@ Item {
                 }
             }
 
-            ErrorState {
-                objectName: "usageErrorState"
-                width: parent.width
-                visible: root.displayState === "error"
-                title: qsTr("Unable to load usage")
-                message: root.errorMessage
-                retryText: qsTr("Try again")
-                retryBusy: root.loading
-                onRetry: root.refresh()
-            }
-
             Card {
                 id: summaryCard
 
-                width: parent.width
-                height: summaryColumn.implicitHeight + contentPadding * 2
+                Layout.fillWidth: true
                 visible: root.displayState === "ready"
-                contentPadding: root.compact ? Metrics.cardPaddingCompact : Metrics.cardPadding
+                contentPadding: root.windowCompact ? Metrics.cardPaddingCompact : Metrics.cardPadding
                 Accessible.name: qsTr("Total spend: %1 credits").arg(root.formattedTotalSpend)
                 Accessible.description: qsTr("Calculated from negative deltas in the visible server-ledger selection")
 
@@ -290,7 +277,7 @@ Item {
                             width: Math.min(implicitWidth, Math.max(0, parent.width / 2))
                             text: qsTr("credits")
                             elide: Text.ElideRight
-                            color: Colors.textSecondary
+                            color: Colors.mutedForeground
                             font: Theme.fontTitle
                             textFormat: Text.PlainText
                             Accessible.ignored: true
@@ -300,7 +287,7 @@ Item {
                     Text {
                         width: parent.width
                         text: qsTr("Negative server-ledger deltas in the current selection")
-                        color: Colors.textSecondary
+                        color: Colors.mutedForeground
                         font: Theme.fontBody
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
@@ -322,10 +309,9 @@ Item {
             Card {
                 id: filterCard
 
-                width: parent.width
-                height: filterColumn.implicitHeight + contentPadding * 2
+                Layout.fillWidth: true
                 visible: root.displayState === "ready" || root.displayState === "empty"
-                contentPadding: root.compact ? Metrics.cardPaddingCompact : Metrics.cardPadding
+                contentPadding: root.windowCompact ? Metrics.cardPaddingCompact : Metrics.cardPadding
                 Accessible.name: qsTr("Usage grouping and attribution filters")
 
                 Column {
@@ -338,7 +324,7 @@ Item {
                         width: parent.width
                         text: qsTr("View options")
                         color: Colors.foreground
-                        font: Theme.fontStrong
+                        font: Theme.fontTitle
                         textFormat: Text.PlainText
                         Accessible.role: Accessible.Heading
                         Accessible.name: text
@@ -422,8 +408,8 @@ Item {
             }
 
             Item {
-                width: parent.width
-                height: Metrics.iconLg
+                Layout.fillWidth: true
+                Layout.preferredHeight: Metrics.iconLg
                 visible: root.loading && root.hasSpend
 
                 BusyIndicator {
@@ -436,8 +422,8 @@ Item {
             }
 
             Rectangle {
-                width: parent.width
-                height: inlineErrorColumn.implicitHeight + Metrics.cardPaddingCompact * 2
+                Layout.fillWidth: true
+                implicitHeight: inlineErrorColumn.implicitHeight + Metrics.cardPaddingCompact * 2
                 visible: root.errorMessage.length > 0 && root.hasSpend
                 color: Colors.errorMuted
                 border.width: Metrics.borderWidth
@@ -468,7 +454,7 @@ Item {
 
                     SecondaryButton {
                         width: Math.min(implicitWidth, parent.width)
-                        height: root.compact ? Metrics.minimumTouchTarget : implicitHeight
+                        height: root.windowCompact ? Metrics.minimumTouchTarget : implicitHeight
                         text: qsTr("Try again")
                         compact: true
                         busy: root.loading
@@ -479,10 +465,9 @@ Item {
             }
 
             Card {
-                width: parent.width
-                height: chart.implicitHeight + contentPadding * 2
+                Layout.fillWidth: true
                 visible: root.displayState === "ready"
-                contentPadding: root.compact ? Metrics.cardPaddingCompact : Metrics.cardPadding
+                contentPadding: root.windowCompact ? Metrics.cardPaddingCompact : Metrics.cardPadding
                 Accessible.name: qsTr("Credit spend over time")
                 Accessible.description: chart.accessibleSummary
 
@@ -498,9 +483,28 @@ Item {
                 }
             }
 
+            Item {
+                Layout.fillHeight: true
+                Layout.minimumHeight: 0
+                visible: root.deferredState
+            }
+
+            ErrorState {
+                objectName: "usageErrorState"
+                Layout.alignment: Qt.AlignHCenter
+                Layout.maximumWidth: parent.width
+                visible: root.displayState === "error"
+                title: qsTr("Unable to load usage")
+                message: root.errorMessage
+                retryText: qsTr("Try again")
+                retryBusy: root.loading
+                onRetry: root.refresh()
+            }
+
             EmptyState {
                 objectName: "usageEmptyState"
-                width: parent.width
+                Layout.alignment: Qt.AlignHCenter
+                Layout.maximumWidth: parent.width
                 visible: root.displayState === "empty"
                 title: qsTr("No credit spending to show")
                 body: root.emptyStateBody()
@@ -509,8 +513,14 @@ Item {
                 onAction: root.refresh()
             }
 
+            Item {
+                Layout.fillHeight: true
+                Layout.minimumHeight: 0
+                visible: root.deferredState
+            }
+
             Column {
-                width: parent.width
+                Layout.fillWidth: true
                 spacing: Metrics.spacingXs
 
                 Text {
