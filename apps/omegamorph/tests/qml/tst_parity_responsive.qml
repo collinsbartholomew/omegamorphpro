@@ -266,7 +266,9 @@ TestCase {
             compare(page.windowNarrow, compact, context)
             compare(page.windowSideBySide, App.windowWidth >= Metrics.tabletBreakpoint, context)
             compare(page.pagePadding, padding, context + ": page padding token")
-            compare(page.modelColumns, ff.id === "desktop" ? 3 : 1, context + ": model columns")
+            const expectedModelColumns = App.windowWidth < Metrics.mobileBreakpoint ? 1
+                                  : App.windowWidth < Metrics.tabletBreakpoint ? 2 : 3
+            compare(page.modelColumns, expectedModelColumns, context + ": model columns")
             compare(page.modelCardRepeater.count, 3, context + ": model card count")
             for (let index = 0; index < page.modelCardRepeater.count; ++index) {
                 const card = page.modelCardRepeater.itemAt(index)

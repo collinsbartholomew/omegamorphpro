@@ -266,42 +266,42 @@ void CharacterCatalogModel::load()
     m_all.clear();
     m_all.append({
         QStringLiteral("crimson-knight"),
-        QStringLiteral("Crimson Knight"),
-        QStringLiteral("Fantasy"),
+        QStringLiteral("CRIMSON KNIGHT"),
+        QStringLiteral("FANTASY"),
         QStringLiteral("qrc:/assets/starters/crimson-knight.webp"),
-        QStringLiteral("Armored knight in deep crimson plate"),
+        QStringLiteral("ARMORED KNIGHT IN DEEP CRIMSON PLATE"),
         false, true
     });
     m_all.append({
         QStringLiteral("vampire-lord"),
-        QStringLiteral("Vampire Lord"),
-        QStringLiteral("Horror"),
+        QStringLiteral("VAMPIRE LORD"),
+        QStringLiteral("HORROR"),
         QStringLiteral("qrc:/assets/starters/vampire-lord.webp"),
-        QStringLiteral("Elegant and deadly vampire noble"),
+        QStringLiteral("ELEGANT AND DEADLY VAMPIRE NOBLE"),
         false, true
     });
     m_all.append({
         QStringLiteral("cyber-runner"),
-        QStringLiteral("Cyber Runner"),
-        QStringLiteral("Sci-Fi"),
+        QStringLiteral("CYBER RUNNER"),
+        QStringLiteral("SCI-FI"),
         QString{},
-        QStringLiteral("Transform into a neon-soaked street samurai with a chrome jacket, glowing circuitry tattoos, and rain-slicked city lights reflecting off armored plating."),
+        QStringLiteral("TRANSFORM INTO A NEON-SOAKED STREET SAMURAI WITH A CHROME JACKET, GLOWING CIRCUITRY TATTOOS, AND RAIN-SLICKED CITY LIGHTS REFLECTING OFF ARMORED PLATING."),
         false, true
     });
     m_all.append({
         QStringLiteral("forest-spirit"),
-        QStringLiteral("Forest Spirit"),
-        QStringLiteral("Fantasy"),
+        QStringLiteral("FOREST SPIRIT"),
+        QStringLiteral("FANTASY"),
         QString{},
-        QStringLiteral("Transform into an ethereal forest guardian with moss-woven hair, bark-like skin, glowing emerald eyes, and fireflies drifting around you."),
+        QStringLiteral("TRANSFORM INTO AN ETHEREAL FOREST GUARDIAN WITH MOSS-WOVEN HAIR, BARK-LIKE SKIN, GLOWING EMERALD EYES, AND FIREFLIES DRIFTING AROUND YOU."),
         true, true
     });
     m_all.append({
         QStringLiteral("noir-detective"),
-        QStringLiteral("Noir Detective"),
-        QStringLiteral("Realistic"),
+        QStringLiteral("NOIR DETECTIVE"),
+        QStringLiteral("REALISTIC"),
         QString{},
-        QStringLiteral("Transform into a hard-boiled 1940s private detective with a trench coat, fedora shadow over the eyes, and cigarette smoke curling in black-and-white light."),
+        QStringLiteral("TRANSFORM INTO A HARD-BOILED 1940S PRIVATE DETECTIVE WITH A TRENCH COAT, FEDORA SHADOW OVER THE EYES, AND CIGARETTE SMOKE CURLING IN BLACK-AND-WHITE LIGHT."),
         false, true
     });
 
@@ -438,14 +438,14 @@ void CharacterCatalogModel::loadFromBackend(const QVariantList &entries)
     }
     // Always keep local starters as fallback if backend list is tiny
     if (m_all.size() < 2) {
-        m_all.append({QStringLiteral("crimson-knight"), QStringLiteral("Crimson Knight"),
-                      QStringLiteral("Fantasy"),
+        m_all.append({QStringLiteral("crimson-knight"), QStringLiteral("CRIMSON KNIGHT"),
+                      QStringLiteral("FANTASY"),
                       QStringLiteral("qrc:/assets/starters/crimson-knight.webp"),
-                      QStringLiteral("Armored knight in deep crimson plate"), false, true});
-        m_all.append({QStringLiteral("vampire-lord"), QStringLiteral("Vampire Lord"),
-                      QStringLiteral("Horror"),
+                      QStringLiteral("ARMORED KNIGHT IN DEEP CRIMSON PLATE"), false, true});
+        m_all.append({QStringLiteral("vampire-lord"), QStringLiteral("VAMPIRE LORD"),
+                      QStringLiteral("HORROR"),
                       QStringLiteral("qrc:/assets/starters/vampire-lord.webp"),
-                      QStringLiteral("Elegant and deadly vampire noble"), false, true});
+                      QStringLiteral("ELEGANT AND DEADLY VAMPIRE NOBLE"), false, true});
     }
     // Preserve locally-created characters (preset-* ids): they are not on the
     // server yet, and wiping them here would delete them on every online boot.
@@ -614,7 +614,7 @@ QString CharacterCatalogModel::addUserCharacter(const QString &name,
     e.id = QStringLiteral("preset-") + QString::number(m_all.size() + 1)
            + QLatin1Char('-') + QString::number(QDateTime::currentMSecsSinceEpoch());
     e.name = name.trimmed().isEmpty()
-             ? QStringLiteral("Character %1").arg(userCount + 1)
+             ? QStringLiteral("CHARACTER %1").arg(userCount + 1)
              : name.trimmed().left(40);
     e.category = QStringLiteral("custom");
     // Scheme allowlist for the stored thumbnail/reference image: only qrc

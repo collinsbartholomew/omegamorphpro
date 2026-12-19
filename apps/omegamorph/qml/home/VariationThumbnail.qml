@@ -32,8 +32,8 @@ Item {
         focusPolicy: Qt.StrongFocus
         hoverEnabled: true
         Accessible.role: Accessible.Button
-        Accessible.name: qsTr("Variation %1").arg(root.variationNumber)
-        Accessible.description: root.selected ? qsTr("Selected variation") : qsTr("Show this variation")
+        Accessible.name: qsTr("VARIATION %1").arg(root.variationNumber)
+        Accessible.description: root.selected ? qsTr("SELECTED VARIATION") : qsTr("SHOW THIS VARIATION")
         Accessible.pressed: root.selected
         Keys.onReturnPressed: function(event) {
             if (!event.isAutoRepeat && thumbnailButton.enabled)
@@ -81,8 +81,8 @@ Item {
         foregroundColor: Colors.primaryForeground
         iconText: "×"
         iconSize: Metrics.iconSm
-        accessibleName: qsTr("Clear variation")
-        accessibleDescription: qsTr("Return to the base clip")
+        accessibleName: qsTr("CLEAR VARIATION")
+        accessibleDescription: qsTr("RETURN TO THE BASE CLIP")
         z: Theme.zRaised
         onClicked: root.clearRequested()
     }

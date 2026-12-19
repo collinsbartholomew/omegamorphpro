@@ -56,8 +56,8 @@ TestCase {
         compare(dlg.modal, true)
         compare(dlg.closePolicy, Controls.Popup.CloseOnEscape)
         compare(dlg.standardButtons, Controls.Dialog.NoButton)
-        compare(dlg.confirmText, "Confirm")
-        compare(dlg.cancelText, "Cancel")
+        compare(dlg.confirmText, "CONFIRM")
+        compare(dlg.cancelText, "CANCEL")
         verify(dlg.width > 0)
         compare(dlg.width, Math.min(512, dlg.maximumWidth))
         compare(dlg.compactActions, dlg.width < 480)
@@ -96,8 +96,8 @@ TestCase {
         dlg.message = "Delete preset?"
         dlg.open()
         tryVerify(function() { return dlg.opened })
-        const cancel = findButtonByName(dlg.contentItem, "Cancel")
-        const confirm = findButtonByName(dlg.contentItem, "Confirm")
+        const cancel = findButtonByName(dlg.contentItem, "CANCEL")
+        const confirm = findButtonByName(dlg.contentItem, "CONFIRM")
         verify(cancel !== null && confirm !== null)
         compare(cancel.enabled, true)
         dlg.busy = true
@@ -119,9 +119,9 @@ TestCase {
         dlg.open()
         tryVerify(function() { return dlg.opened })
 
-        const cancel = findButtonByName(dlg.contentItem, "Cancel")
-        const confirm = findButtonByName(dlg.contentItem, "Confirm")
-        const close = findButtonByName(dlg.contentItem, "Close")
+        const cancel = findButtonByName(dlg.contentItem, "CANCEL")
+        const confirm = findButtonByName(dlg.contentItem, "CONFIRM")
+        const close = findButtonByName(dlg.contentItem, "CLOSE")
         verify(cancel !== null && confirm !== null && close !== null)
 
         dlg.autoCloseOnConfirm = false

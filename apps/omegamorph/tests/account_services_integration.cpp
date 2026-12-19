@@ -27,7 +27,7 @@ void AccountServicesIntegrationTest::support_validation_and_success()
     QCOMPARE(detached.createSupportTicket(QStringLiteral("Subject"), QStringLiteral("Message")),
              quint64(0));
     QCOMPARE(detached.lastErrorCode(), QStringLiteral("not_connected"));
-    QVERIFY(detached.lastError().contains(QStringLiteral("not connected")));
+    QVERIFY(detached.lastError().contains(QStringLiteral("NOT CONNECTED")));
 
     QSignalSpy createdSpy(&services, &AccountServices::supportTicketCreated);
     const quint64 id = services.createSupportTicket(QStringLiteral("Subject"), QStringLiteral("Detailed message"));

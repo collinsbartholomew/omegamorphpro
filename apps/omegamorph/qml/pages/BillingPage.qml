@@ -39,8 +39,8 @@ Item {
     clip: true
 
     Accessible.role: Accessible.Grouping
-    Accessible.name: qsTr("Billing")
-    Accessible.description: qsTr("Server-provided credit balance, packages, payment orders, and transaction history")
+    Accessible.name: qsTr("BILLING")
+    Accessible.description: qsTr("SERVER-PROVIDED CREDIT BALANCE, PACKAGES, PAYMENT ORDERS, AND TRANSACTION HISTORY")
     Accessible.focusable: false
 
     function focusPage() {
@@ -75,9 +75,14 @@ Item {
         })
     }
 
-    function startCheckout() {
+    function startCheckout(flutterwaveCard) {
         checkoutError = ""
-        return billingModel.checkout(billingModel.selectedProvider, billingModel.currency, "")
+        // Flutterwave v4 charges the card as the order is created (no hosted
+        // checkout), so the card fields are required for that rail only; every
+        // other provider ignores the empty map. The backend encrypts them
+        // server-side.
+        return billingModel.checkout(billingModel.selectedProvider, billingModel.currency, "",
+                                     flutterwaveCard ? flutterwaveCard : ({}))
     }
 
     function ensureOrderPolling() {
@@ -96,7 +101,7 @@ Item {
         const url = String(billingModel.authorizationUrl || "")
         if (url.length === 0) {
             if (manual)
-                checkoutError = qsTr("This order does not include a browser checkout link. Use the provider payment details or the verification controls instead.")
+                checkoutError = qsTr("THIS ORDER DOES NOT INCLUDE A BROWSER CHECKOUT LINK. USE THE PROVIDER PAYMENT DETAILS OR THE VERIFICATION CONTROLS INSTEAD.")
             return false
         }
         const orderId = String(billingModel.currentOrderId || "")
@@ -106,12 +111,12 @@ Item {
         if (!opened) {
             const platformError = String(platform.lastError || "")
             checkoutError = platformError.length > 0 ? platformError
-                    : qsTr("The system browser could not be opened. The order is still pending; use the provider details or verification controls, and do not create a duplicate order.")
+                    : qsTr("THE SYSTEM BROWSER COULD NOT BE OPENED. THE ORDER IS STILL PENDING; USE THE PROVIDER DETAILS OR VERIFICATION CONTROLS, AND DO NOT CREATE A DUPLICATE ORDER.")
             return false
         }
         lastCheckoutOrderId = orderId
         checkoutError = ""
-        appController.notify(qsTr("Checkout opened in your system browser. Return here to verify or check the payment status."), "info")
+        appController.notify(qsTr("CHECKOUT OPENED IN YOUR SYSTEM BROWSER. RETURN HERE TO VERIFY OR CHECK THE PAYMENT STATUS."), "info")
         return true
     }
 
@@ -175,7 +180,7 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         clip: true
         ScrollBar.vertical: StyledScrollBar {
-            accessibleName: qsTr("Billing vertical scroll bar")
+            accessibleName: qsTr("BILLING VERTICAL SCROLL BAR")
         }
 
         ColumnLayout {
@@ -201,7 +206,7 @@ Item {
 
                         Layout.fillWidth: true
                         activeFocusOnTab: false
-                        text: qsTr("Billing")
+                        text: qsTr("BILLING")
                         color: Colors.foreground
                         font: Theme.fontHeadline
                         wrapMode: Text.WordWrap
@@ -214,7 +219,7 @@ Item {
 
                     Text {
                         Layout.fillWidth: true
-                        text: qsTr("Credit purchases, payment status, and server-recorded balance changes.")
+                        text: qsTr("CREDIT PURCHASES, PAYMENT STATUS, AND SERVER-RECORDED BALANCE CHANGES.")
                         color: Colors.mutedForeground
                         font: Theme.fontBody
                         wrapMode: Text.WordWrap
@@ -237,11 +242,11 @@ Item {
                         SecondaryButton {
                             objectName: "billingRefreshAllButton"
                             height: root.windowCompact ? Metrics.minimumTouchTarget : implicitHeight
-                            text: qsTr("Refresh all")
+                            text: qsTr("REFRESH ALL")
                             compact: true
                             busy: root.billingModel.balanceLoading || root.billingModel.packagesLoading || root.billingModel.ledgerLoading
-                            accessibleName: qsTr("Refresh balance, packages, and transaction history")
-                            accessibleDescription: qsTr("Fetch the latest server-provided billing information")
+                            accessibleName: qsTr("REFRESH BALANCE, PACKAGES, AND TRANSACTION HISTORY")
+                            accessibleDescription: qsTr("FETCH THE LATEST SERVER-PROVIDED BILLING INFORMATION")
                             onClicked: root.refresh()
                         }
 
@@ -250,10 +255,10 @@ Item {
 
                             objectName: "billingHeaderAddCreditsButton"
                             height: root.windowCompact ? Metrics.minimumTouchTarget : implicitHeight
-                            text: qsTr("Add credits")
+                            text: qsTr("ADD CREDITS")
                             compact: true
                             enabled: !root.billingModel.paymentPending
-                            accessibleDescription: qsTr("Choose a credit package and payment provider")
+                            accessibleDescription: qsTr("CHOOSE A CREDIT PACKAGE AND PAYMENT PROVIDER")
                             onClicked: root.requestAddCredits()
                         }
                     }
@@ -291,7 +296,9 @@ Item {
                 Layout.fillWidth: true
                 contentPadding: root.windowCompact ? Metrics.cardPaddingCompact : Metrics.cardPadding
                 billing: root.billingModel
-                onCheckoutRequested: root.startCheckout()
+                onCheckoutRequested: function(flutterwaveCard) {
+                    root.startCheckout(flutterwaveCard)
+                }
             }
 
             TransactionHistory {
@@ -308,6 +315,57 @@ Item {
                 Layout.fillWidth: true
                 contentPadding: root.windowCompact ? Metrics.cardPaddingCompact : Metrics.cardPadding
                 billing: root.billingModel
+            }
+
+            AutoTopUpCard {
+                id: autoTopUpCard
+
+                Layout.fillWidth: true
+                visible: root.billingModel.autoTopUpSupported
+                contentPadding: root.windowCompact ? Metrics.cardPaddingCompact : Metrics.cardPadding
+                billing: root.billingModel
+            }
+
+            Loader {
+                id: refundRowLoader
+
+                active: root.billingModel.refundsSupported
+                Layout.fillWidth: true
+
+                sourceComponent: Component {
+                    RowLayout {
+                        Layout.fillWidth: true
+
+                        Item {
+                            Layout.fillWidth: true
+                        }
+
+                        SecondaryButton {
+                            id: refundButton
+
+                            objectName: "billingRefundButton"
+                            text: qsTr("REQUEST A REFUND")
+                            accessibleDescription: qsTr("OPEN THE REFUND REQUEST FORM")
+                            onClicked: refundDialogLoader.item && refundDialogLoader.item.open()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Loader {
+        id: refundDialogLoader
+
+        active: root.billingModel.refundsSupported
+        asynchronous: true
+
+        sourceComponent: Component {
+            RefundDialog {
+                id: refundDialog
+
+                billing: root.billingModel
+                orderId: root.billingModel.currentOrderId
             }
         }
     }
@@ -338,12 +396,12 @@ Item {
         function onOrderProvisioned(order) {
             root.checkoutError = ""
             root.lastCheckoutOrderId = ""
-            root.appController.notify(qsTr("Payment confirmed. Your credit balance and transaction history are being refreshed."), "success")
+            root.appController.notify(qsTr("PAYMENT CONFIRMED. YOUR CREDIT BALANCE AND TRANSACTION HISTORY ARE BEING REFRESHED."), "success")
         }
 
         function onOrderCancelled(order) {
             root.checkoutError = ""
-            root.appController.notify(qsTr("The pending payment order was cancelled."), "info")
+            root.appController.notify(qsTr("THE PENDING PAYMENT ORDER WAS CANCELLED."), "info")
         }
 
         function onCheckoutRequested(authorizationUrl) {

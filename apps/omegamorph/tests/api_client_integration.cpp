@@ -480,10 +480,10 @@ void verifyUnknownErrorCodeUsesGenericMessage()
     QCOMPARE(result.httpStatus, 418);
     QCOMPARE(result.code, QStringLiteral("mystery_code"));
     QVERIFY(result.serverMessage.contains(jwt));
-    QCOMPARE(result.message, QStringLiteral("Request failed (HTTP 418)"));
+    QCOMPARE(result.message, QStringLiteral("REQUEST FAILED (HTTP 418)"));
     QVERIFY(!result.message.contains(QStringLiteral("Bearer")));
     QVERIFY(!result.message.contains(jwt));
-    QVERIFY(!result.message.contains(QStringLiteral("session detail")));
+    QVERIFY(!result.message.contains(QStringLiteral("SESSION DETAIL")));
 
     LoopbackApi okFalseApi;
     QVERIFY(okFalseApi.start());
@@ -502,7 +502,7 @@ void verifyUnknownErrorCodeUsesGenericMessage()
     const ApiResult &okFalse = okFalseResults.constFirst();
     QVERIFY(!okFalse.ok);
     QCOMPARE(okFalse.code, QStringLiteral("mystery_code"));
-    QCOMPARE(okFalse.message, QStringLiteral("Request failed (HTTP 200)"));
+    QCOMPARE(okFalse.message, QStringLiteral("REQUEST FAILED (HTTP 200)"));
     QVERIFY(!okFalse.message.contains(jwt));
 }
 
@@ -1137,7 +1137,7 @@ void ApiClientIntegrationTest::domainFailureIsNotReportedAsSuccess()
     QCOMPARE(result.failure, ApiResult::Failure::Http);
     QCOMPARE(result.code, QStringLiteral("bad_request"));
     QCOMPARE(result.serverMessage, QStringLiteral("bad input"));
-    QCOMPARE(result.message, QStringLiteral("Invalid request"));
+    QCOMPARE(result.message, QStringLiteral("INVALID REQUEST"));
 }
 
 void ApiClientIntegrationTest::httpErrorMetadataAndRetryAfter_data()
@@ -1177,7 +1177,7 @@ void ApiClientIntegrationTest::httpErrorMetadataAndRetryAfter()
     QCOMPARE(result.retryAfterSeconds, expectedSeconds);
     QCOMPARE(result.serverMessage, QStringLiteral("too many attempts"));
     QVERIFY(!result.message.contains(QStringLiteral("too many attempts"), Qt::CaseInsensitive)
-            || result.message == QStringLiteral("Too many attempts — please wait"));
+            || result.message == QStringLiteral("TOO MANY ATTEMPTS — PLEASE WAIT"));
 }
 
 void ApiClientIntegrationTest::internalErrorsUseSafeLocalMessage()
@@ -1197,7 +1197,7 @@ void ApiClientIntegrationTest::internalErrorsUseSafeLocalMessage()
     const ApiResult &result = results.constFirst();
     QCOMPARE(result.code, QStringLiteral("internal"));
     QCOMPARE(result.serverMessage, QStringLiteral("private database detail"));
-    QCOMPARE(result.message, QStringLiteral("Server error — please try again later"));
+    QCOMPARE(result.message, QStringLiteral("SERVER ERROR — PLEASE TRY AGAIN LATER"));
     QVERIFY(!result.message.contains(QStringLiteral("database"), Qt::CaseInsensitive));
 
     verifyUnknownErrorCodeUsesGenericMessage();
@@ -1342,7 +1342,7 @@ void ApiClientIntegrationTest::refreshFailureReleasesAllWaiters()
     for (const ApiResult &result : std::as_const(results)) {
         QCOMPARE(result.failure, ApiResult::Failure::Authentication);
         QCOMPARE(result.httpStatus, 401);
-        QCOMPARE(result.message, QStringLiteral("Authentication expired — sign in again"));
+        QCOMPARE(result.message, QStringLiteral("AUTHENTICATION EXPIRED — SIGN IN AGAIN"));
     }
     QCOMPARE(refreshSignals, 1);
     QVERIFY(!client.refreshPending());

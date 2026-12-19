@@ -178,7 +178,7 @@ TestCase {
         compare(busy.color, Colors.mutedForeground)
         compare(busy.trackColor, Colors.border)
         compare(busy.Accessible.role, Accessible.ProgressBar)
-        compare(busy.Accessible.name, "Loading")
+        compare(busy.Accessible.name, "LOADING")
         compare(busy.clip, true)
 
         const ring = firstOfType(busy, "Canvas")
@@ -227,60 +227,60 @@ TestCase {
         compare(pill.Accessible.role, Accessible.StaticText)
 
         pill.connectionState = "idle"
-        compare(pill.label, "Not connected")
-        compare(pill.detail, "No realtime session is active.")
+        compare(pill.label, "NOT CONNECTED")
+        compare(pill.detail, "NO REALTIME SESSION IS ACTIVE.")
         compare(pill.barCount, 0)
         compare(pill.tone, Colors.mutedForeground)
-        compare(pill.Accessible.name, "Not connected")
+        compare(pill.Accessible.name, "NOT CONNECTED")
         compare(pill.border.color, Colors.border)
 
         pill.connectionState = "connecting"
-        compare(pill.label, "Connecting…")
-        compare(pill.detail, "Establishing the realtime media connection.")
+        compare(pill.label, "CONNECTING…")
+        compare(pill.detail, "ESTABLISHING THE REALTIME MEDIA CONNECTION.")
         compare(pill.barCount, 0)
 
         pill.connectionState = "connected"
         pill.quality = "good"
-        compare(pill.label, "Good connection")
+        compare(pill.label, "GOOD CONNECTION")
         compare(pill.barCount, 4)
-        compare(pill.Accessible.description.indexOf("Realtime media is flowing normally") >= 0, true)
+        compare(pill.Accessible.description.indexOf("REALTIME MEDIA IS FLOWING NORMALLY") >= 0, true)
         pill.quality = "unknown"
-        compare(pill.label, "Connected")
+        compare(pill.label, "CONNECTED")
         compare(pill.barCount, 0,
                 "an unmeasured connection reports no signal bars")
-        compare(pill.detail, "Waiting for connection quality measurements.")
+        compare(pill.detail, "WAITING FOR CONNECTION QUALITY MEASUREMENTS.")
         pill.quality = "fair"
-        compare(pill.label, "Fair connection")
+        compare(pill.label, "FAIR CONNECTION")
         compare(pill.barCount, 3)
         compare(pill.tone, Colors.foreground)
         compare(pill.border.color, Colors.foreground)
         pill.quality = "good"
         compare(pill.barCount, 4)
         pill.quality = "poor"
-        compare(pill.label, "Unstable connection")
+        compare(pill.label, "UNSTABLE CONNECTION")
         compare(pill.barCount, 2)
         compare(pill.tone, Colors.statusWarning)
         compare(pill.border.color, Colors.statusWarning)
         pill.quality = "critical"
-        compare(pill.label, "Poor connection")
+        compare(pill.label, "POOR CONNECTION")
         compare(pill.barCount, 1)
         compare(pill.tone, Colors.destructive)
         compare(pill.border.color, Colors.destructive)
 
         pill.quality = "unknown"
         pill.reconnecting = true
-        compare(pill.label, "Reconnecting…")
+        compare(pill.label, "RECONNECTING…")
         compare(pill.barCount, 0)
         compare(pill.tone, Colors.statusWarning,
                 "a reconnecting pill must read as pending, not idle")
         compare(pill.border.color, Colors.statusWarning)
-        verify(pill.detail.indexOf("Connection lost") >= 0)
+        verify(pill.detail.indexOf("CONNECTION LOST") >= 0)
 
         pill.connectionState = "connected"
         compare(pill.tone, Colors.statusWarning)
         pill.reconnecting = false
         pill.connectionState = "error"
-        compare(pill.label, "Connection error")
+        compare(pill.label, "CONNECTION ERROR")
         compare(pill.tone, Colors.destructive,
                 "a hard connection error outranks the reconnect tone")
         compare(pill.border.color, Colors.destructive)
@@ -288,12 +288,12 @@ TestCase {
         pill.reconnecting = false
         pill.connectionState = "error"
         Session.lastError = "signaling_lost"
-        compare(pill.label, "Connection error")
+        compare(pill.label, "CONNECTION ERROR")
         compare(pill.detail, "signaling_lost")
         compare(pill.Accessible.description.indexOf("signaling_lost") >= 0, true)
 
         pill.connectionState = "reconnecting"
-        compare(pill.label, "Reconnecting…")
+        compare(pill.label, "RECONNECTING…")
         compare(pill.latencyDetail, "")
     }
 
@@ -303,7 +303,7 @@ TestCase {
             quality: "good",
             roundTripTimeMs: 42.4
         })
-        compare(pill.latencyDetail, "Round trip: 42 ms")
+        compare(pill.latencyDetail, "ROUND TRIP: 42 MS")
         compare(pill.fullDetail, pill.detail + " " + pill.latencyDetail)
         pill.roundTripTimeMs = -1
         compare(pill.latencyDetail, "")
@@ -311,7 +311,7 @@ TestCase {
         pill.showLabel = false
         compare(firstOfType(pill, "Text").visible, false,
                 "hiding the label must not hide it from assistive technology")
-        compare(pill.Accessible.name, "Good connection")
+        compare(pill.Accessible.name, "GOOD CONNECTION")
     }
 
     // ------------------------------------------------------- CreditBalance
@@ -352,12 +352,12 @@ TestCase {
         compare(credits.formattedCredits, "-12",
                 "the compact badge rounds to whole credits")
         compare(credits.Accessible.role, Accessible.StaticText)
-        compare(credits.Accessible.name, "-12 credits")
+        compare(credits.Accessible.name, "-12 CREDITS")
 
         credits.credits = 1000
         credits.showLabel = true
         compare(credits.showIcon, false)
-        compare(firstOfType(credits, "Text").text, "Credits: 1,000")
+        compare(firstOfType(credits, "Text").text, "CREDITS: 1,000")
         compare(firstOfType(credits, "Text").color, Colors.mutedForeground)
     }
 
@@ -395,7 +395,7 @@ TestCase {
         compare(actionSpy.count, 1)
         empty.actionBusy = true
         compare(button.enabled, false, "a busy empty state disables its action")
-        compare(button.Accessible.description, "Busy")
+        compare(button.Accessible.description, "BUSY")
     }
 
     function test_empty_state_unframed_layout() {
@@ -412,13 +412,13 @@ TestCase {
     function test_error_state_contract() {
         const error = createTemporaryObject(errorComp, root)
         compare(error.Accessible.role, Accessible.AlertMessage)
-        compare(error.title, "Something went wrong")
+        compare(error.title, "SOMETHING WENT WRONG")
         compare(error.showRetry, true)
-        compare(error.retryText, "Try again")
-        compare(error.Accessible.name, "Something went wrong")
+        compare(error.retryText, "TRY AGAIN")
+        compare(error.Accessible.name, "SOMETHING WENT WRONG")
 
         const retrySpy = createTemporaryObject(spyComp, root, { target: error, signalName: "retry" })
-        const button = findByAccessibleName(error, "Try again")
+        const button = findByAccessibleName(error, "TRY AGAIN")
         verify(button !== null)
         click(button)
         compare(retrySpy.count, 1)
@@ -433,7 +433,7 @@ TestCase {
         error.retryBusy = true
         compare(button.enabled, false)
         error.showRetry = false
-        compare(findByAccessibleName(error, "Try again"), null,
+        compare(findByAccessibleName(error, "TRY AGAIN"), null,
                 "a stateless error hides its retry affordance")
     }
 
@@ -458,11 +458,11 @@ TestCase {
         compare(overlay.visible, true)
         compare(overlay.enabled, true)
         compare(overlay.Accessible.ignored, false)
-        compare(overlay.Accessible.name, "Maintenance in progress")
+        compare(overlay.Accessible.name, "MAINTENANCE IN PROGRESS")
         verify(overlay.Accessible.description.indexOf("Scheduled maintenance") >= 0)
-        verify(overlay.Accessible.description.indexOf("Expected availability") >= 0)
+        verify(overlay.Accessible.description.indexOf("EXPECTED AVAILABILITY") >= 0)
 
-        const quit = findByAccessibleName(overlay, "Quit OmegaMorph")
+        const quit = findByAccessibleName(overlay, "QUIT OMEGAMORPH")
         verify(quit !== null, "the maintenance overlay must always offer a quit")
         compare(quit.objectName, "maintenanceQuitButton")
         waitForRendering(overlay)
@@ -475,7 +475,7 @@ TestCase {
         const labels = root.findAll(overlay, function(item) {
             return item.text !== undefined && item.textFormat !== undefined
         }, []).map(function(item) { return item.text })
-        verify(labels.join("|").indexOf("Expected availability: 2026-12-01T00:00:00Z") >= 0,
+        verify(labels.join("|").indexOf("EXPECTED AVAILABILITY: 2026-12-01T00:00:00Z") >= 0,
                 "the maintenance overlay states when service returns: " + labels.join("|"))
 
         App.maintenanceMode = false
@@ -488,7 +488,7 @@ TestCase {
         App.maintenanceMessage = "   "
         App.maintenanceMode = true
         verify(overlay.messageText.length > 0, "an empty server message falls back to a local one")
-        compare(overlay.messageText, qsTr("OmegaMorph is temporarily unavailable. Please try again later."))
+        compare(overlay.messageText, qsTr("OMEGAMORPH IS TEMPORARILY UNAVAILABLE. PLEASE TRY AGAIN LATER."))
         compare(overlay.untilText, "")
         verify(overlay.Accessible.description.length > 0)
     }
@@ -535,13 +535,13 @@ TestCase {
     function test_status_pill_state_contract() {
         const pill = createTemporaryObject(pillComp, root)
         compare(pill.status, "idle")
-        compare(pill.statusLabel, "Idle")
-        compare(pill.effectiveText, "Idle")
+        compare(pill.statusLabel, "IDLE")
+        compare(pill.effectiveText, "IDLE")
         compare(pill.color, Colors.secondary)
         compare(pill.border.color, Colors.border)
         compare(pill.radius, Metrics.radiusFull)
         compare(pill.Accessible.role, Accessible.StatusBar)
-        compare(pill.Accessible.name, "Idle")
+        compare(pill.Accessible.name, "IDLE")
         compare(pill.accentColor, Colors.mutedForeground)
         verify(pill.implicitHeight >= Metrics.spacingLg + Metrics.spacingXs)
 
@@ -572,10 +572,10 @@ TestCase {
         compare(pill.border.color, Colors.border, "a neutral pill keeps the neutral hairline")
 
         pill.status = "insufficient_credits"
-        compare(pill.statusLabel, "Insufficient credits")
+        compare(pill.statusLabel, "INSUFFICIENT CREDITS")
         pill.text = ""
-        compare(pill.effectiveText, "Insufficient credits")
-        compare(pill.Accessible.name, "Insufficient credits")
+        compare(pill.effectiveText, "INSUFFICIENT CREDITS")
+        compare(pill.Accessible.name, "INSUFFICIENT CREDITS")
         pill.text = "Server reported"
         compare(pill.effectiveText, "Server reported")
         compare(pill.Accessible.name, "Server reported")
@@ -606,8 +606,8 @@ TestCase {
         const thumb = firstOfType(bar, "Rectangle")
         compare(thumb.radius, Metrics.radiusFull, "the scroll thumb uses the pill radius token")
         compare(bar.Accessible.role, Accessible.ScrollBar)
-        compare(bar.Accessible.name, "Vertical scroll bar")
-        verify(bar.Accessible.description.indexOf("percent") >= 0)
+        compare(bar.Accessible.name, "VERTICAL SCROLL BAR")
+        verify(bar.Accessible.description.indexOf("PERCENT") >= 0)
 
         bar.size = 0.5
         bar.position = 0
@@ -621,7 +621,7 @@ TestCase {
         bar.page(-1)
         compare(bar.position, 0)
         bar.moveTo(0.5)
-        compare(bar.Accessible.description, "100 percent")
+        compare(bar.Accessible.description, "100 PERCENT")
 
         bar.thin = true
         compare(bar.thumbWidth, 4, "the thin variant keeps its slimmer thumb")
@@ -649,7 +649,7 @@ TestCase {
         compare(host.count, 0)
         compare(host.z, Theme.zToast)
         compare(host.Accessible.role, Accessible.Notification)
-        compare(host.Accessible.name, "Notifications")
+        compare(host.Accessible.name, "NOTIFICATIONS")
         compare(host.Accessible.focusable, false)
         compare(host.show("", "info"), -1, "an empty toast is refused")
 
@@ -693,13 +693,13 @@ TestCase {
                 function() { ++callbackRan })
         const actionSpy = createTemporaryObject(spyComp, root, { target: host, signalName: "actionInvoked" })
         compare(host.count, 1)
-        const lone = findByAccessibleName(host, "Dismiss all notifications")
+        const lone = findByAccessibleName(host, "DISMISS ALL NOTIFICATIONS")
         verify(lone === null || !lone.visible,
                 "a single toast needs no dismiss-all affordance")
 
         host.show("Saved", "success")
         compare(host.count, 2)
-        const dismissAll = findByAccessibleName(host, "Dismiss all notifications")
+        const dismissAll = findByAccessibleName(host, "DISMISS ALL NOTIFICATIONS")
         verify(dismissAll !== null, "several toasts must offer a dismiss-all control")
         compare(dismissAll.visible, true)
         compare(dismissAll.Accessible.role, Accessible.Button)

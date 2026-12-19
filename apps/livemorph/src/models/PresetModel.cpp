@@ -61,14 +61,14 @@ void PresetModel::load()
     const bool tooBig = f.exists() && f.size() > 4 * 1024 * 1024;
     beginResetModel();
     m_items = {
-        { QStringLiteral("p1"), QStringLiteral("Cinematic Portrait"),
-          QStringLiteral("cinematic lighting, shallow depth of field, 85mm lens"),
+        { QStringLiteral("p1"), QStringLiteral("CINEMATIC PORTRAIT"),
+          QStringLiteral("CINEMATIC LIGHTING, SHALLOW DEPTH OF FIELD, 85MM LENS"),
           {}, QStringLiteral("prompt") },
-        { QStringLiteral("p2"), QStringLiteral("Anime Style"),
-          QStringLiteral("anime style, vibrant colors, clean line art"),
+        { QStringLiteral("p2"), QStringLiteral("ANIME STYLE"),
+          QStringLiteral("ANIME STYLE, VIBRANT COLORS, CLEAN LINE ART"),
           {}, QStringLiteral("prompt") },
-        { QStringLiteral("p3"), QStringLiteral("Oil Painting"),
-          QStringLiteral("oil painting, thick brush strokes, classical composition"),
+        { QStringLiteral("p3"), QStringLiteral("OIL PAINTING"),
+          QStringLiteral("OIL PAINTING, THICK BRUSH STROKES, CLASSICAL COMPOSITION"),
           {}, QStringLiteral("prompt") },
     };
     if (!tooBig && f.open(QIODevice::ReadOnly)) {
@@ -137,7 +137,7 @@ void PresetModel::addCustom(const QString &name, const QString &prompt, const QS
     beginInsertRows({}, m_items.size(), m_items.size());
     m_items.append({
         id,
-        name.isEmpty() ? QStringLiteral("Custom %1").arg(m_items.size() + 1) : name,
+        name.isEmpty() ? QStringLiteral("CUSTOM %1").arg(m_items.size() + 1) : name,
         prompt, {}, mode.isEmpty() ? QStringLiteral("prompt") : mode
     });
     endInsertRows();

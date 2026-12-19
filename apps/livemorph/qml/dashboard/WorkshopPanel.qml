@@ -53,7 +53,7 @@ Rectangle {
                     }
                     Text {
                         width: parent.width
-                        text: qsTr("Choose your next persona")
+                        text: qsTr("CHOOSE YOUR NEXT PERSONA")
                         color: Colors.textMuted
                         font.family: Theme.fontSmall.family; font.pixelSize: Theme.fontSmall.pixelSize
                         elide: Text.ElideRight

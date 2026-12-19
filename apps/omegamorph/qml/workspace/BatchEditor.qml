@@ -40,8 +40,8 @@ FocusScope {
     readonly property bool instructionsRequired: !root.referenceReady
     readonly property int maximumPromptLength: 3500
     readonly property string requirementText: root.supportsReference
-        ? qsTr("Supply an input video and either editing instructions or a garment reference. Generation remains unavailable under the current backend contract.")
-        : qsTr("Supply an MP4, WebM, or MOV input video and editing instructions.")
+        ? qsTr("SUPPLY AN INPUT VIDEO AND EITHER EDITING INSTRUCTIONS OR A GARMENT REFERENCE. GENERATION REMAINS UNAVAILABLE UNDER THE CURRENT BACKEND CONTRACT.")
+        : qsTr("SUPPLY AN MP4, WEBM, OR MOV INPUT VIDEO AND EDITING INSTRUCTIONS.")
 
         
     function versions() {
@@ -89,7 +89,7 @@ FocusScope {
                 }
             }
         }
-        return qsTr("Batch generation is unavailable until the Rust backend exposes a supported job contract.")
+        return qsTr("BATCH GENERATION IS UNAVAILABLE UNTIL THE RUST BACKEND EXPOSES A SUPPORTED JOB CONTRACT.")
     }
 
     function chooseVideo(url) {
@@ -100,13 +100,13 @@ FocusScope {
             root.inputVideo = ""
             root.inputName = ""
             root.inputBytes = 0
-            root.inputError = inspection.message.length > 0 ? inspection.message : qsTr("The selected video is invalid")
+            root.inputError = inspection.message.length > 0 ? inspection.message : qsTr("THE SELECTED VIDEO IS INVALID")
             return false
         }
         root.inputVideo = inspection.url
         root.inputName = inspection.fileName
         root.inputBytes = inspection.bytes
-        root.statusMessage = qsTr("Input is ready. Generation remains unavailable under the current backend contract.")
+        root.statusMessage = qsTr("INPUT IS READY. GENERATION REMAINS UNAVAILABLE UNDER THE CURRENT BACKEND CONTRACT.")
         return true
     }
 
@@ -120,9 +120,9 @@ FocusScope {
 
     function formatBytes(value) {
         if (value >= 1048576)
-            return (value / 1048576).toFixed(1) + qsTr(" MiB")
+            return (value / 1048576).toFixed(1) + qsTr(" MIB")
         if (value >= 1024)
-            return (value / 1024).toFixed(1) + qsTr(" KiB")
+            return (value / 1024).toFixed(1) + qsTr(" KIB")
         return value + qsTr(" B")
     }
 
@@ -130,7 +130,7 @@ FocusScope {
         root.validationError = ""
         const lower = url.toString().toLowerCase()
         if (!lower.endsWith(".png") && !lower.endsWith(".jpg") && !lower.endsWith(".jpeg") && !lower.endsWith(".webp")) {
-            root.referenceError = qsTr("Choose a PNG, JPEG, or WebP garment image")
+            root.referenceError = qsTr("CHOOSE A PNG, JPEG, OR WEBP GARMENT IMAGE")
             return false
         }
         root.referenceError = ""
@@ -150,13 +150,13 @@ FocusScope {
         root.validationAttempted = true
         root.validationError = ""
         if (!root.inputReady) {
-            root.validationError = root.inputError.length > 0 ? root.inputError : qsTr("Choose a valid input video")
+            root.validationError = root.inputError.length > 0 ? root.inputError : qsTr("CHOOSE A VALID INPUT VIDEO")
             return false
         }
         if (root.instructionsRequired && root.prompt.trim().length === 0) {
             root.validationError = root.supportsReference
-                ? qsTr("Enter editing instructions or choose a garment reference")
-                : qsTr("Enter editing instructions for the batch job")
+                ? qsTr("ENTER EDITING INSTRUCTIONS OR CHOOSE A GARMENT REFERENCE")
+                : qsTr("ENTER EDITING INSTRUCTIONS FOR THE BATCH JOB")
             return false
         }
         return true
@@ -168,21 +168,21 @@ FocusScope {
     }
 
     Accessible.role: Accessible.Grouping
-    Accessible.name: qsTr("Batch editor")
+    Accessible.name: qsTr("BATCH EDITOR")
     Accessible.description: root.disabledReason
 
     FileDialog {
         id: videoDialog
-        title: qsTr("Choose an input video")
-        nameFilters: [qsTr("Video files (*.mp4 *.webm *.mov)")]
+        title: qsTr("CHOOSE AN INPUT VIDEO")
+        nameFilters: [qsTr("VIDEO FILES (*.MP4 *.WEBM *.MOV)")]
         fileMode: FileDialog.OpenFile
         onAccepted: root.chooseVideo(selectedFile)
     }
 
     FileDialog {
         id: referenceDialog
-        title: qsTr("Choose a garment reference")
-        nameFilters: [qsTr("Images (*.png *.jpg *.jpeg *.webp)")]
+        title: qsTr("CHOOSE A GARMENT REFERENCE")
+        nameFilters: [qsTr("IMAGES (*.PNG *.JPG *.JPEG *.WEBP)")]
         fileMode: FileDialog.OpenFile
         onAccepted: root.chooseReference(selectedFile)
     }
@@ -190,13 +190,14 @@ FocusScope {
     Image {
         id: referenceDecoder
         visible: false
+        asynchronous: true
         source: root.referenceImage
         sourceSize.width: Metrics.referenceImageSize
         sourceSize.height: Metrics.referenceImageSize
         onStatusChanged: {
             if (status === Image.Error) {
                     root.referenceImage = ""
-                    root.referenceError = qsTr("The garment image could not be decoded")
+                    root.referenceError = qsTr("THE GARMENT IMAGE COULD NOT BE DECODED")
             }
         }
     }
@@ -209,7 +210,7 @@ FocusScope {
         boundsBehavior: Flickable.StopAtBounds
         interactive: contentHeight > height
         ScrollBar.vertical: StyledScrollBar {
-            accessibleName: qsTr("Batch editor scroll bar")
+            accessibleName: qsTr("BATCH EDITOR SCROLL BAR")
         }
 
         ColumnLayout {
@@ -221,7 +222,7 @@ FocusScope {
 
             SectionHeader {
                 Layout.fillWidth: true
-                title: qsTr("Batch editor")
+                title: qsTr("BATCH EDITOR")
                 description: root.resolvedVersion !== null && root.resolvedVersion.dropdownLabel !== undefined
                     ? root.resolvedVersion.dropdownLabel : root.modelFamily
             }
@@ -238,7 +239,7 @@ FocusScope {
                     Badge {
                         text: qsTr("CONTRACT")
                         variant: "secondary"
-                        Accessible.name: qsTr("Backend contract limitation")
+                        Accessible.name: qsTr("BACKEND CONTRACT LIMITATION")
                     }
 
                     Text {
@@ -263,8 +264,8 @@ FocusScope {
 
             SectionHeader {
                 Layout.fillWidth: true
-                title: qsTr("Input video")
-                description: qsTr("MP4, WebM, or MOV, up to 500 MiB")
+                title: qsTr("INPUT VIDEO")
+                description: qsTr("MP4, WEBM, OR MOV, UP TO 500 MIB")
             }
 
             GridLayout {
@@ -276,8 +277,8 @@ FocusScope {
                 SecondaryButton {
                     Layout.fillWidth: root.compact
                     Layout.preferredHeight: root.compact ? Metrics.minimumTouchTarget : implicitHeight
-                    text: root.inputReady ? qsTr("Replace video") : qsTr("Choose video")
-                    accessibleName: qsTr("Choose batch input video")
+                    text: root.inputReady ? qsTr("REPLACE VIDEO") : qsTr("CHOOSE VIDEO")
+                    accessibleName: qsTr("CHOOSE BATCH INPUT VIDEO")
                     onClicked: videoDialog.open()
                 }
 
@@ -285,8 +286,8 @@ FocusScope {
                     Layout.fillWidth: root.compact
                     Layout.preferredHeight: root.compact ? Metrics.minimumTouchTarget : implicitHeight
                     visible: root.inputReady
-                    text: qsTr("Clear")
-                    accessibleName: qsTr("Clear batch input video")
+                    text: qsTr("CLEAR")
+                    accessibleName: qsTr("CLEAR BATCH INPUT VIDEO")
                     onClicked: root.clearVideo()
                 }
 
@@ -323,8 +324,8 @@ FocusScope {
                 SecondaryButton {
                     Layout.fillWidth: root.compact
                     Layout.preferredHeight: root.compact ? Metrics.minimumTouchTarget : implicitHeight
-                    text: root.referenceReady ? qsTr("Replace garment") : qsTr("Choose garment")
-                    accessibleName: qsTr("Choose garment reference image")
+                    text: root.referenceReady ? qsTr("REPLACE GARMENT") : qsTr("CHOOSE GARMENT")
+                    accessibleName: qsTr("CHOOSE GARMENT REFERENCE IMAGE")
                     onClicked: referenceDialog.open()
                 }
 
@@ -332,8 +333,8 @@ FocusScope {
                     Layout.fillWidth: root.compact
                     Layout.preferredHeight: root.compact ? Metrics.minimumTouchTarget : implicitHeight
                     visible: root.referenceReady
-                    text: qsTr("Clear garment")
-                    accessibleName: qsTr("Clear garment reference image")
+                    text: qsTr("CLEAR GARMENT")
+                    accessibleName: qsTr("CLEAR GARMENT REFERENCE IMAGE")
                     onClicked: root.clearReference()
                 }
 
@@ -361,12 +362,12 @@ FocusScope {
             FormField {
                 id: promptField
                 Layout.fillWidth: true
-                label: qsTr("Editing instructions")
-                placeholder: qsTr("Describe the transformation for the entire video…")
+                label: qsTr("EDITING INSTRUCTIONS")
+                placeholder: qsTr("DESCRIBE THE TRANSFORMATION FOR THE ENTIRE VIDEO…")
                 value: root.prompt
                 multiline: true
                 controlHeight: 132
-                errorText: root.validationAttempted && root.instructionsRequired && root.prompt.trim().length === 0 ? qsTr("Editing instructions or a garment reference are required") : ""
+                errorText: root.validationAttempted && root.instructionsRequired && root.prompt.trim().length === 0 ? qsTr("EDITING INSTRUCTIONS OR A GARMENT REFERENCE ARE REQUIRED") : ""
                 onEdited: function(value) {
                     root.prompt = value.slice(0, root.maximumPromptLength)
                 }
@@ -377,6 +378,7 @@ FocusScope {
                 text: root.prompt.length + "/" + root.maximumPromptLength
                 color: root.prompt.length >= root.maximumPromptLength ? Colors.destructive : Colors.mutedForeground
                 font: Theme.fontMonoSmall
+                textFormat: Text.PlainText
             }
 
             GridLayout {
@@ -388,8 +390,8 @@ FocusScope {
                 SecondaryButton {
                     Layout.fillWidth: root.compact
                     Layout.preferredHeight: root.compact ? Metrics.minimumTouchTarget : implicitHeight
-                    text: qsTr("Validate input")
-                    accessibleName: qsTr("Validate batch input without generating")
+                    text: qsTr("VALIDATE INPUT")
+                    accessibleName: qsTr("VALIDATE BATCH INPUT WITHOUT GENERATING")
                     onClicked: root.confirmUnavailable()
                 }
 
@@ -397,8 +399,8 @@ FocusScope {
                     Layout.fillWidth: root.compact
                     Layout.preferredHeight: root.compact ? Metrics.minimumTouchTarget : implicitHeight
                     enabled: false
-                    text: qsTr("Generate batch video")
-                    accessibleName: qsTr("Batch generation unavailable")
+                    text: qsTr("GENERATE BATCH VIDEO")
+                    accessibleName: qsTr("BATCH GENERATION UNAVAILABLE")
                     accessibleDescription: root.disabledReason
                 }
             }
@@ -414,9 +416,10 @@ FocusScope {
 
                     Text {
                         Layout.fillWidth: true
-                        text: qsTr("Generation status")
+                        text: qsTr("GENERATION STATUS")
                         color: Colors.foreground
                         font: Theme.fontStrong
+                        textFormat: Text.PlainText
                     }
 
                     Text {
@@ -432,24 +435,25 @@ FocusScope {
 
                     Text {
                         Layout.fillWidth: true
-                        text: qsTr("Progress: unavailable")
+                        text: qsTr("PROGRESS: UNAVAILABLE")
                         color: Colors.mutedForeground
                         font: Theme.fontSmall
+                        textFormat: Text.PlainText
                     }
                 }
             }
 
             EmptyState {
                 Layout.fillWidth: true
-                title: qsTr("No batch output")
-                body: qsTr("No file has been generated. The current backend exposes no batch-job endpoint, so queued progress and output are never simulated.")
+                title: qsTr("NO BATCH OUTPUT")
+                body: qsTr("NO FILE HAS BEEN GENERATED. THE CURRENT BACKEND EXPOSES NO BATCH-JOB ENDPOINT, SO QUEUED PROGRESS AND OUTPUT ARE NEVER SIMULATED.")
             }
 
             FormField {
                 Layout.fillWidth: true
                 enabled: false
-                label: qsTr("Generation feedback (unavailable)")
-                placeholder: qsTr("Feedback becomes available only after a supported batch-job contract exists.")
+                label: qsTr("GENERATION FEEDBACK (UNAVAILABLE)")
+                placeholder: qsTr("FEEDBACK BECOMES AVAILABLE ONLY AFTER A SUPPORTED BATCH-JOB CONTRACT EXISTS.")
                 value: root.feedback
                 multiline: true
                 controlHeight: 88

@@ -32,16 +32,16 @@ Rectangle {
             return root.placeholderText
         if (root.normalizedKind === "stage") {
             if (!Session.active)
-                return qsTr("No output yet")
+                return qsTr("NO OUTPUT YET")
             return Session.statusText
         }
         if (Media.sourceType === "none")
-            return qsTr("Select video input")
+            return qsTr("SELECT VIDEO INPUT")
         if (Media.sourceType === "camera" && Media.permissionStatus === "denied")
-            return qsTr("Camera permission was denied")
+            return qsTr("CAMERA PERMISSION WAS DENIED")
         if (Media.sourceType === "camera")
-            return qsTr("Camera is off")
-        return qsTr("Preparing video")
+            return qsTr("CAMERA IS OFF")
+        return qsTr("PREPARING VIDEO")
     }
 
     implicitWidth: Metrics.videoPreviewWidth
@@ -50,7 +50,7 @@ Rectangle {
     clip: true
 
     Accessible.role: Accessible.StaticText
-    Accessible.name: (root.normalizedKind === "stage" ? qsTr("Output video") : qsTr("Input video")) + ". " + (root.hasContent ? qsTr("Video available") : root.stateText)
+    Accessible.name: (root.normalizedKind === "stage" ? qsTr("OUTPUT VIDEO") : qsTr("INPUT VIDEO")) + ". " + (root.hasContent ? qsTr("VIDEO AVAILABLE") : root.stateText)
 
     function bindSink() {
         if (!root.autoBind || !root.visible)

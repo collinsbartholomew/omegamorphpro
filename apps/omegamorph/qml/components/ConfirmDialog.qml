@@ -8,8 +8,10 @@ Dialog {
     id: root
 
     property string message: ""
-    property string confirmText: qsTr("Confirm")
-    property string cancelText: qsTr("Cancel")
+    property string heading: ""
+    readonly property string effectiveTitle: heading.length > 0 ? heading : qsTr("CONFIRM")
+    property string confirmText: qsTr("CONFIRM")
+    property string cancelText: qsTr("CANCEL")
     property bool destructive: false
     property bool busy: false
     property bool autoCloseOnConfirm: true
@@ -95,6 +97,16 @@ Dialog {
         border.width: Metrics.borderWidth
         radius: Metrics.radiusBase
         clip: true
+
+        // Hex-tech corner frame (signature motif from the original panels).
+        CornerTicks {
+            anchors.fill: parent
+            inset: Metrics.spacingMd
+            tickSize: 10
+            thickness: 1
+            color: Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.4)
+            Accessible.ignored: true
+        }
     }
 
     onAboutToShow: {
@@ -135,7 +147,7 @@ Dialog {
 
         focus: true
         Accessible.role: Accessible.Dialog
-        Accessible.name: root.title.length > 0 ? root.title : qsTr("Confirm")
+        Accessible.name: root.effectiveTitle
         Accessible.description: root.message
         Accessible.focusable: true
         implicitWidth: Metrics.dialogWidth
@@ -176,7 +188,7 @@ Dialog {
                     Text {
                         Layout.fillWidth: true
                         Layout.rightMargin: root.showCloseButton ? Metrics.minimumTouchTarget + Metrics.spacingSm : 0
-                        text: root.title.length > 0 ? root.title : qsTr("Confirm")
+                        text: root.effectiveTitle
                         color: Colors.foreground
                         font: Theme.fontTitle
                         wrapMode: Text.WordWrap
@@ -257,6 +269,7 @@ Dialog {
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
+                        textFormat: Text.PlainText
                     }
 
                     onClicked: root.reject()
@@ -317,6 +330,7 @@ Dialog {
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
+                        textFormat: Text.PlainText
                     }
 
                     onClicked: root.requestConfirmation()
@@ -340,7 +354,7 @@ Dialog {
             KeyNavigation.tab: confirmScrollBar.activeFocusOnTab ? confirmScrollBar : cancelButton
             KeyNavigation.backtab: confirmButton
             Accessible.role: Accessible.Button
-            Accessible.name: qsTr("Close")
+            Accessible.name: qsTr("CLOSE")
 
             Keys.onReturnPressed: function(event) {
                 if (!event.isAutoRepeat)

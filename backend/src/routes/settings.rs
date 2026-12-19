@@ -20,6 +20,7 @@ pub fn configure(cfg: &mut web::ServiceConfig) {
         .service(settings_dashboard_maintenance)
         .service(settings_api_endpoint)
         .service(settings_dashboard_notification)
+        .service(settings_decart_balance)
         .service(settings_engine_key)
         .service(settings_engine_key_admin)
         .service(settings_engine_key_next);
@@ -95,8 +96,9 @@ async fn settings_payment_gateway(cfg: web::Data<Arc<Config>>, req: HttpRequest)
     HttpResponse::Ok().json(json!({
         "paystack": cfg.paystack_secret_key.as_ref().map(|s| !s.is_empty()).unwrap_or(false),
         "paystack_public_key": cfg.paystack_public_key,
-        "flutterwave": cfg.flutterwave_secret_key.as_ref().map(|s| !s.is_empty()).unwrap_or(false),
-        "flutterwave_public_key": cfg.flutterwave_public_key,
+        // v4 is the only Flutterwave rail: availability is the OAuth client
+        // credentials. v4 has no client-facing public key.
+        "flutterwave": crate::services::flutterwave_v4::is_configured(&cfg),
         "crypto": crypto,
         "crypto_enabled": crypto,
         "currency": cfg.paystack_currency,
@@ -198,6 +200,43 @@ async fn settings_dashboard_notification() -> HttpResponse {
         }
         _ => HttpResponse::Ok().json(json!({ "notification": null })),
     }
+}
+
+/// Upstream Decart account credit balance, read from Decart's authoritative
+/// `/v1/credits` endpoint. Operator-only: it exposes the platform's own
+/// upstream credit position and performs a live upstream call per request, so
+/// it is gated by the admin secret (never by mere sign-in) and rate-limited,
+/// mirroring /metrics. Never exposes the raw API key.
+#[get("/settings/decart-balance")]
+async fn settings_decart_balance(
+    cfg: web::Data<Arc<Config>>,
+    req: HttpRequest,
+) -> AppResult<HttpResponse> {
+    let ip = crate::auth::client_ip(&req);
+    if !crate::auth::check_rate_limit(&ip, "decart-balance", 10, 60) {
+        return Err(crate::error::AppError::RateLimited(
+            "too many decart-balance requests".into(),
+            Some(60),
+        ));
+    }
+    let expected = cfg.admin_secret.as_deref().unwrap_or("");
+    let provided = req
+        .headers()
+        .get("x-admin-secret")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("");
+    if expected.is_empty()
+        || !bool::from(subtle::ConstantTimeEq::ct_eq(expected.as_bytes(), provided.as_bytes()))
+    {
+        return Err(crate::error::AppError::Forbidden(
+            "admin secret required".into(),
+        ));
+    }
+    let credits = crate::services::decart_credits::get_credits(&cfg).await?;
+    Ok(HttpResponse::Ok().json(json!({
+        "credits": credits.credits,
+        "key_quota": credits.key_quota,
+    })))
 }
 
 /// Engine key availability. NEVER returns the raw `DECART_API_KEY` — clients

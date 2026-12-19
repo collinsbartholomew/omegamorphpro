@@ -26,7 +26,7 @@ Rectangle {
     clip: true
 
     Accessible.role: Accessible.ToolBar
-    Accessible.name: qsTr("Stage controls")
+    Accessible.name: qsTr("STAGE CONTROLS")
 
     function stopSession() {
         if (Session.active)
@@ -84,11 +84,11 @@ Rectangle {
             id: stopButton
             visible: Session.active
             enabled: Session.active
-            text: qsTr("Stop session")
+            text: qsTr("STOP SESSION")
             font: Theme.fontButton
             Accessible.role: Accessible.Button
-            Accessible.name: qsTr("Stop session")
-            Accessible.description: qsTr("Stop the realtime session and its recording")
+            Accessible.name: qsTr("STOP SESSION")
+            Accessible.description: qsTr("STOP THE REALTIME SESSION AND ITS RECORDING")
             Keys.onReturnPressed: function(event) {
                 if (!event.isAutoRepeat && stopButton.enabled)
                     stopButton.clicked();
@@ -124,10 +124,10 @@ Rectangle {
             height: Math.max(implicitHeight, root.targetHeight)
             visible: Session.active || root.hasRecording
             enabled: root.videoSurface !== null && root.videoSurface.toggleFullscreen !== undefined
-            text: root.fullscreenActive ? qsTr("Exit fullscreen") : qsTr("Expand video")
+            text: root.fullscreenActive ? qsTr("EXIT FULLSCREEN") : qsTr("EXPAND VIDEO")
             font: Theme.fontButton
             Accessible.role: Accessible.Button
-            Accessible.name: root.fullscreenActive ? qsTr("Exit fullscreen") : qsTr("Expand video")
+            Accessible.name: root.fullscreenActive ? qsTr("EXIT FULLSCREEN") : qsTr("EXPAND VIDEO")
             Accessible.pressed: root.fullscreenActive
             Keys.onReturnPressed: function(event) {
                 if (!event.isAutoRepeat && fullscreenButton.enabled)
@@ -149,11 +149,11 @@ Rectangle {
             height: Math.max(implicitHeight, root.targetHeight)
             visible: root.hasRecording && !Session.active && !Media.recording
             enabled: Media.recordingPath.length > 0 && !Media.recording
-            text: qsTr("Download recording")
+            text: qsTr("DOWNLOAD RECORDING")
             font: Theme.fontButton
             Accessible.role: Accessible.Button
-            Accessible.name: qsTr("Download recording")
-            Accessible.description: qsTr("Open the saved recording from the previous session")
+            Accessible.name: qsTr("DOWNLOAD RECORDING")
+            Accessible.description: qsTr("OPEN THE SAVED RECORDING FROM THE PREVIOUS SESSION")
             Keys.onReturnPressed: function(event) {
                 if (!event.isAutoRepeat && downloadRecordingButton.enabled)
                     downloadRecordingButton.clicked();
@@ -177,7 +177,7 @@ Rectangle {
             width: Math.max(implicitWidth, root.targetHeight)
             height: Math.max(implicitHeight, root.targetHeight)
             visible: root.showLayoutControls
-            text: root.width < Metrics.mobileBreakpoint ? qsTr("Split") : qsTr("Side by side")
+            text: root.width < Metrics.mobileBreakpoint ? qsTr("SPLIT") : qsTr("SIDE BY SIDE")
             font: Theme.fontButton
             checkable: true
             checked: root.layoutMode === "side-by-side"
@@ -185,7 +185,7 @@ Rectangle {
             Accessible.role: Accessible.Button
             Accessible.checkable: true
             Accessible.checked: root.layoutMode === "side-by-side"
-            Accessible.name: qsTr("Use side-by-side input and output layout")
+            Accessible.name: qsTr("USE SIDE-BY-SIDE INPUT AND OUTPUT LAYOUT")
             Keys.onReturnPressed: function(event) {
                 if (!event.isAutoRepeat && sideBySideButton.enabled)
                     sideBySideButton.clicked();
@@ -205,7 +205,7 @@ Rectangle {
             width: Math.max(implicitWidth, root.targetHeight)
             height: Math.max(implicitHeight, root.targetHeight)
             visible: root.showLayoutControls
-            text: qsTr("PiP")
+            text: qsTr("PIP")
             font: Theme.fontButton
             checkable: true
             checked: root.layoutMode === "pip"
@@ -213,7 +213,7 @@ Rectangle {
             Accessible.role: Accessible.Button
             Accessible.checkable: true
             Accessible.checked: root.layoutMode === "pip"
-            Accessible.name: qsTr("Use picture-in-picture input layout")
+            Accessible.name: qsTr("USE PICTURE-IN-PICTURE INPUT LAYOUT")
             Keys.onReturnPressed: function(event) {
                 if (!event.isAutoRepeat && pipButton.enabled)
                     pipButton.clicked();

@@ -52,6 +52,7 @@ FocusScope {
             font: Theme.fontLabel
             wrapMode: Text.WordWrap
             Accessible.ignored: true
+            textFormat: Text.PlainText
         }
 
         Item {
@@ -179,6 +180,7 @@ FocusScope {
                     font: Theme.fontBody
                     verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
+                    textFormat: Text.PlainText
                 }
 
                 indicator: Text {
@@ -187,6 +189,7 @@ FocusScope {
                     text: "▾"
                     color: combo.enabled ? Colors.mutedForeground : Colors.textDisabled
                     font: Theme.fontBody
+                    textFormat: Text.PlainText
                 }
 
                 background: Rectangle {
@@ -219,6 +222,7 @@ FocusScope {
                         font: Theme.fontBody
                         elide: Text.ElideRight
                         verticalAlignment: Text.AlignVCenter
+                        textFormat: Text.PlainText
                     }
 
                     background: Rectangle {
@@ -275,6 +279,7 @@ FocusScope {
             wrapMode: Text.WordWrap
             Accessible.role: Accessible.AlertMessage
             Accessible.name: root.errorText
+            textFormat: Text.PlainText
         }
     }
 }

@@ -213,29 +213,29 @@ QString BackendClient::translatedServerError(int status, const QByteArray& body,
 	// code mapping.
 	const bool creditsAdd = endpoint.endsWith(QLatin1String("/credits/add"));
 	if (creditsAdd && status == 409)
-		return rawMsg.isEmpty() ? tr("Credit key is invalid or already used") : rawMsg;
+		return rawMsg.isEmpty() ? tr("CREDIT KEY IS INVALID OR ALREADY USED") : rawMsg;
 	if (creditsAdd && (code == QLatin1String("bad_request") || status == 400))
-		return rawMsg.isEmpty() ? tr("Invalid credit key") : rawMsg;
+		return rawMsg.isEmpty() ? tr("INVALID CREDIT KEY") : rawMsg;
 	if (status == 429 || code == QLatin1String("rate_limited"))
-		return creditsAdd ? tr("Too many redemption attempts — wait a minute and try again")
-		                  : tr("Too many attempts — please wait");
+		return creditsAdd ? tr("TOO MANY REDEMPTION ATTEMPTS — WAIT A MINUTE AND TRY AGAIN")
+		                  : tr("TOO MANY ATTEMPTS — PLEASE WAIT");
 	if (status == 402 || code == QLatin1String("insufficient_credits") || code == QLatin1String("payment_required"))
-		return tr("Insufficient credits");
+		return tr("INSUFFICIENT CREDITS");
 	if (code == QLatin1String("unauthorized") || (status == 401 && code.isEmpty()))
-		return tr("Invalid credentials");
+		return tr("INVALID CREDENTIALS");
 	if (code == QLatin1String("forbidden"))
-		return tr("This action is not allowed");
+		return tr("THIS ACTION IS NOT ALLOWED");
 	if (code == QLatin1String("not_found"))
-		return tr("Not found");
+		return tr("NOT FOUND");
 	if (code == QLatin1String("bad_request"))
-		return tr("Invalid request");
+		return tr("INVALID REQUEST");
 	if (code == QLatin1String("conflict"))
-		return tr("Conflict — please try again");
+		return tr("CONFLICT — PLEASE TRY AGAIN");
 	if (code == QLatin1String("internal"))
-		return tr("Server error — please try again later");
+		return tr("SERVER ERROR — PLEASE TRY AGAIN LATER");
 	if (!rawMsg.isEmpty())
 		return rawMsg; // unknown code: better the raw text than nothing
-	return tr("Request failed — HTTP %1").arg(status);
+	return tr("REQUEST FAILED — HTTP %1").arg(status);
 }
 
 // Map raw QNetworkReply transport errors to user-friendly text — never show
@@ -244,14 +244,14 @@ QString BackendClient::friendlyTransportError(const QString &raw) {
 	const QString l = raw.toLower();
 	if (l.contains(QStringLiteral("connection refused")) || l.contains(QStringLiteral("host not found"))
 	     || l.contains(QStringLiteral("network is unreachable")) || l.contains(QStringLiteral("network unreachable")))
-		return tr("Cannot reach the backend — is it running?");
+		return tr("CANNOT REACH THE BACKEND — IS IT RUNNING?");
 	if (l.contains(QStringLiteral("timed out")) || l.contains(QStringLiteral("timeout")))
-		return tr("The backend did not respond in time");
+		return tr("THE BACKEND DID NOT RESPOND IN TIME");
 	if (l.contains(QStringLiteral("ssl")) || l.contains(QStringLiteral("tls")))
-		return tr("Secure connection to the backend failed");
+		return tr("SECURE CONNECTION TO THE BACKEND FAILED");
 	if (l.contains(QStringLiteral("reset")))
-		return tr("The backend dropped the connection");
-	return tr("Network error — please check your connection");
+		return tr("THE BACKEND DROPPED THE CONNECTION");
+	return tr("NETWORK ERROR — PLEASE CHECK YOUR CONNECTION");
 }
 
 void BackendClient::setAccessToken(const QString& token) {
@@ -301,8 +301,8 @@ void BackendClient::getAuth(const QString& path, const std::function<void(const 
 	// Client-side rate limit (Electron getProfile 30/60s class) — read-only
 	// GETs that hammer the proxy are dropped with a 429-style local failure.
 	if (!retriedAuth && !bucketFor(path).tryAcquire()) {
-		emit requestFailed(path, tr("Too many requests — try again in a moment"));
-		emit requestFailedWithStatus(path, 429, QStringLiteral("rate_limited"), tr("Too many requests — try again in a moment"), requestId);
+		emit requestFailed(path, tr("TOO MANY REQUESTS — TRY AGAIN IN A MOMENT"));
+		emit requestFailedWithStatus(path, 429, QStringLiteral("rate_limited"), tr("TOO MANY REQUESTS — TRY AGAIN IN A MOMENT"), requestId);
 		return;
 	}
 	const quint64 authEpoch = m_authEpoch;
@@ -318,8 +318,8 @@ void BackendClient::getAuth(const QString& path, const std::function<void(const 
 		const QByteArray raw = reply->readAll();
 		const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
 		if (reply->property("lmSizeCap").toBool()) {
-			emit requestFailed(path, tr("Response too large"));
-			emit requestFailedWithStatus(path, 0, QStringLiteral("response_too_large"), tr("Response too large"), requestId);
+			emit requestFailed(path, tr("RESPONSE TOO LARGE"));
+			emit requestFailedWithStatus(path, 0, QStringLiteral("response_too_large"), tr("RESPONSE TOO LARGE"), requestId);
 			return;
 		}
 		// Treat pure transport failures as offline; HTTP 3xx/4xx/5xx still mean host is reachable
@@ -335,7 +335,7 @@ void BackendClient::getAuth(const QString& path, const std::function<void(const 
 			emit authenticationExpired();
 			retryOnTokenRotation(
 			    [this, path, ok, allowAcrossAuthChange]() { getAuth(path, ok, true, allowAcrossAuthChange); },
-			    [this, path, requestId]() { emit requestFailedWithStatus(path, 401, QStringLiteral("unauthorized"), tr("Authentication expired — sign in again"), requestId); }, authEpoch);
+			    [this, path, requestId]() { emit requestFailedWithStatus(path, 401, QStringLiteral("unauthorized"), tr("AUTHENTICATION EXPIRED — SIGN IN AGAIN"), requestId); }, authEpoch);
 			return;
 		}
 		// (A retried 401 falls through to the generic error path below, which
@@ -358,8 +358,8 @@ void BackendClient::getAuth(const QString& path, const std::function<void(const 
 		if (raw.trimmed().isEmpty()) {
 			ok(QJsonObject{}); // 204-style empty success stays an empty object
 		} else if (!parseJsonObject(raw, obj)) {
-			emit requestFailed(path, tr("Malformed response from server"));
-			emit requestFailedWithStatus(path, status, QStringLiteral("malformed_response"), tr("Malformed response from server"), requestId);
+			emit requestFailed(path, tr("MALFORMED RESPONSE FROM SERVER"));
+			emit requestFailedWithStatus(path, status, QStringLiteral("malformed_response"), tr("MALFORMED RESPONSE FROM SERVER"), requestId);
 			return;
 		} else {
 			ok(obj);
@@ -376,8 +376,8 @@ void BackendClient::postAuth(const QString& path, const QJsonObject& body,
                              const std::function<void(const QJsonObject&)>& ok, bool retriedAuth, quint64 requestId) {
 	// Client-side rate limit (Electron initPayment 5/300s class).
 	if (!retriedAuth && !bucketFor(path).tryAcquire()) {
-		emit requestFailed(path, tr("Too many requests — try again in a moment"));
-		emit requestFailedWithStatus(path, 429, QStringLiteral("rate_limited"), tr("Too many requests — try again in a moment"), requestId);
+		emit requestFailed(path, tr("TOO MANY REQUESTS — TRY AGAIN IN A MOMENT"));
+		emit requestFailedWithStatus(path, 429, QStringLiteral("rate_limited"), tr("TOO MANY REQUESTS — TRY AGAIN IN A MOMENT"), requestId);
 		return;
 	}
 	const quint64 authEpoch = m_authEpoch;
@@ -392,8 +392,8 @@ void BackendClient::postAuth(const QString& path, const QJsonObject& body,
 		const QByteArray raw = reply->readAll();
 		const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
 		if (reply->property("lmSizeCap").toBool()) {
-			emit requestFailed(path, tr("Response too large"));
-			emit requestFailedWithStatus(path, 0, QStringLiteral("response_too_large"), tr("Response too large"), requestId);
+			emit requestFailed(path, tr("RESPONSE TOO LARGE"));
+			emit requestFailedWithStatus(path, 0, QStringLiteral("response_too_large"), tr("RESPONSE TOO LARGE"), requestId);
 			return;
 		}
 		const bool transportFail = (status == 0 && reply->error() != QNetworkReply::NoError);
@@ -408,7 +408,7 @@ void BackendClient::postAuth(const QString& path, const QJsonObject& body,
 			emit authenticationExpired();
 			retryOnTokenRotation(
 			    [this, path, body, ok, requestId]() { postAuth(path, body, ok, true, requestId); },
-			    [this, path, requestId]() { emit requestFailedWithStatus(path, 401, QStringLiteral("unauthorized"), tr("Authentication expired — sign in again"), requestId); }, authEpoch);
+			    [this, path, requestId]() { emit requestFailedWithStatus(path, 401, QStringLiteral("unauthorized"), tr("AUTHENTICATION EXPIRED — SIGN IN AGAIN"), requestId); }, authEpoch);
 			return;
 		}
 		if (reply->error() != QNetworkReply::NoError || status >= 300) {
@@ -428,8 +428,8 @@ void BackendClient::postAuth(const QString& path, const QJsonObject& body,
 		if (raw.trimmed().isEmpty()) {
 			ok(QJsonObject{});
 		} else if (!parseJsonObject(raw, obj)) {
-			emit requestFailed(path, tr("Malformed response from server"));
-			emit requestFailedWithStatus(path, status, QStringLiteral("malformed_response"), tr("Malformed response from server"), requestId);
+			emit requestFailed(path, tr("MALFORMED RESPONSE FROM SERVER"));
+			emit requestFailedWithStatus(path, status, QStringLiteral("malformed_response"), tr("MALFORMED RESPONSE FROM SERVER"), requestId);
 			return;
 		} else {
 			ok(obj);
@@ -447,7 +447,7 @@ void BackendClient::fetchPaymentPackages() {
 		const QByteArray raw = reply->readAll();
 		const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
 		if (reply->property("lmSizeCap").toBool()) {
-			emit requestFailed(QStringLiteral("/api/v1/payments/packages"), tr("Response too large"));
+			emit requestFailed(QStringLiteral("/api/v1/payments/packages"), tr("RESPONSE TOO LARGE"));
 			return;
 		}
 		const bool transportFail = (status == 0 && reply->error() != QNetworkReply::NoError);
@@ -495,18 +495,64 @@ void BackendClient::fetchPaymentPackages() {
 	});
 }
 
-void BackendClient::createPaymentOrder(const QString& packageKey, const QString& provider) {
+void BackendClient::createPaymentOrder(const QString& packageKey, const QString& provider,
+				       const QVariantMap& flutterwaveCard) {
 	QJsonObject body{
 	    {QStringLiteral("package_key"), packageKey},
 	    {QStringLiteral("provider"), provider},
 	    {QStringLiteral("product"), QStringLiteral("livemorph")},
 	    {QStringLiteral("device_id"), DeviceIdentity::deviceId()},
 	};
+	// Flutterwave v4 has no hosted checkout: the order endpoint REQUIRES the
+	// card fields when provider == "flutterwave". Attach them only after a
+	// local shape check so an incomplete form fails here instead of burning a
+	// server round-trip (the backend would 400 it anyway). The fields are
+	// PLAINTEXT and travel over the existing TLS API call; the backend
+	// encrypts them AES-256-GCM server-side under FLUTTERWAVE_ENCRYPTION_KEY
+	// (the merchant key never ships to this device) and drops them after
+	// forwarding — see backend/src/services/flutterwave_v4.rs.
+	const QString normalizedProvider = provider.trimmed().toLower();
+	if (normalizedProvider == QLatin1String("flutterwave")) {
+		if (!CardFieldValidation::isWireReady(flutterwaveCard)) {
+			emit requestFailed(QStringLiteral("/api/v1/payments/orders"),
+					   QStringLiteral("flutterwave card details missing or malformed"));
+			return;
+		}
+		QJsonObject card{
+		    {QStringLiteral("card_number"), flutterwaveCard.value(QStringLiteral("card_number")).toString()},
+		    {QStringLiteral("expiry_month"), flutterwaveCard.value(QStringLiteral("expiry_month")).toString()},
+		    {QStringLiteral("expiry_year"), flutterwaveCard.value(QStringLiteral("expiry_year")).toString()},
+		    {QStringLiteral("cvv"), flutterwaveCard.value(QStringLiteral("cvv")).toString()},
+		};
+		body.insert(QStringLiteral("flutterwave_card"), card);
+	}
 	post(QStringLiteral("/api/v1/payments/orders"), body,
 	     [this](const QJsonObject& o) {
 		rememberProviderRef(o); // order_id + reference (provider_ref)
 		emit paymentOrderCreated(o.toVariantMap());
 	     });
+}
+
+QVariantMap BackendClient::validateFlutterwaveCard(const QString& cardNumber,
+						   const QString& expiryMonth,
+						   const QString& expiryYear, const QString& cvv) {
+	// Plaintext exists only inside this call: validate + normalize in C++ and
+	// hand back the plaintext field map (or a stable error code). Nothing here
+	// is logged, persisted, or echoed back as card data. Encryption is the
+	// backend's job — no key material exists in this process.
+	QString errorCode;
+	const QVariantMap card =
+	    CardFieldValidation::collectCard(cardNumber, expiryMonth, expiryYear, cvv, &errorCode);
+	QVariantMap result;
+	if (card.isEmpty()) {
+		result.insert(QStringLiteral("ok"), false);
+		result.insert(QStringLiteral("error"),
+			       errorCode.isEmpty() ? QStringLiteral("card_number") : errorCode);
+		return result;
+	}
+	result.insert(QStringLiteral("ok"), true);
+	result.insert(QStringLiteral("card"), card);
+	return result;
 }
 
 void BackendClient::verifyPaymentOrder(const QString& orderId, const QString& reference) {
@@ -650,8 +696,8 @@ void BackendClient::putAuth(const QString& path, const QJsonObject& body,
 		const QByteArray raw = reply->readAll();
 		const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
 		if (reply->property("lmSizeCap").toBool()) {
-			emit requestFailed(path, tr("Response too large"));
-			emit requestFailedWithStatus(path, 0, QStringLiteral("response_too_large"), tr("Response too large"), requestId);
+			emit requestFailed(path, tr("RESPONSE TOO LARGE"));
+			emit requestFailedWithStatus(path, 0, QStringLiteral("response_too_large"), tr("RESPONSE TOO LARGE"), requestId);
 			return;
 		}
 		const bool transportFail = (status == 0 && reply->error() != QNetworkReply::NoError);
@@ -666,7 +712,7 @@ void BackendClient::putAuth(const QString& path, const QJsonObject& body,
 			emit authenticationExpired();
 			retryOnTokenRotation(
 			    [this, path, body, ok]() { putAuth(path, body, ok, true); },
-			    [this, path, requestId]() { emit requestFailedWithStatus(path, 401, QStringLiteral("unauthorized"), tr("Authentication expired — sign in again"), requestId); }, authEpoch);
+			    [this, path, requestId]() { emit requestFailedWithStatus(path, 401, QStringLiteral("unauthorized"), tr("AUTHENTICATION EXPIRED — SIGN IN AGAIN"), requestId); }, authEpoch);
 			return;
 		}
 		if (reply->error() != QNetworkReply::NoError || status >= 300) {
@@ -686,8 +732,8 @@ void BackendClient::putAuth(const QString& path, const QJsonObject& body,
 		if (raw.trimmed().isEmpty()) {
 			ok(QJsonObject{});
 		} else if (!parseJsonObject(raw, obj)) {
-			emit requestFailed(path, tr("Malformed response from server"));
-			emit requestFailedWithStatus(path, status, QStringLiteral("malformed_response"), tr("Malformed response from server"), requestId);
+			emit requestFailed(path, tr("MALFORMED RESPONSE FROM SERVER"));
+			emit requestFailedWithStatus(path, status, QStringLiteral("malformed_response"), tr("MALFORMED RESPONSE FROM SERVER"), requestId);
 			return;
 		} else {
 			ok(obj);
@@ -714,8 +760,8 @@ void BackendClient::delAuth(const QString& path, const std::function<void(const 
 		const QByteArray raw = reply->readAll();
 		const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
 		if (reply->property("lmSizeCap").toBool()) {
-			emit requestFailed(path, tr("Response too large"));
-			emit requestFailedWithStatus(path, 0, QStringLiteral("response_too_large"), tr("Response too large"), requestId);
+			emit requestFailed(path, tr("RESPONSE TOO LARGE"));
+			emit requestFailedWithStatus(path, 0, QStringLiteral("response_too_large"), tr("RESPONSE TOO LARGE"), requestId);
 			return;
 		}
 		const bool transportFail = (status == 0 && reply->error() != QNetworkReply::NoError);
@@ -730,7 +776,7 @@ void BackendClient::delAuth(const QString& path, const std::function<void(const 
 			emit authenticationExpired();
 			retryOnTokenRotation(
 			    [this, path, ok]() { delAuth(path, ok, true); },
-			    [this, path, requestId]() { emit requestFailedWithStatus(path, 401, QStringLiteral("unauthorized"), tr("Authentication expired — sign in again"), requestId); }, authEpoch);
+			    [this, path, requestId]() { emit requestFailedWithStatus(path, 401, QStringLiteral("unauthorized"), tr("AUTHENTICATION EXPIRED — SIGN IN AGAIN"), requestId); }, authEpoch);
 			return;
 		}
 		if (reply->error() != QNetworkReply::NoError || status >= 300) {
@@ -750,8 +796,8 @@ void BackendClient::delAuth(const QString& path, const std::function<void(const 
 		if (raw.trimmed().isEmpty()) {
 			ok(QJsonObject{});
 		} else if (!parseJsonObject(raw, obj)) {
-			emit requestFailed(path, tr("Malformed response from server"));
-			emit requestFailedWithStatus(path, status, QStringLiteral("malformed_response"), tr("Malformed response from server"), requestId);
+			emit requestFailed(path, tr("MALFORMED RESPONSE FROM SERVER"));
+			emit requestFailedWithStatus(path, status, QStringLiteral("malformed_response"), tr("MALFORMED RESPONSE FROM SERVER"), requestId);
 			return;
 		} else {
 			ok(obj);
@@ -1016,7 +1062,7 @@ void BackendClient::checkUpdates() {
 void BackendClient::installUpdate() {
 	if (!m_updateDownloadedPath.isEmpty() && QFileInfo::exists(m_updateDownloadedPath)) {
 		if (!QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(m_updateDownloadedPath).absolutePath())))
-			emit updateDownloadFailed(tr("Could not open the update directory"));
+			emit updateDownloadFailed(tr("COULD NOT OPEN THE UPDATE DIRECTORY"));
 		return;
 	}
 	post(QStringLiteral("/api/v1/update/check"), updateRequestBody(), [this](const QJsonObject& o) {
@@ -1029,7 +1075,7 @@ void BackendClient::installUpdate() {
 			openExternal(url);
 		else if (!url.isEmpty())
 			emit requestFailed(QStringLiteral("update/install"),
-			                    tr("Refusing untrusted update URL"));
+			                    tr("REFUSING UNTRUSTED UPDATE URL"));
 		emit updateCheckResult(o.toVariantMap());
 	});
 }
@@ -1044,7 +1090,7 @@ void BackendClient::fetchCatalog() {
 		const QByteArray raw = reply->readAll();
 		const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
 		if (reply->property("lmSizeCap").toBool()) {
-			emit requestFailed(QStringLiteral("/api/v1/catalog"), tr("Response too large"));
+			emit requestFailed(QStringLiteral("/api/v1/catalog"), tr("RESPONSE TOO LARGE"));
 			return;
 		}
 		const bool transportFail = (status == 0 && reply->error() != QNetworkReply::NoError);
@@ -1087,7 +1133,7 @@ void BackendClient::openExternal(const QString& url) {
 	if (scheme != QLatin1String("http") && scheme != QLatin1String("https") &&
 	    scheme != QLatin1String("mailto")) {
 		emit requestFailed(QStringLiteral("openExternal"),
-		                   tr("Blocked URL scheme: %1").arg(scheme));
+		                   tr("BLOCKED URL SCHEME: %1").arg(scheme));
 		return;
 	}
 	QDesktopServices::openUrl(u);
@@ -1204,7 +1250,7 @@ void BackendClient::fetchDownloads() {
 		if (gen == m_downloadsReqGen && m_downloadsLoading) {
 			m_downloadsLoading = false;
 			emit downloadsLoadingChanged();
-			const QString msg = tr("The downloads request timed out");
+			const QString msg = tr("THE DOWNLOADS REQUEST TIMED OUT");
 			if (m_downloadsError != msg) {
 				m_downloadsError = msg;
 				emit downloadsErrorChanged();
@@ -1219,7 +1265,7 @@ void BackendClient::redeemCreditKey(const QString& key) {
 	const QString normalized = normalizeCreditKey(key);
 	if (normalized.isEmpty()) {
 		QVariantMap err;
-		err.insert(QStringLiteral("error"), tr("Enter a valid credit key"));
+		err.insert(QStringLiteral("error"), tr("ENTER A VALID CREDIT KEY"));
 		emit creditKeyRedeemed(err);
 		return;
 	}
@@ -1256,14 +1302,14 @@ void BackendClient::downloadUpdate() {
 		const QString url = o.value(QStringLiteral("download_url"))
 		                        .toString(o.value(QStringLiteral("url")).toString());
 		if (url.isEmpty()) {
-			emit updateDownloadFailed(QStringLiteral("No download URL available"));
+			emit updateDownloadFailed(QStringLiteral("NO DOWNLOAD URL AVAILABLE"));
 			return;
 		}
 		// Updates must come over TLS only — a plaintext URL lets a MITM serve a
 		// malicious binary; the app never executes it, but still.
 		const QUrl qurl(url);
 		if (qurl.scheme() != QLatin1String("https") || !isTrustedDownloadHost(qurl.host())) {
-			emit updateDownloadFailed(QStringLiteral("Refusing untrusted update download URL"));
+			emit updateDownloadFailed(QStringLiteral("REFUSING UNTRUSTED UPDATE DOWNLOAD URL"));
 			return;
 		}
 		constexpr qint64 kMaxUpdateBytes = 512LL * 1024 * 1024; // hard cap: 512 MiB
@@ -1272,7 +1318,7 @@ void BackendClient::downloadUpdate() {
 		const QString expectedSha = o.value(QStringLiteral("sha256")).toString().trimmed().toLower();
 		static const QRegularExpression shaRe(QStringLiteral("^[0-9a-f]{64}$"));
 		if (!shaRe.match(expectedSha).hasMatch()) {
-			emit updateDownloadFailed(tr("Update manifest has no valid SHA-256 digest"));
+			emit updateDownloadFailed(tr("UPDATE MANIFEST HAS NO VALID SHA-256 DIGEST"));
 			return;
 		}
 		// DownloadLocation can be empty on minimal systems (no XDG dirs) —
@@ -1284,7 +1330,7 @@ void BackendClient::downloadUpdate() {
 		if (dir.isEmpty())
 			dir = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
 		if (dir.isEmpty()) {
-			emit updateDownloadFailed(QStringLiteral("No writable download folder available"));
+			emit updateDownloadFailed(QStringLiteral("NO WRITABLE DOWNLOAD FOLDER AVAILABLE"));
 			return;
 		}
 		// Sanitize the filename: basename only, allowlist charset — never let the
@@ -1297,7 +1343,7 @@ void BackendClient::downloadUpdate() {
 		const QString finalPath = availableArtifactPath(
 		    dir + QStringLiteral("/") + expectedSha.left(12) + QStringLiteral("-") + fname);
 		if (finalPath.isEmpty()) {
-			emit updateDownloadFailed(tr("Could not allocate an update destination"));
+			emit updateDownloadFailed(tr("COULD NOT ALLOCATE AN UPDATE DESTINATION"));
 			return;
 		}
 		const QString partPath = finalPath + QStringLiteral("-") + QUuid::createUuid().toString(QUuid::WithoutBraces)
@@ -1317,7 +1363,7 @@ void BackendClient::downloadUpdate() {
 		m_downloadReply = m_nam.get(dlReq);
 		QSaveFile *f = new QSaveFile(outPath, this);
 		if (!f->open(QIODevice::WriteOnly)) {
-			emit updateDownloadFailed(tr("Could not open destination file"));
+			emit updateDownloadFailed(tr("COULD NOT OPEN DESTINATION FILE"));
 			cancelUpdateDownload();
 			f->deleteLater();
 			return;
@@ -1335,7 +1381,7 @@ void BackendClient::downloadUpdate() {
 			*received += chunk.size();
 			hasher->addData(chunk);
 			if (*received > kMaxUpdateBytes) {
-				emit updateDownloadFailed(tr("Update file exceeds the 512 MiB cap — aborted"));
+				emit updateDownloadFailed(tr("UPDATE FILE EXCEEDS THE 512 MIB CAP — ABORTED"));
 				cancelUpdateDownload();
 				QFile::remove(outPath);
 				return;
@@ -1346,7 +1392,7 @@ void BackendClient::downloadUpdate() {
 		connect(m_downloadReply, &QNetworkReply::downloadProgress, this,
 		        [this, outPath](qint64 got, qint64 total) {
 			if (got > kMaxUpdateBytes) {
-				emit updateDownloadFailed(tr("Update file exceeds the 512 MiB cap — aborted"));
+				emit updateDownloadFailed(tr("UPDATE FILE EXCEEDS THE 512 MIB CAP — ABORTED"));
 				cancelUpdateDownload();
 				QFile::remove(outPath);
 				return;
@@ -1388,19 +1434,19 @@ void BackendClient::downloadUpdate() {
 			const QString got = QString::fromLatin1(hasher->result().toHex());
 			delete hasher;
 			if (got != expectedSha) {
-				emit updateDownloadFailed(tr("Update checksum mismatch — download rejected"));
+				emit updateDownloadFailed(tr("UPDATE CHECKSUM MISMATCH — DOWNLOAD REJECTED"));
 				cancelUpdateDownload();
 				QFile::remove(outPath);
 				return;
 			}
 			if (!f->commit()) {
-				emit updateDownloadFailed(tr("Could not finalize update file"));
+				emit updateDownloadFailed(tr("COULD NOT FINALIZE UPDATE FILE"));
 				cancelUpdateDownload();
 				QFile::remove(outPath);
 				return;
 			}
 			if (!QFile::rename(outPath, finalPath)) {
-				emit updateDownloadFailed(tr("Could not move update into place"));
+				emit updateDownloadFailed(tr("COULD NOT MOVE UPDATE INTO PLACE"));
 				cancelUpdateDownload();
 				return;
 			}

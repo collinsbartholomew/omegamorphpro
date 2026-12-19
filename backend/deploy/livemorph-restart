@@ -1,0 +1,46 @@
+#!/bin/sh
+# Restart the LiveMorph backend and report health. Safe to run any time.
+# Also usable after editing ~/.livemorph-backend.env.
+set -u
+SERVICE="${LM_SERVICE:-livemorph-backend}"
+PORT="${PORT:-3874}"
+BIN=/opt/livemorph-backend/current/livemorph-backend
+
+# Validate the config before restarting: an invalid value (e.g.
+# ALLOW_MANUAL_PAYMENTS=true with RUST_ENV=production) would crash-loop the
+# service and take the public endpoint down.
+ENV_FILE="$(systemctl show -p EnvironmentFiles --value "$SERVICE" 2>/dev/null | sed 's/ (.*//')"
+# The binary is root:livemorph 0750, so test executability through sudo: an
+# unprivileged [ -x ] returns false and would silently skip this guard.
+if [ -n "$ENV_FILE" ] && [ -f "$ENV_FILE" ] && sudo test -x "$BIN"; then
+    if ! OUT="$(sudo env LIVEMORPH_ENV_FILE="$ENV_FILE" "$BIN" --check-config 2>&1)"; then
+        echo "FAIL: configuration is invalid, service not restarted:" >&2
+        echo "$OUT" | sed 's/^/    /' >&2
+        exit 1
+    fi
+fi
+
+echo "==> restarting $SERVICE"
+sudo systemctl restart "$SERVICE" || { echo "FAIL: restart failed" >&2; exit 1; }
+
+echo "==> waiting for /api/v1/health"
+ok=0
+i=0
+while [ $i -lt 60 ]; do
+    if python3 -c "
+import urllib.request,sys
+try: urllib.request.urlopen('http://127.0.0.1:$PORT/api/v1/health',timeout=2)
+except Exception: sys.exit(1)
+" 2>/dev/null; then ok=1; break; fi
+    i=$((i+1)); sleep 1
+done
+if [ "$ok" != 1 ]; then
+    echo "FAIL: backend did not become healthy; recent logs:" >&2
+    sudo journalctl -u "$SERVICE" -n 40 --no-pager >&2
+    exit 1
+fi
+echo "==> healthy"
+sudo systemctl --no-pager --lines=3 status "$SERVICE" | sed 's/^/    /'
+sudo journalctl -u "$SERVICE" -n 4 --no-pager | sed 's/^/    /'
+echo
+echo "OK: https://morph.omegarevelation.com/api/v1/health"

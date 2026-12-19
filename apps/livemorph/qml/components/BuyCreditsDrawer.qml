@@ -24,6 +24,9 @@ Item {
     // Electron: NOTHING preselected — CTA stays "Pick a payment method above"
     // until the user chooses; Crypto is listed FIRST.
     property string payMethod: ""
+    // Switching rails (or closing the drawer) must not leave plaintext card
+    // data sitting in the form fields.
+    onPayMethodChanged: flutterwaveCardForm.clear()
     // A method is only offered when the backend's /payments/packages response
     // advertises its provider. An empty list means "not fetched yet" — show
     // everything rather than hiding all methods on cold start.
@@ -38,20 +41,25 @@ Item {
         if (providerAvailable("nowpayments") || providerAvailable("crypto"))
             m.push({
             "id": "usdt",
-            "label": qsTr("Pay with Crypto"),
-            "subtitle": qsTr("USDT, USDC, SOL, TRX, TON & more · confirms in <1 min · worldwide")
+            "label": qsTr("PAY WITH CRYPTO"),
+            "subtitle": qsTr("USDT, USDC, SOL, TRX, TON & MORE · CONFIRMS IN <1 MIN · WORLDWIDE")
         });
         if (providerAvailable("paystack"))
             m.push({
             "id": "paystack",
-            "label": qsTr("Pay in NGN"),
-            "subtitle": qsTr("Nigerian-issued cards only")
+            "label": qsTr("PAY IN NGN"),
+            "subtitle": qsTr("NIGERIAN-ISSUED CARDS ONLY")
         });
+        // v4 has no hosted checkout: the card rail collects the card fields
+        // in-app (FlutterwaveCardForm); the backend encrypts them server-side
+        // (the merchant key never ships in this binary). Offer the rail only
+        // when the backend advertises it — never present a rail that would 400
+        // at order time.
         if (providerAvailable("flutterwave"))
             m.push({
             "id": "flutterwave",
-            "label": qsTr("Pay by card (intl)"),
-            "subtitle": qsTr("Visa/Mastercard via Flutterwave · worldwide")
+            "label": qsTr("PAY BY CARD (INTL)"),
+            "subtitle": qsTr("VISA/MASTERCARD VIA FLUTTERWAVE · WORLDWIDE")
         });
         return m;
     }
@@ -87,8 +95,8 @@ Item {
     readonly property var tierConfig: ({
         "basic":   { "priceSize": 24, "subtitle": "" },
         "starter": { "priceSize": 25, "subtitle": "" },
-        "mid":     { "priceSize": 27, "subtitle": qsTr("Most creators land here.") },
-        "pro":     { "priceSize": 29, "subtitle": qsTr("For studios and full session days.") }
+        "mid":     { "priceSize": 27, "subtitle": qsTr("MOST CREATORS LAND HERE.") },
+        "pro":     { "priceSize": 29, "subtitle": qsTr("FOR STUDIOS AND FULL SESSION DAYS.") }
     })
     // Electron HD_PACKAGE_KEYS: starter, mid, pro
     readonly property var hdTiers: ["starter", "mid", "pro"]
@@ -99,7 +107,10 @@ Item {
     // "$5" / "₦7,500", string credits "1,200"). Without this the fallback rows
     // lacked priceUsdNum/hd, breaking the savings badge and the CTA price.
     function normalizePackage(p) {
-        const cps = (typeof Session !== "undefined" && Session.creditsPerSecond > 0) ? Session.creditsPerSecond : 2;
+        // 0 means "rate not loaded yet"; never fabricate a burn rate, because
+        // a placeholder would render as the real one. The pack rows degrade to
+        // an empty duration until the backend bootstrap pushes the rate.
+        const cps = (typeof Session !== "undefined" && Session.creditsPerSecond > 0) ? Session.creditsPerSecond : 0;
         const cred = Number(String(p.credits || 0).replace(/,/g, "")) || 0;
         var usd = (p.price_usd !== undefined && p.price_usd !== null && p.price_usd !== "")
             ? Number(p.price_usd)
@@ -115,9 +126,9 @@ Item {
             "key": key,
             "name": String(p.name || key),
             "credits": cred,
-            // Fallback entries carry a pre-translated "per"; live entries
-            // compute it from the real burn rate so it can never drift.
-            "per": (p.price_usd === undefined && p.per) ? p.per : root.formatDuration(cred / cps),
+            // Always derived from the live burn rate so it can never drift;
+            // with no rate yet the label stays empty, never a guessed duration.
+            "per": cps > 0 ? root.formatDuration(cred / cps) : "",
             "priceUsd": "$" + root.formatUsd(usd),
             "priceUsdNum": usd,
             "priceNgn": "\u20A6" + naira.toLocaleString(),
@@ -209,10 +220,10 @@ Item {
     function formatDuration(totalSecs) {
         var mins = Math.floor(totalSecs / 60)
         if (mins < 60)
-            return qsTr("%1 min").arg(mins)
+            return qsTr("%1 MIN").arg(mins)
         var h = Math.floor(mins / 60)
         var m = mins % 60
-        return m > 0 ? qsTr("%1h %2m").arg(h).arg(m) : qsTr("%1h").arg(h)
+        return m > 0 ? qsTr("%1H %2M").arg(h).arg(m) : qsTr("%1H").arg(h)
     }
 
     function savingsPercent(idx) {
@@ -243,13 +254,13 @@ Item {
         // whatever it gets, so a malformed key would just burn a rate-limit
         // slot and return a generic 409.
         if (key.length < 8 || !/^[A-Z0-9-]+$/.test(key)) {
-            root.inlineError = qsTr("Enter a valid credit key (letters, numbers and dashes, at least 8 characters)")
+            root.inlineError = qsTr("ENTER A VALID CREDIT KEY (LETTERS, NUMBERS AND DASHES, AT LEAST 8 CHARACTERS)")
             App.notify(root.inlineError, "warning", "payment")
             return
         }
         root.inlineError = ""
         root.redeeming = true
-        App.notify(qsTr("Activating credit key\u2026"), "info", "payment")
+        App.notify(qsTr("ACTIVATING CREDIT KEY\u2026"), "info", "payment")
         Backend.redeemCreditKey(key)
     }
 
@@ -261,6 +272,8 @@ Item {
     onOpenChanged: {
         if (!open) {
             cryptoPoll.stop()
+            // Never leave plaintext card data in the form behind a closed drawer.
+            flutterwaveCardForm.clear()
         } else if (root.pendingOrderId.length > 0) {
             root.pollCount = 0
             cryptoPoll.restart() // resume polling a pending invoice on reopen
@@ -283,9 +296,9 @@ Item {
         onTriggered: {
             var elapsed = (Date.now() - root.paymentStartedAt) / 1000
             if (elapsed > 1800) {
-                App.notify(qsTr("Payment pending for over 30 min - contact support if this persists"), "warning", "payment")
+                App.notify(qsTr("PAYMENT PENDING FOR OVER 30 MIN - CONTACT SUPPORT IF THIS PERSISTS"), "warning", "payment")
             } else {
-                App.notify(qsTr("Payment pending - ensure exact amount was sent to the address"), "info", "payment")
+                App.notify(qsTr("PAYMENT PENDING - ENSURE EXACT AMOUNT WAS SENT TO THE ADDRESS"), "info", "payment")
             }
         }
     }
@@ -299,7 +312,7 @@ Item {
             if (root.pendingOrderId.length > 0 && root.cryptoAddress.length > 0) {
                 if (++root.pollCount >= 360) { // ~60 min cap, same as the banner
                     cryptoPoll.stop();
-                    root.inlineWarning = qsTr("Still confirming on the network — you can close this panel; credits land automatically.");
+                    root.inlineWarning = qsTr("STILL CONFIRMING ON THE NETWORK — YOU CAN CLOSE THIS PANEL; CREDITS LAND AUTOMATICALLY.");
                     return;
                 }
                 Backend.fetchOrderStatus(root.pendingOrderId);
@@ -448,7 +461,7 @@ Item {
                         Layout.fillWidth: true
 
                         Text {
-                            text: qsTr("Buy credits")
+                            text: qsTr("BUY CREDITS")
                             color: Colors.textPrimary
                             font.family: Theme.fontHeading.family
                             font.pixelSize: Theme.fontHeading.pixelSize
@@ -461,7 +474,7 @@ Item {
                     // Settings drawer header) instead of a custom rectangle.
                     IconButton {
                         name: "x"
-                        accessibleName: qsTr("Close")
+                        accessibleName: qsTr("CLOSE")
                         iconSize: 14
                         emphasis: true
                         width: 28; height: 28
@@ -524,7 +537,7 @@ Item {
                         font.weight: Font.Bold
                     }
                     Text {
-                        text: qsTr("(%n minute)", "(%n minutes)", Math.max(0, Math.floor((Auth.creditBalance + Auth.bonusBalance) / Math.max(0.1, Session.creditsPerSecond * 60))))
+                        text: qsTr("(%n MINUTE)", "(%n minutes)", Math.max(0, Math.floor((Auth.creditBalance + Auth.bonusBalance) / Math.max(0.1, Session.creditsPerSecond * 60))))
                         color: Colors.textMuted
                         font.pixelSize: Theme.fontMonoTiny.pixelSize
                     }
@@ -665,7 +678,9 @@ Item {
                          }
 
                                     Text {
-                                        text: qsTr("%1 cr · %2").arg(modelData.credits, modelData.per)
+                                        text: (modelData.per || "").length > 0
+                                            ? qsTr("%1 CR · %2").arg(modelData.credits, modelData.per)
+                                            : qsTr("%1 CR").arg(modelData.credits)
                                         color: Colors.textMuted
                                         font.pixelSize: Theme.fontMonoTiny.pixelSize
                                         font.family: Theme.fontMono.family
@@ -714,7 +729,7 @@ Item {
                                         visible: root.savingsPercent(index) > 0
                                         // Electron: "Save N%" word order; with the default
                                         // pricing ladder the badge never shows (hidden).
-                                        text: qsTr("Save %1%").arg(root.savingsPercent(index))
+                                        text: qsTr("SAVE %1%").arg(root.savingsPercent(index))
                                         color: Colors.accent80
                                         font.pixelSize: Theme.fontMonoTiny.pixelSize
                                         font.family: Theme.fontMono.family
@@ -786,8 +801,8 @@ Item {
                                     Layout.fillWidth: true
                                     Layout.minimumWidth: 0
                                     Text {
-                                        text: cryptoInvoicePanel.stepLanded ? qsTr("Payment credited")
-                                            : qsTr("Crypto payment in progress")
+                                        text: cryptoInvoicePanel.stepLanded ? qsTr("PAYMENT CREDITED")
+                                            : qsTr("CRYPTO PAYMENT IN PROGRESS")
                                         color: Colors.textPrimary
                                         font.pixelSize: Theme.fontUi.pixelSize
                                         font.weight: Font.Bold
@@ -796,7 +811,7 @@ Item {
                                     }
                                     Text {
                                         // amount stays visible for the send step
-                                        text: qsTr("Send %1 %2").arg(root.cryptoAmount > 0 ? Number(root.cryptoAmount).toFixed(6) : "—").arg(root.cryptoCurrency || "USDT")
+                                        text: qsTr("SEND %1 %2").arg(root.cryptoAmount > 0 ? Number(root.cryptoAmount).toFixed(6) : "—").arg(root.cryptoCurrency || "USDT")
                                         color: Colors.textSecondary
                                         font.pixelSize: Theme.fontLabel.pixelSize
                                         font.family: Theme.fontMono.family
@@ -837,15 +852,15 @@ Item {
 
                                 Repeater {
                                     model: [
-                                        { n: 1, title: qsTr("Payment sent from your wallet"),
+                                        { n: 1, title: qsTr("PAYMENT SENT FROM YOUR WALLET"),
                                           done: cryptoInvoicePanel.stepSent, active: !cryptoInvoicePanel.stepSent,
-                                          hint: qsTr("Send exactly the amount above in one transfer.") },
-                                        { n: 2, title: qsTr("Confirmed on blockchain"),
+                                          hint: qsTr("SEND EXACTLY THE AMOUNT ABOVE IN ONE TRANSFER.") },
+                                        { n: 2, title: qsTr("CONFIRMED ON BLOCKCHAIN"),
                                           done: cryptoInvoicePanel.stepSeen, active: cryptoInvoicePanel.stepSent && !cryptoInvoicePanel.stepSeen,
-                                          hint: qsTr("Waiting for the network to confirm your transaction.") },
-                                        { n: 3, title: qsTr("Credited to your account"),
+                                          hint: qsTr("WAITING FOR THE NETWORK TO CONFIRM YOUR TRANSACTION.") },
+                                        { n: 3, title: qsTr("CREDITED TO YOUR ACCOUNT"),
                                           done: cryptoInvoicePanel.stepLanded, active: cryptoInvoicePanel.stepSeen && !cryptoInvoicePanel.stepLanded,
-                                          hint: qsTr("Credits are added the moment settlement lands.") }
+                                          hint: qsTr("CREDITS ARE ADDED THE MOMENT SETTLEMENT LANDS.") }
                                     ]
                                     delegate: RowLayout {
                                         id: stepRow
@@ -953,7 +968,7 @@ Item {
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: {
                                         Backend.copyToClipboard(root.cryptoAddress);
-                                        App.notify(qsTr("Address copied"), "success");
+                                        App.notify(qsTr("ADDRESS COPIED"), "success");
                                     }
                                 }
                             }
@@ -974,7 +989,7 @@ Item {
                                     anchors.top: parent.top
                                     anchors.margins: Theme.spacingSm
                                     wrapMode: Text.WordWrap
-                                    text: qsTr("Crypto settlement typically completes within 15 minutes. You can close this panel. Credits land in your account automatically when the network finishes.")
+                                    text: qsTr("CRYPTO SETTLEMENT TYPICALLY COMPLETES WITHIN 15 MINUTES. YOU CAN CLOSE THIS PANEL. CREDITS LAND IN YOUR ACCOUNT AUTOMATICALLY WHEN THE NETWORK FINISHES.")
                                     color: Colors.textMuted
                                     font.pixelSize: Theme.fontMonoTiny.pixelSize
                                 }
@@ -994,7 +1009,7 @@ Item {
                                     anchors.top: parent.top
                                     anchors.margins: Theme.spacingSm
                                     wrapMode: Text.WordWrap
-                                    text: qsTr("Still no settlement after 30 minutes. The network can be busy, but credits typically still arrive within an hour. If your payment is missing after an hour, contact support with your transaction hash and we will resolve it manually.")
+                                    text: qsTr("STILL NO SETTLEMENT AFTER 30 MINUTES. THE NETWORK CAN BE BUSY, BUT CREDITS TYPICALLY STILL ARRIVE WITHIN AN HOUR. IF YOUR PAYMENT IS MISSING AFTER AN HOUR, CONTACT SUPPORT WITH YOUR TRANSACTION HASH AND WE WILL RESOLVE IT MANUALLY.")
                                     color: Colors.statusWarning
                                     font.pixelSize: Theme.fontMonoTiny.pixelSize
                                 }
@@ -1007,7 +1022,7 @@ Item {
                                 SecondaryButton {
                                     // Electron: recheck appears only after 5 minutes
                                     visible: root.elapsedSecs >= 300
-                                    text: recheckBusy.running ? qsTr("Re-checking…") : qsTr("Re-check payment status")
+                                    text: recheckBusy.running ? qsTr("RE-CHECKING…") : qsTr("RE-CHECK PAYMENT STATUS")
                                     onClicked: {
                                         recheckBusy.restart()
                                         Backend.fetchOrderStatus(root.pendingOrderId)
@@ -1015,12 +1030,12 @@ Item {
                                     Timer {
                                         id: recheckBusy
                                         interval: 4000
-                                        onTriggered: root.linkCopiedFlash = qsTr("Still processing — we'll keep watching.")
+                                        onTriggered: root.linkCopiedFlash = qsTr("STILL PROCESSING — WE'LL KEEP WATCHING.")
                                     }
                                 }
 
                                 SecondaryButton {
-                                    text: qsTr("Reopen checkout")
+                                    text: qsTr("REOPEN CHECKOUT")
                                     visible: root.pendingOrderId.length > 0
                                     onClicked: {
                                         const ref = Backend.providerRefForOrder(root.pendingOrderId)
@@ -1030,19 +1045,19 @@ Item {
                                 }
 
                                 SecondaryButton {
-                                    text: root.linkCopiedFlash === qsTr("Link copied") ? qsTr("Link copied") : qsTr("Copy link")
+                                    text: root.linkCopiedFlash === qsTr("LINK COPIED") ? qsTr("LINK COPIED") : qsTr("COPY LINK")
                                     onClicked: {
                                         const ref = Backend.providerRefForOrder(root.pendingOrderId)
                                         const iid = ref.length > 0 ? ref : root.pendingOrderId
                                         Backend.copyToClipboard(Constants.urlNowPayments + "?iid=" + encodeURIComponent(iid));
-                                        root.linkCopiedFlash = qsTr("Link copied");
+                                        root.linkCopiedFlash = qsTr("LINK COPIED");
                                         linkSwap.start()
                                     }
                                     Timer { id: linkSwap; interval: 1800; onTriggered: root.linkCopiedFlash = "" }
                                 }
 
                                 SecondaryButton {
-                                    text: qsTr("Cancel this payment")
+                                    text: qsTr("CANCEL THIS PAYMENT")
                                     destructive: true
                                     visible: root.pendingOrderId.length > 0
                                     onClicked: {
@@ -1058,7 +1073,7 @@ Item {
 
                                 Text {
                                     visible: root.linkCopiedFlash.length > 0 && root.elapsedSecs >= 300
-                                        && root.linkCopiedFlash !== qsTr("Link copied")
+                                        && root.linkCopiedFlash !== qsTr("LINK COPIED")
                                     text: root.linkCopiedFlash
                                     color: Colors.textMuted
                                     font.pixelSize: Theme.fontMonoTiny.pixelSize
@@ -1070,7 +1085,7 @@ Item {
                             Text {
                                 Layout.fillWidth: true
                                 visible: root.pendingOrderId.length > 0
-                                text: qsTr("Your wallet won't be charged. If you've already sent crypto, those credits will still arrive when the network confirms.")
+                                text: qsTr("YOUR WALLET WON'T BE CHARGED. IF YOU'VE ALREADY SENT CRYPTO, THOSE CREDITS WILL STILL ARRIVE WHEN THE NETWORK CONFIRMS.")
                                 color: Colors.textMuted
                                 font.pixelSize: Theme.fontMonoTiny.pixelSize
                                 wrapMode: Text.WordWrap
@@ -1099,7 +1114,7 @@ Item {
                 Layout.topMargin: Theme.spacingXs
                 Layout.bottomMargin: Theme.spacingSm
                 visible: root.methodModel.length > 0
-                text: qsTr("Outside Nigeria? Pick Crypto.")
+                text: qsTr("OUTSIDE NIGERIA? PICK CRYPTO.")
                 color: Colors.textMuted
                 font.pixelSize: Theme.fontLabel.pixelSize
             }
@@ -1112,7 +1127,7 @@ Item {
                 Layout.topMargin: Theme.spacingXs
                 Layout.bottomMargin: Theme.spacingSm
                 visible: root.methodModel.length === 0
-                text: qsTr("No payment methods are available right now — please try again later.")
+                text: qsTr("NO PAYMENT METHODS ARE AVAILABLE RIGHT NOW — PLEASE TRY AGAIN LATER.")
                 color: Colors.statusWarning
                 font.pixelSize: Theme.fontLabel.pixelSize
                 wrapMode: Text.WordWrap
@@ -1238,6 +1253,20 @@ Item {
                 }
             }
 
+            // Flutterwave v4 card collection — v4 has no hosted checkout, so
+            // the card is typed here and the plaintext fields are posted over
+            // TLS when the order is created; the backend encrypts them
+            // AES-256-GCM server-side. Shown only while the card rail is
+            // selected.
+            FlutterwaveCardForm {
+                id: flutterwaveCardForm
+                visible: root.payMethod === "flutterwave" && root.cryptoAddress.length === 0 && !root.paymentSuccess
+                Layout.fillWidth: true
+                Layout.leftMargin: Theme.padSection
+                Layout.rightMargin: Theme.padSection
+                Layout.topMargin: Theme.spacingMd
+            }
+
             // Footer with CTA
             Rectangle {
                 Layout.fillWidth: true
@@ -1266,7 +1295,7 @@ Item {
                         visible: root.payMethod === "usdt"
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
-                        text: qsTr("We accept fast-settling cryptos only. BTC and Ethereum take 30+ minutes to confirm — use USDT, USDC, SOL, TRX or TON for fast settlement.")
+                        text: qsTr("WE ACCEPT FAST-SETTLING CRYPTOS ONLY. BTC AND ETHEREUM TAKE 30+ MINUTES TO CONFIRM — USE USDT, USDC, SOL, TRX OR TON FOR FAST SETTLEMENT.")
                         color: Colors.textMuted
                         font.pixelSize: Theme.fontMonoTiny.pixelSize
                     }
@@ -1343,25 +1372,25 @@ Item {
                         busy: root.creatingOrder
                         enabled: root.payMethod.length > 0 && root.selectedKey.length > 0 && !root.creatingOrder && root.pendingOrderId.length === 0
                         text: {
-                            if (root.paymentFailed) return qsTr("Try again")
-                            if (root.creatingOrder) return qsTr("Creating order…")
-                            if (!root.payMethod) return qsTr("Pick a payment method above")
+                            if (root.paymentFailed) return qsTr("TRY AGAIN")
+                            if (root.creatingOrder) return qsTr("CREATING ORDER…")
+                            if (!root.payMethod) return qsTr("PICK A PAYMENT METHOD ABOVE")
                             var pkg = null;
                             for (var i = 0; i < root.packageList.length; i++) {
                                 if (root.packageList[i].key === root.selectedKey) { pkg = root.packageList[i]; break; }
                             }
-                            if (!pkg) return qsTr("Continue");
-                            return qsTr("Continue with %1 · %2").arg(pkg.name, pkg.priceUsd);
+                            if (!pkg) return qsTr("CONTINUE");
+                            return qsTr("CONTINUE WITH %1 · %2").arg(pkg.name, pkg.priceUsd);
                         }
                         onClicked: {
                             if (root.creatingOrder)
                                 return
                             if (!Backend.reachable) {
-                                App.notify(qsTr("Backend offline - cannot create order"), "error", "payment");
+                                App.notify(qsTr("BACKEND OFFLINE - CANNOT CREATE ORDER"), "error", "payment");
                                 return;
                             }
                             if (!Auth.isAuthenticated) {
-                                App.notify(qsTr("Sign in required"), "warning");
+                                App.notify(qsTr("SIGN IN REQUIRED"), "warning");
                                 App.navigateTo("auth");
                                 return;
                             }
@@ -1370,10 +1399,21 @@ Item {
                                 if (root.packageList[i].key === root.selectedKey) { pkg = root.packageList[i]; break; }
                             }
                             if (pkg) {
-                                root.creatingOrder = true
-                                App.notify(qsTr("Creating order for %1\u2026").arg(pkg.name), "info", "payment");
                                 var prov = root.payMethod === "usdt" ? "nowpayments" : root.payMethod;
-                                Backend.createPaymentOrder(pkg.key, prov);
+                                var cardPayload = {};
+                                if (prov === "flutterwave") {
+                                    // v4: validate the card client-side FIRST.
+                                    // A validation failure leaves the form's
+                                    // inline error visible and creates NO order
+                                    // (nothing is charged). The backend encrypts
+                                    // the plaintext fields server-side.
+                                    cardPayload = flutterwaveCardForm.tryCard();
+                                    if (Object.keys(cardPayload).length === 0)
+                                        return;
+                                }
+                                root.creatingOrder = true
+                                App.notify(qsTr("CREATING ORDER FOR %1\u2026").arg(pkg.name), "info", "payment");
+                                Backend.createPaymentOrder(pkg.key, prov, cardPayload);
                             }
                         }
                     }
@@ -1384,10 +1424,12 @@ Item {
 
                         Text {
                             text: root.payMethod === "usdt"
-                                  ? qsTr("Pay any supported crypto at the USD equivalent. Works from any country.")
+                                  ? qsTr("PAY ANY SUPPORTED CRYPTO AT THE USD EQUIVALENT. WORKS FROM ANY COUNTRY.")
                                   : root.payMethod === "paystack"
-                                    ? qsTr("Charged in NGN at today's rate. Foreign cards will be declined.")
-                                    : qsTr("Choose a payment method above to continue")
+                                    ? qsTr("CHARGED IN NGN AT TODAY'S RATE. FOREIGN CARDS WILL BE DECLINED.")
+                                    : root.payMethod === "flutterwave"
+                                      ? qsTr("YOUR CARD DETAILS ARE SENT OVER AN ENCRYPTED CONNECTION TO OUR PAYMENT SERVER. SOME BANKS MAY ASK FOR 3-D SECURE IN YOUR BROWSER.")
+                                      : qsTr("CHOOSE A PAYMENT METHOD ABOVE TO CONTINUE")
                             color: Colors.textMuted
                             font.pixelSize: Theme.fontLabel.pixelSize
                             Layout.fillWidth: true
@@ -1395,15 +1437,15 @@ Item {
                         }
 
                         GhostButton {
-                            text: root.showRedemption ? qsTr("Hide key") : qsTr("Use key")
+                            text: root.showRedemption ? qsTr("HIDE KEY") : qsTr("USE KEY")
                             onClicked: root.showRedemption = !root.showRedemption
                         }
 
                         SecondaryButton {
-                            text: qsTr("Recheck")
+                            text: qsTr("RECHECK")
                             enabled: root.pendingOrderId.length > 0
                             onClicked: {
-                                App.notify(qsTr("Rechecking payment status\u2026"), "info", "payment");
+                                App.notify(qsTr("RECHECKING PAYMENT STATUS\u2026"), "info", "payment");
                                 if (root.cryptoAddress.length > 0)
                                     Backend.fetchOrderStatus(root.pendingOrderId);
                                 else
@@ -1451,7 +1493,7 @@ Item {
                             }
                         }
                         Text {
-                            text: qsTr("Have a manual credit key?")
+                            text: qsTr("HAVE A MANUAL CREDIT KEY?")
                             color: Colors.textSecondary
                             font.pixelSize: Theme.fontMono.pixelSize
                             font.weight: Font.Bold
@@ -1464,6 +1506,7 @@ Item {
 
                         TextField {
                             id: creditKeyInput
+                            Accessible.name: qsTr("CREDIT KEY")
                             Layout.fillWidth: true
                             placeholderText: qsTr("CK-XXXX-XXXX")
                             color: Colors.textPrimary
@@ -1521,7 +1564,7 @@ Item {
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: qsTr("Payment confirmed")
+                    text: qsTr("PAYMENT CONFIRMED")
                     color: Colors.textPrimary
                     font.pixelSize: Theme.fontLg.pixelSize
                     font.weight: Font.Bold
@@ -1539,7 +1582,7 @@ Item {
                     Text {
                         id: succLbl
                         anchors.centerIn: parent
-                        text: qsTr("+%1 credits added").arg(Number(root.lastPurchasedCredits).toFixed(0))
+                        text: qsTr("+%1 CREDITS ADDED").arg(Number(root.lastPurchasedCredits).toFixed(0))
                         color: Colors.statusSuccess
                         font.pixelSize: Theme.fontMono.pixelSize
                         font.family: Theme.fontMono.family
@@ -1549,7 +1592,7 @@ Item {
 
                 SecondaryButton {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: qsTr("Done")
+                    text: qsTr("DONE")
                     onClicked: {
                         root.paymentSuccess = false
                         root.pendingOrderId = ""
@@ -1601,18 +1644,23 @@ Item {
                     win.openCheckout(url, root.pendingOrderId);
                 else if (url.startsWith("https://"))
                     Backend.openExternal(url); // checkout fallback must be TLS
-                App.notify(qsTr("Complete payment in your browser, then Recheck"), "info", "payment");
+                App.notify(qsTr("COMPLETE PAYMENT IN YOUR BROWSER, THEN RECHECK"), "info", "payment");
             } else if (provider === "nowpayments" || provider === "crypto") {
                 var w2 = Window.window;
                 if (w2 && w2.startPaymentFlight)
                     w2.startPaymentFlight(root.pendingOrderId, "crypto");
 
-                App.notify(qsTr("Send exactly the amount shown to the USDT address"), "info", "payment");
+                App.notify(qsTr("SEND EXACTLY THE AMOUNT SHOWN TO THE USDT ADDRESS"), "info", "payment");
                 cryptoPoll.restart();
             } else if (provider === "manual") {
                 Backend.verifyPaymentOrder(root.pendingOrderId);
+            } else if (provider === "flutterwave") {
+                // No redirect URL: the charge was created against the
+                // tokenized card and settles upstream (bank/3DS-free flow).
+                // Recheck verifies it through the order's own charge id.
+                App.notify(qsTr("CARD PAYMENT SUBMITTED — CONFIRMING WITH YOUR BANK. USE RECHECK IF CREDITS DO NOT ARRIVE SHORTLY."), "info", "payment");
             } else {
-                App.notify(qsTr("Order created — use Recheck after paying"), "info", "payment");
+                App.notify(qsTr("ORDER CREATED — USE RECHECK AFTER PAYING"), "info", "payment");
             }
         }
 
@@ -1643,8 +1691,8 @@ Item {
                 root.cryptoAddress = "";
                 root.pendingOrderId = "";
                 root.paymentFailed = true;
-                root.inlineError = qsTr("Payment %1 — no credits were added. Start a new order.").arg(st);
-                Notifier.push(qsTr("Payment %1").arg(st), qsTr("No credits were added."), "error", "payment");
+                root.inlineError = qsTr("PAYMENT %1 — NO CREDITS WERE ADDED. START A NEW ORDER.").arg(st);
+                Notifier.push(qsTr("PAYMENT %1").arg(st), qsTr("NO CREDITS WERE ADDED."), "error", "payment");
                 return;
             }
 
@@ -1676,12 +1724,12 @@ Item {
                 var win = Window.window
                 if (win && win.stopPaymentFlight)
                     win.stopPaymentFlight()
-                Notifier.push(qsTr("Order cancelled"), "", "info", "payment");
+                Notifier.push(qsTr("ORDER CANCELLED"), "", "info", "payment");
             } else {
                 root.inlineError = errStr.length > 0
                     ? errStr
-                    : qsTr("Could not cancel the order (it may already be settled).")
-                Notifier.push(qsTr("Cancel failed"), root.inlineError, "error", "payment");
+                    : qsTr("COULD NOT CANCEL THE ORDER (IT MAY ALREADY BE SETTLED).")
+                Notifier.push(qsTr("CANCEL FAILED"), root.inlineError, "error", "payment");
             }
         }
 
@@ -1693,18 +1741,18 @@ Item {
                 if (ep.endsWith("/orders") && !ep.endsWith("/verify")) {
                     root.paymentFailed = true
                     root.creatingOrder = false
-                    root.inlineError = qsTr("Payment failed. No funds were charged.");
+                    root.inlineError = qsTr("PAYMENT FAILED. NO FUNDS WERE CHARGED.");
                     cryptoPoll.stop();
                 }
                 if (ep.endsWith("/cancel")) {
                     root.cancelling = false
                     root.inlineError = err
-                    Notifier.push(qsTr("Cancel failed"), err, "error", "payment")
+                    Notifier.push(qsTr("CANCEL FAILED"), err, "error", "payment")
                 }
             }
             if (ep.indexOf("credits/add") >= 0) {
                 root.redeeming = false
-                Notifier.push(qsTr("Credit key rejected"), err, "error", "payment")
+                Notifier.push(qsTr("CREDIT KEY REJECTED"), err, "error", "payment")
             }
         }
 
@@ -1717,7 +1765,7 @@ Item {
             }
             creditKeyInput.text = ""
             var added = result.credits_added || result.creditsAdded || 0
-            Notifier.push(qsTr("Credit key activated - %1 credits added").arg(added), "", "success", "payment")
+            Notifier.push(qsTr("CREDIT KEY ACTIVATED - %1 CREDITS ADDED").arg(added), "", "success", "payment")
             Auth.refreshProfile()
         }
 

@@ -28,7 +28,6 @@ TestCase {
     readonly property var lazyDialogRegistry: [
         { id: "add-credits", context: ({ message: "Stage 7 registry context" }) },
         { id: "update-available", context: ({}) },
-        { id: "documentation", context: ({}) },
         { id: "insufficient-credits", context: ({}) },
         { id: "preset-editor", context: ({ nameValue: "Stage 7 registry preset", promptValue: "Layout note" }) },
         { id: "save-preset", context: ({ nameValue: "Stage 7 registry preset" }) },
@@ -306,14 +305,14 @@ TestCase {
         compare(creditsDialog.opened, false)
         verify(findDialogById(win, "add-credits") === creditsDialog,
                "closing a dialog must retain its loaded component for reuse")
-        App.openDialog("documentation")
-        const documentation = findDialogById(win, "documentation")
-        verify(documentation !== null, "a different dialog route must load independently")
-        if (documentation !== null) {
-            tryVerify(function() { return documentation.opened })
+        App.openDialog("update-available")
+        const updateDialog = findDialogById(win, "update-available")
+        verify(updateDialog !== null, "a different dialog route must load independently")
+        if (updateDialog !== null) {
+            tryVerify(function() { return updateDialog.opened })
             compare(openDialogCount(win), 1)
         }
-        App.closeDialog("documentation")
+        App.closeDialog("update-available")
         compare(openDialogCount(win), 0)
         win.destroy()
     }
@@ -339,7 +338,6 @@ TestCase {
         verify(workspace !== null)
         verify(workspace.realtimeItem !== null)
         compare(workspace.batchItem, null)
-        compare(workspace.documentationItem, null)
         compare(workspace.aboutItem, null)
 
         const firstRealtime = workspace.realtimeItem
@@ -349,7 +347,6 @@ TestCase {
         compare(realtimeDestroyed, false, "an inactive workspace surface must be retained for coherent tab state")
         compare(workspace.realtimeItem, firstRealtime)
         compare(workspace.batchItem, null)
-        compare(workspace.documentationItem, null)
         verify(workspace.aboutItem !== null)
 
         App.navigateTo("/usage")
@@ -496,7 +493,7 @@ TestCase {
         assertVerticalScrollersHaveNoHorizontalOverflow(dialog.contentItem, "confirmation")
         assertTextOverflowIsBounded(dialog.contentItem, "confirmation")
 
-        const names = [cancelText, confirmText, "Close"]
+        const names = [cancelText, confirmText, "CLOSE"]
         for (let index = 0; index < names.length; ++index) {
             const action = findByAccessibleName(dialog.contentItem, names[index])
             verify(action !== null, "missing confirmation action: " + names[index])
@@ -615,16 +612,16 @@ TestCase {
         assertVerticalScrollersHaveNoHorizontalOverflow(dialog.contentItem, "add-credits")
         assertTextOverflowIsBounded(dialog.contentItem, "add-credits")
 
-        const closeAction = findByAccessibleName(dialog.contentItem, "Close add credits")
+        const closeAction = findByAccessibleName(dialog.contentItem, "CLOSE ADD CREDITS")
         verify(closeAction !== null, "missing add-credits close action")
         if (closeAction !== null) {
             verify(closeAction.width >= Metrics.minimumTouchTarget
                    && closeAction.height >= Metrics.minimumTouchTarget,
                    "Close add credits: target below touch minimum: "
                    + closeAction.width + "x" + closeAction.height)
-            verifyContained(closeAction, dialog, "Close add credits")
+            verifyContained(closeAction, dialog, "CLOSE ADD CREDITS")
         }
-        const scrollBar = findByAccessibleName(dialog.contentItem, "Add credits scroll bar")
+        const scrollBar = findByAccessibleName(dialog.contentItem, "ADD CREDITS SCROLL BAR")
         if (scrollBar !== null && scrollBar.visible && scrollBar.size < 1) {
             verify(scrollBar.width >= Metrics.minimumTouchTarget
                    && scrollBar.height >= Metrics.minimumTouchTarget,
@@ -680,8 +677,8 @@ TestCase {
         keyClick(Qt.Key_Escape)
         compare(deepfake.opened, true, "Escape must not dismiss the mandatory deepfake disclosure")
         const acknowledgement = findByAccessibleName(deepfake.contentItem,
-                "I acknowledge this notice and agree to the updated Terms of Service and Acceptable Use Policy.")
-        const accept = findByAccessibleName(deepfake.contentItem, "Accept and continue")
+                "I ACKNOWLEDGE THIS NOTICE.")
+        const accept = findByAccessibleName(deepfake.contentItem, "ACCEPT AND CONTINUE")
         verify(acknowledgement !== null && accept !== null)
         compare(accept.enabled, false, "acceptance must require the acknowledgement choice")
         pressKey(acknowledgement, Qt.Key_Space)

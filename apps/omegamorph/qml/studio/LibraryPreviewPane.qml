@@ -16,7 +16,7 @@ Rectangle {
     readonly property string presetId: root.hasPresetValue ? String(root.field(["id", "presetId"], "")) : ""
     readonly property bool hasPresetValue: root.preset !== null && root.preset !== undefined
     readonly property bool builtIn: Boolean(root.field(["isBuiltIn", "builtin"], false))
-    readonly property string presetName: String(root.field(["name"], qsTr("Untitled preset")))
+    readonly property string presetName: String(root.field(["name"], qsTr("UNTITLED PRESET")))
     readonly property string family: String(root.field(["modelFamily", "model", "family"], "lucy"))
     readonly property string prompt: String(root.field(["prompt", "shortPrompt", "description"], ""))
     readonly property string previewSource: String(root.field(["generatedThumbnailUrl"], root.field(["thumbnailUrl"], "")))
@@ -54,28 +54,28 @@ Rectangle {
 
     function familyLabel(family) {
         if (family === "lucy")
-            return qsTr("Lucy")
+            return qsTr("LUCY")
         if (family === "lucy-restyle")
-            return qsTr("Lucy Restyle")
+            return qsTr("LUCY RESTYLE")
         if (family === "lucy-vton")
-            return qsTr("Lucy Try-On")
+            return qsTr("LUCY TRY-ON")
         return family
     }
 
     function syncLabel() {
         if (root.builtIn)
-            return qsTr("Built-in")
+            return qsTr("BUILT-IN")
         if (root.syncState === "synced" && root.serverPresent)
-            return qsTr("Synced character")
+            return qsTr("SYNCED CHARACTER")
         if (root.syncState === "cached")
-            return qsTr("Cached character")
+            return qsTr("CACHED CHARACTER")
         if (root.syncState === "local_changes")
-            return qsTr("Local changes")
+            return qsTr("LOCAL CHANGES")
         if (root.syncState === "conflict")
-            return qsTr("Sync conflict")
+            return qsTr("SYNC CONFLICT")
         if (root.syncState === "missing")
-            return qsTr("Missing on server")
-        return qsTr("Local only")
+            return qsTr("MISSING ON SERVER")
+        return qsTr("LOCAL ONLY")
     }
 
     implicitWidth: Metrics.drawerWidth
@@ -86,7 +86,7 @@ Rectangle {
     radius: Metrics.radiusBase
 
     Accessible.role: Accessible.Grouping
-    Accessible.name: root.hasPreset ? qsTr("Preview and actions for %1").arg(root.presetName) : qsTr("Preset preview")
+    Accessible.name: root.hasPreset ? qsTr("PREVIEW AND ACTIONS FOR %1").arg(root.presetName) : qsTr("PRESET PREVIEW")
 
     ColumnLayout {
         id: content
@@ -102,8 +102,8 @@ Rectangle {
             visible: !root.hasPreset
             framed: false
             padding: Metrics.spacingLg
-            title: qsTr("Select a preset")
-            body: qsTr("Choose a library item to inspect its prompt, reference artwork, versions, and available actions.")
+            title: qsTr("SELECT A PRESET")
+            body: qsTr("CHOOSE A LIBRARY ITEM TO INSPECT ITS PROMPT, REFERENCE ARTWORK, VERSIONS, AND AVAILABLE ACTIONS.")
         }
 
         RowLayout {
@@ -143,7 +143,7 @@ Rectangle {
 
             Badge {
                 visible: root.published && !root.builtIn
-                text: qsTr("Published locally")
+                text: qsTr("PUBLISHED LOCALLY")
                 variant: "secondary"
             }
         }
@@ -154,16 +154,16 @@ Rectangle {
             visible: root.hasPreset
             beforeSource: ""
             afterSource: root.comparisonSource
-            beforeLabel: qsTr("Stored")
-            afterLabel: root.referenceOnly ? qsTr("Reference") : qsTr("Preset preview")
-            comparisonLabel: root.referenceOnly ? qsTr("Compare the stored preset with the reference image") : qsTr("Compare the stored preset with local preset artwork")
+            beforeLabel: qsTr("STORED")
+            afterLabel: root.referenceOnly ? qsTr("REFERENCE") : qsTr("PRESET PREVIEW")
+            comparisonLabel: root.referenceOnly ? qsTr("COMPARE THE STORED PRESET WITH THE REFERENCE IMAGE") : qsTr("COMPARE THE STORED PRESET WITH LOCAL PRESET ARTWORK")
             enabled: root.comparisonSource.length > 0
         }
 
         Text {
             Layout.fillWidth: true
             visible: root.hasPreset
-            text: root.previewSource.length > 0 ? qsTr("This compares bundled local artwork. It does not generate a new result.") : root.referenceOnly ? qsTr("The right side is a reference image, not a generated result.") : qsTr("No local preview artwork is stored for this preset.")
+            text: root.previewSource.length > 0 ? qsTr("THIS COMPARES BUNDLED LOCAL ARTWORK. IT DOES NOT GENERATE A NEW RESULT.") : root.referenceOnly ? qsTr("THE RIGHT SIDE IS A REFERENCE IMAGE, NOT A GENERATED RESULT.") : qsTr("NO LOCAL PREVIEW ARTWORK IS STORED FOR THIS PRESET.")
             color: Colors.mutedForeground
             font: Theme.fontSmall
             wrapMode: Text.WordWrap
@@ -180,17 +180,18 @@ Rectangle {
         Text {
             Layout.fillWidth: true
             visible: root.hasPreset
-            text: qsTr("Prompt")
+            text: qsTr("PROMPT")
             color: Colors.mutedForeground
             font: Theme.fontCaption
             Accessible.role: Accessible.Heading
             Accessible.name: text
+            textFormat: Text.PlainText
         }
 
         Text {
             Layout.fillWidth: true
             visible: root.hasPreset
-            text: root.prompt.length > 0 ? root.prompt : qsTr("Reference-only preset")
+            text: root.prompt.length > 0 ? root.prompt : qsTr("REFERENCE-ONLY PRESET")
             color: root.prompt.length > 0 ? Colors.foreground : Colors.mutedForeground
             font: Theme.fontBody
             lineHeight: Theme.leadingNormal
@@ -208,33 +209,37 @@ Rectangle {
             rowSpacing: Metrics.spacingXs
 
             Text {
-                text: qsTr("Version")
+                text: qsTr("VERSION")
                 color: Colors.mutedForeground
                 font: Theme.fontSmall
+                textFormat: Text.PlainText
             }
 
             Text {
                 Layout.fillWidth: true
-                text: root.builtIn ? qsTr("Read-only") : qsTr("%1 · %2 saved").arg(root.currentVersion).arg(root.versionCount)
+                text: root.builtIn ? qsTr("READ-ONLY") : qsTr("%1 · %2 SAVED").arg(root.currentVersion).arg(root.versionCount)
                 color: Colors.mutedForeground
                 font: Theme.fontSmall
                 horizontalAlignment: Text.AlignRight
                 elide: Text.ElideRight
+                textFormat: Text.PlainText
             }
 
             Text {
-                text: qsTr("Folder")
+                text: qsTr("FOLDER")
                 color: Colors.mutedForeground
                 font: Theme.fontSmall
+                textFormat: Text.PlainText
             }
 
             Text {
                 Layout.fillWidth: true
-                text: root.builtIn ? qsTr("Built-in library") : root.folderName.length > 0 ? root.folderName : qsTr("General")
+                text: root.builtIn ? qsTr("BUILT-IN LIBRARY") : root.folderName.length > 0 ? root.folderName : qsTr("GENERAL")
                 color: Colors.mutedForeground
                 font: Theme.fontSmall
                 horizontalAlignment: Text.AlignRight
                 elide: Text.ElideRight
+                textFormat: Text.PlainText
             }
         }
 
@@ -249,8 +254,8 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.columnSpan: 2
                 Layout.preferredHeight: Metrics.minimumTouchTarget
-                text: qsTr("Open before/after comparison")
-                Accessible.description: qsTr("Compare the stored preset with an optional local image or prompt")
+                text: qsTr("OPEN BEFORE/AFTER COMPARISON")
+                Accessible.description: qsTr("COMPARE THE STORED PRESET WITH AN OPTIONAL LOCAL IMAGE OR PROMPT")
                 onClicked: root.compareRequested(root.presetId)
             }
 
@@ -258,16 +263,16 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.columnSpan: 2
                 Layout.preferredHeight: Metrics.minimumTouchTarget
-                text: qsTr("Use in playground")
-                Accessible.name: qsTr("Use %1 in its model playground").arg(root.presetName)
+                text: qsTr("USE IN PLAYGROUND")
+                Accessible.name: qsTr("USE %1 IN ITS MODEL PLAYGROUND").arg(root.presetName)
                 onClicked: root.playgroundRequested(root.presetId)
             }
 
             SecondaryButton {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Metrics.minimumTouchTarget
-                text: root.builtIn ? qsTr("Save prompt as new") : qsTr("Edit")
-                Accessible.name: root.builtIn ? qsTr("Save the prompt from %1 as a new local preset").arg(root.presetName) : qsTr("Edit %1").arg(root.presetName)
+                text: root.builtIn ? qsTr("SAVE PROMPT AS NEW") : qsTr("EDIT")
+                Accessible.name: root.builtIn ? qsTr("SAVE THE PROMPT FROM %1 AS A NEW LOCAL PRESET").arg(root.presetName) : qsTr("EDIT %1").arg(root.presetName)
                 onClicked: root.builtIn ? root.saveCopyRequested(root.presetId) : root.editRequested(root.presetId)
             }
 
@@ -275,8 +280,8 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Metrics.minimumTouchTarget
                 visible: !root.builtIn
-                text: qsTr("Save version")
-                Accessible.description: qsTr("Create a version snapshot on this device")
+                text: qsTr("SAVE VERSION")
+                Accessible.description: qsTr("CREATE A VERSION SNAPSHOT ON THIS DEVICE")
                 onClicked: root.saveVersionRequested(root.presetId)
             }
 
@@ -284,7 +289,7 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Metrics.minimumTouchTarget
                 visible: !root.builtIn
-                text: qsTr("Version history")
+                text: qsTr("VERSION HISTORY")
                 onClicked: root.historyRequested(root.presetId)
             }
 
@@ -292,8 +297,8 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Metrics.minimumTouchTarget
                 visible: !root.builtIn
-                text: qsTr("Roll back")
-                Accessible.description: qsTr("Choose a local version to restore")
+                text: qsTr("ROLL BACK")
+                Accessible.description: qsTr("CHOOSE A LOCAL VERSION TO RESTORE")
                 onClicked: root.rollbackRequested(root.presetId)
             }
 
@@ -302,8 +307,8 @@ Rectangle {
                 Layout.columnSpan: 2
                 Layout.preferredHeight: Metrics.minimumTouchTarget
                 visible: !root.builtIn
-                text: root.published ? qsTr("Unpublish locally") : qsTr("Publish locally")
-                Accessible.description: qsTr("Changes only the local publishing marker, never server sharing")
+                text: root.published ? qsTr("UNPUBLISH LOCALLY") : qsTr("PUBLISH LOCALLY")
+                Accessible.description: qsTr("CHANGES ONLY THE LOCAL PUBLISHING MARKER, NEVER SERVER SHARING")
                 onClicked: root.publishRequested(root.presetId)
             }
 
@@ -313,8 +318,8 @@ Rectangle {
                 Layout.preferredHeight: Metrics.minimumTouchTarget
                 visible: !root.builtIn
                 enabled: !root.busy
-                text: !root.authenticated ? qsTr("Sign in to sync character") : root.syncState === "local" ? qsTr("Create server character") : root.localChanges || root.syncState === "conflict" || root.syncState === "missing" ? qsTr("Sync server character") : qsTr("Check server character")
-                Accessible.description: qsTr("Uses the server character create or update contract; a request is not confirmation of persistence")
+                text: !root.authenticated ? qsTr("SIGN IN TO SYNC CHARACTER") : root.syncState === "local" ? qsTr("CREATE SERVER CHARACTER") : root.localChanges || root.syncState === "conflict" || root.syncState === "missing" ? qsTr("SYNC SERVER CHARACTER") : qsTr("CHECK SERVER CHARACTER")
+                Accessible.description: qsTr("USES THE SERVER CHARACTER CREATE OR UPDATE CONTRACT; A REQUEST IS NOT CONFIRMATION OF PERSISTENCE")
                 onClicked: root.syncRequested(root.presetId)
             }
 
@@ -323,12 +328,12 @@ Rectangle {
                 Layout.columnSpan: 2
                 Layout.preferredHeight: Metrics.minimumTouchTarget
                 visible: !root.builtIn
-                text: qsTr("Delete")
+                text: qsTr("DELETE")
                 normalBackground: Colors.destructiveMuted
                 hoveredBackground: Colors.destructive
                 foregroundColor: Colors.destructive
                 hoveredForegroundColor: Colors.destructiveForeground
-                Accessible.name: qsTr("Delete %1").arg(root.presetName)
+                Accessible.name: qsTr("DELETE %1").arg(root.presetName)
                 onClicked: root.deleteRequested(root.presetId)
             }
         }
@@ -336,7 +341,7 @@ Rectangle {
         Text {
             Layout.fillWidth: true
             visible: root.hasPreset
-            text: root.builtIn ? qsTr("Built-ins are read-only. Save the prompt as a new local preset, then choose any needed reference again before editing, versioning, publishing locally, or synchronizing a character.") : qsTr("Folders, versions, notes, thumbnails, and publishing markers stay on this device. Character sync supports only name, prompt, favorite, and supported remote image URLs.")
+            text: root.builtIn ? qsTr("BUILT-INS ARE READ-ONLY. SAVE THE PROMPT AS A NEW LOCAL PRESET, THEN CHOOSE ANY NEEDED REFERENCE AGAIN BEFORE EDITING, VERSIONING, PUBLISHING LOCALLY, OR SYNCHRONIZING A CHARACTER.") : qsTr("FOLDERS, VERSIONS, NOTES, THUMBNAILS, AND PUBLISHING MARKERS STAY ON THIS DEVICE. CHARACTER SYNC SUPPORTS ONLY NAME, PROMPT, FAVORITE, AND SUPPORTED REMOTE IMAGE URLS.")
             color: Colors.mutedForeground
             font: Theme.fontSmall
             lineHeight: Theme.leadingNormal

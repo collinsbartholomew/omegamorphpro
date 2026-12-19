@@ -30,7 +30,7 @@ Item {
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
     Accessible.focusable: true
-    Accessible.name: root.name + (root.isSelected ? qsTr(" (selected)") : "")
+    Accessible.name: root.name + (root.isSelected ? qsTr(" (SELECTED)") : "")
     function activate() {
         if (root.isSelected) {
             Session.setActiveCharacter("", "", "", "")
@@ -202,7 +202,7 @@ Item {
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
                     Accessible.focusable: true
-                    Accessible.name: qsTr("Rename %1").arg(root.name)
+                    Accessible.name: qsTr("RENAME %1").arg(root.name)
                     function startRename() {
                         renameField.text = root.name
                         renameField.visible = true
@@ -242,7 +242,7 @@ Item {
                         anchors.bottom: parent.top
                         anchors.bottomMargin: 6
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: qsTr("Built in, so it cannot be renamed or removed")
+                        text: qsTr("BUILT IN, SO IT CANNOT BE RENAMED OR REMOVED")
                         shown: lockHover.containsMouse
                     }
                     MouseArea {
@@ -309,7 +309,7 @@ Item {
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
                 Accessible.focusable: true
-                Accessible.name: qsTr("Delete %1").arg(root.name)
+                Accessible.name: qsTr("DELETE %1").arg(root.name)
                 Keys.onReturnPressed: function(event) { root.deleteRequested(root.characterId, root.name); event.accepted = true }
                 Keys.onSpacePressed: function(event) { root.deleteRequested(root.characterId, root.name); event.accepted = true }
                 Keys.onEnterPressed: function(event) { root.deleteRequested(root.characterId, root.name); event.accepted = true }
@@ -344,7 +344,7 @@ Item {
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
                 Accessible.focusable: true
-                Accessible.name: qsTr("More actions for %1").arg(root.name)
+                Accessible.name: qsTr("MORE ACTIONS FOR %1").arg(root.name)
                 Keys.onReturnPressed: function(event) { root.clickedMenu(root.characterId, root.name, root.isStarter); event.accepted = true }
                 Keys.onSpacePressed: function(event) { root.clickedMenu(root.characterId, root.name, root.isStarter); event.accepted = true }
                 Keys.onEnterPressed: function(event) { root.clickedMenu(root.characterId, root.name, root.isStarter); event.accepted = true }
@@ -404,7 +404,7 @@ Item {
             Tooltip {
                 anchors.bottom: parent.top
                 anchors.bottomMargin: 6
-                text: root.isStarter ? qsTr("LiveMorph character") : qsTr("Your character")
+                text: root.isStarter ? qsTr("LIVEMORPH CHARACTER") : qsTr("YOUR CHARACTER")
                 shown: kindDotMa.containsMouse
             }
             MouseArea {

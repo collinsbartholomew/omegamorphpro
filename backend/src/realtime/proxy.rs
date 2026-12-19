@@ -326,7 +326,7 @@ async fn livekit_handshake(
     model: Option<&str>,
     consume: bool,
 ) -> Result<LiveKitHandshake, actix_web::Error> {
-    let token_hash = crate::routes::auth::hash_token(token);
+    let token_hash = crate::routes::auth::hash_token_purpose(crate::routes::auth::CRED_HANDSHAKE, token);
     for product in [crate::product::ProductId::LiveMorph, crate::product::ProductId::Secondary] {
         let mut filter = doc! {
             "handshake_token_hash": &token_hash,
@@ -1055,7 +1055,14 @@ impl ProxyTasks {
     /// loopback lifecycle tests that do not construct an Actix socket actor.
     #[doc(hidden)]
     pub fn register_stop_only(&self, session_id: &str, stop: watch::Sender<bool>) {
-        self.sessions.lock().unwrap().push(RegisteredProxy {
+        // Never panic on a poisoned registry lock: a poisoned mutex here just
+        // means a proxy task unwound mid-registration; recover the guard like
+        // every other accessor in this module instead of wedging the caller.
+        let mut sessions = self
+            .sessions
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        sessions.push(RegisteredProxy {
             session_id: session_id.into(),
             session: None,
             stop,

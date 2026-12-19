@@ -48,6 +48,12 @@ message(STATUS "LiveMorph API env file: ${LIVEMORPH_ENV_FILE}")
 message(STATUS "LiveMorph API base URL: ${LIVEMORPH_API_BASE_URL}")
 add_compile_definitions(LIVEMORPH_API_BASE_URL="${LIVEMORPH_API_BASE_URL}")
 
+# NOTE: there is deliberately NO Flutterwave encryption key in this build.
+# Card encryption is a backend concern: the merchant key lives only in the
+# server environment (FLUTTERWAVE_ENCRYPTION_KEY in backend/.env) and the card
+# rail is offered only when the backend advertises the "flutterwave" provider.
+# Shipping any key material in a client binary is never acceptable.
+
 # Runtime translation is configurable only while configuring the build. Never
 # accept URL userinfo, a query, or a fragment: besides making endpoint behavior
 # ambiguous, those are common places for keys that must not be embedded or log.
@@ -166,6 +172,7 @@ set(SOURCES
     src/models/CharacterCatalogModel.cpp
     src/models/PresetModel.cpp
     src/services/BackendClient.cpp
+    src/services/CardFieldValidation.cpp
     src/services/WebRtcSignalingClient.cpp
     src/services/DecartLiveKitSession.cpp
     src/services/DecartCppDriver.cpp
@@ -187,6 +194,7 @@ set(HEADERS
     src/models/CharacterCatalogModel.h
     src/models/PresetModel.h
     src/services/BackendClient.h
+    src/services/CardFieldValidation.h
     src/services/WebRtcSignalingClient.h
     src/services/DecartLiveKitSession.h
     src/services/DecartCppDriver.h
@@ -280,6 +288,7 @@ qt_add_qml_module(LiveMorph
         qml/components/SettingsDrawer.qml
         qml/components/BuyCreditsDrawer.qml
         qml/components/CheckoutSheet.qml
+        qml/components/FlutterwaveCardForm.qml
         qml/components/NotificationToastHost.qml
         qml/components/PaymentInFlightBanner.qml
         qml/components/OnboardingTour.qml
@@ -407,6 +416,7 @@ if(BUILD_TESTING)
         src/core/VirtualCameraHelper.cpp
         src/models/CharacterCatalogModel.cpp
         src/services/BackendClient.cpp
+        src/services/CardFieldValidation.cpp
         src/services/WebRtcSignalingClient.cpp
         src/services/DecartLiveKitSession.cpp
         src/services/DecartCppDriver.cpp)
@@ -493,6 +503,18 @@ if(BUILD_TESTING)
     add_test(NAME lm_i18n_endpoint COMMAND LiveMorph_i18n_endpoint_test)
     set_tests_properties(lm_i18n_endpoint PROPERTIES
         TIMEOUT 15
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;NO_AT_BRIDGE=1;LANG=C;TMPDIR=${_lm_test_tmp}")
+
+    # Flutterwave v4 card-field validation (NO crypto, NO key material — the
+    # merchant key lives only on the backend): Luhn/expiry/CVV codes and the
+    # plaintext wire-shape normalization the order call posts.
+    add_executable(LiveMorph_flutterwave_card_test tests/flutterwave_card.cpp
+        src/services/CardFieldValidation.cpp)
+    target_include_directories(LiveMorph_flutterwave_card_test PRIVATE src)
+    target_link_libraries(LiveMorph_flutterwave_card_test PRIVATE Qt6::Core Qt6::Test)
+    add_test(NAME lm_flutterwave_card COMMAND LiveMorph_flutterwave_card_test)
+    set_tests_properties(lm_flutterwave_card PROPERTIES
+        TIMEOUT 30
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;NO_AT_BRIDGE=1;LANG=C;TMPDIR=${_lm_test_tmp}")
 
     find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)

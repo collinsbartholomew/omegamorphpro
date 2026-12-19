@@ -62,7 +62,7 @@ AccountServices::AccountServices(ApiClient *api, QObject *parent)
 quint64 AccountServices::begin(Operation operation, quint64 operationId)
 {
     if (operationId == 0) {
-        setError(QStringLiteral("request_failed"), tr("The request could not be started"));
+        setError(QStringLiteral("request_failed"), tr("THE REQUEST COULD NOT BE STARTED"));
         return 0;
     }
     m_operation = operation;
@@ -76,12 +76,12 @@ bool AccountServices::canStart()
 {
     if (!m_api) {
         setError(QStringLiteral("not_connected"),
-                 tr("The account service is not connected."));
+                 tr("THE ACCOUNT SERVICE IS NOT CONNECTED."));
         return false;
     }
     if (m_busy) {
         setError(QStringLiteral("busy"),
-                 tr("Another account operation is already in progress"));
+                 tr("ANOTHER ACCOUNT OPERATION IS ALREADY IN PROGRESS"));
         return false;
     }
     return true;
@@ -156,7 +156,7 @@ quint64 AccountServices::createSupportTicket(const QString &subject, const QStri
     const QString normalizedMessage = message.trimmed();
     if (normalizedSubject.isEmpty() || normalizedSubject.size() > 200
         || normalizedMessage.isEmpty() || normalizedMessage.size() > 4000) {
-        setError(QStringLiteral("validation"), tr("Support subject and message are invalid"));
+        setError(QStringLiteral("validation"), tr("SUPPORT SUBJECT AND MESSAGE ARE INVALID"));
         return 0;
     }
     if (!canStart())
@@ -199,7 +199,7 @@ void AccountServices::finishSuccess(const ApiResult &result)
     case Operation::Support:
         if (!validTicket(result.data)) {
             finishInvalidResponse(
-                tr("The account service returned an invalid support-ticket response."));
+                tr("THE ACCOUNT SERVICE RETURNED AN INVALID SUPPORT-TICKET RESPONSE."));
             return;
         }
         m_lastTicket = result.data;
@@ -207,7 +207,7 @@ void AccountServices::finishSuccess(const ApiResult &result)
         break;
     case Operation::Profile:
         if (result.data.isEmpty()) {
-            finishInvalidResponse(tr("The account service returned an empty profile."));
+            finishInvalidResponse(tr("THE ACCOUNT SERVICE RETURNED AN EMPTY PROFILE."));
             return;
         }
         m_profile = result.data;
@@ -222,7 +222,7 @@ void AccountServices::finishSuccess(const ApiResult &result)
         if (content.isEmpty() && !result.data.isEmpty())
             content = QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(result.data)).toJson(QJsonDocument::Compact));
         if (content.isEmpty()) {
-            finishInvalidResponse(tr("The account export is empty"));
+            finishInvalidResponse(tr("THE ACCOUNT EXPORT IS EMPTY"));
             return;
         }
         m_exportContent = content;
@@ -248,10 +248,10 @@ void AccountServices::finishSuccess(const ApiResult &result)
 void AccountServices::finishError(const ApiResult &result)
 {
     QString message = !result.message.isEmpty() ? result.message
-        : !result.serverMessage.isEmpty() ? result.serverMessage : tr("The account operation failed");
+        : !result.serverMessage.isEmpty() ? result.serverMessage : tr("THE ACCOUNT OPERATION FAILED");
     message = message.trimmed();
     if (result.retryAfterSeconds > 0) {
-        message = tr("%1 Try again in %2 seconds.")
+        message = tr("%1 TRY AGAIN IN %2 SECONDS.")
                       .arg(message)
                       .arg(qBound(0, result.retryAfterSeconds, 86400));
     }
@@ -265,7 +265,7 @@ void AccountServices::finishStale()
     // The API superseded this request, so it can never complete. The
     // operation ends here: leaving it pending would keep the service busy
     // forever and reject every later request with "busy".
-    const QString message = tr("The account operation was superseded by a newer request.");
+    const QString message = tr("THE ACCOUNT OPERATION WAS SUPERSEDED BY A NEWER REQUEST.");
     setError(QStringLiteral("stale_response"), message);
     emitOperationFailed(message);
     clearOperation();

@@ -119,3 +119,44 @@ fn unsafe_development_values_remain_diagnostic_not_a_production_bypass() {
     cfg.rust_env = "production".into();
     assert!(cfg.validate().is_err(), "the same values must fail closed in production");
 }
+
+#[test]
+fn production_rejects_non_usd_paystack_currency() {
+    for currency in ["NGN", "EUR", ""] {
+        let mut cfg = prod_cfg();
+        cfg.paystack_currency = currency.into();
+        let error = cfg
+            .validate()
+            .expect_err("non-USD charging must fail production validation");
+        assert!(
+            error.contains("PAYSTACK_CURRENCY must be USD"),
+            "{currency:?}: {error}"
+        );
+    }
+}
+
+#[test]
+fn flutterwave_amount_matches_uses_tolerance_not_floor() {
+    // Float representation makes 1.15 * 100.0 == 114.99999999999999, so a
+    // naive floor rejects an exact 115-subunit payment.
+    assert!(livemorph_backend::services::flutterwave_v4::charge_amount_matches(
+        115, Some(1.15), "USD", Some("USD")
+    ));
+    // A real underpayment must still be rejected.
+    assert!(!livemorph_backend::services::flutterwave_v4::charge_amount_matches(
+        1000, Some(9.995), "USD", Some("USD")
+    ));
+    assert!(!livemorph_backend::services::flutterwave_v4::charge_amount_matches(
+        1000, Some(9.99), "USD", Some("USD")
+    ));
+    // v4 adds case-insensitive currency equality on top of the v3 invariants.
+    assert!(livemorph_backend::services::flutterwave_v4::charge_amount_matches(
+        1000, Some(10.0), "USD", Some("usd")
+    ));
+    assert!(!livemorph_backend::services::flutterwave_v4::charge_amount_matches(
+        1000, Some(10.0), "USD", Some("NGN")
+    ));
+    assert!(!livemorph_backend::services::flutterwave_v4::charge_amount_matches(
+        1000, Some(10.0), "USD", None
+    ));
+}

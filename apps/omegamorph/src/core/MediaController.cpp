@@ -192,13 +192,13 @@ public:
             const QUrl url(path);
             if (!url.isValid() || !url.isLocalFile()) {
                 code = QStringLiteral("recording_path");
-                message = MediaController::tr("The recording location must be a local file");
+                message = MediaController::tr("THE RECORDING LOCATION MUST BE A LOCAL FILE");
                 return false;
             }
             path = url.toLocalFile();
         } else if (path.contains(QLatin1String("://"))) {
             code = QStringLiteral("recording_path");
-            message = MediaController::tr("The recording location must be a local file");
+            message = MediaController::tr("THE RECORDING LOCATION MUST BE A LOCAL FILE");
             return false;
         }
 
@@ -208,7 +208,7 @@ public:
                 directory = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
             if (directory.isEmpty() || !QDir().mkpath(directory)) {
                 code = QStringLiteral("recording_path");
-                message = MediaController::tr("No writable movie folder is available");
+                message = MediaController::tr("NO WRITABLE MOVIE FOLDER IS AVAILABLE");
                 return false;
             }
             const QString base = QDir(directory).absoluteFilePath(
@@ -220,7 +220,7 @@ public:
         }
         if (QFileInfo(path).suffix().compare(QStringLiteral("mp4"), Qt::CaseInsensitive) != 0) {
             code = QStringLiteral("recording_path");
-            message = MediaController::tr("The recording output must be an MP4 file");
+            message = MediaController::tr("THE RECORDING OUTPUT MUST BE AN MP4 FILE");
             return false;
         }
 
@@ -228,7 +228,7 @@ public:
         m_finalPath = QDir::cleanPath(outputInfo.absoluteFilePath());
         if ((outputInfo.exists() && outputInfo.isDir()) || !outputInfo.absoluteDir().exists()) {
             code = QStringLiteral("recording_path");
-            message = MediaController::tr("The recording folder is not writable");
+            message = MediaController::tr("THE RECORDING FOLDER IS NOT WRITABLE");
             return false;
         }
 
@@ -236,20 +236,20 @@ public:
         reservation.setAutoRemove(false);
         if (!reservation.open()) {
             code = QStringLiteral("recording_path");
-            message = MediaController::tr("The recording folder is not writable");
+            message = MediaController::tr("THE RECORDING FOLDER IS NOT WRITABLE");
             return false;
         }
         m_workingPath = reservation.fileName();
         reservation.close();
         if (!QFile::remove(m_workingPath)) {
             code = QStringLiteral("recording_path");
-            message = MediaController::tr("The temporary recording could not be created");
+            message = MediaController::tr("THE TEMPORARY RECORDING COULD NOT BE CREATED");
             return false;
         }
 
         if (!m_recorder->isAvailable()) {
             code = QStringLiteral("recording_unavailable");
-            message = MediaController::tr("No video recorder is available");
+            message = MediaController::tr("NO VIDEO RECORDER IS AVAILABLE");
             return false;
         }
 
@@ -345,7 +345,7 @@ private:
         m_failed = true;
         m_acceptingFrames = false;
         m_pendingFrame.reset();
-        m_failureMessage = message.isEmpty() ? MediaController::tr("The video encoder failed") : message;
+        m_failureMessage = message.isEmpty() ? MediaController::tr("THE VIDEO ENCODER FAILED") : message;
         QPointer<MediaControllerRecordingWriter> self(this);
         notifyFailure();
         if (!self)
@@ -375,19 +375,19 @@ private:
 
         if (!m_failed && m_framesSubmitted == 0) {
             m_failed = true;
-            m_failureMessage = MediaController::tr("No video frames were recorded");
+            m_failureMessage = MediaController::tr("NO VIDEO FRAMES WERE RECORDED");
         }
         if (!m_failed && (!QFileInfo::exists(m_workingPath) || QFileInfo(m_workingPath).size() == 0)) {
             m_failed = true;
-            m_failureMessage = MediaController::tr("The encoder did not create a recording");
+            m_failureMessage = MediaController::tr("THE ENCODER DID NOT CREATE A RECORDING");
         }
         if (!m_failed && QFileInfo::exists(m_finalPath) && !QFile::remove(m_finalPath)) {
             m_failed = true;
-            m_failureMessage = MediaController::tr("The previous recording could not be replaced");
+            m_failureMessage = MediaController::tr("THE PREVIOUS RECORDING COULD NOT BE REPLACED");
         }
         if (!m_failed && !QFile::rename(m_workingPath, m_finalPath)) {
             m_failed = true;
-            m_failureMessage = MediaController::tr("The recording could not be finalized");
+            m_failureMessage = MediaController::tr("THE RECORDING COULD NOT BE FINALIZED");
         }
 
         if (m_failed) {
@@ -652,7 +652,7 @@ void MediaController::applyDeviceInputs(
     for (const QCameraDevice &device : inputs) {
         const QString id = QString::fromUtf8(device.id());
         const QString name = device.description().isEmpty()
-            ? tr("Camera %1").arg(names.size() + 1)
+            ? tr("CAMERA %1").arg(names.size() + 1)
             : device.description();
         ids.append(id);
         names.append(name);
@@ -682,7 +682,7 @@ void MediaController::applyDeviceInputs(
         }
         if (wasRunning)
             setError(ErrorDomain::Camera, QStringLiteral("camera_unavailable"),
-                     tr("No camera is available"));
+                     tr("NO CAMERA IS AVAILABLE"));
         return;
     }
 
@@ -765,19 +765,19 @@ bool MediaController::startCamera(const QString &deviceId)
         targetId = m_deviceIds.constFirst();
     if (targetId.isEmpty() || !m_deviceIds.contains(targetId)) {
         setError(ErrorDomain::Camera, QStringLiteral("camera_unavailable"),
-                 deviceId.isEmpty() ? tr("No camera is available")
-                                    : tr("The selected camera is not available"));
+                 deviceId.isEmpty() ? tr("NO CAMERA IS AVAILABLE")
+                                    : tr("THE SELECTED CAMERA IS NOT AVAILABLE"));
         return false;
     }
 
     if (m_cameraPermission == Qt::PermissionStatus::Denied) {
         setError(ErrorDomain::Permission, QStringLiteral("camera_permission_denied"),
-                 tr("Camera permission was denied"));
+                 tr("CAMERA PERMISSION WAS DENIED"));
         return false;
     }
     if (requiresMicrophonePermission() && m_microphonePermission == Qt::PermissionStatus::Denied) {
         setError(ErrorDomain::Permission, QStringLiteral("microphone_permission_denied"),
-                 tr("Microphone permission was denied"));
+                 tr("MICROPHONE PERMISSION WAS DENIED"));
         return false;
     }
 
@@ -827,7 +827,7 @@ void MediaController::setCurrentDeviceId(const QString &deviceId)
         return;
     if (!deviceId.isEmpty() && !m_deviceIds.contains(deviceId)) {
         setError(ErrorDomain::Camera, QStringLiteral("camera_unavailable"),
-                 tr("The selected camera is not available"));
+                 tr("THE SELECTED CAMERA IS NOT AVAILABLE"));
         return;
     }
 
@@ -961,7 +961,7 @@ bool MediaController::openPermissionSettings()
 
     if (!opened) {
         setError(ErrorDomain::Permission, QStringLiteral("permission_settings_unavailable"),
-                 tr("System permission settings could not be opened"));
+                 tr("SYSTEM PERMISSION SETTINGS COULD NOT BE OPENED"));
     }
     return opened;
 }
@@ -989,7 +989,7 @@ bool MediaController::beginCamera(quint64 generation)
     if (selected.isNull()) {
         m_cameraWanted = false;
         setError(ErrorDomain::Camera, QStringLiteral("camera_unavailable"),
-                 tr("The selected camera is not available"));
+                 tr("THE SELECTED CAMERA IS NOT AVAILABLE"));
         return false;
     }
 
@@ -1027,7 +1027,7 @@ bool MediaController::beginCamera(quint64 generation)
         guarded->stop();
         clearInputFrames();
         setError(ErrorDomain::Camera, QStringLiteral("camera_error"),
-                 description.isEmpty() ? tr("The camera could not be started") : description);
+                 description.isEmpty() ? tr("THE CAMERA COULD NOT BE STARTED") : description);
     });
 
     m_captureSession->setCamera(camera);
@@ -1108,7 +1108,7 @@ void MediaController::updatePermission(Qt::PermissionStatus status)
         setSourceActive(false);
         if (wasRequesting || m_errorDomain == ErrorDomain::Permission)
             setError(ErrorDomain::Permission, QStringLiteral("camera_permission_denied"),
-                     tr("Camera permission was denied"));
+                     tr("CAMERA PERMISSION WAS DENIED"));
         return;
     }
     continuePermissionStart();
@@ -1140,7 +1140,7 @@ void MediaController::updateMicrophonePermission(Qt::PermissionStatus status)
         setSourceActive(false);
         if (wasRequesting || m_errorDomain == ErrorDomain::Permission)
             setError(ErrorDomain::Permission, QStringLiteral("microphone_permission_denied"),
-                     tr("Microphone permission was denied"));
+                     tr("MICROPHONE PERMISSION WAS DENIED"));
         return;
     }
     continuePermissionStart();
@@ -1198,7 +1198,7 @@ QVariantMap MediaController::inspectUpload(const QUrl &url) const
         QFile source(url.toString());
         if (!source.open(QIODevice::ReadOnly))
             return failure(QStringLiteral("source_unreadable"),
-                           tr("The selected file cannot be read"));
+                           tr("THE SELECTED FILE CANNOT BE READ"));
         if (suffix != QLatin1String("mp4") && suffix != QLatin1String("webm")
             && suffix != QLatin1String("mov")) {
             const QMimeType mime = QMimeDatabase().mimeTypeForFileNameAndData(
@@ -1211,15 +1211,15 @@ QVariantMap MediaController::inspectUpload(const QUrl &url) const
                 suffix = QStringLiteral("mov");
             else
                 return failure(QStringLiteral("source_type"),
-                               tr("Choose an MP4, WebM, or MOV video"));
+                               tr("CHOOSE AN MP4, WEBM, OR MOV VIDEO"));
         }
         const qint64 declaredSize = source.size();
         if (declaredSize > kMaximumSourceBytes)
             return failure(QStringLiteral("source_too_large"),
-                           tr("Videos must be 500 MiB or smaller"));
+                           tr("VIDEOS MUST BE 500 MIB OR SMALLER"));
         if (source.peek(1).isEmpty())
             return failure(QStringLiteral("source_empty_file"),
-                           tr("The selected video is empty"));
+                           tr("THE SELECTED VIDEO IS EMPTY"));
 
         QString fileName = QFileInfo(url.path(QUrl::FullyDecoded)).fileName();
         if (fileName.isEmpty())
@@ -1273,7 +1273,7 @@ void MediaController::play()
             || (m_activeSourceTicket != 0 && m_activeSourceGeneration == m_sourceGeneration))
             return;
         setError(ErrorDomain::Source, QStringLiteral("source_unavailable"),
-                 tr("The selected media is not available"));
+                 tr("THE SELECTED MEDIA IS NOT AVAILABLE"));
         return;
     }
     if (m_player->mediaStatus() == QMediaPlayer::EndOfMedia)
@@ -1470,7 +1470,7 @@ void MediaController::startPlayer(const ResolvedSource &resolved)
         } else if (status == QMediaPlayer::InvalidMedia) {
             setError(ErrorDomain::Source, QStringLiteral("invalid_media"),
                      guarded->errorString().isEmpty()
-                         ? tr("The selected file is not a supported video")
+                         ? tr("THE SELECTED FILE IS NOT A SUPPORTED VIDEO")
                          : guarded->errorString());
             stop();
         }
@@ -1481,7 +1481,7 @@ void MediaController::startPlayer(const ResolvedSource &resolved)
             || !guarded || m_player != guarded)
             return;
         setError(ErrorDomain::Source, QStringLiteral("media_player_error"),
-                 description.isEmpty() ? tr("The selected video could not be played") : description);
+                 description.isEmpty() ? tr("THE SELECTED VIDEO COULD NOT BE PLAYED") : description);
         stop();
     });
 
@@ -1503,7 +1503,7 @@ bool MediaController::resolveMediaSource(const QUrl &url, ResolvedSource &resolv
     if (cancelled && cancelled())
         return reject(QString(), QString());
     if (url.isEmpty())
-        return reject(QStringLiteral("source_empty"), tr("Choose a video file"));
+        return reject(QStringLiteral("source_empty"), tr("CHOOSE A VIDEO FILE"));
 
     ResolvedSource candidate;
     std::unique_ptr<MediaControllerCacheFile> copiedCacheFile;
@@ -1511,7 +1511,7 @@ bool MediaController::resolveMediaSource(const QUrl &url, ResolvedSource &resolv
     bool resource = false;
     if (scheme == QLatin1String("qrc")) {
         if (!url.host().isEmpty())
-            return reject(QStringLiteral("source_scheme"), tr("Only local videos are supported"));
+            return reject(QStringLiteral("source_scheme"), tr("ONLY LOCAL VIDEOS ARE SUPPORTED"));
         QString path = url.path(QUrl::FullyDecoded);
         if (!path.startsWith(QLatin1Char('/')))
             path.prepend(QLatin1Char('/'));
@@ -1526,7 +1526,7 @@ bool MediaController::resolveMediaSource(const QUrl &url, ResolvedSource &resolv
             : url.path(QUrl::FullyDecoded);
         const QString canonical = QFileInfo(localPath).canonicalFilePath();
         if (canonical.isEmpty())
-            return reject(QStringLiteral("source_unreadable"), tr("The selected file cannot be read"));
+            return reject(QStringLiteral("source_unreadable"), tr("THE SELECTED FILE CANNOT BE READ"));
         candidate.path = canonical;
         candidate.url = QUrl::fromLocalFile(canonical);
     } else if (scheme == QLatin1String("content")) {
@@ -1541,7 +1541,7 @@ bool MediaController::resolveMediaSource(const QUrl &url, ResolvedSource &resolv
             && suffix != QLatin1String("mov")) {
             QFile probe(url.toString());
             if (!probe.open(QIODevice::ReadOnly))
-                return reject(QStringLiteral("source_unreadable"), tr("The selected file cannot be read"));
+                return reject(QStringLiteral("source_unreadable"), tr("THE SELECTED FILE CANNOT BE READ"));
             const QMimeType mime = QMimeDatabase().mimeTypeForFileNameAndData(url.path(), probe.peek(65536));
             if (mime.inherits(QStringLiteral("video/mp4")))
                 suffix = QStringLiteral("mp4");
@@ -1550,22 +1550,22 @@ bool MediaController::resolveMediaSource(const QUrl &url, ResolvedSource &resolv
             else if (mime.inherits(QStringLiteral("video/quicktime")))
                 suffix = QStringLiteral("mov");
             else
-                return reject(QStringLiteral("source_type"), tr("Choose an MP4, WebM, or MOV video"));
+                return reject(QStringLiteral("source_type"), tr("CHOOSE AN MP4, WEBM, OR MOV VIDEO"));
         }
         if (cancellationRequested())
             return reject(QString(), QString());
         QFile source(url.toString());
         if (!source.open(QIODevice::ReadOnly))
-            return reject(QStringLiteral("source_unreadable"), tr("The selected file cannot be read"));
+            return reject(QStringLiteral("source_unreadable"), tr("THE SELECTED FILE CANNOT BE READ"));
         if (source.size() > kMaximumSourceBytes)
-            return reject(QStringLiteral("source_too_large"), tr("Videos must be 500 MiB or smaller"));
+            return reject(QStringLiteral("source_too_large"), tr("VIDEOS MUST BE 500 MIB OR SMALLER"));
         const QString cacheDirectory = QStandardPaths::writableLocation(QStandardPaths::CacheLocation)
             + QStringLiteral("/picked-media");
         if (!QDir().mkpath(cacheDirectory))
-            return reject(QStringLiteral("source_unreadable"), tr("The selected file cannot be read"));
+            return reject(QStringLiteral("source_unreadable"), tr("THE SELECTED FILE CANNOT BE READ"));
         QTemporaryFile destination(cacheDirectory + QStringLiteral("/upload-XXXXXX.") + suffix);
         if (!destination.open())
-            return reject(QStringLiteral("source_unreadable"), tr("The selected file cannot be read"));
+            return reject(QStringLiteral("source_unreadable"), tr("THE SELECTED FILE CANNOT BE READ"));
         QByteArray buffer(1024 * 1024, Qt::Uninitialized);
         qint64 total = 0;
         for (;;) {
@@ -1573,21 +1573,21 @@ bool MediaController::resolveMediaSource(const QUrl &url, ResolvedSource &resolv
                 return reject(QString(), QString());
             const qint64 bytesRead = source.read(buffer.data(), buffer.size());
             if (bytesRead < 0)
-                return reject(QStringLiteral("source_unreadable"), tr("The selected file cannot be read"));
+                return reject(QStringLiteral("source_unreadable"), tr("THE SELECTED FILE CANNOT BE READ"));
             if (bytesRead == 0)
                 break;
             total += bytesRead;
             if (total > kMaximumSourceBytes)
-                return reject(QStringLiteral("source_too_large"), tr("Videos must be 500 MiB or smaller"));
+                return reject(QStringLiteral("source_too_large"), tr("VIDEOS MUST BE 500 MIB OR SMALLER"));
             if (destination.write(buffer.constData(), bytesRead) != bytesRead)
-                return reject(QStringLiteral("source_unreadable"), tr("The selected file cannot be read"));
+                return reject(QStringLiteral("source_unreadable"), tr("THE SELECTED FILE CANNOT BE READ"));
         }
         if (total <= 0)
-            return reject(QStringLiteral("source_empty_file"), tr("The selected video is empty"));
+            return reject(QStringLiteral("source_empty_file"), tr("THE SELECTED VIDEO IS EMPTY"));
         if (cancellationRequested())
             return reject(QString(), QString());
         if (!destination.flush())
-            return reject(QStringLiteral("source_unreadable"), tr("The selected file cannot be read"));
+            return reject(QStringLiteral("source_unreadable"), tr("THE SELECTED FILE CANNOT BE READ"));
         if (cancellationRequested())
             return reject(QString(), QString());
         candidate.path = destination.fileName();
@@ -1596,40 +1596,40 @@ bool MediaController::resolveMediaSource(const QUrl &url, ResolvedSource &resolv
         destination.close();
         candidate.url = QUrl::fromLocalFile(candidate.path);
 #else
-        return reject(QStringLiteral("source_scheme"), tr("Only local videos are supported"));
+        return reject(QStringLiteral("source_scheme"), tr("ONLY LOCAL VIDEOS ARE SUPPORTED"));
 #endif
     } else {
-        return reject(QStringLiteral("source_scheme"), tr("Only local videos are supported"));
+        return reject(QStringLiteral("source_scheme"), tr("ONLY LOCAL VIDEOS ARE SUPPORTED"));
     }
 
     if (resource) {
         if (candidate.path.split(QLatin1Char('/'), Qt::SkipEmptyParts).contains(QStringLiteral("..")))
-            return reject(QStringLiteral("source_path"), tr("The media resource path is invalid"));
+            return reject(QStringLiteral("source_path"), tr("THE MEDIA RESOURCE PATH IS INVALID"));
         candidate.path = QDir::cleanPath(candidate.path);
         candidate.url = QUrl(QStringLiteral("qrc") + candidate.path);
     }
 
     const QFileInfo info(candidate.path);
     if (!info.exists() || !info.isFile())
-        return reject(QStringLiteral("source_unreadable"), tr("The selected file cannot be read"));
+        return reject(QStringLiteral("source_unreadable"), tr("THE SELECTED FILE CANNOT BE READ"));
     const qint64 size = info.size();
     if (size <= 0)
-        return reject(QStringLiteral("source_empty_file"), tr("The selected video is empty"));
+        return reject(QStringLiteral("source_empty_file"), tr("THE SELECTED VIDEO IS EMPTY"));
     if (size > kMaximumSourceBytes)
-        return reject(QStringLiteral("source_too_large"), tr("Videos must be 500 MiB or smaller"));
+        return reject(QStringLiteral("source_too_large"), tr("VIDEOS MUST BE 500 MIB OR SMALLER"));
 
     const QString suffix = info.suffix().toLower();
     if (suffix != QLatin1String("mp4") && suffix != QLatin1String("webm")
         && suffix != QLatin1String("mov"))
-        return reject(QStringLiteral("source_type"), tr("Choose an MP4, WebM, or MOV video"));
+        return reject(QStringLiteral("source_type"), tr("CHOOSE AN MP4, WEBM, OR MOV VIDEO"));
 
     QFile file(candidate.path);
     if (!file.open(QIODevice::ReadOnly))
-        return reject(QStringLiteral("source_unreadable"), tr("The selected file cannot be read"));
+        return reject(QStringLiteral("source_unreadable"), tr("THE SELECTED FILE CANNOT BE READ"));
     const qint64 actualSize = file.size();
     file.close();
     if (actualSize <= 0 || actualSize > kMaximumSourceBytes)
-        return reject(QStringLiteral("source_too_large"), tr("Videos must be 500 MiB or smaller"));
+        return reject(QStringLiteral("source_too_large"), tr("VIDEOS MUST BE 500 MIB OR SMALLER"));
 
     resolved = candidate;
     if (copiedCacheFile)
@@ -1825,7 +1825,7 @@ bool MediaController::bindOutput(QObject *videoOutput, QPointer<QVideoSink> &tar
     QVideoSink *sink = outputVideoSink(videoOutput);
     if (!sink) {
         setError(ErrorDomain::Sink, QStringLiteral("invalid_video_output"),
-                 tr("The selected item is not a video output"));
+                 tr("THE SELECTED ITEM IS NOT A VIDEO OUTPUT"));
         return false;
     }
     if (sink == target)
@@ -1833,7 +1833,7 @@ bool MediaController::bindOutput(QObject *videoOutput, QPointer<QVideoSink> &tar
     if (sink == otherA || sink == otherB || sink == m_captureSink
         || sink == m_stageSink || sink == m_previewSink) {
         setError(ErrorDomain::Sink, QStringLiteral("sink_in_use"),
-                 tr("Stage and input previews require different video outputs"));
+                 tr("STAGE AND INPUT PREVIEWS REQUIRE DIFFERENT VIDEO OUTPUTS"));
         return false;
     }
     if (target)
@@ -2197,17 +2197,17 @@ bool MediaController::startRecording(const QString &outputPath)
         return false;
     };
     if (m_shuttingDown)
-        return fail(QStringLiteral("shutdown"), tr("Media capture is shutting down"));
+        return fail(QStringLiteral("shutdown"), tr("MEDIA CAPTURE IS SHUTTING DOWN"));
     if (m_recording)
-        return fail(QStringLiteral("recording_active"), tr("Recording is already active"));
+        return fail(QStringLiteral("recording_active"), tr("RECORDING IS ALREADY ACTIVE"));
     if (m_recordingStartPending)
-        return fail(QStringLiteral("recording_start_pending"), tr("Recording is already starting"));
+        return fail(QStringLiteral("recording_start_pending"), tr("RECORDING IS ALREADY STARTING"));
     if (m_recordingStopPending)
-        return fail(QStringLiteral("recording_stop_pending"), tr("The previous recording is still stopping"));
+        return fail(QStringLiteral("recording_stop_pending"), tr("THE PREVIOUS RECORDING IS STILL STOPPING"));
     if (!m_peer || !m_peer->isRunning())
-        return fail(QStringLiteral("remote_unavailable"), tr("Start a realtime session before recording"));
+        return fail(QStringLiteral("remote_unavailable"), tr("START A REALTIME SESSION BEFORE RECORDING"));
     if (outputPath.size() > 4096)
-        return fail(QStringLiteral("recording_path"), tr("The recording path is too long"));
+        return fail(QStringLiteral("recording_path"), tr("THE RECORDING PATH IS TOO LONG"));
 
     // Preserve the existing external recorder seam for embedders and deterministic
     // state-machine tests. With no external recorder attached, use the production
@@ -2216,7 +2216,7 @@ bool MediaController::startRecording(const QString &outputPath)
     const bool hasExternalStop = receivers(SIGNAL(recordingStopRequested(QString))) != 0;
     const bool useNativeWriter = !hasExternalStart && !hasExternalStop;
     if (!useNativeWriter && (!hasExternalStart || !hasExternalStop))
-        return fail(QStringLiteral("recording_unavailable"), tr("Recording is unavailable"));
+        return fail(QStringLiteral("recording_unavailable"), tr("RECORDING IS UNAVAILABLE"));
 
     if (m_errorDomain == ErrorDomain::Recording) {
         clearError();
@@ -2268,7 +2268,7 @@ bool MediaController::stopRecording(const QString &reason)
     if (!m_recording && !m_recordingStartPending)
         return false;
     if (!m_nativeRecording && receivers(SIGNAL(recordingStopRequested(QString))) == 0) {
-        const QString message = tr("The active recording cannot be stopped");
+        const QString message = tr("THE ACTIVE RECORDING CANNOT BE STOPPED");
         setError(ErrorDomain::Recording, QStringLiteral("recording_unavailable"), message);
         if (!self)
             return false;
@@ -2280,7 +2280,7 @@ bool MediaController::stopRecording(const QString &reason)
     m_recordingStopPending = true;
     if (m_nativeRecording) {
         if (!m_recordingWriter) {
-            recordingDidFail(tr("The active recording cannot be stopped"));
+            recordingDidFail(tr("THE ACTIVE RECORDING CANNOT BE STOPPED"));
             return false;
         }
         m_recordingWriter->stop();
@@ -2310,7 +2310,7 @@ void MediaController::recordingDidStart(const QString &path)
     if (!m_recordingStartPending || m_recording)
         return;
     if (path.isEmpty()) {
-        recordingDidFail(tr("The recorder did not provide an output path"));
+        recordingDidFail(tr("THE RECORDER DID NOT PROVIDE AN OUTPUT PATH"));
         return;
     }
 
@@ -2374,7 +2374,7 @@ void MediaController::recordingDidFail(const QString &message)
         emit recordingPathChanged();
     }
 
-    const QString reason = message.isEmpty() ? tr("Recording failed") : message;
+    const QString reason = message.isEmpty() ? tr("RECORDING FAILED") : message;
     setError(ErrorDomain::Recording, QStringLiteral("recording_failed"), reason);
     if (emitStopped)
         emit recordingStopped(m_recordingPath);

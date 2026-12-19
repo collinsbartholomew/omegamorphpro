@@ -12,6 +12,8 @@
 
 #include <optional>
 
+#include "services/CardFieldValidation.h"
+
 class ApiClient;
 struct ApiResult;
 
@@ -60,6 +62,17 @@ class BillingModel final : public QObject
     Q_PROPERTY(bool ledgerLoading READ ledgerLoading NOTIFY ledgerLoadingChanged)
     Q_PROPERTY(QString ledgerError READ ledgerError NOTIFY ledgerErrorChanged)
     Q_PROPERTY(bool refreshing READ refreshing NOTIFY refreshStateChanged)
+
+    // Auto top-up settings (GET/POST /user/auto-top-up) and refund requests
+    // (POST /user/refund).
+    Q_PROPERTY(bool autoTopUpEnabled READ autoTopUpEnabled NOTIFY autoTopUpChanged)
+    Q_PROPERTY(double autoTopUpThreshold READ autoTopUpThreshold NOTIFY autoTopUpChanged)
+    Q_PROPERTY(double autoTopUpAmount READ autoTopUpAmount NOTIFY autoTopUpChanged)
+    Q_PROPERTY(bool autoTopUpLoaded READ autoTopUpLoaded NOTIFY autoTopUpChanged)
+    Q_PROPERTY(bool autoTopUpLoading READ autoTopUpLoading NOTIFY autoTopUpLoadingChanged)
+    Q_PROPERTY(QString autoTopUpError READ autoTopUpError NOTIFY autoTopUpErrorChanged)
+    Q_PROPERTY(bool refundInFlight READ refundInFlight NOTIFY refundStateChanged)
+    Q_PROPERTY(QString refundError READ refundError NOTIFY refundStateChanged)
 
     Q_PROPERTY(OrderState orderState READ orderState NOTIFY orderStateChanged)
     Q_PROPERTY(QString orderStateName READ orderStateName NOTIFY orderStateChanged)
@@ -219,9 +232,29 @@ public:
     QString refundsUnavailableReason() const;
     QString billingPortalUnavailableReason() const;
 
+    bool autoTopUpEnabled() const { return m_autoTopUpEnabled; }
+    double autoTopUpThreshold() const { return m_autoTopUpThreshold; }
+    double autoTopUpAmount() const { return m_autoTopUpAmount; }
+    bool autoTopUpLoaded() const { return m_autoTopUpLoaded; }
+    bool autoTopUpLoading() const { return activeRequestId(RequestKind::AutoTopUp) != 0; }
+    QString autoTopUpError() const { return m_autoTopUpError; }
+    bool refundInFlight() const { return activeRequestId(RequestKind::Refund) != 0; }
+    QString refundError() const { return m_refundError; }
+
     Q_INVOKABLE QVariantMap packageForKey(const QString &packageKey) const;
     Q_INVOKABLE bool providerAvailable(const QString &provider) const;
     Q_INVOKABLE bool setCustomAmountText(const QString &text);
+    /// Validate the four card fields (Luhn/expiry/CVV/shape — no crypto) and
+    /// normalize them into the backend's PLAINTEXT `flutterwave_card` wire
+    /// shape {card_number, expiry_month, expiry_year, cvv}. Returns
+    /// {ok:true, card:{...}} on success or {ok:false, error:<stable code>} —
+    /// never card data, never a log line. QML maps the code to a message and
+    /// hands the card map back to createOrder()/checkout(). Encryption is the
+    /// backend's job; the merchant key never ships to this device.
+    Q_INVOKABLE QVariantMap validateFlutterwaveCard(const QString &cardNumber,
+                                                    const QString &expiryMonth,
+                                                    const QString &expiryYear,
+                                                    const QString &cvv);
 
     static bool isValidOrderId(const QString &orderId);
     static bool isValidProviderReference(const QString &reference);
@@ -232,6 +265,9 @@ public slots:
     quint64 refreshBalance();
     quint64 refreshPackages();
     quint64 refreshLedger();
+    quint64 refreshAutoTopUp();
+    bool saveAutoTopUp(bool enabled, double threshold, double amount);
+    bool requestRefund(const QString &orderId = {}, const QString &reason = {});
     void refresh();
     void refreshAll();
 
@@ -244,9 +280,9 @@ public slots:
     void setProvider(const QString &provider);
 
     bool createOrder(const QString &provider = {}, const QString &currency = {},
-                     const QString &payCurrency = {});
+                     const QString &payCurrency = {}, const QVariantMap &flutterwaveCard = {});
     bool checkout(const QString &provider = {}, const QString &currency = {},
-                  const QString &payCurrency = {});
+                  const QString &payCurrency = {}, const QVariantMap &flutterwaveCard = {});
     bool verifyOrder(const QString &orderId = {}, const QString &reference = {});
     bool verifyPaymentOrder(const QString &orderId = {}, const QString &reference = {});
     bool fetchOrderStatus(const QString &orderId = {});
@@ -294,6 +330,11 @@ signals:
     void ledgerLoadingChanged();
     void ledgerErrorChanged();
     void refreshStateChanged();
+    void autoTopUpChanged();
+    void autoTopUpLoadingChanged();
+    void autoTopUpErrorChanged();
+    void refundStateChanged();
+    void refundSucceeded(const QString &message);
     void orderStateChanged();
     void orderChanged();
     void pendingOrderChanged();
@@ -321,7 +362,9 @@ private:
         Verify,
         Status,
         Cancel,
-        Poll
+        Poll,
+        AutoTopUp,
+        Refund
     };
 
     struct Request {
@@ -344,6 +387,11 @@ private:
     void handleBalanceResult(const ApiResult &result);
     void handlePackagesResult(const ApiResult &result);
     void handleLedgerResult(const ApiResult &result);
+    void handleAutoTopUpResult(const ApiResult &result);
+    void handleRefundResult(const ApiResult &result);
+    bool applyAutoTopUp(const QVariantMap &payload);
+    void setAutoTopUpError(const QString &error);
+    void setRefundError(const QString &error);
     void handleOrderResult(const Request &request, const ApiResult &result);
     void handleOrderFailure(const Request &request, const ApiResult &result);
     bool applyOrderPayload(const Request &request, const QVariantMap &payload);
@@ -410,6 +458,13 @@ private:
     QVariantList m_transactions;
     bool m_ledgerLoaded = false;
     QString m_ledgerError;
+
+    bool m_autoTopUpEnabled = false;
+    double m_autoTopUpThreshold = 500.0;
+    double m_autoTopUpAmount = 0.0;
+    bool m_autoTopUpLoaded = false;
+    QString m_autoTopUpError;
+    QString m_refundError;
 
     OrderState m_orderState = Idle;
     QVariantMap m_activeOrder;

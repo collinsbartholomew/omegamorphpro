@@ -38,7 +38,7 @@ ApplicationWindow {
         function onPreviewVideoSinkChanged() { if (root.visible) root.bindSink() }
     }
 
-    title: qsTr("Preview Window")
+    title: qsTr("PREVIEW WINDOW")
     width: 1280
     height: 720
     minimumWidth: 640
@@ -47,8 +47,11 @@ ApplicationWindow {
     flags: Qt.Window
     visible: false
     onClosing: {
+        // Hide the reusable window instead of destroying it: the existing
+        // onVisibleChanged handler already unbinds the video sink, and keeping
+        // the window alive avoids recreating the whole window tree on reopen.
         root.unbindSink()
-        root.destroy();
+        root.close();
     }
 
     Keys.onPressed: function(event) {
@@ -118,6 +121,7 @@ ApplicationWindow {
                 }
                 Image {
                     anchors.centerIn: parent
+                    asynchronous: true
                     source: "qrc:/assets/livemorph-icon.png"
                     width: 40
                     sourceSize: Qt.size(80, 80)
@@ -129,7 +133,7 @@ ApplicationWindow {
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("LiveMorph Live Preview")
+                text: qsTr("LIVEMORPH LIVE PREVIEW")
                 color: Colors.textPrimary
                 font.pixelSize: Theme.fontXl.pixelSize
                 font.weight: Font.Bold
@@ -138,7 +142,7 @@ ApplicationWindow {
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Waiting for first frame…")
+                text: qsTr("WAITING FOR FIRST FRAME…")
                 color: Colors.textSecondary
                 font.pixelSize: Theme.fontSmall.pixelSize
                 opacity: 0.5
@@ -146,7 +150,7 @@ ApplicationWindow {
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Start OBS Stream in the main window")
+                text: qsTr("START OBS STREAM IN THE MAIN WINDOW")
                 color: Colors.textSecondary
                 font.pixelSize: Theme.fontMonoTiny.pixelSize
                 opacity: 0.3
@@ -167,7 +171,7 @@ ApplicationWindow {
                     spacing: Theme.spacingXs
 
                     Text {
-                        text: qsTr("Capture this window in OBS using Window Capture")
+                        text: qsTr("CAPTURE THIS WINDOW IN OBS USING WINDOW CAPTURE")
                         color: Colors.textSecondary
                         font.pixelSize: Theme.fontLabel.pixelSize
                         font.family: Theme.fontMono.family
@@ -176,7 +180,7 @@ ApplicationWindow {
                     }
 
                     Text {
-                        text: qsTr("Window title: %1").arg(root.title)
+                        text: qsTr("WINDOW TITLE: %1").arg(root.title)
                         color: Colors.textMuted
                         font.pixelSize: Theme.fontMonoTiny.pixelSize
                         font.family: Theme.fontMono.family
@@ -227,7 +231,7 @@ ApplicationWindow {
                     Text {
                         id: cleanModeBtn
                         anchors.centerIn: parent
-                        text: root.cleanMode ? qsTr("Show Footer") : qsTr("Clean Mode")
+                        text: root.cleanMode ? qsTr("SHOW FOOTER") : qsTr("CLEAN MODE")
                         color: root.cleanMode ? Colors.accent : Colors.textSecondary
                         font.pixelSize: Theme.fontMonoTiny.pixelSize
                         font.family: Theme.fontMono.family
@@ -263,7 +267,7 @@ ApplicationWindow {
                     Text {
                         id: fsBtn
                         anchors.centerIn: parent
-                        text: root.visibility === Window.FullScreen ? qsTr("Exit Fullscreen") : qsTr("Fullscreen")
+                        text: root.visibility === Window.FullScreen ? qsTr("EXIT FULLSCREEN") : qsTr("FULLSCREEN")
                         color: Colors.textSecondary
                         font.pixelSize: Theme.fontMonoTiny.pixelSize
                         font.family: Theme.fontMono.family
@@ -309,7 +313,7 @@ ApplicationWindow {
 
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: qsTr("Show Footer")
+            Accessible.name: qsTr("SHOW FOOTER")
             Accessible.focusable: true
             Keys.onReturnPressed: function(event) { root.cleanMode = false; event.accepted = true }
             Keys.onSpacePressed: function(event) { root.cleanMode = false; event.accepted = true }
@@ -349,7 +353,7 @@ ApplicationWindow {
                 spacing: Theme.spacingMd
 
                 Text {
-                    text: qsTr("LiveMorph Preview / %1×%2").arg(root.width).arg(root.height)
+                    text: qsTr("LIVEMORPH PREVIEW / %1×%2").arg(root.width).arg(root.height)
                     color: Colors.textMuted
                     font: Theme.fontMicro
                     anchors.verticalCenter: parent.verticalCenter
@@ -378,14 +382,14 @@ ApplicationWindow {
 
                 Text {
                     id: supportLink
-                    text: qsTr("Support")
+                    text: qsTr("SUPPORT")
                     color: Colors.accentHover
                     font: Theme.fontMicro
                     anchors.verticalCenter: parent.verticalCenter
 
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Link
-                    Accessible.name: qsTr("Support")
+                    Accessible.name: qsTr("SUPPORT")
                     Accessible.focusable: true
                     Keys.onReturnPressed: function(event) { Qt.openUrlExternally(Constants.urlSupport); event.accepted = true }
                     Keys.onSpacePressed: function(event) { Qt.openUrlExternally(Constants.urlSupport); event.accepted = true }

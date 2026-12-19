@@ -11,6 +11,7 @@ private slots:
     void serverDataAndLedgerMapping();
     void providerCheckoutAndCustomValidation_data();
     void providerCheckoutAndCustomValidation();
+    void flutterwaveOrderRequiresCardFields();
     void duplicateCreateAndCheckoutSignals();
     void verifyProvisionsOnlyAtTerminalState();
     void terminalOutcomes_data();

@@ -55,6 +55,17 @@ struct PayBody {
     method: Option<String>,
     #[serde(default)]
     email: Option<String>,
+    /// Flutterwave v4 card fields (PLAINTEXT, over TLS) — REQUIRED when the
+    /// provider is flutterwave. v4 has no hosted checkout, and per the
+    /// official v4 card docs the merchant performs the card encryption (its
+    /// backend SDKs do it server-side), so THIS backend encrypts the fields
+    /// AES-256-GCM under FLUTTERWAVE_ENCRYPTION_KEY before the payment-methods
+    /// call. Plaintext exists only inside the request handler: encrypted →
+    /// forwarded → dropped, never stored or logged. See
+    /// services::flutterwave_v4 for the full contract. Ignored by every other
+    /// provider.
+    #[serde(default)]
+    flutterwave_card: Option<crate::services::flutterwave_v4::CardDetails>,
 }
 
 fn resolved_plan(body: &PayBody, fallback: &str) -> String {
@@ -78,6 +89,7 @@ async fn pay_kind(
     kind: &str,
     plan: &str,
     provider: &str,
+    card: Option<&crate::services::flutterwave_v4::CardDetails>,
 ) -> AppResult<HttpResponse> {
     {
         let ip = crate::auth::client_ip(&req);
@@ -129,24 +141,34 @@ async fn pay_kind(
             ));
         }
     }
-    let created = orders::create_plan_order(&db, &cfg, &req, &auth, kind, plan, provider).await?;
+    let created = orders::create_plan_order(
+        &db,
+        &cfg,
+        &req,
+        &auth,
+        kind,
+        plan,
+        provider,
+        card,
+    )
+    .await?;
     Ok(HttpResponse::Ok().json(orders::created_order_json(&created)))
 }
 
 #[post("/starter-pack/pay")]
 async fn starter_pack_pay(db: web::Data<Db>, cfg: web::Data<Arc<Config>>, req: HttpRequest, body: web::Json<PayBody>) -> AppResult<HttpResponse> {
     let plan = resolved_plan(&body, "starter");
-    pay_kind(db, cfg, req, "starter_pack", &plan, "paystack").await
+    pay_kind(db, cfg, req, "starter_pack", &plan, "paystack", body.flutterwave_card.as_ref()).await
 }
 #[post("/starter-pack/pay-flutterwave")]
 async fn starter_pack_pay_flutterwave(db: web::Data<Db>, cfg: web::Data<Arc<Config>>, req: HttpRequest, body: web::Json<PayBody>) -> AppResult<HttpResponse> {
     let plan = resolved_plan(&body, "starter");
-    pay_kind(db, cfg, req, "starter_pack", &plan, "flutterwave").await
+    pay_kind(db, cfg, req, "starter_pack", &plan, "flutterwave", body.flutterwave_card.as_ref()).await
 }
 #[post("/starter-pack/pay-crypto")]
 async fn starter_pack_pay_crypto(db: web::Data<Db>, cfg: web::Data<Arc<Config>>, req: HttpRequest, body: web::Json<PayBody>) -> AppResult<HttpResponse> {
     let plan = resolved_plan(&body, "starter");
-    pay_kind(db, cfg, req, "starter_pack", &plan, "nowpayments").await
+    pay_kind(db, cfg, req, "starter_pack", &plan, "nowpayments", body.flutterwave_card.as_ref()).await
 }
 
 #[get("/starter-pack/status")]
@@ -206,22 +228,22 @@ async fn starter_pack_confirm_crypto(db: web::Data<Db>, cfg: web::Data<Arc<Confi
 #[post("/activation/pay")]
 async fn activation_pay(db: web::Data<Db>, cfg: web::Data<Arc<Config>>, req: HttpRequest, body: web::Json<PayBody>) -> AppResult<HttpResponse> {
     let plan = resolved_plan(&body, "creator");
-    pay_kind(db, cfg, req, "activation", &plan, "paystack").await
+    pay_kind(db, cfg, req, "activation", &plan, "paystack", body.flutterwave_card.as_ref()).await
 }
 #[post("/activation/pay-flutterwave")]
 async fn activation_pay_flutterwave(db: web::Data<Db>, cfg: web::Data<Arc<Config>>, req: HttpRequest, body: web::Json<PayBody>) -> AppResult<HttpResponse> {
     let plan = resolved_plan(&body, "creator");
-    pay_kind(db, cfg, req, "activation", &plan, "flutterwave").await
+    pay_kind(db, cfg, req, "activation", &plan, "flutterwave", body.flutterwave_card.as_ref()).await
 }
 #[post("/activation/pay-crypto")]
 async fn activation_pay_crypto(db: web::Data<Db>, cfg: web::Data<Arc<Config>>, req: HttpRequest, body: web::Json<PayBody>) -> AppResult<HttpResponse> {
     let plan = resolved_plan(&body, "creator");
-    pay_kind(db, cfg, req, "activation", &plan, "nowpayments").await
+    pay_kind(db, cfg, req, "activation", &plan, "nowpayments", body.flutterwave_card.as_ref()).await
 }
 #[post("/activation/pay-nowpayments")]
 async fn activation_pay_nowpayments(db: web::Data<Db>, cfg: web::Data<Arc<Config>>, req: HttpRequest, body: web::Json<PayBody>) -> AppResult<HttpResponse> {
     let plan = resolved_plan(&body, "creator");
-    pay_kind(db, cfg, req, "activation", &plan, "nowpayments").await
+    pay_kind(db, cfg, req, "activation", &plan, "nowpayments", body.flutterwave_card.as_ref()).await
 }
 
 #[derive(Deserialize)]
@@ -341,8 +363,12 @@ async fn confirm_crypto_impl(
     } else if nowpayments::is_terminal_failure(&status) {
         // Status guard: a later poll must not flip an already-provisioned
         // order to failed.
+        // Match the cash route: only pending/creating may fail. Including
+        // "paid" let a slow terminal response move a settled order
+        // backward to failed, dropping it out of the sweeper recovery set
+        // and stranding paid credits as unrecoverable.
         coll.update_one(
-            doc! { "_id": order.get_str("_id").unwrap_or(""), "status": { "$in": ["pending", "creating", "paid"] } },
+            doc! { "_id": order.get_str("_id").unwrap_or(""), "status": { "$in": ["pending", "creating"] } },
             doc! { "$set": {
                 "status": "failed",
                 "crypto_status": &status,
@@ -415,40 +441,40 @@ async fn activation_nowpayments_status(
 #[post("/upgrade/pay")]
 async fn upgrade_pay(db: web::Data<Db>, cfg: web::Data<Arc<Config>>, req: HttpRequest, body: web::Json<PayBody>) -> AppResult<HttpResponse> {
     let plan = resolved_plan(&body, "creator");
-    pay_kind(db, cfg, req, "upgrade", &plan, "paystack").await
+    pay_kind(db, cfg, req, "upgrade", &plan, "paystack", body.flutterwave_card.as_ref()).await
 }
 #[post("/upgrade/pay-flutterwave")]
 async fn upgrade_pay_flutterwave(db: web::Data<Db>, cfg: web::Data<Arc<Config>>, req: HttpRequest, body: web::Json<PayBody>) -> AppResult<HttpResponse> {
     let plan = resolved_plan(&body, "creator");
-    pay_kind(db, cfg, req, "upgrade", &plan, "flutterwave").await
+    pay_kind(db, cfg, req, "upgrade", &plan, "flutterwave", body.flutterwave_card.as_ref()).await
 }
 #[post("/upgrade/pay-crypto")]
 async fn upgrade_pay_crypto(db: web::Data<Db>, cfg: web::Data<Arc<Config>>, req: HttpRequest, body: web::Json<PayBody>) -> AppResult<HttpResponse> {
     let plan = resolved_plan(&body, "creator");
-    pay_kind(db, cfg, req, "upgrade", &plan, "nowpayments").await
+    pay_kind(db, cfg, req, "upgrade", &plan, "nowpayments", body.flutterwave_card.as_ref()).await
 }
 
 #[post("/renew")]
 async fn renew(db: web::Data<Db>, cfg: web::Data<Arc<Config>>, req: HttpRequest, body: web::Json<PayBody>) -> AppResult<HttpResponse> {
     let plan = resolved_plan(&body, "starter");
-    pay_kind(db, cfg, req, "renew", &plan, "paystack").await
+    pay_kind(db, cfg, req, "renew", &plan, "paystack", body.flutterwave_card.as_ref()).await
 }
 
 #[post("/credits/purchase")]
 async fn credits_purchase(db: web::Data<Db>, cfg: web::Data<Arc<Config>>, req: HttpRequest, body: web::Json<PayBody>) -> AppResult<HttpResponse> {
     let plan = resolved_plan(&body, "starter");
     let method = body.method.clone().unwrap_or_else(|| "paystack".into());
-    pay_kind(db, cfg, req, "credits", &plan, &method).await
+    pay_kind(db, cfg, req, "credits", &plan, &method, body.flutterwave_card.as_ref()).await
 }
 #[post("/credits/purchase-flutterwave")]
 async fn credits_purchase_flutterwave(db: web::Data<Db>, cfg: web::Data<Arc<Config>>, req: HttpRequest, body: web::Json<PayBody>) -> AppResult<HttpResponse> {
     let plan = resolved_plan(&body, "starter");
-    pay_kind(db, cfg, req, "credits", &plan, "flutterwave").await
+    pay_kind(db, cfg, req, "credits", &plan, "flutterwave", body.flutterwave_card.as_ref()).await
 }
 #[post("/credits/pay-crypto")]
 async fn credits_pay_crypto(db: web::Data<Db>, cfg: web::Data<Arc<Config>>, req: HttpRequest, body: web::Json<PayBody>) -> AppResult<HttpResponse> {
     let plan = resolved_plan(&body, "starter");
-    pay_kind(db, cfg, req, "credits", &plan, "nowpayments").await
+    pay_kind(db, cfg, req, "credits", &plan, "nowpayments", body.flutterwave_card.as_ref()).await
 }
 
 #[cfg(test)]

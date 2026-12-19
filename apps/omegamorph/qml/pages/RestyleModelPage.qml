@@ -11,7 +11,7 @@ Item {
 
     Accessible.role: Accessible.Grouping
     Accessible.name: workspace.title
-    Accessible.description: workspace.description.length > 0 ? workspace.description : qsTr("Lucy video restyling workspace")
+    Accessible.description: workspace.description.length > 0 ? workspace.description : qsTr("LUCY VIDEO RESTYLING WORKSPACE")
     Accessible.focusable: true
 
     function focusPage() {
@@ -28,10 +28,6 @@ Item {
         anchors.fill: parent
         modelFamily: "lucy-restyle"
         registry: root.registry
-        apiAboutComponent: Component {
-            RestyleDocumentationPanel {
-            }
-        }
     }
 
     Connections {

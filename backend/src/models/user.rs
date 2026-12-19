@@ -10,7 +10,7 @@ pub struct User {
     #[serde(rename = "_id")]
     pub id: String,
     pub email: String,
-    /// Argon2id hash — never returned to clients: API responses use
+    /// bcrypt hash (cost 12) — never returned to clients: API responses use
     /// UserPublic. (skip_serializing would also drop it from BSON writes.)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub password_hash: Option<String>,

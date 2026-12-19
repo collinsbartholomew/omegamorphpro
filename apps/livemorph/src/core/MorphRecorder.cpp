@@ -65,7 +65,7 @@ QString MorphRecorder::containerExtension()
 bool MorphRecorder::open(const QString &path, int fps, int bitrateKbps, QString *err)
 {
     if (m_open) {
-        if (err) *err = QStringLiteral("recorder already active");
+        if (err) *err = QStringLiteral("RECORDER ALREADY ACTIVE");
         return false;
     }
 
@@ -108,7 +108,7 @@ bool MorphRecorder::open(const QString &path, int fps, int bitrateKbps, QString 
     m_impl->pipeline = gst_parse_launch(pipe.toUtf8().constData(), &gerr);
     if (!m_impl->pipeline) {
         if (err) *err = gerr ? QString::fromUtf8(gerr->message)
-                             : QStringLiteral("pipeline parse failed");
+                             : QStringLiteral("PIPELINE PARSE FAILED");
         if (gerr) g_clear_error(&gerr);
         delete m_impl;
         m_impl = nullptr;
@@ -127,7 +127,7 @@ bool MorphRecorder::open(const QString &path, int fps, int bitrateKbps, QString 
     QFile::remove(m_impl->partPath);
     GstElement *sink = gst_bin_get_by_name(GST_BIN(m_impl->pipeline), "sink");
     if (!sink) {
-        if (err) *err = QStringLiteral("filesink not found in pipeline");
+        if (err) *err = QStringLiteral("FILESINK NOT FOUND IN PIPELINE");
         if (m_impl->appsrc) gst_object_unref(m_impl->appsrc);
         gst_object_unref(m_impl->pipeline);
         delete m_impl;
@@ -138,7 +138,7 @@ bool MorphRecorder::open(const QString &path, int fps, int bitrateKbps, QString 
     gst_object_unref(sink);
 
     if (gst_element_set_state(m_impl->pipeline, GST_STATE_PLAYING) == GST_STATE_CHANGE_FAILURE) {
-        if (err) *err = QStringLiteral("pipeline failed to reach PLAYING");
+        if (err) *err = QStringLiteral("PIPELINE FAILED TO REACH PLAYING");
         if (m_impl->appsrc) gst_object_unref(m_impl->appsrc);
         gst_object_unref(m_impl->pipeline);
         delete m_impl;
@@ -277,12 +277,12 @@ bool MorphRecorderWorker::closeImpl(QString *err)
     bool drained = false;
     if (msg) {
         if (GST_MESSAGE_TYPE(msg) == GST_MESSAGE_ERROR) {
-            GError *gerr = nullptr;
-            gst_message_parse_error(msg, &gerr, nullptr);
-            if (err)
-                *err = gerr ? QString::fromUtf8(gerr->message)
-                            : QStringLiteral("recorder pipeline error");
-            if (gerr) g_clear_error(&gerr);
+        GError *gerr = nullptr;
+        gst_message_parse_error(msg, &gerr, nullptr);
+        if (err)
+        *err = gerr ? QString::fromUtf8(gerr->message)
+            : QStringLiteral("RECORDER PIPELINE ERROR");
+        if (gerr) g_clear_error(&gerr);
         } else {
             drained = true;
         }
@@ -295,18 +295,18 @@ bool MorphRecorderWorker::closeImpl(QString *err)
     gst_object_unref(m_impl->pipeline);
     m_impl->running = false;
     if (!drained && err)
-        *err = QStringLiteral("muxer did not flush within 1s — kept as .part for recovery");
+        *err = QStringLiteral("MUXER DID NOT FLUSH WITHIN 1S — KEPT AS .PART FOR RECOVERY");
     return drained;
 }
 
 bool MorphRecorder::close(QString *err)
 {
     if (!m_impl) {
-        if (err) *err = QStringLiteral("recorder not open");
+        if (err) *err = QStringLiteral("RECORDER NOT OPEN");
         return false;
     }
     if (!m_impl->running) {
-        if (err) *err = QStringLiteral("recorder already closed");
+        if (err) *err = QStringLiteral("RECORDER ALREADY CLOSED");
         return true;
     }
 
@@ -345,7 +345,7 @@ bool MorphRecorder::close(QString *err)
                 drained = result->drained;
                 workerErr = result->error;
             } else {
-                workerErr = QStringLiteral("recorder worker did not respond in time — kept as .part for recovery");
+                workerErr = QStringLiteral("RECORDER WORKER DID NOT RESPOND IN TIME — KEPT AS .PART FOR RECOVERY");
             }
         } else {
             drained = m_worker->closeImpl(&workerErr);
@@ -381,17 +381,17 @@ bool MorphRecorder::close(QString *err)
     if (drained) {
         if (QFile::exists(path)) {
             if (err)
-                *err = QStringLiteral("destination already exists — kept as .part for recovery");
+                *err = QStringLiteral("DESTINATION ALREADY EXISTS — KEPT AS .PART FOR RECOVERY");
             return false;
         }
         if (!QFile::rename(partPath, path)) {
             if (err)
-                *err = QStringLiteral("could not finalize recording file");
+                *err = QStringLiteral("COULD NOT FINALIZE RECORDING FILE");
             return false;
         }
     } else if (err) {
         *err = workerErr.isEmpty()
-            ? QStringLiteral("muxer did not flush within 1s — kept as .part for recovery")
+            ? QStringLiteral("MUXER DID NOT FLUSH WITHIN 1S — KEPT AS .PART FOR RECOVERY")
             : workerErr;
     }
     return drained;

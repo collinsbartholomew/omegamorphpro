@@ -12,8 +12,8 @@ Dialog {
     property string presetId: ""
     property url beforeSource: ""
     property url afterSource: ""
-    property string beforeLabel: qsTr("Stored")
-    property string afterLabel: qsTr("Selected")
+    property string beforeLabel: qsTr("STORED")
+    property string afterLabel: qsTr("SELECTED")
     property string beforeText: ""
     property string afterText: ""
     property var preset: ({})
@@ -44,8 +44,8 @@ Dialog {
         root.afterSource = context.afterImage !== undefined && context.afterImage !== null ? String(context.afterImage) : ""
         root.beforeText = root.preset !== null && root.preset !== undefined && root.preset.prompt !== undefined ? String(root.preset.prompt) : ""
         root.afterText = context.afterPrompt !== undefined && context.afterPrompt !== null ? String(context.afterPrompt) : ""
-        root.beforeLabel = qsTr("Stored preset")
-        root.afterLabel = root.afterSource.toString().length > 0 ? qsTr("Selected image") : qsTr("Preview")
+        root.beforeLabel = qsTr("STORED PRESET")
+        root.afterLabel = root.afterSource.toString().length > 0 ? qsTr("SELECTED IMAGE") : qsTr("PREVIEW")
     }
 
     function acceptImage() {
@@ -100,7 +100,7 @@ Dialog {
     width: Math.min(Metrics.dialogWidthLarge, Math.max(280, root.dialogAvailableWidth - Metrics.spacing2xl))
     height: Math.min(root.maximumDialogHeight, root.naturalHeight)
     padding: Metrics.spacingXl
-    title: qsTr("Compare preview")
+    title: qsTr("COMPARE PREVIEW")
     standardButtons: Dialog.NoButton
     header: null
 
@@ -177,8 +177,8 @@ Dialog {
         id: flick
 
         Accessible.role: Accessible.Dialog
-        Accessible.name: qsTr("Compare preview")
-        Accessible.description: qsTr("Compare the stored preset with the selected image or text.")
+        Accessible.name: qsTr("COMPARE PREVIEW")
+        Accessible.description: qsTr("COMPARE THE STORED PRESET WITH THE SELECTED IMAGE OR TEXT.")
         Accessible.focusable: true
         implicitHeight: Math.min(formColumn.implicitHeight, Math.max(1, root.maximumDialogHeight - root.topPadding - root.bottomPadding))
         contentWidth: width
@@ -187,7 +187,7 @@ Dialog {
         boundsBehavior: Flickable.StopAtBounds
         interactive: contentHeight > height
         ScrollBar.vertical: StyledScrollBar {
-            accessibleName: qsTr("Compare preview vertical scroll bar")
+            accessibleName: qsTr("COMPARE PREVIEW VERTICAL SCROLL BAR")
         }
 
         ColumnLayout {
@@ -202,19 +202,20 @@ Dialog {
 
                 Text {
                     Layout.fillWidth: true
-                    text: qsTr("Compare preview")
+                    text: qsTr("COMPARE PREVIEW")
                     color: Colors.foreground
                     font: Theme.fontTitle
                     wrapMode: Text.WordWrap
                     Accessible.role: Accessible.Heading
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
 
                 IconButton {
                     id: closeButton
 
                     iconText: "×"
-                    accessibleName: qsTr("Close")
+                    accessibleName: qsTr("CLOSE")
                     onClicked: root.dismiss()
                 }
             }
@@ -226,6 +227,7 @@ Dialog {
                 color: Colors.textCloud
                 font: Theme.fontBody
                 elide: Text.ElideRight
+                textFormat: Text.PlainText
             }
 
             BeforeAfterSlider {
@@ -237,7 +239,7 @@ Dialog {
                 afterSource: root.afterSource
                 beforeLabel: root.beforeLabel
                 afterLabel: root.afterLabel
-                comparisonLabel: qsTr("Compare the stored preset image with the selected image")
+                comparisonLabel: qsTr("COMPARE THE STORED PRESET IMAGE WITH THE SELECTED IMAGE")
             }
 
             RowLayout {
@@ -253,6 +255,7 @@ Dialog {
                         text: root.beforeLabel
                         color: Colors.mutedForeground
                         font: Theme.fontLabel
+                        textFormat: Text.PlainText
                     }
 
                     Rectangle {
@@ -276,7 +279,7 @@ Dialog {
                             clip: true
                             Accessible.role: Accessible.Grouping
                             Accessible.name: root.beforeLabel
-                            Accessible.description: qsTr("Scrollable text. Use the arrow keys, Page Up, Page Down, Home, and End to read it.")
+                            Accessible.description: qsTr("SCROLLABLE TEXT. USE THE ARROW KEYS, PAGE UP, PAGE DOWN, HOME, AND END TO READ IT.")
                             Accessible.focusable: activeFocusOnTab
                             Keys.onPressed: function(event) {
                                 event.accepted = root.scrollContent(beforeTextFlickable, event.key)
@@ -286,10 +289,11 @@ Dialog {
                                 id: beforeTextLabel
 
                                 width: parent.width
-                                text: root.beforeText.length > 0 ? root.beforeText : qsTr("No stored prompt")
+                                text: root.beforeText.length > 0 ? root.beforeText : qsTr("NO STORED PROMPT")
                                 color: Colors.foreground
                                 font: Theme.fontBody
                                 wrapMode: Text.Wrap
+                                textFormat: Text.PlainText
                             }
                         }
                     }
@@ -303,6 +307,7 @@ Dialog {
                         text: root.afterLabel
                         color: Colors.mutedForeground
                         font: Theme.fontLabel
+                        textFormat: Text.PlainText
                     }
 
                     Rectangle {
@@ -326,7 +331,7 @@ Dialog {
                             clip: true
                             Accessible.role: Accessible.Grouping
                             Accessible.name: root.afterLabel
-                            Accessible.description: qsTr("Scrollable text. Use the arrow keys, Page Up, Page Down, Home, and End to read it.")
+                            Accessible.description: qsTr("SCROLLABLE TEXT. USE THE ARROW KEYS, PAGE UP, PAGE DOWN, HOME, AND END TO READ IT.")
                             Accessible.focusable: activeFocusOnTab
                             Keys.onPressed: function(event) {
                                 event.accepted = root.scrollContent(afterTextFlickable, event.key)
@@ -336,10 +341,11 @@ Dialog {
                                 id: afterTextLabel
 
                                 width: parent.width
-                                text: root.afterText.length > 0 ? root.afterText : qsTr("No selected text")
+                                text: root.afterText.length > 0 ? root.afterText : qsTr("NO SELECTED TEXT")
                                 color: Colors.foreground
                                 font: Theme.fontBody
                                 wrapMode: Text.Wrap
+                                textFormat: Text.PlainText
                             }
                         }
                     }
@@ -349,18 +355,20 @@ Dialog {
             Text {
                 Layout.fillWidth: true
                 visible: !root.hasImages && !root.hasText
-                text: qsTr("No stored or selected image to compare.")
+                text: qsTr("NO STORED OR SELECTED IMAGE TO COMPARE.")
                 color: Colors.mutedForeground
                 font: Theme.fontBody
                 wrapMode: Text.WordWrap
+                textFormat: Text.PlainText
             }
 
             Text {
                 Layout.fillWidth: true
-                text: qsTr("Generated previews and thumbnails are not available: the current backend has no generation endpoint, so only stored and locally selected images are compared here.")
+                text: qsTr("GENERATED PREVIEWS AND THUMBNAILS ARE NOT AVAILABLE: THE CURRENT BACKEND HAS NO GENERATION ENDPOINT, SO ONLY STORED AND LOCALLY SELECTED IMAGES ARE COMPARED HERE.")
                 color: Colors.mutedForeground
                 font: Theme.fontSmall
                 wrapMode: Text.WordWrap
+                textFormat: Text.PlainText
             }
 
             RowLayout {
@@ -372,16 +380,16 @@ Dialog {
                 }
 
                 SecondaryButton {
-                    text: qsTr("Close")
-                    accessibleName: qsTr("Close")
+                    text: qsTr("CLOSE")
+                    accessibleName: qsTr("CLOSE")
                     onClicked: root.dismiss()
                 }
 
                 PrimaryButton {
-                    text: qsTr("Use selected image")
+                    text: qsTr("USE SELECTED IMAGE")
                     visible: root.afterSource.toString().length > 0
                     enabled: root.afterSource.toString().length > 0
-                    accessibleName: qsTr("Use the selected image for the preset")
+                    accessibleName: qsTr("USE THE SELECTED IMAGE FOR THE PRESET")
                     onClicked: root.acceptImage()
                 }
             }

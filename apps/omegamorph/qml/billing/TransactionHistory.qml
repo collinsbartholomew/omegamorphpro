@@ -22,7 +22,7 @@ Card {
 
     function formatDate(value) {
         if (value === undefined || value === null || String(value).length === 0)
-            return qsTr("Date unavailable")
+            return qsTr("DATE UNAVAILABLE")
         const parsed = new Date(value)
         if (isNaN(parsed.getTime()))
             return String(value)
@@ -32,17 +32,17 @@ Card {
     function kindLabel(kind) {
         const normalized = String(kind || "manual").toLowerCase()
         switch (normalized) {
-        case "purchase": return qsTr("Credit purchase")
+        case "purchase": return qsTr("CREDIT PURCHASE")
         case "generation":
         case "usage":
-        case "burn": return qsTr("Credit usage")
-        case "refund": return qsTr("Credit refund")
-        case "signup_bonus": return qsTr("Sign-up bonus")
+        case "burn": return qsTr("CREDIT USAGE")
+        case "refund": return qsTr("CREDIT REFUND")
+        case "signup_bonus": return qsTr("SIGN-UP BONUS")
         case "credit_key":
-        case "access_key": return qsTr("Credit activation")
+        case "access_key": return qsTr("CREDIT ACTIVATION")
         case "adjustment":
-        case "manual": return qsTr("Balance adjustment")
-        case "referral": return qsTr("Referral credit")
+        case "manual": return qsTr("BALANCE ADJUSTMENT")
+        case "referral": return qsTr("REFERRAL CREDIT")
         default:
             return normalized.replace(/[_-]+/g, " ").replace(/^./, function(character) {
                 return character.toUpperCase()
@@ -62,8 +62,8 @@ Card {
     objectName: "billingTransactionHistory"
     contentPadding: Metrics.cardPadding
     implicitHeight: layout.implicitHeight + 2 * contentPadding
-    Accessible.name: qsTr("Transaction history")
-    Accessible.description: qsTr("Credit ledger entries returned by the billing service")
+    Accessible.name: qsTr("TRANSACTION HISTORY")
+    Accessible.description: qsTr("CREDIT LEDGER ENTRIES RETURNED BY THE BILLING SERVICE")
 
     ColumnLayout {
         id: layout
@@ -82,7 +82,7 @@ Card {
                 spacing: Metrics.spacing2xs
 
                 Text {
-                    text: qsTr("Transaction history")
+                    text: qsTr("TRANSACTION HISTORY")
                     color: Colors.foreground
                     font: Theme.fontTitle
                     textFormat: Text.PlainText
@@ -92,7 +92,7 @@ Card {
 
                 Text {
                     Layout.fillWidth: true
-                    text: qsTr("Latest %1 completed credit ledger entries. Pending orders appear separately above.").arg(root.billing.transactions.length)
+                    text: qsTr("LATEST %1 COMPLETED CREDIT LEDGER ENTRIES. PENDING ORDERS APPEAR SEPARATELY ABOVE.").arg(root.billing.transactions.length)
                     color: Colors.mutedForeground
                     font: Theme.fontSmall
                     wrapMode: Text.WordWrap
@@ -103,7 +103,7 @@ Card {
 
             SecondaryButton {
                 objectName: "billingRefreshLedgerButton"
-                text: qsTr("Refresh")
+                text: qsTr("REFRESH")
                 busy: root.billing.ledgerLoading
                 onClicked: root.billing.refreshLedger()
             }
@@ -115,14 +115,14 @@ Card {
             running: visible
             size: Metrics.iconXl
             strokeWidth: Metrics.borderWidthStrong
-            text: qsTr("Loading transaction history")
+            text: qsTr("LOADING TRANSACTION HISTORY")
         }
 
         ErrorState {
             Layout.fillWidth: true
             visible: root.billing.ledgerError.length > 0
             framed: false
-            title: qsTr("Transaction history could not be loaded")
+            title: qsTr("TRANSACTION HISTORY COULD NOT BE LOADED")
             message: root.billing.ledgerError
             retryBusy: root.billing.ledgerLoading
             onRetry: root.billing.refreshLedger()
@@ -132,8 +132,8 @@ Card {
             Layout.fillWidth: true
             visible: root.billing.ledgerLoaded && root.billing.transactions.length === 0
             framed: false
-            title: qsTr("No transactions yet")
-            body: qsTr("Completed purchases, credit usage, bonuses, and other server-recorded balance changes will appear here. No invoice or receipt is fabricated for ledger entries.")
+            title: qsTr("NO TRANSACTIONS FOUND")
+            body: qsTr("COMPLETED PURCHASES, CREDIT USAGE, BONUSES, AND OTHER SERVER-RECORDED BALANCE CHANGES WILL APPEAR HERE. NO INVOICE OR RECEIPT IS FABRICATED FOR LEDGER ENTRIES.")
         }
 
         GridLayout {
@@ -146,7 +146,7 @@ Card {
 
             Text {
                 Layout.preferredWidth: Metrics.contentWidthNarrow * 0.4
-                text: qsTr("Date")
+                text: qsTr("DATE")
                 color: Colors.mutedForeground
                 font: Theme.fontLabel
                 textFormat: Text.PlainText
@@ -154,7 +154,7 @@ Card {
 
             Text {
                 Layout.fillWidth: true
-                text: qsTr("Details")
+                text: qsTr("DETAILS")
                 color: Colors.mutedForeground
                 font: Theme.fontLabel
                 textFormat: Text.PlainText
@@ -162,7 +162,7 @@ Card {
 
             Text {
                 Layout.preferredWidth: Metrics.contentWidth / 5
-                text: qsTr("Reference")
+                text: qsTr("REFERENCE")
                 color: Colors.mutedForeground
                 font: Theme.fontLabel
                 textFormat: Text.PlainText
@@ -170,7 +170,7 @@ Card {
 
             Text {
                 Layout.preferredWidth: Metrics.contentWidth / 7
-                text: qsTr("Credits")
+                text: qsTr("CREDITS")
                 color: Colors.mutedForeground
                 font: Theme.fontLabel
                 horizontalAlignment: Text.AlignRight
@@ -179,7 +179,7 @@ Card {
 
             Text {
                 Layout.preferredWidth: Metrics.contentWidth / 7
-                text: qsTr("Balance")
+                text: qsTr("BALANCE")
                 color: Colors.mutedForeground
                 font: Theme.fontLabel
                 horizontalAlignment: Text.AlignRight
@@ -204,10 +204,10 @@ Card {
                 radius: Metrics.radiusSm
                 Accessible.role: Accessible.Grouping
                 Accessible.name: root.entryTitle(modelData)
-                Accessible.description: qsTr("%1. %2 credits. Balance after: %3")
+                Accessible.description: qsTr("%1. %2 CREDITS. BALANCE AFTER: %3")
                         .arg(root.formatDate(modelData.created_at || modelData.createdAt))
                         .arg(root.formatCredits(modelData.delta, true))
-                        .arg(root.hasBalanceAfter(modelData) ? root.formatCredits(modelData.balance_after, false) : qsTr("not recorded"))
+                        .arg(root.hasBalanceAfter(modelData) ? root.formatCredits(modelData.balance_after, false) : qsTr("NOT RECORDED"))
 
                 GridLayout {
                     id: transactionLayout
@@ -283,8 +283,8 @@ Card {
                         Layout.preferredWidth: root.compact ? -1 : Metrics.contentWidth / 7
                         Layout.fillWidth: root.compact
                         text: root.hasBalanceAfter(transaction.modelData)
-                                ? qsTr("Balance %1").arg(root.formatCredits(transaction.modelData.balance_after, false))
-                                : qsTr("Balance not recorded")
+                                ? qsTr("BALANCE %1").arg(root.formatCredits(transaction.modelData.balance_after, false))
+                                : qsTr("BALANCE NOT RECORDED")
                         color: Colors.mutedForeground
                         font: Theme.fontSmall
                         horizontalAlignment: root.compact ? Text.AlignLeft : Text.AlignRight
@@ -305,7 +305,7 @@ Card {
                         horizontalAlignment: root.compact ? Text.AlignRight : Text.AlignLeft
                         elide: Text.ElideMiddle
                         textFormat: Text.PlainText
-                        Accessible.name: qsTr("Transaction reference %1").arg(text)
+                        Accessible.name: qsTr("TRANSACTION REFERENCE %1").arg(text)
                     }
                 }
             }

@@ -271,22 +271,22 @@ QStringList AppController::routeHistory() const
 QString AppController::headerTitle() const
 {
     if (m_currentRoute == QLatin1String("/models/lucy"))
-        return tr("Lucy");
+        return tr("LUCY");
     if (m_currentRoute == QLatin1String("/models/lucy-restyle"))
-        return tr("Lucy Restyle");
+        return tr("LUCY RESTYLE");
     if (m_currentRoute == QLatin1String("/models/lucy-vton"))
-        return tr("Lucy Try-On");
+        return tr("LUCY TRY-ON");
     if (m_currentRoute == QLatin1String("/studio"))
-        return tr("Preset Studio");
+        return tr("PRESET STUDIO");
     if (m_currentRoute == QLatin1String("/api-keys"))
-        return tr("Access Keys");
+        return tr("ACCESS KEYS");
     if (m_currentRoute == QLatin1String("/usage"))
-        return tr("Usage");
+        return tr("USAGE");
     if (m_currentRoute == QLatin1String("/billing"))
-        return tr("Billing");
+        return tr("BILLING");
     if (m_currentRoute == QLatin1String("/auth"))
-        return tr("Account");
-    return tr("Home");
+        return tr("ACCOUNT");
+    return tr("HOME");
 }
 
 QString AppController::appVersion() const
@@ -505,7 +505,7 @@ void AppController::setPage(Page page)
         openAuth();
         return;
     }
-    notify(tr("The requested page is not available."), QStringLiteral("warning"));
+    notify(tr("THE REQUESTED PAGE IS NOT AVAILABLE."), QStringLiteral("warning"));
 }
 
 void AppController::setCurrentModel(const QString &modelId)
@@ -523,12 +523,12 @@ void AppController::setCurrentVersion(const QString &version)
     }
     const auto selection = resolveVersionSelection(m_currentModel, version, m_modelSurface);
     if (!selection) {
-        notify(tr("The requested model version is not available."), QStringLiteral("warning"));
+        notify(tr("THE REQUESTED MODEL VERSION IS NOT AVAILABLE."), QStringLiteral("warning"));
         return;
     }
     if (!isVersionAllowed(selection->version)
         && !allowedVersionForFamily(m_currentModel, m_modelSurface).isEmpty()) {
-        notify(tr("The selected model version is not available for this deployment."),
+        notify(tr("THE SELECTED MODEL VERSION IS NOT AVAILABLE FOR THIS DEPLOYMENT."),
                QStringLiteral("warning"));
         return;
     }
@@ -545,19 +545,19 @@ void AppController::setSurface(Surface surface)
     if (m_shuttingDown)
         return;
     if (m_currentPage != QLatin1String("model") || surfaceName(surface).isEmpty()) {
-        notify(tr("Select a model before choosing its surface."), QStringLiteral("warning"));
+        notify(tr("SELECT A MODEL BEFORE CHOOSING ITS SURFACE."), QStringLiteral("warning"));
         return;
     }
     NavigationLocation target = currentLocation();
     if (isGenerationSurface(surface)) {
         const auto selection = resolveVersionSelection(m_currentModel, m_currentVersion, surface);
         if (!selection) {
-            notify(tr("The requested model surface is not available."), QStringLiteral("warning"));
+            notify(tr("THE REQUESTED MODEL SURFACE IS NOT AVAILABLE."), QStringLiteral("warning"));
             return;
         }
         if (!isVersionAllowed(selection->version)
             && !allowedVersionForFamily(m_currentModel, surface).isEmpty()) {
-            notify(tr("The selected model surface is not available for this deployment."),
+            notify(tr("THE SELECTED MODEL SURFACE IS NOT AVAILABLE FOR THIS DEPLOYMENT."),
                    QStringLiteral("warning"));
             return;
         }
@@ -572,7 +572,7 @@ void AppController::setCurrentSurface(const QString &surface)
 {
     const auto parsed = surfaceFromName(surface);
     if (!parsed) {
-        notify(tr("The requested model surface is not available."), QStringLiteral("warning"));
+        notify(tr("THE REQUESTED MODEL SURFACE IS NOT AVAILABLE."), QStringLiteral("warning"));
         return;
     }
     setSurface(*parsed);
@@ -581,13 +581,13 @@ void AppController::setCurrentSurface(const QString &surface)
 void AppController::setSelectedModelKey(const QString &key)
 {
     if (!key.contains(QLatin1Char('|')) || !resolveModelSelection(key)) {
-        notify(tr("The requested model version is not available."), QStringLiteral("warning"));
+        notify(tr("THE REQUESTED MODEL VERSION IS NOT AVAILABLE."), QStringLiteral("warning"));
         return;
     }
     const auto selection = resolveModelSelection(key);
     if (selection && !isVersionAllowed(selection->version)
         && !allowedVersionForFamily(selection->family, selection->surface).isEmpty()) {
-        notify(tr("The selected model version is not available for this deployment."),
+        notify(tr("THE SELECTED MODEL VERSION IS NOT AVAILABLE FOR THIS DEPLOYMENT."),
                QStringLiteral("warning"));
         return;
     }
@@ -600,7 +600,7 @@ void AppController::navigateTo(const QString &route)
         return;
     NavigationLocation target = locationForRoute(route);
     if (target.route.isEmpty()) {
-        notify(tr("The requested page is not available."), QStringLiteral("warning"));
+        notify(tr("THE REQUESTED PAGE IS NOT AVAILABLE."), QStringLiteral("warning"));
         return;
     }
     activateLocation(target, HistoryMode::Push, true);
@@ -807,7 +807,7 @@ void AppController::setMaintenance(bool active, const QString &message, const QS
 {
     const QString nextMessage = active
         ? (message.trimmed().isEmpty()
-               ? tr("OmegaMorph is temporarily unavailable. Please try again later.")
+               ? tr("OMEGAMORPH IS TEMPORARILY UNAVAILABLE. PLEASE TRY AGAIN LATER.")
                : message.trimmed())
         : QString();
     const QString nextUntil = active ? until.trimmed() : QString();
@@ -873,7 +873,7 @@ void AppController::setUpdateState(bool available, const QString &version, const
     const QString requestedUrl = available ? url.trimmed() : QString();
     const QString nextUrl = requestedUrl.isEmpty() ? QString() : validatedUpdateUrl(requestedUrl);
     if (!requestedUrl.isEmpty() && nextUrl.isEmpty())
-        notify(tr("Ignored an update download address from an untrusted origin."), QStringLiteral("warning"));
+        notify(tr("IGNORED AN UPDATE DOWNLOAD ADDRESS FROM AN UNTRUSTED ORIGIN."), QStringLiteral("warning"));
     bool changed = false;
     if (m_updateAvailable != available) {
         m_updateAvailable = available;
@@ -949,7 +949,7 @@ void AppController::handleDeepLink(const QString &url)
     if (m_shuttingDown)
         return;
     if (raw.size() > kDeepLinkLimit) {
-        notify(tr("Ignored a link from an unrecognized origin."), QStringLiteral("warning"));
+        notify(tr("IGNORED A LINK FROM AN UNRECOGNIZED ORIGIN."), QStringLiteral("warning"));
         return;
     }
 
@@ -967,7 +967,7 @@ void AppController::handleDeepLink(const QString &url)
     if (!link.isValid()
         || link.scheme().compare(QStringLiteral("omegamorph"), Qt::CaseInsensitive) != 0
         || !link.userInfo().isEmpty() || link.port() != -1) {
-        notify(tr("Ignored a link from an unrecognized origin."), QStringLiteral("warning"));
+        notify(tr("IGNORED A LINK FROM AN UNRECOGNIZED ORIGIN."), QStringLiteral("warning"));
         return;
     }
 
@@ -975,7 +975,7 @@ void AppController::handleDeepLink(const QString &url)
     const QString path = link.path();
     if (host == QLatin1String("payments")) {
         // The browser return form did not pass the shared validation.
-        notify(tr("The payment return link is incomplete."), QStringLiteral("warning"));
+        notify(tr("THE PAYMENT RETURN LINK IS INCOMPLETE."), QStringLiteral("warning"));
         return;
     }
     const bool paymentLink = host == QLatin1String("payment")
@@ -996,7 +996,7 @@ void AppController::handleDeepLink(const QString &url)
         const QString prefix = QStringLiteral("/payment/");
         const QString orderId = paymentPath.startsWith(prefix) ? paymentPath.mid(prefix.size()) : QString();
         if (!validOrderId(orderId)) {
-            notify(tr("The payment return link is incomplete."), QStringLiteral("warning"));
+            notify(tr("THE PAYMENT RETURN LINK IS INCOMPLETE."), QStringLiteral("warning"));
             return;
         }
         handlePaymentReturn(orderId, QString());
@@ -1011,7 +1011,7 @@ void AppController::handleDeepLink(const QString &url)
                 modelPath.chop(1);
             if (modelPath.size() < 2 || !modelPath.startsWith(QLatin1Char('/'))
                 || modelPath.mid(1).contains(QLatin1Char('/'))) {
-                notify(tr("The link does not identify a supported page."), QStringLiteral("warning"));
+                notify(tr("THE LINK DOES NOT IDENTIFY A SUPPORTED PAGE."), QStringLiteral("warning"));
                 return;
             }
             destination = QStringLiteral("/models/") + modelPath.mid(1);
@@ -1025,7 +1025,7 @@ void AppController::handleDeepLink(const QString &url)
         destination += QLatin1Char('?') + link.query(QUrl::FullyEncoded);
     const NavigationLocation target = locationForRoute(destination);
     if (target.route.isEmpty()) {
-        notify(tr("The link does not identify a supported page."), QStringLiteral("warning"));
+        notify(tr("THE LINK DOES NOT IDENTIFY A SUPPORTED PAGE."), QStringLiteral("warning"));
         return;
     }
     activateLocation(target, HistoryMode::Push, true);
@@ -1036,7 +1036,7 @@ void AppController::handlePaymentReturn(const QString &orderId, const QString &r
     if (m_shuttingDown)
         return;
     if (!validOrderId(orderId)) {
-        notify(tr("The payment return link is incomplete."), QStringLiteral("warning"));
+        notify(tr("THE PAYMENT RETURN LINK IS INCOMPLETE."), QStringLiteral("warning"));
         return;
     }
     openBilling();

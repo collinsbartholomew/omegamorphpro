@@ -39,6 +39,11 @@ subtle = "2"
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
 serde_urlencoded = "0.7"
 lettre = { version = "0.11", default-features = false, features = ["tokio1-rustls-tls", "builder", "smtp-transport", "hostname"] }
+# Server-side Flutterwave v4 card encryption (AES-256-GCM). The merchant
+# encryption key lives ONLY here — it is never compiled into any client binary.
+aes-gcm = "0.10"
+base64 = "0.22"
+getrandom = "0.2"
 
 [dev-dependencies]
 hmac = "0.13"

@@ -16,7 +16,7 @@ Controls.Dialog {
     property string errorText: ""
     property Item focusReturnItem: null
     property Item previousFocusItem: null
-    readonly property string descriptionText: root.mode === "delete" ? qsTr("Remove %1? Presets inside are not deleted and will move to General. This changes only this device.").arg(root.initialName) : qsTr("Folders organize the library on this device. They are not synchronized to the server.")
+    readonly property string descriptionText: root.mode === "delete" ? qsTr("REMOVE %1? PRESETS INSIDE ARE NOT DELETED AND WILL MOVE TO GENERAL. THIS CHANGES ONLY THIS DEVICE.").arg(root.initialName) : qsTr("FOLDERS ORGANIZE THE LIBRARY ON THIS DEVICE. THEY ARE NOT SYNCHRONIZED TO THE SERVER.")
 
     signal succeeded(string message)
 
@@ -51,43 +51,43 @@ Controls.Dialog {
 
     function submit() {
         if (root.presetModel === null || root.presetModel === undefined) {
-            root.errorText = qsTr("The local preset library is unavailable.")
+            root.errorText = qsTr("THE LOCAL PRESET LIBRARY IS UNAVAILABLE.")
             return
         }
         if (root.mode === "delete") {
             if (!root.presetModel.deleteFolder(root.folderId)) {
-                root.errorText = qsTr("This folder could not be removed.")
+                root.errorText = qsTr("THIS FOLDER COULD NOT BE REMOVED.")
                 return
             }
             const removedName = root.initialName
             close()
-            root.succeeded(qsTr("Folder %1 was removed on this device. Its presets moved to General.").arg(removedName))
+            root.succeeded(qsTr("FOLDER %1 WAS REMOVED ON THIS DEVICE. ITS PRESETS MOVED TO GENERAL.").arg(removedName))
             return
         }
         const name = nameField.text.trim()
         if (name.length === 0) {
-            root.errorText = qsTr("Enter a folder name.")
+            root.errorText = qsTr("ENTER A FOLDER NAME.")
             nameField.forceActiveFocus()
             return
         }
         if (root.mode === "rename") {
             if (!root.presetModel.renameFolder(root.folderId, name)) {
-                root.errorText = qsTr("Choose a unique folder name.")
+                root.errorText = qsTr("CHOOSE A UNIQUE FOLDER NAME.")
                 nameField.forceActiveFocus()
                 return
             }
             close()
-            root.succeeded(qsTr("Folder renamed on this device."))
+            root.succeeded(qsTr("FOLDER RENAMED ON THIS DEVICE."))
             return
         }
         const id = root.presetModel.createFolder(name)
         if (String(id).length === 0) {
-            root.errorText = qsTr("Choose a unique folder name. Folder capacity may also be full.")
+            root.errorText = qsTr("CHOOSE A UNIQUE FOLDER NAME. FOLDER CAPACITY MAY ALSO BE FULL.")
             nameField.forceActiveFocus()
             return
         }
         close()
-        root.succeeded(qsTr("Folder created on this device."))
+        root.succeeded(qsTr("FOLDER CREATED ON THIS DEVICE."))
     }
 
     parent: Controls.Overlay.overlay
@@ -97,7 +97,7 @@ Controls.Dialog {
     modal: true
     focus: true
     padding: Metrics.spacingXl
-    title: root.mode === "delete" ? qsTr("Remove folder") : root.mode === "rename" ? qsTr("Rename folder") : qsTr("New local folder")
+    title: root.mode === "delete" ? qsTr("REMOVE FOLDER") : root.mode === "rename" ? qsTr("RENAME FOLDER") : qsTr("NEW LOCAL FOLDER")
     closePolicy: Controls.Popup.CloseOnEscape
     standardButtons: Controls.Dialog.NoButton
     header: null
@@ -167,10 +167,11 @@ Controls.Dialog {
 
         Text {
             visible: root.mode !== "delete"
-            text: qsTr("Folder name")
+            text: qsTr("FOLDER NAME")
             color: Colors.foreground
             font: Theme.fontLabel
             Accessible.ignored: true
+            textFormat: Text.PlainText
         }
 
         TextField {
@@ -180,8 +181,8 @@ Controls.Dialog {
             Layout.preferredHeight: Metrics.inputHeight
             visible: root.mode !== "delete"
             maximumLength: 100
-            placeholderText: qsTr("Folder name")
-            accessibleName: qsTr("Folder name")
+            placeholderText: qsTr("FOLDER NAME")
+            accessibleName: qsTr("FOLDER NAME")
             accessibleDescription: root.errorText
             onAccepted: root.submit()
         }
@@ -208,7 +209,7 @@ Controls.Dialog {
         }
 
         SecondaryButton {
-            text: qsTr("Cancel")
+            text: qsTr("CANCEL")
             implicitHeight: Metrics.minimumTouchTarget
             onClicked: root.close()
         }
@@ -216,7 +217,7 @@ Controls.Dialog {
         PrimaryButton {
             id: deleteButton
 
-            text: root.mode === "delete" ? qsTr("Remove folder") : root.mode === "rename" ? qsTr("Rename") : qsTr("Create folder")
+            text: root.mode === "delete" ? qsTr("REMOVE FOLDER") : root.mode === "rename" ? qsTr("RENAME") : qsTr("CREATE FOLDER")
             normalBackground: root.mode === "delete" ? Colors.destructive : Colors.accent
             foregroundColor: root.mode === "delete" ? Colors.destructiveForeground : Colors.textOnAccent
             implicitHeight: Metrics.minimumTouchTarget

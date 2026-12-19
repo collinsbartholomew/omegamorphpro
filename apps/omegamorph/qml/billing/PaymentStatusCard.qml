@@ -25,69 +25,69 @@ Card {
     readonly property bool hasPaymentNotice: root.billing.paymentPending || root.stateName !== "idle" || root.billing.hasPaymentError || root.checkoutError.length > 0
     readonly property string titleText: {
         switch (stateName) {
-        case "creating": return qsTr("Creating payment order")
-        case "pending": return qsTr("Payment pending")
-        case "returning": return qsTr("Payment return received")
-        case "verifying": return qsTr("Verifying payment")
-        case "paid": return qsTr("Payment received")
-        case "provisioning": return qsTr("Adding credits")
-        case "provisioned": return qsTr("Payment complete")
-        case "cancelling": return qsTr("Cancelling payment")
-        case "cancelled": return qsTr("Payment cancelled")
-        case "failed": return qsTr("Payment failed")
-        case "expired": return qsTr("Payment expired")
-        case "refunded": return qsTr("Payment refunded")
-        case "error": return qsTr("Payment needs attention")
-        default: return qsTr("Payment update")
+        case "creating": return qsTr("CREATING PAYMENT ORDER")
+        case "pending": return qsTr("PAYMENT PENDING")
+        case "returning": return qsTr("PAYMENT RETURN RECEIVED")
+        case "verifying": return qsTr("VERIFYING PAYMENT")
+        case "paid": return qsTr("PAYMENT RECEIVED")
+        case "provisioning": return qsTr("ADDING CREDITS")
+        case "provisioned": return qsTr("PAYMENT COMPLETE")
+        case "cancelling": return qsTr("CANCELLING PAYMENT")
+        case "cancelled": return qsTr("PAYMENT CANCELLED")
+        case "failed": return qsTr("PAYMENT FAILED")
+        case "expired": return qsTr("PAYMENT EXPIRED")
+        case "refunded": return qsTr("PAYMENT REFUNDED")
+        case "error": return qsTr("PAYMENT NEEDS ATTENTION")
+        default: return qsTr("PAYMENT UPDATE")
         }
     }
     readonly property string bodyText: {
         if (stateName === "creating")
-            return qsTr("The billing service is creating your order. No browser checkout has been opened yet.")
+            return qsTr("THE BILLING SERVICE IS CREATING YOUR ORDER. NO BROWSER CHECKOUT HAS BEEN OPENED YET.")
         if (stateName === "pending" && root.billing.authorizationUrl.length > 0)
-            return qsTr("Complete the payment in your system browser. The app will check the order with the billing service; your balance changes only after the server provisions the credits.")
+            return qsTr("COMPLETE THE PAYMENT IN YOUR SYSTEM BROWSER. THE APP WILL CHECK THE ORDER WITH THE BILLING SERVICE; YOUR BALANCE CHANGES ONLY AFTER THE SERVER PROVISIONS THE CREDITS.")
         if (stateName === "pending" && root.billing.payAddress.length > 0)
-            return qsTr("Send the exact provider amount using the payment details below. The app checks the billing service for confirmation and provisioning.")
+            return qsTr("SEND THE EXACT PROVIDER AMOUNT USING THE PAYMENT DETAILS BELOW. THE APP CHECKS THE BILLING SERVICE FOR CONFIRMATION AND PROVISIONING.")
         if (stateName === "pending")
-            return qsTr("The order is pending. Use Verify payment after the provider confirms it, or check the current status with the billing service.")
+            return qsTr("THE ORDER IS PENDING. USE VERIFY PAYMENT AFTER THE PROVIDER CONFIRMS IT, OR CHECK THE CURRENT STATUS WITH THE BILLING SERVICE.")
         if (stateName === "returning")
-            return qsTr("A native payment return was received. The app is checking the server before treating the order as paid or changing your balance.")
+            return qsTr("A NATIVE PAYMENT RETURN WAS RECEIVED. THE APP IS CHECKING THE SERVER BEFORE TREATING THE ORDER AS PAID OR CHANGING YOUR BALANCE.")
         if (stateName === "verifying")
-            return qsTr("The billing service is verifying the provider reference. Keep this order pending until the server returns a final state.")
+            return qsTr("THE BILLING SERVICE IS VERIFYING THE PROVIDER REFERENCE. KEEP THIS ORDER PENDING UNTIL THE SERVER RETURNS A FINAL STATE.")
         if (stateName === "paid")
-            return qsTr("The provider reports that payment was received. The billing service has not finished provisioning the credits yet.")
+            return qsTr("THE PROVIDER REPORTS THAT PAYMENT WAS RECEIVED. THE BILLING SERVICE HAS NOT FINISHED PROVISIONING THE CREDITS YET.")
         if (stateName === "provisioning")
-            return qsTr("Payment is confirmed and the billing service is adding the order credits. Status checks continue until provisioning finishes.")
+            return qsTr("PAYMENT IS CONFIRMED AND THE BILLING SERVICE IS ADDING THE ORDER CREDITS. STATUS CHECKS CONTINUE UNTIL PROVISIONING FINISHES.")
         if (stateName === "provisioned")
-            return qsTr("The billing service confirmed this order and provisioned its credits. Your balance and transaction history are refreshed from the server automatically.")
+            return qsTr("THE BILLING SERVICE CONFIRMED THIS ORDER AND PROVISIONED ITS CREDITS. YOUR BALANCE AND TRANSACTION HISTORY ARE REFRESHED FROM THE SERVER AUTOMATICALLY.")
         if (stateName === "cancelling")
-            return qsTr("The billing service is processing the cancellation request for this pending order.")
+            return qsTr("THE BILLING SERVICE IS PROCESSING THE CANCELLATION REQUEST FOR THIS PENDING ORDER.")
         if (stateName === "cancelled")
-            return qsTr("The billing service marked this order as cancelled. Automatic status checks have stopped.")
+            return qsTr("THE BILLING SERVICE MARKED THIS ORDER AS CANCELLED. AUTOMATIC STATUS CHECKS HAVE STOPPED.")
         if (stateName === "failed" || stateName === "expired" || stateName === "refunded")
-            return qsTr("The billing service marked this order as %1. Automatic status checks have stopped.").arg(stateName)
+            return qsTr("THE BILLING SERVICE MARKED THIS ORDER AS %1. AUTOMATIC STATUS CHECKS HAVE STOPPED.").arg(stateName)
         if (stateName === "error")
             return root.billing.paymentPending
-                    ? qsTr("The last payment request failed. The order remains pending; verify it or check its status before starting another order.")
-                    : qsTr("The payment request did not complete. Review the error below before trying again.")
-        return qsTr("Payment state is supplied by the billing service.")
+                    ? qsTr("THE LAST PAYMENT REQUEST FAILED. THE ORDER REMAINS PENDING; VERIFY IT OR CHECK ITS STATUS BEFORE STARTING ANOTHER ORDER.")
+                    : qsTr("THE PAYMENT REQUEST DID NOT COMPLETE. REVIEW THE ERROR BELOW BEFORE TRYING AGAIN.")
+        return qsTr("PAYMENT STATE IS SUPPLIED BY THE BILLING SERVICE.")
     }
     readonly property string statusTone: successState ? "success"
             : stateName === "failed" || stateName === "expired" || stateName === "error" ? "failed"
             : stateName === "cancelled" || stateName === "refunded" ? "idle" : "pending"
     readonly property string pollingText: {
         if (root.billing.pollInFlight)
-            return qsTr("Checking payment status with the billing service.")
+            return qsTr("CHECKING PAYMENT STATUS WITH THE BILLING SERVICE.")
         if (root.billing.pollExhausted)
-            return qsTr("Automatic checks stopped after %1 attempts. Verify the payment or start another status check.").arg(root.billing.pollCount)
+            return qsTr("AUTOMATIC CHECKS STOPPED AFTER %1 ATTEMPTS. VERIFY THE PAYMENT OR START ANOTHER STATUS CHECK.").arg(root.billing.pollCount)
         if (root.billing.polling && root.billing.nextPollDelayMs > 0)
-            return qsTr("Automatic status checks are enabled. Checks made: %1 of %2. Next delay: %3 seconds.")
+            return qsTr("AUTOMATIC STATUS CHECKS ARE ENABLED. CHECKS MADE: %1 OF %2. NEXT DELAY: %3 SECONDS.")
                     .arg(root.billing.pollCount).arg(root.billing.maxPollAttempts).arg(Math.ceil(root.billing.nextPollDelayMs / 1000))
         if (root.billing.polling)
-            return qsTr("Automatic status checks are enabled. Checks made: %1 of %2.")
+            return qsTr("AUTOMATIC STATUS CHECKS ARE ENABLED. CHECKS MADE: %1 OF %2.")
                     .arg(root.billing.pollCount).arg(root.billing.maxPollAttempts)
         if (root.billing.paymentPending && !root.billing.orderBusy)
-            return qsTr("Automatic status checks are paused. Verification and manual status checks remain available.")
+            return qsTr("AUTOMATIC STATUS CHECKS ARE PAUSED. VERIFICATION AND MANUAL STATUS CHECKS REMAIN AVAILABLE.")
         return ""
     }
 
@@ -142,12 +142,12 @@ Card {
                 Text {
                     Layout.fillWidth: true
                     visible: root.billing.currentOrderId.length > 0
-                    text: qsTr("Order %1").arg(root.billing.currentOrderId)
+                    text: qsTr("ORDER %1").arg(root.billing.currentOrderId)
                     color: Colors.mutedForeground
                     font: Theme.fontMonoSmall
                     elide: Text.ElideMiddle
                     textFormat: Text.PlainText
-                    Accessible.name: qsTr("Payment order identifier %1").arg(root.billing.currentOrderId)
+                    Accessible.name: qsTr("PAYMENT ORDER IDENTIFIER %1").arg(root.billing.currentOrderId)
                 }
             }
 
@@ -171,7 +171,7 @@ Card {
         Text {
             Layout.fillWidth: true
             visible: root.billing.pendingDeepLink && root.billing.paymentPending
-            text: qsTr("Return state: the native app supplied this order to BillingModel. A return link alone never marks a payment as successful.")
+            text: qsTr("RETURN STATE: THE NATIVE APP SUPPLIED THIS ORDER TO BILLINGMODEL. A RETURN LINK ALONE NEVER MARKS A PAYMENT AS SUCCESSFUL.")
             color: Colors.info
             font: Theme.fontSmall
             wrapMode: Text.WordWrap
@@ -182,7 +182,7 @@ Card {
         Text {
             Layout.fillWidth: true
             visible: root.billing.pendingOrderRestored && root.billing.paymentPending
-            text: qsTr("This pending order was restored from this device. Verify its current server state before paying again.")
+            text: qsTr("THIS PENDING ORDER WAS RESTORED FROM THIS DEVICE. VERIFY ITS CURRENT SERVER STATE BEFORE PAYING AGAIN.")
             color: Colors.warning
             font: Theme.fontSmall
             wrapMode: Text.WordWrap
@@ -207,9 +207,9 @@ Card {
             running: visible
             size: Metrics.iconMd
             strokeWidth: Metrics.borderWidthStrong
-            text: root.stateName === "creating" ? qsTr("Creating order")
-                    : root.stateName === "verifying" ? qsTr("Verifying payment")
-                    : root.stateName === "cancelling" ? qsTr("Cancelling order") : qsTr("Checking payment status")
+            text: root.stateName === "creating" ? qsTr("CREATING ORDER")
+                    : root.stateName === "verifying" ? qsTr("VERIFYING PAYMENT")
+                    : root.stateName === "cancelling" ? qsTr("CANCELLING ORDER") : qsTr("CHECKING PAYMENT STATUS")
         }
 
         ColumnLayout {
@@ -218,7 +218,7 @@ Card {
             spacing: Metrics.spacingSm
 
             Text {
-                text: qsTr("Provider payment details")
+                text: qsTr("PROVIDER PAYMENT DETAILS")
                 color: Colors.foreground
                 font: Theme.fontLabel
                 textFormat: Text.PlainText
@@ -234,7 +234,7 @@ Card {
                     spacing: Metrics.spacing2xs
 
                     Text {
-                        text: qsTr("Amount")
+                        text: qsTr("AMOUNT")
                         color: Colors.mutedForeground
                         font: Theme.fontSmall
                         textFormat: Text.PlainText
@@ -246,7 +246,7 @@ Card {
                         color: Colors.foreground
                         font: Theme.fontMono
                         textFormat: Text.PlainText
-                        Accessible.name: qsTr("Payment amount %1").arg(text)
+                        Accessible.name: qsTr("PAYMENT AMOUNT %1").arg(text)
                     }
                 }
 
@@ -255,7 +255,7 @@ Card {
                     spacing: Metrics.spacing2xs
 
                     Text {
-                        text: qsTr("Currency")
+                        text: qsTr("CURRENCY")
                         color: Colors.mutedForeground
                         font: Theme.fontSmall
                         textFormat: Text.PlainText
@@ -267,7 +267,7 @@ Card {
                         color: Colors.foreground
                         font: Theme.fontMono
                         textFormat: Text.PlainText
-                        Accessible.name: qsTr("Payment currency %1").arg(text)
+                        Accessible.name: qsTr("PAYMENT CURRENCY %1").arg(text)
                     }
                 }
 
@@ -276,7 +276,7 @@ Card {
                     spacing: Metrics.spacing2xs
 
                     Text {
-                        text: qsTr("Network")
+                        text: qsTr("NETWORK")
                         color: Colors.mutedForeground
                         font: Theme.fontSmall
                         textFormat: Text.PlainText
@@ -288,7 +288,7 @@ Card {
                         color: Colors.foreground
                         font: Theme.fontMono
                         textFormat: Text.PlainText
-                        Accessible.name: qsTr("Payment network %1").arg(text)
+                        Accessible.name: qsTr("PAYMENT NETWORK %1").arg(text)
                     }
                 }
 
@@ -300,7 +300,7 @@ Card {
             Text {
                 Layout.fillWidth: true
                 visible: root.billing.cryptoStatus.length > 0
-                text: qsTr("Provider status: %1").arg(root.billing.cryptoStatus)
+                text: qsTr("PROVIDER STATUS: %1").arg(root.billing.cryptoStatus)
                 color: Colors.mutedForeground
                 font: Theme.fontSmall
                 wrapMode: Text.WordWrap
@@ -320,19 +320,19 @@ Card {
                     text: root.billing.payAddress
                     readOnly: true
                     font: Theme.fontMonoSmall
-                    accessibleName: qsTr("Provider payment address")
-                    accessibleDescription: qsTr("Read-only payment destination supplied by the billing service")
+                    accessibleName: qsTr("PROVIDER PAYMENT ADDRESS")
+                    accessibleDescription: qsTr("READ-ONLY PAYMENT DESTINATION SUPPLIED BY THE BILLING SERVICE")
                 }
 
                 SecondaryButton {
                     objectName: "billingCopyPaymentAddressButton"
-                    text: qsTr("Copy")
+                    text: qsTr("COPY")
                     onClicked: {
                         payAddressField.forceActiveFocus()
                         payAddressField.selectAll()
                         payAddressField.copy()
                         payAddressField.deselect()
-                        root.app.notify(qsTr("Payment address copied."), "info")
+                        root.app.notify(qsTr("PAYMENT ADDRESS COPIED."), "info")
                     }
                 }
             }
@@ -342,8 +342,8 @@ Card {
             Layout.fillWidth: true
             visible: root.billing.hasPaymentError
             framed: false
-            title: qsTr("Payment service error")
-            message: root.billing.paymentError.length > 0 ? root.billing.paymentError : qsTr("The billing service rejected the request.")
+            title: qsTr("PAYMENT SERVICE ERROR")
+            message: root.billing.paymentError.length > 0 ? root.billing.paymentError : qsTr("THE BILLING SERVICE REJECTED THE REQUEST.")
             showRetry: root.billing.paymentErrorRetryable
             retryBusy: root.billing.orderBusy
             onRetry: root.retryRequested()
@@ -353,9 +353,9 @@ Card {
             Layout.fillWidth: true
             visible: root.billing.paymentErrorCode.length > 0 || root.billing.paymentErrorStatus > 0
                     || root.billing.paymentErrorOperationId > 0
-            text: qsTr("Error code %1%2%3").arg(root.billing.paymentErrorCode.length > 0 ? root.billing.paymentErrorCode : qsTr("unknown"))
+            text: qsTr("ERROR CODE %1%2%3").arg(root.billing.paymentErrorCode.length > 0 ? root.billing.paymentErrorCode : qsTr("UNKNOWN"))
                     .arg(root.billing.paymentErrorStatus > 0 ? qsTr(" · HTTP %1").arg(root.billing.paymentErrorStatus) : "")
-                    .arg(root.billing.paymentErrorOperationId > 0 ? qsTr(" · Operation %1").arg(root.billing.paymentErrorOperationId) : "")
+                    .arg(root.billing.paymentErrorOperationId > 0 ? qsTr(" · OPERATION %1").arg(root.billing.paymentErrorOperationId) : "")
             color: Colors.mutedForeground
             font: Theme.fontMonoSmall
             wrapMode: Text.WrapAnywhere
@@ -367,7 +367,7 @@ Card {
             Layout.fillWidth: true
             visible: root.checkoutError.length > 0
             framed: false
-            title: qsTr("Browser checkout unavailable")
+            title: qsTr("BROWSER CHECKOUT UNAVAILABLE")
             message: root.checkoutError
             showRetry: false
         }
@@ -375,7 +375,7 @@ Card {
         Text {
             Layout.fillWidth: true
             visible: root.billing.paymentPending && root.providerSettled
-            text: qsTr("The billing service has already received this payment. Cancellation is no longer available; verification continues automatically.")
+            text: qsTr("THE BILLING SERVICE HAS ALREADY RECEIVED THIS PAYMENT. CANCELLATION IS NO LONGER AVAILABLE; VERIFICATION CONTINUES AUTOMATICALLY.")
             color: Colors.mutedForeground
             font: Theme.fontSmall
             wrapMode: Text.WordWrap
@@ -390,14 +390,14 @@ Card {
             PrimaryButton {
                 objectName: "billingOpenCheckoutButton"
                 visible: root.checkoutActionAvailable
-                text: qsTr("Open secure checkout")
+                text: qsTr("OPEN SECURE CHECKOUT")
                 onClicked: root.openCheckoutRequested()
             }
 
             SecondaryButton {
                 objectName: "billingVerifyOrderButton"
                 visible: root.billing.paymentPending
-                text: qsTr("Verify payment")
+                text: qsTr("VERIFY PAYMENT")
                 enabled: root.billing.canVerify && !root.billing.pollInFlight
                 busy: root.stateName === "verifying"
                 onClicked: root.verifyRequested()
@@ -406,7 +406,7 @@ Card {
             SecondaryButton {
                 objectName: "billingPollOrderButton"
                 visible: root.billing.paymentPending
-                text: root.billing.pollExhausted ? qsTr("Restart status checks") : qsTr("Check status now")
+                text: root.billing.pollExhausted ? qsTr("RESTART STATUS CHECKS") : qsTr("CHECK STATUS NOW")
                 enabled: !root.billing.orderBusy
                 busy: root.billing.pollInFlight
                 onClicked: root.pollRequested()
@@ -415,17 +415,17 @@ Card {
             GhostButton {
                 objectName: "billingCancelOrderButton"
                 visible: root.billing.paymentPending && root.cancelActionAvailable
-                text: qsTr("Cancel order")
+                text: qsTr("CANCEL ORDER")
                 enabled: root.billing.canCancel && !root.billing.orderBusy
                 busy: root.stateName === "cancelling"
-                accessibleDescription: qsTr("Ask the billing service to cancel this pending order")
+                accessibleDescription: qsTr("ASK THE BILLING SERVICE TO CANCEL THIS PENDING ORDER")
                 onClicked: root.cancelRequested()
             }
 
             SecondaryButton {
                 objectName: "billingDismissOrderButton"
                 visible: root.terminalState || (!root.billing.paymentPending && (root.billing.hasPaymentError || root.checkoutError.length > 0))
-                text: root.successState ? qsTr("Done") : qsTr("Dismiss")
+                text: root.successState ? qsTr("DONE") : qsTr("DISMISS")
                 onClicked: root.dismissRequested()
             }
         }

@@ -61,6 +61,10 @@ void BillingModel::notifyRequestState(RequestKind kind)
         emit packagesLoadingChanged();
     if (kind == RequestKind::Ledger)
         emit ledgerLoadingChanged();
+    if (kind == RequestKind::AutoTopUp)
+        emit autoTopUpLoadingChanged();
+    if (kind == RequestKind::Refund)
+        emit refundStateChanged();
     if (isOrderRequest(kind)) {
         emit orderStateChanged();
         emitCheckoutStateChanged();
@@ -153,7 +157,7 @@ void BillingModel::finishRefreshSignals()
 quint64 BillingModel::refreshLedger()
 {
     if (!m_api || m_shuttingDown) {
-        setLedgerError(tr("The billing service is not configured."));
+        setLedgerError(tr("THE BILLING SERVICE IS NOT CONFIGURED."));
         return 0;
     }
     if (const quint64 active = activeRequestId(RequestKind::Ledger))
@@ -161,7 +165,7 @@ quint64 BillingModel::refreshLedger()
     setLedgerError(QString());
     const quint64 operationId = m_api->fetchCreditLedger();
     if (operationId == 0) {
-        setLedgerError(tr("The ledger request could not be started."));
+        setLedgerError(tr("THE LEDGER REQUEST COULD NOT BE STARTED."));
         return 0;
     }
     trackRequest(operationId, RequestKind::Ledger);
@@ -178,6 +182,7 @@ void BillingModel::refreshAll()
     refreshBalance();
     refreshPackages();
     refreshLedger();
+    refreshAutoTopUp();
 }
 
 QVariantMap BillingModel::mapLedgerEntry(const QVariantMap &entry)
@@ -260,7 +265,7 @@ void BillingModel::handleLedgerResult(const ApiResult &result)
         return;
     if (!result.ok) {
         const QString message = result.message.trimmed().isEmpty()
-            ? (result.serverMessage.trimmed().isEmpty() ? tr("Unable to load the credit ledger.")
+            ? (result.serverMessage.trimmed().isEmpty() ? tr("UNABLE TO LOAD THE CREDIT LEDGER.")
                                                         : result.serverMessage.trimmed())
             : result.message.trimmed();
         setLedgerError(message);
@@ -274,5 +279,5 @@ void BillingModel::handleLedgerResult(const ApiResult &result)
             entries = nested.toList();
     }
     if (!applyLedger(entries))
-        setLedgerError(tr("The ledger response was invalid."));
+        setLedgerError(tr("THE LEDGER RESPONSE WAS INVALID."));
 }

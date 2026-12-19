@@ -22,10 +22,10 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: Metrics.inputHeight
         text: root.searchText
-        placeholderText: qsTr("Search names, prompts, and notes")
+        placeholderText: qsTr("SEARCH ALL PRESETS...")
         maximumLength: 500
-        accessibleName: qsTr("Search presets")
-        accessibleDescription: qsTr("Filter the current preset tab by name, prompt, or local note")
+        accessibleName: qsTr("SEARCH PRESETS")
+        accessibleDescription: qsTr("FILTER THE CURRENT PRESET TAB BY NAME, PROMPT, OR LOCAL NOTE")
         onTextEdited: root.searchEdited(text)
         onCleared: root.searchEdited("")
         Keys.onEscapePressed: function(event) {
@@ -44,10 +44,11 @@ ColumnLayout {
         spacing: Metrics.spacingMd
 
         Text {
-            text: qsTr("Model")
+            text: qsTr("MODEL")
             color: Colors.mutedForeground
             font: Theme.fontSmall
             Accessible.ignored: true
+            textFormat: Text.PlainText
         }
 
         LibraryFamilyFilter {

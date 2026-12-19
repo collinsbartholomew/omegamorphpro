@@ -199,17 +199,10 @@ Item {
             ctx.globalAlpha = 1
         }
 
-        Component.onCompleted: Qt.callLater(requestPaint)
-        onVisibleChanged: Qt.callLater(requestPaint)
+        Component.onCompleted: if (visible) Qt.callLater(requestPaint)
+        onVisibleChanged: if (visible) Qt.callLater(requestPaint)
         onWidthChanged: requestPaint()
         onHeightChanged: requestPaint()
-
-        Timer {
-            interval: 50
-            repeat: false
-            running: true
-            onTriggered: canvas.requestPaint()
-        }
     }
 
     // The approved emblem is the hex cell's center; the historical glyph
@@ -228,7 +221,9 @@ Item {
             anchors.centerIn: parent
             width: Math.max(24, root.size * 0.21)
             height: width
+            asynchronous: true
             source: "qrc:/assets/livemorph-icon.png"
+            sourceSize: Qt.size(Math.max(64, Math.ceil(width * 2)), Math.max(64, Math.ceil(height * 2)))
             fillMode: Image.PreserveAspectFit
             smooth: true
             mipmap: true

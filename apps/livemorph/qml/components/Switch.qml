@@ -19,7 +19,7 @@ Item {
     Accessible.checkable: true
     Accessible.checked: root.checked
     Accessible.name: root.accessibleName
-    Accessible.description: root.checked ? qsTr("On") : qsTr("Off")
+    Accessible.description: root.checked ? qsTr("ON") : qsTr("OFF")
 
     implicitWidth: 40
     implicitHeight: 22

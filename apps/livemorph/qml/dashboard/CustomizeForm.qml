@@ -40,25 +40,25 @@ Item {
     // (they are AI input, never translated).
     function styleName(key) {
         switch (key) {
-        case "default": return qsTr("Default Swap")
-        case "anime": return qsTr("Anime")
-        case "zombie": return qsTr("Zombie")
-        case "cartoon": return qsTr("Cartoon")
-        case "cyberpunk": return qsTr("Cyberpunk")
-        case "oldage": return qsTr("Old Age")
-        case "vampire": return qsTr("Vampire")
-        case "animated3d": return qsTr("3D Animated")
+        case "default": return qsTr("DEFAULT SWAP")
+        case "anime": return qsTr("ANIME")
+        case "zombie": return qsTr("ZOMBIE")
+        case "cartoon": return qsTr("CARTOON")
+        case "cyberpunk": return qsTr("CYBERPUNK")
+        case "oldage": return qsTr("OLD AGE")
+        case "vampire": return qsTr("VAMPIRE")
+        case "animated3d": return qsTr("3D ANIMATED")
         }
         return key
     }
     function sceneName(key) {
         switch (key) {
-        case "hospital": return qsTr("Hospital")
-        case "barracks": return qsTr("Military barracks")
-        case "alley": return qsTr("Cyberpunk alley")
-        case "cathedral": return qsTr("Cathedral")
-        case "beach": return qsTr("Beach sunset")
-        case "rooftop": return qsTr("Tokyo rooftop")
+        case "hospital": return qsTr("HOSPITAL")
+        case "barracks": return qsTr("MILITARY BARRACKS")
+        case "alley": return qsTr("CYBERPUNK ALLEY")
+        case "cathedral": return qsTr("CATHEDRAL")
+        case "beach": return qsTr("BEACH SUNSET")
+        case "rooftop": return qsTr("TOKYO ROOFTOP")
         }
         return key
     }
@@ -82,7 +82,7 @@ Item {
         root.refImagePath = path
         Session.setActiveCharacter(
             Session.activeCharacterId,
-            Session.activeCharacterName.length ? Session.activeCharacterName : qsTr("Custom"),
+            Session.activeCharacterName.length ? Session.activeCharacterName : qsTr("CUSTOM"),
             path,
             Session.activePrompt)
     }
@@ -127,7 +127,7 @@ Item {
             color: Colors.transparent
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: qsTr("Customize")
+            Accessible.name: qsTr("CUSTOMIZE")
             Accessible.focusable: true
             Keys.onReturnPressed: root.expanded = !root.expanded
             Keys.onSpacePressed: root.expanded = !root.expanded
@@ -150,7 +150,7 @@ Item {
                     iconColor: root.expanded ? Colors.accentHover : Colors.textMuted
                 }
                 Text {
-                    text: qsTr("Customize")
+                    text: qsTr("CUSTOMIZE")
                     color: Colors.textPrimary
                     font.family: Theme.fontTitle.family
                     font.pixelSize: Theme.fontTitle.pixelSize
@@ -242,7 +242,7 @@ Item {
                 radius: Theme.radiusMd
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: root.refImagePath.length ? qsTr("Change reference image") : qsTr("Attach reference image")
+                Accessible.name: root.refImagePath.length ? qsTr("CHANGE REFERENCE IMAGE") : qsTr("ATTACH REFERENCE IMAGE")
                 Accessible.focusable: true
                 Keys.onReturnPressed: dropZoneMa.clicked(null)
                 Keys.onSpacePressed: dropZoneMa.clicked(null)
@@ -296,8 +296,8 @@ Item {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: root.dragOver ? qsTr("Drop to attach reference image")
-                                            : qsTr("Drag image here, or click to browse")
+                        text: root.dragOver ? qsTr("DROP TO ATTACH REFERENCE IMAGE")
+                                            : qsTr("DRAG IMAGE HERE, OR CLICK TO BROWSE")
                         color: root.dragOver || dropZoneMa.containsMouse ? Colors.textSecondary : Colors.textMuted
                         font.pixelSize: Theme.fontLabel.pixelSize
                     }
@@ -316,6 +316,7 @@ Item {
                         clip: true
                         anchors.verticalCenter: parent.verticalCenter
                         source: root.refImagePath
+                        sourceSize: Qt.size(96, 96)
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
                         Rectangle {
@@ -330,7 +331,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 2
                         Text {
-                            text: qsTr("Reference image attached")
+                            text: qsTr("REFERENCE IMAGE ATTACHED")
                             color: Colors.textSecondary
                             font.pixelSize: Theme.fontLabel.pixelSize
                             font.weight: Font.Normal
@@ -350,7 +351,7 @@ Item {
                         width: 24; height: 24; radius: Theme.radiusSm
                         activeFocusOnTab: true
                         Accessible.role: Accessible.Button
-                        Accessible.name: qsTr("Remove reference image")
+                        Accessible.name: qsTr("REMOVE REFERENCE IMAGE")
                         Accessible.focusable: true
                         Keys.onReturnPressed: removeRefMa.clicked(null)
                         Keys.onSpacePressed: removeRefMa.clicked(null)
@@ -373,7 +374,7 @@ Item {
                         Tooltip {
                             anchors.top: parent.bottom
                             anchors.topMargin: Theme.spacingXs
-                            text: qsTr("Remove reference image")
+                            text: qsTr("REMOVE REFERENCE IMAGE")
                             shown: removeRefMa.containsMouse
                         }
                     }
@@ -398,14 +399,14 @@ Item {
                         if (drop.hasUrls) {
                             var u = drop.urls[0].toString()
                             if (!u.startsWith("file://")) {
-                                App.notify(qsTr("Drop a local image file (PNG, JPG, or WebP)."), "error")
+                                App.notify(qsTr("DROP A LOCAL IMAGE FILE (PNG, JPG, OR WEBP)."), "error")
                                 return
                             }
                             var p = root.localPath(drop.urls[0])
                             if (p.match(/\.(png|jpe?g|webp)$/i))
                                 root.attachReference(p)
                             else
-                                App.notify(qsTr("Unsupported file format. Use PNG, JPG, or WebP."), "error")
+                                App.notify(qsTr("UNSUPPORTED FILE FORMAT. USE PNG, JPG, OR WEBP."), "error")
                         }
                     }
                 }
@@ -490,7 +491,7 @@ Item {
                 Accessible.role: Accessible.Switch
                 Accessible.checkable: true
                 Accessible.checked: Session.sceneEnabled
-                Accessible.name: qsTr("Replace background")
+                Accessible.name: qsTr("REPLACE BACKGROUND")
                 Accessible.focusable: true
                 Keys.onReturnPressed: replaceBgCard.toggleScene()
                 Keys.onSpacePressed: replaceBgCard.toggleScene()
@@ -535,13 +536,13 @@ Item {
                         spacing: 1
                         Layout.fillWidth: true
                         Text {
-                            text: qsTr("Replace background")
+                            text: qsTr("REPLACE BACKGROUND")
                             color: Colors.textPrimary
                             font.pixelSize: Theme.fontMono.pixelSize
                             font.weight: Font.Bold
                         }
                         Text {
-                            text: qsTr("Drop yourself into a new scene.")
+                            text: qsTr("DROP YOURSELF INTO A NEW SCENE.")
                             color: Colors.textMuted
                             font.pixelSize: Theme.fontMonoTiny.pixelSize
                         }
@@ -573,11 +574,12 @@ Item {
 
                 TextField {
                     id: sceneField
+                    Accessible.name: qsTr("SCENE DESCRIPTION")
                     width: parent.width
                     // Scene text is composed into the SAME WS prompt frame as
                     // the main prompt — same hard cap (see PromptCommitBar).
                     maximumLength: Constants.maxPromptLength
-                    placeholderText: qsTr("Add 2 to 3 sentences. E.g. inside a vast gothic cathedral, towering stained glass windows, dozens of flickering candles, dramatic chiaroscuro lighting, cinematic atmosphere")
+                    placeholderText: qsTr("ADD 2 TO 3 SENTENCES. E.G. INSIDE A VAST GOTHIC CATHEDRAL, TOWERING STAINED GLASS WINDOWS, DOZENS OF FLICKERING CANDLES, DRAMATIC CHIAROSCURO LIGHTING, CINEMATIC ATMOSPHERE")
                     onEditingFinished: {
                         Session.setScenePrompt(text.trim())
                         // Manual edits decouple from any preset chip — the
@@ -668,7 +670,7 @@ Item {
                 color: advMa.containsMouse ? Colors.surfaceOverlay : Colors.transparent
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: qsTr("Edit prompt")
+                Accessible.name: qsTr("EDIT PROMPT")
                 Accessible.focusable: true
                 Keys.onReturnPressed: advMa.clicked(null)
                 Keys.onSpacePressed: advMa.clicked(null)
@@ -686,7 +688,7 @@ Item {
                         rotation: advExpanded ? 90 : 0
                     }
                     Text {
-                        text: qsTr("Edit prompt")
+                        text: qsTr("EDIT PROMPT")
                         color: Colors.textPrimary
                         font.pixelSize: Theme.fontLabel.pixelSize
                     }
@@ -747,6 +749,7 @@ Item {
 
                 TextArea {
                     id: promptArea
+                    Accessible.name: qsTr("ADVANCED CHARACTER PROMPT")
                     width: parent.width
                     height: 160 // Electron: min-h-[160px]
                     padding: Theme.gapCard
@@ -763,8 +766,8 @@ Item {
                     }
                     color: Colors.textPrimary
                     placeholderText: Session.sceneEnabled
-                        ? qsTr("Describe the character. Set the scene below.")
-                        : qsTr("Describe the character transformation...")
+                        ? qsTr("DESCRIBE THE CHARACTER. SET THE SCENE BELOW.")
+                        : qsTr("DESCRIBE THE CHARACTER TRANSFORMATION...")
                     wrapMode: TextEdit.Wrap
                     background: Rectangle {
                         color: promptArea.activeFocus ? Colors.surfaceFocus : Colors.surfaceRaised
@@ -789,11 +792,12 @@ Item {
                     spacing: Theme.spacingSm
                     Switch {
                         checked: Session.enhancePrompts
+                        accessibleName: qsTr("AUTO-IMPROVE PROMPTS")
                         onToggled: Session.enhancePrompts = checked
                         anchors.verticalCenter: parent.verticalCenter
                     }
                     Text {
-                        text: qsTr("Auto-improve prompts (Optional)")
+                        text: qsTr("AUTO-IMPROVE PROMPTS (OPTIONAL)")
                         color: Colors.textSecondary
                         font.pixelSize: Theme.fontLabel.pixelSize
                         anchors.verticalCenter: parent.verticalCenter
@@ -820,7 +824,7 @@ Item {
                             anchors.bottom: parent.top
                             anchors.bottomMargin: Theme.spacingXs
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: qsTr("Lucy 2 auto-expands short prompts for better scene / background replacement and detail.")
+                            text: qsTr("LUCY 2 AUTO-EXPANDS SHORT PROMPTS FOR BETTER SCENE / BACKGROUND REPLACEMENT AND DETAIL.")
                             shown: enhanceHelpMa.containsMouse
                         }
                     }
@@ -834,7 +838,7 @@ Item {
                         height: 20
                         activeFocusOnTab: true
                         Accessible.role: Accessible.Button
-                        Accessible.name: qsTr("Reset prompt")
+                        Accessible.name: qsTr("RESET PROMPT")
                         Accessible.focusable: true
                         Keys.onReturnPressed: resetBtnMa.clicked(null)
                         Keys.onSpacePressed: resetBtnMa.clicked(null)
@@ -878,7 +882,7 @@ Item {
                         // Electron: Apply prompt only while a swap is active
                         visible: Session.isActive
                         property bool wasApplied: promptApplied.running
-                        text: wasApplied ? qsTr("Applied") : qsTr("Apply prompt")
+                        text: wasApplied ? qsTr("APPLIED") : qsTr("APPLY PROMPT")
                         stateBg: wasApplied ? Colors.statusSuccess10 : undefined
                         stateBorder: wasApplied ? Colors.statusSuccess30 : undefined
                         stateFg: wasApplied ? Colors.statusSuccess : undefined
@@ -907,7 +911,7 @@ Item {
                 TextField {
                     id: nameField
                     Layout.fillWidth: true
-                    placeholderText: qsTr("Name (optional)")
+                    placeholderText: qsTr("NAME (OPTIONAL)")
                     maximumLength: 40
                     onAccepted: if (saveBtn.enabled) saveBtn.clicked()
                 }
@@ -916,9 +920,9 @@ Item {
                     // Electron jP save states: saved → success, failures →
                     // error, else accent CTA / ghost-disabled.
                     property string saveState: "idle"
-                    text: saveState === "saved" ? qsTr("Saved")
-                         : saveState === "library-full" ? qsTr("Library full")
-                         : qsTr("Save")
+                    text: saveState === "saved" ? qsTr("SAVED")
+                         : saveState === "library-full" ? qsTr("LIBRARY FULL")
+                         : qsTr("SAVE")
                     // Enabled only when there is real content: a reference
                     // image, a non-default non-empty prompt, or a scene.
                     // (An EMPTY prompt !== defaultPrompt, so comparing
@@ -943,15 +947,15 @@ Item {
                             const entry = Catalog.get(Catalog.indexOfId(id))
                             Session.setActiveCharacter(id, (entry && entry.name) || nm || id,
                                                        root.refImagePath, p)
-                            App.notify(qsTr("Saved to Library"), "success")
+                            App.notify(qsTr("SAVED TO LIBRARY"), "success")
                         } else if (p.length === 0 && root.refImagePath.length === 0) {
                             saveState = "no-content"
                             savedTimer.restart()
-                            App.notify(qsTr("Add a prompt or reference image above to save."), "warning")
+                            App.notify(qsTr("ADD A PROMPT OR REFERENCE IMAGE ABOVE TO SAVE."), "warning")
                         } else {
                             saveState = "library-full"
                             savedTimer.restart()
-                            App.notify(qsTr("Your library is full — delete a character to free a slot."), "warning")
+                            App.notify(qsTr("YOUR LIBRARY IS FULL — DELETE A CHARACTER TO FREE A SLOT."), "warning")
                         }
                     }
                     // State styling (Electron)
@@ -974,8 +978,8 @@ Item {
             Text {
                 width: parent.width
                 text: (promptArea.text.trim().length > 0 || root.refImagePath.length > 0)
-                      ? qsTr("Saves the current prompt and reference image to your Library.")
-                      : qsTr("Add a prompt or reference image above to save.")
+                      ? qsTr("SAVES THE CURRENT PROMPT AND REFERENCE IMAGE TO YOUR LIBRARY.")
+                      : qsTr("ADD A PROMPT OR REFERENCE IMAGE ABOVE TO SAVE.")
                 color: Colors.textMuted
                 font.pixelSize: Theme.fontMonoTiny.pixelSize
                 wrapMode: Text.WordWrap
@@ -987,8 +991,8 @@ Item {
 
     FileDialog {
         id: refFileDialog
-        title: qsTr("Choose a reference image")
-        nameFilters: [qsTr("Images (*.png *.jpg *.jpeg *.webp)")]
+        title: qsTr("CHOOSE A REFERENCE IMAGE")
+        nameFilters: [qsTr("IMAGES (*.PNG *.JPG *.JPEG *.WEBP)")]
         onAccepted: root.attachReference(root.localPath(selectedFile))
     }
 

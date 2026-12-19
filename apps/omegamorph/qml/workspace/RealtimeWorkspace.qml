@@ -105,7 +105,7 @@ Item {
     clip: true
 
     Accessible.role: Accessible.Grouping
-    Accessible.name: qsTr("Realtime model workspace")
+    Accessible.name: qsTr("REALTIME MODEL WORKSPACE")
 
     ScrollView {
         id: scroll

@@ -110,15 +110,15 @@ TestCase {
 
     function test_error_state_retry() {
         const err = createTemporaryObject(errorComp, root)
-        compare(err.title, "Something went wrong")
+        compare(err.title, "SOMETHING WENT WRONG")
         compare(err.showRetry, true)
         const spy = createTemporaryObject(spyComp, root, { target: err, signalName: "retry" })
-        const button = findByAccessibleName(err, "Try again")
+        const button = findByAccessibleName(err, "TRY AGAIN")
         verify(button !== null)
         click(button)
         compare(spy.count, 1)
         err.showRetry = false
-        compare(findByAccessibleName(err, "Try again"), null)
+        compare(findByAccessibleName(err, "TRY AGAIN"), null)
         compare(err.Accessible.role, Accessible.AlertMessage)
     }
 
@@ -156,7 +156,7 @@ TestCase {
         const search = createTemporaryObject(searchComp, root)
         const spy = createTemporaryObject(spyComp, root, { target: search, signalName: "cleared" })
         search.text = "cyber"
-        const clearButton = findByAccessibleName(search, "Clear search")
+        const clearButton = findByAccessibleName(search, "CLEAR SEARCH")
         verify(clearButton !== null)
         compare(clearButton.visible, true)
         click(clearButton)
@@ -180,14 +180,14 @@ TestCase {
     function test_status_pill_classification() {
         const pill = createTemporaryObject(pillComp, root)
         compare(pill.status, "idle")
-        compare(pill.statusLabel, "Idle")
+        compare(pill.statusLabel, "IDLE")
         compare(pill.error, false)
         compare(pill.color, Colors.secondary)
         pill.status = "ERROR"
         compare(pill.normalizedStatus, "error")
         compare(pill.error, true)
         compare(pill.accentColor, Colors.destructive)
-        compare(pill.statusLabel, "Error")
+        compare(pill.statusLabel, "ERROR")
         pill.status = "live"
         compare(pill.active, true)
         compare(pill.accentColor, pill.successColor)
@@ -199,7 +199,7 @@ TestCase {
         compare(pill.accentColor, Colors.accent)
         pill.status = "insufficient_credits"
         compare(pill.error, true)
-        compare(pill.statusLabel, "Insufficient credits")
+        compare(pill.statusLabel, "INSUFFICIENT CREDITS")
         pill.status = "custom-thing"
         compare(pill.statusLabel, "custom-thing")
         pill.text = "Override"
@@ -351,7 +351,7 @@ TestCase {
         const avatar = createTemporaryObject(avatarComp, root)
         compare(avatar.objectName, "avatar")
         compare(avatar.implicitWidth, Metrics.avatarSizeMd)
-        compare(avatar.displayName, "User")
+        compare(avatar.displayName, "USER")
         compare(avatar.initials, "U")
         avatar.profile = null
         avatar.name = "Ada Lovelace"
@@ -387,26 +387,26 @@ TestCase {
         compare(credits.showIcon, true)
         credits.showLabel = true
         compare(credits.showIcon, false)
-        compare(credits.Accessible.name.indexOf("0 credits") >= 0, true)
+        compare(credits.Accessible.name.indexOf("0 CREDITS") >= 0, true)
     }
 
     function test_connection_pill_states() {
         const pill = createTemporaryObject(connComp, root)
         pill.connectionState = "idle"
-        compare(pill.label, "Not connected")
+        compare(pill.label, "NOT CONNECTED")
         compare(pill.barCount, 0)
         pill.connectionState = "error"
-        compare(pill.label, "Connection error")
+        compare(pill.label, "CONNECTION ERROR")
         compare(pill.tone, Colors.destructive)
         pill.connectionState = "connected"
         pill.quality = "poor"
-        compare(pill.label, "Unstable connection")
+        compare(pill.label, "UNSTABLE CONNECTION")
         compare(pill.barCount, 2)
         pill.quality = "good"
-        compare(pill.label, "Good connection")
+        compare(pill.label, "GOOD CONNECTION")
         compare(pill.barCount, 4)
         pill.reconnecting = true
-        compare(pill.label, "Reconnecting…")
+        compare(pill.label, "RECONNECTING…")
         compare(pill.barCount, 0)
         pill.reconnecting = false
         pill.roundTripTimeMs = 42

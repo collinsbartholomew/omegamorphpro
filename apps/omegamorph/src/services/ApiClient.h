@@ -12,6 +12,8 @@
 #include <QVariantList>
 #include <QVariantMap>
 
+#include "services/CardFieldValidation.h"
+
 #include <functional>
 
 class QNetworkReply;
@@ -171,14 +173,31 @@ public:
     Q_INVOKABLE quint64 fetchCreditLedger();
     Q_INVOKABLE quint64 fetchLedger();
     quint64 fetchPaymentPackages();
+    /// `flutterwaveCard` carries the validated PLAINTEXT v4 card fields
+    /// {card_number, expiry_month, expiry_year, cvv} built by
+    /// BillingModel::validateFlutterwaveCard. It is REQUIRED when provider is
+    /// "flutterwave" (v4 has no hosted checkout) and ignored by every other
+    /// rail; an empty/malformed value fails the order locally instead of
+    /// sending a request the backend would reject. The fields travel over the
+    /// existing TLS API call; the backend encrypts them server-side (the
+    /// merchant key never ships to this device).
     quint64 createPaymentOrder(const QString &packageKey, const QString &provider,
-                               const QString &currency = {}, const QString &payCurrency = {});
+                               const QString &currency = {}, const QString &payCurrency = {},
+                               const QVariantMap &flutterwaveCard = {});
     quint64 verifyPaymentOrder(const QString &orderId, const QString &reference = {});
     quint64 fetchPaymentOrder(const QString &orderId);
     quint64 fetchOrderStatus(const QString &orderId);
     quint64 cancelPaymentOrder(const QString &orderId);
 
     Q_INVOKABLE quint64 createSupportTicket(const QString &subject, const QString &message);
+    // Read-only: the backend serves only the caller's own key list (hashes,
+    // plans, device bindings, expiry) — there is no create/reveal/delete route.
+    Q_INVOKABLE quint64 fetchApiKeys();
+    // Auto top-up (GET /user/auto-top-up, POST /user/auto-top-up) and refund
+    // requests (POST /user/refund).
+    Q_INVOKABLE quint64 fetchAutoTopUpConfig();
+    Q_INVOKABLE quint64 updateAutoTopUp(bool enabled, double threshold, double amount);
+    Q_INVOKABLE quint64 requestRefund(const QString &orderId, const QString &reason);
     quint64 fetchDownloads();
 
     Q_INVOKABLE quint64 fetchKeyStatus(const QString &key = {});

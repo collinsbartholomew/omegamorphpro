@@ -276,11 +276,28 @@ void loadPackages(BillingFixture &fixture)
     QVERIFY(fixture.model->packagesError().isEmpty());
 }
 
-void createPending(BillingFixture &fixture, const QString &provider = QStringLiteral("paystack"))
+// Synthetic well-formed flutterwave_card payload fixture: the PLAINTEXT field
+// map the client posts over TLS (the backend encrypts it server-side — the
+// merchant key never ships in this binary). The dedicated
+// omegamorph_flutterwave_card suite covers the client-side
+// validation/normalization; the backend known-answer tests pin the encryption
+// wire format byte-for-byte.
+QVariantMap fixtureFlutterwaveCard()
+{
+    return QVariantMap{
+        {QStringLiteral("card_number"), QStringLiteral("4242424242424242")},
+        {QStringLiteral("expiry_month"), QStringLiteral("08")},
+        {QStringLiteral("expiry_year"), QStringLiteral("32")},
+        {QStringLiteral("cvv"), QStringLiteral("123")},
+    };
+}
+
+void createPending(BillingFixture &fixture, const QString &provider = QStringLiteral("paystack"),
+                   const QVariantMap &flutterwaveCard = {})
 {
     loadPackages(fixture);
     fixture.model->setSelectedProvider(provider);
-    QVERIFY(fixture.model->createOrder());
+    QVERIFY(fixture.model->createOrder("", "", "", flutterwaveCard));
     QTRY_COMPARE_WITH_TIMEOUT(fixture.model->orderStateName(), QStringLiteral("pending"), 2500);
     QVERIFY(fixture.model->paymentPending());
 }
@@ -392,13 +409,13 @@ void verifyUnknownBillingErrorUsesGenericMessage()
     QTRY_COMPARE_WITH_TIMEOUT(fixture.model->orderStateName(), QStringLiteral("error"), 2500);
     QCOMPARE(fixture.model->paymentErrorCode(), QStringLiteral("mystery_billing_code"));
     QCOMPARE(fixture.model->paymentErrorStatus(), 418);
-    QCOMPARE(fixture.model->paymentError(), QStringLiteral("Request failed (HTTP 418)"));
+    QCOMPARE(fixture.model->paymentError(), QStringLiteral("REQUEST FAILED (HTTP 418)"));
     QVERIFY(!fixture.model->paymentError().contains(QStringLiteral("Bearer")));
     QVERIFY(!fixture.model->paymentError().contains(QStringLiteral("eyJhbGciOiJIUzI1NiJ9")));
     QCOMPARE(failedSpy.size(), 1);
     const QVariantMap details = failedSpy.constFirst().constFirst().toMap();
     QCOMPARE(details.value(QStringLiteral("message")).toString(),
-             QStringLiteral("Request failed (HTTP 418)"));
+             QStringLiteral("REQUEST FAILED (HTTP 418)"));
     QVERIFY(!details.value(QStringLiteral("message")).toString().contains(QStringLiteral("Bearer")));
 }
 
@@ -468,7 +485,13 @@ void BillingModelIntegrationTest::providerCheckoutAndCustomValidation()
     BillingFixture fixture;
     QVERIFY(fixture.start());
     QSignalSpy checkoutSpy(fixture.model.get(), &BillingModel::checkoutRequested);
-    createPending(fixture, provider);
+    // Flutterwave v4 has no hosted checkout: the card fields are REQUIRED
+    // before the order can be created (the loopback's 3DS-style
+    // authorization_url models the redirect Flutterwave returns for challenged
+    // charges).
+    const QVariantMap card = provider == QLatin1String("flutterwave")
+                                 ? fixtureFlutterwaveCard() : QVariantMap{};
+    createPending(fixture, provider, card);
     QCOMPARE(fixture.model->selectedProvider(), provider);
     QCOMPARE(checkoutSpy.size(), hosted ? 1 : 0);
     QCOMPARE(fixture.model->authorizationUrl().isEmpty(), !hosted);
@@ -488,6 +511,39 @@ void BillingModelIntegrationTest::providerCheckoutAndCustomValidation()
     QCOMPARE(requests.constFirst().body.value(QStringLiteral("package_key")).toString(), QStringLiteral("starter"));
     QCOMPARE(requests.constFirst().body.value(QStringLiteral("provider")).toString(), provider);
     QCOMPARE(requests.constFirst().body.value(QStringLiteral("currency")).toString(), QStringLiteral("NGN"));
+    if (provider == QLatin1String("flutterwave")) {
+        // The plaintext field map reaches the server over TLS — the backend
+        // encrypts it server-side; no key material exists on this side.
+        const QJsonObject sent = requests.constFirst().body.value(QStringLiteral("flutterwave_card")).toObject();
+        QCOMPARE(sent.value(QStringLiteral("card_number")).toString(), QStringLiteral("4242424242424242"));
+        QCOMPARE(sent.value(QStringLiteral("expiry_month")).toString(), QStringLiteral("08"));
+        QCOMPARE(sent.value(QStringLiteral("expiry_year")).toString(), QStringLiteral("32"));
+        QCOMPARE(sent.value(QStringLiteral("cvv")).toString(), QStringLiteral("123"));
+    } else {
+        QVERIFY(!requests.constFirst().body.contains(QStringLiteral("flutterwave_card")));
+    }
+}
+
+void BillingModelIntegrationTest::flutterwaveOrderRequiresCardFields()
+{
+    BillingFixture fixture;
+    QVERIFY(fixture.start());
+    loadPackages(fixture);
+    fixture.model->setSelectedProvider(QStringLiteral("flutterwave"));
+    // Without the card fields: rejected locally with a stable code, and NO
+    // order request is ever sent to the service.
+    QVERIFY(!fixture.model->createOrder());
+    QCOMPARE(fixture.model->paymentErrorCode(), QStringLiteral("flutterwave_card_required"));
+    QCOMPARE(fixture.server.requests(kCreatePath).size(), 0);
+    QVERIFY(fixture.model->orderStateName() == QLatin1String("error"));
+
+    // With well-formed card fields the order is created (the backend encrypts
+    // them server-side).
+    QVERIFY(fixture.model->createOrder("", "", "", fixtureFlutterwaveCard()));
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.model->orderStateName(), QStringLiteral("pending"), 2500);
+    const auto requests = fixture.server.requests(kCreatePath);
+    QCOMPARE(requests.size(), 1);
+    QVERIFY(requests.constFirst().body.contains(QStringLiteral("flutterwave_card")));
 }
 
 void BillingModelIntegrationTest::duplicateCreateAndCheckoutSignals()

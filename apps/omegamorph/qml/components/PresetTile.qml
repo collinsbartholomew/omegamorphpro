@@ -24,7 +24,7 @@ Button {
     property bool canTest: true
 
     readonly property string effectiveId: root.presetId.length > 0 ? root.presetId : String(root.field(["presetId", "id"], ""))
-    readonly property string effectiveName: root.presetName.length > 0 ? root.presetName : String(root.field(["name", "label"], qsTr("Untitled preset")))
+    readonly property string effectiveName: root.presetName.length > 0 ? root.presetName : String(root.field(["name", "label"], qsTr("UNTITLED PRESET")))
     readonly property string effectivePrompt: root.prompt.length > 0 ? root.prompt : String(root.field(["prompt", "shortPrompt", "description"], ""))
     readonly property string effectiveDescription: String(root.field(["description", "shortPrompt"], ""))
     readonly property string effectiveGeneratedImage: String(root.field(["generatedThumbnailUrl"], ""))
@@ -56,13 +56,13 @@ Button {
 
     function labelForModel(family) {
         if (family === "lucy")
-            return qsTr("Lucy")
+            return qsTr("LUCY")
         if (family === "lucy-restyle")
-            return qsTr("Lucy Restyle")
+            return qsTr("LUCY RESTYLE")
         if (family === "lucy-vton")
-            return qsTr("Lucy Try-On")
+            return qsTr("LUCY TRY-ON")
         if (family === "general" || family.length === 0)
-            return qsTr("Any model")
+            return qsTr("ANY MODEL")
         return family
     }
 
@@ -74,8 +74,8 @@ Button {
     hoverEnabled: true
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
-    Accessible.name: root.builtIn ? qsTr("Preview %1").arg(root.effectiveName) : qsTr("Open %1").arg(root.effectiveName)
-    Accessible.description: root.effectivePrompt.length > 0 ? root.effectivePrompt : qsTr("%1, %2").arg(root.modelLabel).arg(root.effectiveVisibility === "org" ? qsTr("Shared") : qsTr("Private"))
+    Accessible.name: root.builtIn ? qsTr("PREVIEW %1").arg(root.effectiveName) : qsTr("OPEN %1").arg(root.effectiveName)
+    Accessible.description: root.effectivePrompt.length > 0 ? root.effectivePrompt : qsTr("%1, %2").arg(root.modelLabel).arg(root.effectiveVisibility === "org" ? qsTr("SHARED") : qsTr("PRIVATE"))
     Accessible.selectable: true
     Accessible.selected: root.selected
     onClicked: {
@@ -133,12 +133,13 @@ Button {
                     font: Qt.font({ family: Theme.fontFamilyBody, pixelSize: root.compact ? Theme.fontSizeSmall : Theme.fontSizeBodyLarge, weight: Theme.fontWeightRegular })
                     opacity: Theme.inactiveOpacity
                     Accessible.ignored: true
+                    textFormat: Text.PlainText
                 }
 
                 Text {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    text: root.effectivePrompt.length > 0 ? root.compact ? root.effectivePrompt : "“" + root.effectivePrompt + "”" : qsTr("Preset")
+                    text: root.effectivePrompt.length > 0 ? root.compact ? root.effectivePrompt : "“" + root.effectivePrompt + "”" : qsTr("PRESET")
                     color: Colors.mutedForeground
                     font: Qt.font({ family: Theme.fontFamilyBody, pixelSize: root.compact ? Theme.fontSizeMicro : Theme.fontSizeBody, weight: Theme.fontWeightRegular, italic: root.effectivePrompt.length > 0 })
                     wrapMode: Text.Wrap
@@ -153,12 +154,13 @@ Button {
                 Text {
                     Layout.fillWidth: true
                     visible: !root.compact
-                    text: qsTr("Prompt preset")
+                    text: qsTr("PROMPT PRESET")
                     color: Colors.mutedForeground
                     font: Qt.font({ family: Theme.fontFamilyBody, pixelSize: Theme.fontSizeSmall, weight: Theme.fontWeightMedium, letterSpacing: Theme.trackingWider, capitalization: Font.AllUppercase })
                     elide: Text.ElideRight
                     opacity: Theme.inactiveOpacity
                     Accessible.ignored: true
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -177,12 +179,13 @@ Button {
 
                     anchors.centerIn: parent
                     width: Math.max(0, parent.width - 2 * Metrics.spacingSm)
-                    text: qsTr("Prompt preset")
+                    text: qsTr("PROMPT PRESET")
                     color: Colors.mutedForeground
                     font: Theme.fontSmall
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
                     Accessible.ignored: true
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -257,12 +260,13 @@ Button {
 
                     anchors.centerIn: parent
                     width: Math.max(0, parent.width - 2 * Metrics.spacingSm)
-                    text: root.effectiveVisibility === "org" ? qsTr("Shared") : qsTr("Private")
+                    text: root.effectiveVisibility === "org" ? qsTr("SHARED") : qsTr("PRIVATE")
                     color: Colors.mutedForeground
                     font: Theme.fontSmall
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
                     Accessible.ignored: true
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -275,7 +279,7 @@ Button {
                 text: "⋮"
                 font: Theme.fontTitle
                 Accessible.role: Accessible.Button
-                Accessible.name: qsTr("Actions for %1").arg(root.effectiveName)
+                Accessible.name: qsTr("ACTIONS FOR %1").arg(root.effectiveName)
                 Accessible.expandable: true
                 Accessible.expanded: actionsMenu.opened
                 Keys.onReturnPressed: function(event) {
@@ -304,6 +308,7 @@ Button {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 Accessible.ignored: true
+                textFormat: Text.PlainText
             }
 
                 Menu {
@@ -312,7 +317,7 @@ Button {
                     MenuItem {
                         visible: root.canEdit && !root.readOnly && !root.builtIn
                         height: Math.max(implicitHeight, Platform.mobile ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin)
-                        text: qsTr("Edit")
+                        text: qsTr("EDIT")
                         Accessible.role: Accessible.MenuItem
                         Accessible.name: text
                         onTriggered: root.editRequested(root.effectiveId)
@@ -321,7 +326,7 @@ Button {
                     MenuItem {
                         visible: root.canTest
                         height: Math.max(implicitHeight, Platform.mobile ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin)
-                        text: qsTr("Test in Playground")
+                        text: qsTr("TEST IN PLAYGROUND")
                         Accessible.role: Accessible.MenuItem
                         Accessible.name: text
                         onTriggered: root.testRequested(root.effectiveId)
@@ -334,7 +339,7 @@ Button {
                     MenuItem {
                         visible: root.canDelete && !root.readOnly && !root.builtIn
                         height: Math.max(implicitHeight, Platform.mobile ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin)
-                        text: qsTr("Delete")
+                        text: qsTr("DELETE")
                         Accessible.role: Accessible.MenuItem
                         Accessible.name: text
                         onTriggered: root.deleteRequested(root.effectiveId)

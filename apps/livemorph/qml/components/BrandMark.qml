@@ -25,6 +25,7 @@ Item {
 
     Image {
         anchors.centerIn: parent
+        asynchronous: true
         source: "qrc:/assets/livemorph-icon.png"
         sourceSize.width: Math.max(16, root.size * 2)
         sourceSize.height: Math.max(16, root.size * 2)

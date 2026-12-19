@@ -54,7 +54,7 @@ HARNESS_SOURCE = "i18n_production_ui_harness.cpp"
 
 # The production UI string the regression asserts on and the catalog context it
 # lives in (both come from the real production sources).
-UI_STRING = "Something went wrong"
+UI_STRING = "SOMETHING WENT WRONG"
 UI_CONTEXT = "ErrorState"
 
 

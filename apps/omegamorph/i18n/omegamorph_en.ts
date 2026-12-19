@@ -4,290 +4,353 @@
 <context>
     <name>AccessKeysPage</name>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="47"/>
-        <source>Product license</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="52"/>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="514"/>
+        <source>PRODUCT LICENSE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="61"/>
-        <source>Wrong device</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="63"/>
-        <source>Expired</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="65"/>
-        <source>Active</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="67"/>
-        <source>Inactive</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="66"/>
+        <source>WRONG DEVICE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AccessKeysPage.qml" line="68"/>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="113"/>
-        <source>Not activated</source>
+        <source>EXPIRED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="76"/>
-        <source>Protected · plaintext not returned</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="70"/>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="549"/>
+        <source>ACTIVE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="79"/>
-        <source>Activation returned the key once. Copy it from the activation dialog; it is never stored on this device and automatic status checks never recover it.</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="72"/>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="549"/>
+        <source>INACTIVE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="73"/>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="118"/>
+        <source>NOT ACTIVATED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AccessKeysPage.qml" line="81"/>
-        <source>The one-time plaintext is no longer available: the service did not return it, or it was already copied and cleared. Automatic status checks never recover it.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="82"/>
-        <source>Automatic status checks do not return plaintext. Activate a key to copy it once through the native activation dialog.</source>
+        <source>PROTECTED · PLAINTEXT NOT RETURNED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AccessKeysPage.qml" line="84"/>
-        <source>Not returned by this response</source>
+        <source>ACTIVATION RETURNED THE KEY ONCE. COPY IT FROM THE ACTIVATION DIALOG; IT IS NEVER STORED ON THIS DEVICE AND AUTOMATIC STATUS CHECKS NEVER RECOVER IT.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="86"/>
+        <source>THE ONE-TIME PLAINTEXT IS NO LONGER AVAILABLE: THE SERVICE DID NOT RETURN IT, OR IT WAS ALREADY COPIED AND CLEARED. AUTOMATIC STATUS CHECKS NEVER RECOVER IT.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="87"/>
+        <source>AUTOMATIC STATUS CHECKS DO NOT RETURN PLAINTEXT. ACTIVATE A KEY TO COPY IT ONCE THROUGH THE NATIVE ACTIVATION DIALOG.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AccessKeysPage.qml" line="89"/>
-        <source>Never</source>
+        <source>NOT RETURNED BY THIS RESPONSE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="90"/>
-        <source>Not returned</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="94"/>
+        <source>NEVER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="97"/>
-        <source>The service returned an unrecognized expiry date.</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="95"/>
+        <source>NOT RETURNED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="101"/>
-        <source>Expired %1 day(s) ago</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="102"/>
+        <source>THE SERVICE RETURNED AN UNRECOGNIZED EXPIRY DATE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="103"/>
-        <source>Expires within one day</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="104"/>
-        <source>Expires in %1 days</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="106"/>
+        <source>EXPIRED %1 DAY(S) AGO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AccessKeysPage.qml" line="108"/>
-        <source>Bound to another device</source>
+        <source>EXPIRES WITHIN ONE DAY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="110"/>
-        <source>Bound to this device</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="109"/>
+        <source>EXPIRES IN %1 DAYS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="112"/>
-        <source>No device binding returned</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="113"/>
+        <source>BOUND TO ANOTHER DEVICE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="119"/>
-        <source>Name</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="115"/>
+        <source>BOUND TO THIS DEVICE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="120"/>
-        <source>Secret key</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="121"/>
-        <source>Created</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="121"/>
-        <source>Not returned by the license API</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="122"/>
-        <source>Activated</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="123"/>
-        <source>Last used</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="123"/>
-        <source>CONTRACT · Not exposed</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="117"/>
+        <source>NO DEVICE BINDING RETURNED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AccessKeysPage.qml" line="124"/>
-        <source>Credits used</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="124"/>
-        <source>CONTRACT · Per-key attribution unavailable</source>
+        <source>NAME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AccessKeysPage.qml" line="125"/>
-        <source>Credit limit</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="125"/>
-        <source>CONTRACT · Quotas unavailable</source>
+        <source>SECRET KEY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AccessKeysPage.qml" line="126"/>
-        <source>Expires</source>
+        <source>CREATED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="126"/>
+        <source>NOT RETURNED BY THE LICENSE API</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AccessKeysPage.qml" line="127"/>
-        <source>Device</source>
+        <source>ACTIVATED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="133"/>
-        <source>Access keys</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="128"/>
+        <source>LAST USED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="134"/>
-        <source>Activate and review this device&apos;s product license and account credit balance</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="128"/>
+        <source>CONTRACT · NOT EXPOSED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="144"/>
-        <source>Unrecognized date</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="129"/>
+        <source>CREDITS USED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="218"/>
-        <source>The activation request could not be started.</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="129"/>
+        <source>CONTRACT · PER-KEY ATTRIBUTION UNAVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="244"/>
-        <source>Product license activated. Credit balance refresh requested.</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="130"/>
+        <source>CREDIT LIMIT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="293"/>
-        <source>Access keys content</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="130"/>
+        <source>CONTRACT · QUOTAS UNAVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="296"/>
-        <source>Access keys vertical scroll bar</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="131"/>
+        <source>EXPIRES</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="323"/>
-        <source>API Keys</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="132"/>
+        <source>DEVICE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="335"/>
-        <source>Activate and reconcile the product license for this device, review its expiry, and see the account credit balance returned by the service.</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="138"/>
+        <source>ACCESS KEYS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="359"/>
-        <source>Revalidate</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="139"/>
+        <source>ACTIVATE AND REVIEW THIS DEVICE&apos;S PRODUCT LICENSE AND ACCOUNT CREDIT BALANCE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="362"/>
-        <source>Refresh license status and account credits</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="149"/>
+        <source>UNRECOGNIZED DATE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="371"/>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="492"/>
-        <source>Activate license</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="223"/>
+        <source>THE ACTIVATION REQUEST COULD NOT BE STARTED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="373"/>
-        <source>Open the product license activation dialog</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="249"/>
+        <source>PRODUCT LICENSE ACTIVATED. CREDIT BALANCE REFRESH REQUESTED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="417"/>
-        <source>License refresh failed</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="298"/>
+        <source>ACCESS KEYS CONTENT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="427"/>
-        <source>Credit balance refresh failed</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="301"/>
+        <source>ACCESS KEYS VERTICAL SCROLL BAR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="444"/>
-        <source>License key copied to the system clipboard.</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="328"/>
+        <source>API KEYS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="458"/>
-        <source>Restoring your account…</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="340"/>
+        <source>ACTIVATE AND RECONCILE THE PRODUCT LICENSE FOR THIS DEVICE, REVIEW ITS EXPIRY, AND SEE THE ACCOUNT CREDIT BALANCE RETURNED BY THE SERVICE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="458"/>
-        <source>Loading license and credit status…</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="364"/>
+        <source>REVALIDATE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="367"/>
+        <source>REFRESH LICENSE STATUS AND ACCOUNT CREDITS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="376"/>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="673"/>
+        <source>ACTIVATE LICENSE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="378"/>
+        <source>OPEN THE PRODUCT LICENSE ACTIVATION DIALOG</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="419"/>
+        <source>API KEYS ON THIS ACCOUNT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="429"/>
+        <source>REFRESH</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="431"/>
+        <source>RELOAD THE API KEYS ON THIS ACCOUNT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="438"/>
+        <source>THE SERVICE RETURNS KEY IDS, PLANS, DEVICE BINDINGS AND EXPIRY. SECRET VALUES ARE NEVER SHOWN.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="451"/>
+        <source>LOADING API KEYS…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="459"/>
+        <source>FAILED TO LOAD API KEYS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AccessKeysPage.qml" line="468"/>
-        <source>Unable to load license status</source>
+        <source>NO API KEYS FOUND</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="479"/>
-        <source>Sign in to manage your license</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="469"/>
+        <source>NO API KEYS HAVE BEEN CREATED FOR THIS ACCOUNT YET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="480"/>
-        <source>License activation and status are tied to your product account. No key is looked up until you sign in.</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="523"/>
+        <source>DCT_%1%2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="481"/>
-        <source>Sign in</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="523"/>
+        <source>UNAVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="490"/>
-        <source>No product license found</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="534"/>
+        <source>EXPIRES %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AccessKeysPage.qml" line="491"/>
-        <source>Activate an issued product license to bind it to this account and device. This screen does not create generic API keys.</source>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="555"/>
+        <source>%1 GRANTED · %2 USED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="598"/>
+        <source>LICENSE REFRESH FAILED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="608"/>
+        <source>CREDIT BALANCE REFRESH FAILED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="625"/>
+        <source>LICENSE KEY COPIED TO THE SYSTEM CLIPBOARD.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="639"/>
+        <source>RESTORING YOUR ACCOUNT…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="639"/>
+        <source>LOADING LICENSE AND CREDIT STATUS…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="649"/>
+        <source>UNABLE TO LOAD LICENSE STATUS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="660"/>
+        <source>SIGN IN TO MANAGE YOUR LICENSE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="661"/>
+        <source>LICENSE ACTIVATION AND STATUS ARE TIED TO YOUR PRODUCT ACCOUNT. NO KEY IS LOOKED UP UNTIL YOU SIGN IN.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="662"/>
+        <source>SIGN IN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="671"/>
+        <source>NO PRODUCT LICENSE FOUND</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AccessKeysPage.qml" line="672"/>
+        <source>ACTIVATE AN ISSUED PRODUCT LICENSE TO BIND IT TO THIS ACCOUNT AND DEVICE. THIS SCREEN DOES NOT CREATE GENERIC API KEYS.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -295,7 +358,7 @@
     <name>AccountDetail</name>
     <message>
         <location filename="../qml/account/AccountDetail.qml" line="10"/>
-        <source>Not provided</source>
+        <source>NOT PROVIDED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -308,63 +371,63 @@
     <name>AccountMenu</name>
     <message>
         <location filename="../qml/components/AccountMenu.qml" line="18"/>
-        <source>User</source>
+        <source>USER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/AccountMenu.qml" line="19"/>
-        <location filename="../qml/components/AccountMenu.qml" line="315"/>
-        <source>Personal</source>
+        <location filename="../qml/components/AccountMenu.qml" line="318"/>
+        <source>PERSONAL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/AccountMenu.qml" line="36"/>
-        <source>Account menu for %1</source>
+        <source>ACCOUNT MENU FOR %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/AccountMenu.qml" line="37"/>
-        <source>Opens personal account, credits, usage, API keys, billing, and sign-out actions</source>
+        <source>OPENS PERSONAL ACCOUNT, CREDITS, USAGE, API KEYS, BILLING, AND SIGN-OUT ACTIONS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/AccountMenu.qml" line="255"/>
+        <location filename="../qml/components/AccountMenu.qml" line="256"/>
         <source>%1, %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/AccountMenu.qml" line="324"/>
-        <source>Open the personal account home</source>
+        <location filename="../qml/components/AccountMenu.qml" line="327"/>
+        <source>OPEN THE PERSONAL ACCOUNT HOME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/AccountMenu.qml" line="356"/>
-        <source>Credits balance: %1. Activate to top up.</source>
+        <location filename="../qml/components/AccountMenu.qml" line="359"/>
+        <source>CREDITS BALANCE: %1. ACTIVATE TO TOP UP.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/AccountMenu.qml" line="357"/>
-        <source>Opens the credit top-up flow</source>
+        <location filename="../qml/components/AccountMenu.qml" line="360"/>
+        <source>OPENS THE CREDIT TOP-UP FLOW</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/AccountMenu.qml" line="389"/>
-        <source>Usage</source>
+        <location filename="../qml/components/AccountMenu.qml" line="392"/>
+        <source>USAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/AccountMenu.qml" line="416"/>
-        <source>API Keys</source>
+        <location filename="../qml/components/AccountMenu.qml" line="419"/>
+        <source>API KEYS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/AccountMenu.qml" line="443"/>
-        <source>Billing</source>
+        <location filename="../qml/components/AccountMenu.qml" line="446"/>
+        <source>BILLING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/AccountMenu.qml" line="479"/>
-        <source>Sign out</source>
+        <location filename="../qml/components/AccountMenu.qml" line="482"/>
+        <source>SIGN OUT</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -372,52 +435,52 @@
     <name>AccountServices</name>
     <message>
         <location filename="../src/core/AccountServices.cpp" line="65"/>
-        <source>The request could not be started</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/AccountServices.cpp" line="159"/>
-        <source>Support subject and message are invalid</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/AccountServices.cpp" line="84"/>
-        <source>Another account operation is already in progress</source>
+        <source>THE REQUEST COULD NOT BE STARTED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AccountServices.cpp" line="79"/>
-        <source>The account service is not connected.</source>
+        <source>THE ACCOUNT SERVICE IS NOT CONNECTED.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/AccountServices.cpp" line="84"/>
+        <source>ANOTHER ACCOUNT OPERATION IS ALREADY IN PROGRESS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/AccountServices.cpp" line="159"/>
+        <source>SUPPORT SUBJECT AND MESSAGE ARE INVALID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AccountServices.cpp" line="202"/>
-        <source>The account service returned an invalid support-ticket response.</source>
+        <source>THE ACCOUNT SERVICE RETURNED AN INVALID SUPPORT-TICKET RESPONSE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AccountServices.cpp" line="210"/>
-        <source>The account service returned an empty profile.</source>
+        <source>THE ACCOUNT SERVICE RETURNED AN EMPTY PROFILE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AccountServices.cpp" line="225"/>
-        <source>The account export is empty</source>
+        <source>THE ACCOUNT EXPORT IS EMPTY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AccountServices.cpp" line="251"/>
-        <source>The account operation failed</source>
+        <source>THE ACCOUNT OPERATION FAILED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AccountServices.cpp" line="254"/>
-        <source>%1 Try again in %2 seconds.</source>
+        <source>%1 TRY AGAIN IN %2 SECONDS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AccountServices.cpp" line="268"/>
-        <source>The account operation was superseded by a newer request.</source>
+        <source>THE ACCOUNT OPERATION WAS SUPERSEDED BY A NEWER REQUEST.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -425,186 +488,186 @@
     <name>ActivationDialog</name>
     <message>
         <location filename="../qml/accesskeys/ActivationDialog.qml" line="41"/>
-        <source>Enter a product license key.</source>
+        <source>ENTER A PRODUCT LICENSE KEY.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/ActivationDialog.qml" line="43"/>
-        <source>A license key cannot exceed 256 characters.</source>
+        <source>A LICENSE KEY CANNOT EXCEED 256 CHARACTERS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/ActivationDialog.qml" line="45"/>
-        <source>Enter the key as one continuous value without spaces.</source>
+        <source>ENTER THE KEY AS ONE CONTINUOUS VALUE WITHOUT SPACES.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/ActivationDialog.qml" line="49"/>
-        <source>Use only printable ASCII letters, numbers, and key separators.</source>
+        <source>USE ONLY PRINTABLE ASCII LETTERS, NUMBERS, AND KEY SEPARATORS.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/accesskeys/ActivationDialog.qml" line="86"/>
+        <source>THE ACTIVATION KEY IS NO LONGER AVAILABLE FOR COPYING.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/ActivationDialog.qml" line="92"/>
-        <source>License key copied to the system clipboard.</source>
+        <source>LICENSE KEY COPIED TO THE SYSTEM CLIPBOARD.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/ActivationDialog.qml" line="98"/>
-        <source>The system clipboard did not accept the license key.</source>
+        <source>THE SYSTEM CLIPBOARD DID NOT ACCEPT THE LICENSE KEY.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/ActivationDialog.qml" line="102"/>
-        <source>License activated</source>
+        <source>LICENSE ACTIVATED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/ActivationDialog.qml" line="102"/>
-        <source>Activate product license</source>
+        <source>ACTIVATE PRODUCT LICENSE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/accesskeys/ActivationDialog.qml" line="169"/>
+        <source>ACTIVATION SUCCEEDED. COPY THE KEY NOW; UNCONSUMED PLAINTEXT IS CLEARED WHEN THIS DIALOG CLOSES.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/accesskeys/ActivationDialog.qml" line="170"/>
+        <source>ACTIVATION SUCCEEDED. THE ONE-TIME PLAINTEXT HAS BEEN CONSUMED OR CLEARED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/ActivationDialog.qml" line="171"/>
-        <source>Enter a product license key to bind it to this account and device.</source>
+        <source>ENTER A PRODUCT LICENSE KEY TO BIND IT TO THIS ACCOUNT AND DEVICE.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/accesskeys/ActivationDialog.qml" line="235"/>
+        <source>THE SERVER ACTIVATED THIS LICENSE AND RETURNED THE CURRENT PLAN AND CREDITS. COPY THE KEY NOW WITH THE NATIVE CLIPBOARD SERVICE. UNCONSUMED PLAINTEXT IS CLEARED WHEN THIS DIALOG CLOSES; THE PAGE DISPLAYS ONLY ITS MASKED IDENTITY.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/accesskeys/ActivationDialog.qml" line="236"/>
+        <source>THE SERVER ACTIVATED THIS LICENSE AND RETURNED THE CURRENT PLAN AND CREDITS. ONE-TIME PLAINTEXT IS UNAVAILABLE OR ALREADY CONSUMED; ONLY THE MASKED IDENTITY OF THE SUBMITTED KEY IS SHOWN ON THE PAGE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/ActivationDialog.qml" line="237"/>
-        <source>Activate a license issued for this product. Activation binds the key to your account and this device; a key bound elsewhere cannot be transferred from this screen.</source>
+        <source>ACTIVATE A LICENSE ISSUED FOR THIS PRODUCT. ACTIVATION BINDS THE KEY TO YOUR ACCOUNT AND THIS DEVICE; A KEY BOUND ELSEWHERE CANNOT BE TRANSFERRED FROM THIS SCREEN.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/ActivationDialog.qml" line="252"/>
         <location filename="../qml/accesskeys/ActivationDialog.qml" line="267"/>
-        <source>License key</source>
+        <source>LICENSE KEY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/ActivationDialog.qml" line="266"/>
-        <source>Enter your product license key</source>
+        <source>ENTER YOUR PRODUCT LICENSE KEY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/ActivationDialog.qml" line="270"/>
-        <source>The license key is masked</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/accesskeys/ActivationDialog.qml" line="312"/>
-        <source>The key is sent only to the configured product API. It is not written to application settings.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/accesskeys/ActivationDialog.qml" line="86"/>
-        <source>The activation key is no longer available for copying.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/accesskeys/ActivationDialog.qml" line="169"/>
-        <source>Activation succeeded. Copy the key now; unconsumed plaintext is cleared when this dialog closes.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/accesskeys/ActivationDialog.qml" line="170"/>
-        <source>Activation succeeded. The one-time plaintext has been consumed or cleared.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/accesskeys/ActivationDialog.qml" line="235"/>
-        <source>The server activated this license and returned the current plan and credits. Copy the key now with the native clipboard service. Unconsumed plaintext is cleared when this dialog closes; the page displays only its masked identity.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/accesskeys/ActivationDialog.qml" line="236"/>
-        <source>The server activated this license and returned the current plan and credits. One-time plaintext is unavailable or already consumed; only the masked identity of the submitted key is shown on the page.</source>
+        <source>THE LICENSE KEY IS MASKED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/ActivationDialog.qml" line="292"/>
-        <source>Masked license key</source>
+        <source>MASKED LICENSE KEY</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/accesskeys/ActivationDialog.qml" line="312"/>
+        <source>THE KEY IS SENT ONLY TO THE CONFIGURED PRODUCT API. IT IS NOT WRITTEN TO APPLICATION SETTINGS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/ActivationDialog.qml" line="335"/>
-        <source>Copy key</source>
+        <source>COPY KEY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/ActivationDialog.qml" line="337"/>
-        <source>Copy the license key with the native system clipboard service</source>
+        <source>COPY THE LICENSE KEY WITH THE NATIVE SYSTEM CLIPBOARD SERVICE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/ActivationDialog.qml" line="371"/>
-        <source>Cancel</source>
+        <source>CANCEL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/ActivationDialog.qml" line="385"/>
-        <source>Activate license</source>
+        <source>ACTIVATE LICENSE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/ActivationDialog.qml" line="387"/>
-        <source>Validate and bind this license with the product API</source>
+        <source>VALIDATE AND BIND THIS LICENSE WITH THE PRODUCT API</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/ActivationDialog.qml" line="400"/>
-        <source>Done</source>
+        <source>DONE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/ActivationDialog.qml" line="401"/>
-        <source>Close and clear the plaintext license key</source>
+        <source>CLOSE AND CLEAR THE PLAINTEXT LICENSE KEY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/ActivationDialog.qml" line="423"/>
-        <source>Close activation dialog</source>
+        <source>CLOSE ACTIVATION DIALOG</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/ActivationDialog.qml" line="424"/>
-        <source>Close and clear the license key</source>
+        <source>CLOSE AND CLEAR THE LICENSE KEY</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>AddCreditsDialog</name>
     <message>
-        <location filename="../qml/billing/AddCreditsDialog.qml" line="61"/>
-        <source>The system browser could not open the validated checkout address.</source>
+        <location filename="../qml/billing/AddCreditsDialog.qml" line="65"/>
+        <source>THE SYSTEM BROWSER COULD NOT OPEN THE VALIDATED CHECKOUT ADDRESS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/AddCreditsDialog.qml" line="64"/>
-        <source>Checkout opened in your system browser. Return here to verify or check the payment status.</source>
+        <location filename="../qml/billing/AddCreditsDialog.qml" line="68"/>
+        <source>CHECKOUT OPENED IN YOUR SYSTEM BROWSER. RETURN HERE TO VERIFY OR CHECK THE PAYMENT STATUS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/AddCreditsDialog.qml" line="77"/>
-        <source>Add credits</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/billing/AddCreditsDialog.qml" line="158"/>
-        <source>Choose a server-provided credit package and payment provider</source>
+        <location filename="../qml/billing/AddCreditsDialog.qml" line="81"/>
+        <source>ADD CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/AddCreditsDialog.qml" line="162"/>
-        <source>Add credits scroll bar</source>
+        <source>CHOOSE A SERVER-PROVIDED CREDIT PACKAGE AND PAYMENT PROVIDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/AddCreditsDialog.qml" line="190"/>
+        <location filename="../qml/billing/AddCreditsDialog.qml" line="166"/>
+        <source>ADD CREDITS SCROLL BAR</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/AddCreditsDialog.qml" line="194"/>
         <source>×</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/AddCreditsDialog.qml" line="191"/>
-        <source>Close add credits</source>
+        <location filename="../qml/billing/AddCreditsDialog.qml" line="195"/>
+        <source>CLOSE ADD CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -612,238 +675,248 @@
     <name>ApiClient</name>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="573"/>
-        <source>Authentication expired — sign in again</source>
+        <source>AUTHENTICATION EXPIRED — SIGN IN AGAIN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="592"/>
-        <source>Request cancelled</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/services/ApiClient.cpp" line="792"/>
-        <source>API configuration is invalid</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/services/ApiClient.cpp" line="798"/>
-        <source>Authentication is required</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/services/ApiClient.cpp" line="807"/>
-        <location filename="../src/services/ApiClient.cpp" line="831"/>
-        <source>API request path is invalid</source>
+        <source>REQUEST CANCELLED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="757"/>
         <location filename="../src/services/ApiClient.cpp" line="815"/>
-        <source>Request body is too large</source>
+        <source>REQUEST BODY IS TOO LARGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="762"/>
-        <source>Too many requests are pending — please try again shortly</source>
+        <source>TOO MANY REQUESTS ARE PENDING — PLEASE TRY AGAIN SHORTLY</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/services/ApiClient.cpp" line="792"/>
+        <source>API CONFIGURATION IS INVALID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/services/ApiClient.cpp" line="798"/>
+        <source>AUTHENTICATION IS REQUIRED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/services/ApiClient.cpp" line="807"/>
+        <location filename="../src/services/ApiClient.cpp" line="831"/>
+        <source>API REQUEST PATH IS INVALID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="870"/>
-        <source>HTTP method is not supported</source>
+        <source>HTTP METHOD IS NOT SUPPORTED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="927"/>
-        <source>Server response is too large</source>
+        <source>SERVER RESPONSE IS TOO LARGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="948"/>
         <location filename="../src/services/ApiClient.cpp" line="1077"/>
-        <source>The request timed out</source>
+        <source>THE REQUEST TIMED OUT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="957"/>
-        <source>The backend could not be reached</source>
+        <source>THE BACKEND COULD NOT BE REACHED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="967"/>
         <location filename="../src/services/ApiClient.cpp" line="990"/>
-        <source>Server returned an invalid response</source>
+        <source>SERVER RETURNED AN INVALID RESPONSE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="970"/>
-        <source>Redirects are not accepted for API requests</source>
+        <source>REDIRECTS ARE NOT ACCEPTED FOR API REQUESTS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="982"/>
-        <source>The response was interrupted</source>
+        <source>THE RESPONSE WAS INTERRUPTED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="1230"/>
-        <source>A newer request superseded this response</source>
+        <source>A NEWER REQUEST SUPERSEDED THIS RESPONSE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="1270"/>
-        <source>Too many attempts — please wait</source>
+        <source>TOO MANY ATTEMPTS — PLEASE WAIT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="1272"/>
-        <source>Insufficient credits</source>
+        <source>INSUFFICIENT CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="1274"/>
-        <source>Authentication failed</source>
+        <source>AUTHENTICATION FAILED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="1276"/>
-        <source>This action is not allowed</source>
+        <source>THIS ACTION IS NOT ALLOWED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="1278"/>
-        <source>Not found</source>
+        <source>NOT FOUND</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="1280"/>
-        <source>Invalid request</source>
+        <source>INVALID REQUEST</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="1282"/>
-        <source>Conflict — please try again</source>
+        <source>CONFLICT — PLEASE TRY AGAIN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="1284"/>
-        <source>Server error — please try again later</source>
+        <source>SERVER ERROR — PLEASE TRY AGAIN LATER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="1285"/>
-        <source>Request failed (HTTP %1)</source>
+        <source>REQUEST FAILED (HTTP %1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="1348"/>
-        <source>Registration details are invalid</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/services/ApiClient.cpp" line="1388"/>
-        <source>Email and code are required</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/services/ApiClient.cpp" line="1433"/>
-        <source>Google sign-in state is required</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/services/ApiClient.cpp" line="1454"/>
-        <source>Google sign-in credentials are required</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/services/ApiClient.cpp" line="1475"/>
-        <source>Email and password are required</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/services/ApiClient.cpp" line="1491"/>
-        <location filename="../src/services/ApiClient.cpp" line="1556"/>
-        <source>Refresh token is required</source>
+        <source>REGISTRATION DETAILS ARE INVALID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="1367"/>
         <location filename="../src/services/ApiClient.cpp" line="1517"/>
-        <source>Email is required</source>
+        <source>EMAIL IS REQUIRED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/services/ApiClient.cpp" line="1388"/>
+        <source>EMAIL AND CODE ARE REQUIRED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/services/ApiClient.cpp" line="1433"/>
+        <source>GOOGLE SIGN-IN STATE IS REQUIRED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/services/ApiClient.cpp" line="1454"/>
+        <source>GOOGLE SIGN-IN CREDENTIALS ARE REQUIRED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/services/ApiClient.cpp" line="1475"/>
+        <source>EMAIL AND PASSWORD ARE REQUIRED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/services/ApiClient.cpp" line="1491"/>
+        <location filename="../src/services/ApiClient.cpp" line="1556"/>
+        <source>REFRESH TOKEN IS REQUIRED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="1540"/>
-        <source>Password reset details are invalid</source>
+        <source>PASSWORD RESET DETAILS ARE INVALID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="1792"/>
         <location filename="../src/services/ApiClient.cpp" line="1878"/>
-        <source>Character id is invalid</source>
+        <source>CHARACTER ID IS INVALID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="1815"/>
-        <source>Character details are invalid</source>
+        <source>CHARACTER DETAILS ARE INVALID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/services/ApiClient.cpp" line="1865"/>
-        <source>Character changes are invalid</source>
+        <source>CHARACTER CHANGES ARE INVALID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/services/ApiClient.cpp" line="1944"/>
-        <source>Payment order details are invalid</source>
+        <location filename="../src/services/ApiClient.cpp" line="1965"/>
+        <source>THE CARD PAYMENT COULD NOT BE PREPARED. RE-ENTER THE CARD DETAILS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/services/ApiClient.cpp" line="1962"/>
-        <location filename="../src/services/ApiClient.cpp" line="1976"/>
-        <location filename="../src/services/ApiClient.cpp" line="1996"/>
-        <source>Order id is invalid</source>
+        <location filename="../src/services/ApiClient.cpp" line="1970"/>
+        <source>PAYMENT ORDER DETAILS ARE INVALID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/services/ApiClient.cpp" line="2013"/>
-        <location filename="../src/services/ApiClient.cpp" line="2030"/>
-        <source>License key is invalid</source>
+        <location filename="../src/services/ApiClient.cpp" line="1988"/>
+        <location filename="../src/services/ApiClient.cpp" line="2002"/>
+        <location filename="../src/services/ApiClient.cpp" line="2022"/>
+        <source>ORDER ID IS INVALID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/services/ApiClient.cpp" line="2047"/>
-        <source>License key and device id are required</source>
+        <location filename="../src/services/ApiClient.cpp" line="2039"/>
+        <location filename="../src/services/ApiClient.cpp" line="2056"/>
+        <source>LICENSE KEY IS INVALID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/services/ApiClient.cpp" line="2079"/>
-        <source>Support subject and message are invalid</source>
+        <location filename="../src/services/ApiClient.cpp" line="2073"/>
+        <source>LICENSE KEY AND DEVICE ID ARE REQUIRED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/services/ApiClient.cpp" line="2116"/>
-        <source>Streaming session details are invalid</source>
+        <location filename="../src/services/ApiClient.cpp" line="2105"/>
+        <source>SUPPORT SUBJECT AND MESSAGE ARE INVALID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/services/ApiClient.cpp" line="2133"/>
-        <source>Streaming session id or reason is invalid</source>
+        <location filename="../src/services/ApiClient.cpp" line="2159"/>
+        <source>REFUND REASON MUST BE BETWEEN 1 AND 2000 CHARACTERS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/services/ApiClient.cpp" line="2164"/>
-        <source>Background selection is invalid</source>
+        <location filename="../src/services/ApiClient.cpp" line="2196"/>
+        <source>STREAMING SESSION DETAILS ARE INVALID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/services/ApiClient.cpp" line="2200"/>
-        <source>Referral code is invalid</source>
+        <location filename="../src/services/ApiClient.cpp" line="2213"/>
+        <source>STREAMING SESSION ID OR REASON IS INVALID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/services/ApiClient.cpp" line="2230"/>
-        <location filename="../src/services/ApiClient.cpp" line="2246"/>
-        <source>Recording details are invalid</source>
+        <location filename="../src/services/ApiClient.cpp" line="2244"/>
+        <source>BACKGROUND SELECTION IS INVALID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/services/ApiClient.cpp" line="2280"/>
+        <source>REFERRAL CODE IS INVALID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/services/ApiClient.cpp" line="2310"/>
+        <location filename="../src/services/ApiClient.cpp" line="2326"/>
+        <source>RECORDING DETAILS ARE INVALID</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -851,110 +924,110 @@
     <name>AppController</name>
     <message>
         <location filename="../src/core/AppController.cpp" line="274"/>
-        <source>Lucy</source>
+        <source>LUCY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AppController.cpp" line="276"/>
-        <source>Lucy Restyle</source>
+        <source>LUCY RESTYLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AppController.cpp" line="278"/>
-        <source>Lucy Try-On</source>
+        <source>LUCY TRY-ON</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AppController.cpp" line="280"/>
-        <source>Preset Studio</source>
+        <source>PRESET STUDIO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AppController.cpp" line="282"/>
-        <source>Access Keys</source>
+        <source>ACCESS KEYS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AppController.cpp" line="284"/>
-        <source>Usage</source>
+        <source>USAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AppController.cpp" line="286"/>
-        <source>Billing</source>
+        <source>BILLING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AppController.cpp" line="288"/>
-        <source>Account</source>
+        <source>ACCOUNT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AppController.cpp" line="289"/>
-        <source>Home</source>
+        <source>HOME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AppController.cpp" line="508"/>
         <location filename="../src/core/AppController.cpp" line="603"/>
-        <source>The requested page is not available.</source>
+        <source>THE REQUESTED PAGE IS NOT AVAILABLE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AppController.cpp" line="526"/>
         <location filename="../src/core/AppController.cpp" line="584"/>
-        <source>The requested model version is not available.</source>
+        <source>THE REQUESTED MODEL VERSION IS NOT AVAILABLE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AppController.cpp" line="531"/>
         <location filename="../src/core/AppController.cpp" line="590"/>
-        <source>The selected model version is not available for this deployment.</source>
+        <source>THE SELECTED MODEL VERSION IS NOT AVAILABLE FOR THIS DEPLOYMENT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AppController.cpp" line="548"/>
-        <source>Select a model before choosing its surface.</source>
+        <source>SELECT A MODEL BEFORE CHOOSING ITS SURFACE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AppController.cpp" line="555"/>
         <location filename="../src/core/AppController.cpp" line="575"/>
-        <source>The requested model surface is not available.</source>
+        <source>THE REQUESTED MODEL SURFACE IS NOT AVAILABLE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AppController.cpp" line="560"/>
-        <source>The selected model surface is not available for this deployment.</source>
+        <source>THE SELECTED MODEL SURFACE IS NOT AVAILABLE FOR THIS DEPLOYMENT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AppController.cpp" line="810"/>
-        <source>OmegaMorph is temporarily unavailable. Please try again later.</source>
+        <source>OMEGAMORPH IS TEMPORARILY UNAVAILABLE. PLEASE TRY AGAIN LATER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AppController.cpp" line="876"/>
-        <source>Ignored an update download address from an untrusted origin.</source>
+        <source>IGNORED AN UPDATE DOWNLOAD ADDRESS FROM AN UNTRUSTED ORIGIN.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AppController.cpp" line="952"/>
         <location filename="../src/core/AppController.cpp" line="970"/>
-        <source>Ignored a link from an unrecognized origin.</source>
+        <source>IGNORED A LINK FROM AN UNRECOGNIZED ORIGIN.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AppController.cpp" line="978"/>
         <location filename="../src/core/AppController.cpp" line="999"/>
         <location filename="../src/core/AppController.cpp" line="1039"/>
-        <source>The payment return link is incomplete.</source>
+        <source>THE PAYMENT RETURN LINK IS INCOMPLETE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AppController.cpp" line="1014"/>
         <location filename="../src/core/AppController.cpp" line="1028"/>
-        <source>The link does not identify a supported page.</source>
+        <source>THE LINK DOES NOT IDENTIFY A SUPPORTED PAGE.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -962,93 +1035,93 @@
     <name>AppHeader</name>
     <message>
         <location filename="../qml/components/AppHeader.qml" line="42"/>
-        <source>Application header</source>
+        <source>APPLICATION HEADER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/AppHeader.qml" line="57"/>
-        <source>Lucy</source>
+        <source>LUCY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/AppHeader.qml" line="59"/>
-        <source>Restyle</source>
+        <source>RESTYLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/AppHeader.qml" line="61"/>
-        <source>Virtual Try-On</source>
+        <source>VIRTUAL TRY-ON</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/AppHeader.qml" line="63"/>
-        <source>Preset Studio</source>
+        <source>PRESET STUDIO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/AppHeader.qml" line="65"/>
-        <source>API Keys</source>
+        <source>API KEYS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/AppHeader.qml" line="67"/>
-        <source>Usage</source>
+        <source>USAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/AppHeader.qml" line="69"/>
-        <source>Billing</source>
+        <source>BILLING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/AppHeader.qml" line="71"/>
-        <source>Account</source>
+        <source>ACCOUNT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/AppHeader.qml" line="73"/>
-        <source>Models</source>
+        <source>MODELS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/AppHeader.qml" line="89"/>
-        <source>Welcome back, %1</source>
+        <source>WELCOME BACK, %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/AppHeader.qml" line="89"/>
-        <source>Welcome!</source>
+        <source>WELCOME!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/AppHeader.qml" line="123"/>
-        <source>Toggle Sidebar</source>
+        <source>TOGGLE SIDEBAR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/AppHeader.qml" line="191"/>
-        <source>Back</source>
+        <source>BACK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/AppHeader.qml" line="234"/>
-        <source>Forward</source>
+        <source>FORWARD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/AppHeader.qml" line="280"/>
-        <source>Breadcrumb</source>
+        <source>BREADCRUMB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/AppHeader.qml" line="349"/>
-        <source>Current page</source>
+        <location filename="../qml/components/AppHeader.qml" line="350"/>
+        <source>CURRENT PAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/AppHeader.qml" line="436"/>
-        <location filename="../qml/components/AppHeader.qml" line="455"/>
-        <source>Sign in</source>
+        <location filename="../qml/components/AppHeader.qml" line="438"/>
+        <location filename="../qml/components/AppHeader.qml" line="457"/>
+        <source>SIGN IN</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1056,27 +1129,27 @@
     <name>AuthField</name>
     <message>
         <location filename="../qml/account/AuthField.qml" line="84"/>
-        <source>Hide</source>
+        <source>HIDE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/AuthField.qml" line="84"/>
-        <source>Show</source>
+        <source>SHOW</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/AuthField.qml" line="85"/>
-        <source>Hide password</source>
+        <source>HIDE PASSWORD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/AuthField.qml" line="85"/>
-        <source>Show password</source>
+        <source>SHOW PASSWORD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/AuthField.qml" line="86"/>
-        <source>Changes only the visibility of the text in this field</source>
+        <source>CHANGES ONLY THE VISIBILITY OF THE TEXT IN THIS FIELD</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1084,455 +1157,455 @@
     <name>AuthPage</name>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="35"/>
-        <source>Create your account</source>
+        <source>CREATE YOUR ACCOUNT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="36"/>
-        <source>Reset your password</source>
+        <source>RESET YOUR PASSWORD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="37"/>
-        <source>Welcome back</source>
+        <source>CHECK YOUR EMAIL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="37"/>
-        <source>Check your email</source>
+        <source>WELCOME BACK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="38"/>
-        <source>Create a personal account to continue.</source>
+        <source>CREATE A PERSONAL ACCOUNT TO CONTINUE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="39"/>
-        <source>Enter your account email to request reset instructions.</source>
+        <source>ENTER YOUR ACCOUNT EMAIL TO REQUEST RESET INSTRUCTIONS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="40"/>
-        <source>Enter the token from your reset email and choose a new password.</source>
+        <source>ENTER THE TOKEN FROM YOUR RESET EMAIL AND CHOOSE A NEW PASSWORD.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="42"/>
-        <source>Enter the sign-in code we sent to %1.</source>
+        <source>ENTER THE SIGN-IN CODE WE SENT TO %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="43"/>
-        <source>We will email you a sign-in code for a password-free sign-in.</source>
+        <source>WE WILL EMAIL YOU A SIGN-IN CODE FOR A PASSWORD-FREE SIGN-IN.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="44"/>
-        <source>Sign in to continue to your personal workspace.</source>
+        <source>SIGN IN TO CONTINUE TO YOUR PERSONAL WORKSPACE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="50"/>
-        <source>Personal account</source>
+        <source>PERSONAL ACCOUNT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="52"/>
-        <source>Review account details, balances, and native session controls</source>
+        <source>REVIEW ACCOUNT DETAILS, BALANCES, AND NATIVE SESSION CONTROLS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="176"/>
-        <source>Enter a valid email address.</source>
+        <source>ENTER A VALID EMAIL ADDRESS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="181"/>
-        <source>%1 must be 8 to 72 UTF-8 bytes.</source>
+        <source>%1 MUST BE 8 TO 72 UTF-8 BYTES.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="205"/>
         <location filename="../qml/pages/AuthPage.qml" line="217"/>
-        <location filename="../qml/pages/AuthPage.qml" line="688"/>
-        <source>Password</source>
+        <location filename="../qml/pages/AuthPage.qml" line="691"/>
+        <source>PASSWORD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="216"/>
-        <source>Display name must be 160 characters or fewer.</source>
+        <source>DISPLAY NAME MUST BE 160 CHARACTERS OR FEWER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="220"/>
         <location filename="../qml/pages/AuthPage.qml" line="249"/>
-        <source>Passwords do not match.</source>
+        <source>PASSWORDS DO NOT MATCH.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="222"/>
-        <source>Referral code must be 128 characters or fewer.</source>
+        <source>REFERRAL CODE MUST BE 128 CHARACTERS OR FEWER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="224"/>
-        <source>Accept the Terms and Conditions to continue.</source>
+        <source>ACCEPT THE TERMS AND CONDITIONS TO CONTINUE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="245"/>
-        <source>Enter the complete password reset token.</source>
+        <source>ENTER THE COMPLETE PASSWORD RESET TOKEN.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="246"/>
-        <location filename="../qml/pages/AuthPage.qml" line="800"/>
-        <source>New password</source>
+        <location filename="../qml/pages/AuthPage.qml" line="805"/>
+        <source>NEW PASSWORD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="283"/>
-        <source>Enter the sign-in code from your email.</source>
+        <source>ENTER THE SIGN-IN CODE FROM YOUR EMAIL.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="344"/>
-        <source>Signing in</source>
+        <source>SIGNING IN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="346"/>
-        <source>Creating account</source>
+        <source>CREATING ACCOUNT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="348"/>
-        <source>Requesting reset</source>
+        <source>REQUESTING RESET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="350"/>
-        <source>Updating password</source>
+        <source>UPDATING PASSWORD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="352"/>
-        <source>Sending code</source>
+        <source>SENDING CODE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="354"/>
-        <source>Verifying code</source>
+        <source>VERIFYING CODE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="356"/>
-        <source>Waiting for Google</source>
+        <source>WAITING FOR GOOGLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="358"/>
-        <location filename="../qml/pages/AuthPage.qml" line="651"/>
-        <source>Create account</source>
+        <location filename="../qml/pages/AuthPage.qml" line="654"/>
+        <source>CREATE ACCOUNT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="360"/>
-        <source>Send reset instructions</source>
+        <source>SEND RESET INSTRUCTIONS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="362"/>
-        <source>Update password</source>
+        <source>UPDATE PASSWORD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="364"/>
-        <source>Verify code</source>
+        <source>VERIFY CODE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="364"/>
-        <source>Email me a code</source>
+        <source>EMAIL ME A CODE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="365"/>
-        <location filename="../qml/pages/AuthPage.qml" line="651"/>
-        <source>Sign in</source>
+        <location filename="../qml/pages/AuthPage.qml" line="654"/>
+        <source>SIGN IN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="370"/>
-        <source>Preset Studio</source>
+        <source>PRESET STUDIO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="371"/>
-        <source>Access Keys</source>
+        <source>ACCESS KEYS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="372"/>
-        <source>Usage</source>
+        <source>USAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="373"/>
-        <source>Billing</source>
+        <source>BILLING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="374"/>
-        <source>your workspace</source>
+        <source>YOUR WORKSPACE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="404"/>
-        <source>Signed in. Continuing to %1.</source>
+        <source>SIGNED IN. CONTINUING TO %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="408"/>
-        <source>We sent a sign-in code to %1. Enter it below to continue.</source>
+        <source>WE SENT A SIGN-IN CODE TO %1. ENTER IT BELOW TO CONTINUE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="415"/>
-        <source>Code verified. Continuing to %1.</source>
+        <source>CODE VERIFIED. CONTINUING TO %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="424"/>
-        <source>The system browser could not open the Google sign-in page.</source>
+        <source>THE SYSTEM BROWSER COULD NOT OPEN THE GOOGLE SIGN-IN PAGE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="429"/>
-        <source>Complete the Google sign-in in your browser. This window updates automatically.</source>
+        <source>COMPLETE THE GOOGLE SIGN-IN IN YOUR BROWSER. THIS WINDOW UPDATES AUTOMATICALLY.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="442"/>
-        <source>Account created. Continuing to %1.</source>
+        <source>ACCOUNT CREATED. CONTINUING TO %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="451"/>
-        <source>Session restored.</source>
+        <source>SESSION RESTORED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="455"/>
-        <source>Session refreshed.</source>
+        <source>SESSION REFRESHED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="461"/>
-        <source>Reset instructions were requested. Check your inbox for a reset token.</source>
+        <source>RESET INSTRUCTIONS WERE REQUESTED. CHECK YOUR INBOX FOR A RESET TOKEN.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="467"/>
-        <source>Password updated. Sign in with your new password.</source>
+        <source>PASSWORD UPDATED. SIGN IN WITH YOUR NEW PASSWORD.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="476"/>
-        <source>Signed out on this device.</source>
+        <source>SIGNED OUT ON THIS DEVICE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="479"/>
         <location filename="../qml/pages/AuthPage.qml" line="502"/>
-        <source>Signed out on all devices.</source>
+        <source>SIGNED OUT ON ALL DEVICES.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="488"/>
-        <source>Your session expired. Sign in again.</source>
+        <source>YOUR SESSION EXPIRED. SIGN IN AGAIN.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="496"/>
-        <source>Signed out on this device, but server logout could not be confirmed.</source>
+        <source>SIGNED OUT ON THIS DEVICE, BUT SERVER LOGOUT COULD NOT BE CONFIRMED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="506"/>
-        <source>This session ended, but all-device sign-out could not be confirmed.</source>
+        <source>THIS SESSION ENDED, BUT ALL-DEVICE SIGN-OUT COULD NOT BE CONFIRMED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="527"/>
-        <source>Authentication vertical scroll bar</source>
+        <source>AUTHENTICATION VERTICAL SCROLL BAR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/AuthPage.qml" line="549"/>
-        <source>OmegaMorph</source>
+        <source>OMEGAMORPH</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="578"/>
-        <source>Sign in to continue to %1.</source>
+        <location filename="../qml/pages/AuthPage.qml" line="581"/>
+        <source>SIGN IN TO CONTINUE TO %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="617"/>
-        <source>Restoring your saved session securely</source>
+        <location filename="../qml/pages/AuthPage.qml" line="620"/>
+        <source>RESTORING YOUR SAVED SESSION SECURELY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="624"/>
-        <source>Restoring session</source>
+        <location filename="../qml/pages/AuthPage.qml" line="627"/>
+        <source>RESTORING SESSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="624"/>
-        <source>Retry saved session</source>
+        <location filename="../qml/pages/AuthPage.qml" line="627"/>
+        <source>RETRY SAVED SESSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="650"/>
-        <source>Authentication action</source>
+        <location filename="../qml/pages/AuthPage.qml" line="653"/>
+        <source>AUTHENTICATION ACTION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="661"/>
-        <source>Display name (optional)</source>
+        <location filename="../qml/pages/AuthPage.qml" line="664"/>
+        <source>DISPLAY NAME (OPTIONAL)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="662"/>
-        <source>Your name</source>
+        <location filename="../qml/pages/AuthPage.qml" line="665"/>
+        <source>YOUR NAME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="673"/>
-        <source>Account email (optional)</source>
+        <location filename="../qml/pages/AuthPage.qml" line="676"/>
+        <source>ACCOUNT EMAIL (OPTIONAL)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="673"/>
-        <source>Email address</source>
+        <location filename="../qml/pages/AuthPage.qml" line="676"/>
+        <source>EMAIL ADDRESS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="674"/>
-        <source>you@example.com</source>
+        <location filename="../qml/pages/AuthPage.qml" line="677"/>
+        <source>YOU@EXAMPLE.COM</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="689"/>
-        <location filename="../qml/pages/AuthPage.qml" line="801"/>
-        <source>8 to 72 UTF-8 bytes</source>
+        <location filename="../qml/pages/AuthPage.qml" line="692"/>
+        <location filename="../qml/pages/AuthPage.qml" line="806"/>
+        <source>8 TO 72 UTF-8 BYTES</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="701"/>
-        <source>Confirm password</source>
+        <location filename="../qml/pages/AuthPage.qml" line="704"/>
+        <source>CONFIRM PASSWORD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="702"/>
-        <source>Repeat your password</source>
+        <location filename="../qml/pages/AuthPage.qml" line="705"/>
+        <source>REPEAT YOUR PASSWORD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="713"/>
-        <source>Referral code (optional)</source>
+        <location filename="../qml/pages/AuthPage.qml" line="716"/>
+        <source>REFERRAL CODE (OPTIONAL)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="714"/>
-        <source>Referral code</source>
+        <location filename="../qml/pages/AuthPage.qml" line="717"/>
+        <source>REFERRAL CODE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="730"/>
-        <source>I accept the Terms and Conditions</source>
+        <location filename="../qml/pages/AuthPage.qml" line="733"/>
+        <source>I ACCEPT THE TERMS AND CONDITIONS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="738"/>
-        <source>Required to create a personal account</source>
+        <location filename="../qml/pages/AuthPage.qml" line="741"/>
+        <source>REQUIRED TO CREATE A PERSONAL ACCOUNT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="787"/>
-        <source>Reset token</source>
+        <location filename="../qml/pages/AuthPage.qml" line="792"/>
+        <source>RESET TOKEN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="788"/>
-        <source>Token from your reset email</source>
+        <location filename="../qml/pages/AuthPage.qml" line="793"/>
+        <source>TOKEN FROM YOUR RESET EMAIL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="813"/>
-        <source>Confirm new password</source>
+        <location filename="../qml/pages/AuthPage.qml" line="818"/>
+        <source>CONFIRM NEW PASSWORD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="814"/>
-        <source>Repeat your new password</source>
+        <location filename="../qml/pages/AuthPage.qml" line="819"/>
+        <source>REPEAT YOUR NEW PASSWORD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="825"/>
-        <source>Sign-in code</source>
+        <location filename="../qml/pages/AuthPage.qml" line="830"/>
+        <source>SIGN-IN CODE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="826"/>
-        <source>Code from your email</source>
+        <location filename="../qml/pages/AuthPage.qml" line="831"/>
+        <source>CODE FROM YOUR EMAIL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="848"/>
-        <source>Resend code</source>
+        <location filename="../qml/pages/AuthPage.qml" line="853"/>
+        <source>RESEND CODE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="857"/>
-        <source>Forgot password?</source>
+        <location filename="../qml/pages/AuthPage.qml" line="862"/>
+        <source>FORGOT PASSWORD?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="866"/>
-        <source>Email me a sign-in code</source>
+        <location filename="../qml/pages/AuthPage.qml" line="871"/>
+        <source>EMAIL ME A SIGN-IN CODE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="867"/>
-        <source>Sign in with a one-time code emailed to you instead of a password</source>
+        <location filename="../qml/pages/AuthPage.qml" line="872"/>
+        <source>SIGN IN WITH A ONE-TIME CODE EMAILED TO YOU INSTEAD OF A PASSWORD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="881"/>
-        <source>Continue with Google</source>
+        <location filename="../qml/pages/AuthPage.qml" line="886"/>
+        <source>CONTINUE WITH GOOGLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="882"/>
-        <source>Sign in with your Google account in the system browser</source>
+        <location filename="../qml/pages/AuthPage.qml" line="887"/>
+        <source>SIGN IN WITH YOUR GOOGLE ACCOUNT IN THE SYSTEM BROWSER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="891"/>
-        <source>I have a reset token</source>
+        <location filename="../qml/pages/AuthPage.qml" line="896"/>
+        <source>I HAVE A RESET TOKEN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="900"/>
-        <source>Back to sign in</source>
+        <location filename="../qml/pages/AuthPage.qml" line="905"/>
+        <source>BACK TO SIGN IN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuthPage.qml" line="922"/>
-        <source>Saved session credentials are managed by native secure storage and are never shown here.</source>
+        <location filename="../qml/pages/AuthPage.qml" line="927"/>
+        <source>SAVED SESSION CREDENTIALS ARE MANAGED BY NATIVE SECURE STORAGE AND ARE NEVER SHOWN HERE.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1540,133 +1613,77 @@
     <name>AuthSession</name>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="355"/>
-        <source>Cannot reach the authentication server. Your saved session was kept.</source>
+        <source>CANNOT REACH THE AUTHENTICATION SERVER. YOUR SAVED SESSION WAS KEPT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="358"/>
-        <source>The authentication server timed out. Your saved session was kept.</source>
+        <source>THE AUTHENTICATION SERVER TIMED OUT. YOUR SAVED SESSION WAS KEPT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="361"/>
-        <source>The authentication server returned an invalid response.</source>
+        <source>THE AUTHENTICATION SERVER RETURNED AN INVALID RESPONSE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="364"/>
-        <source>The API origin is not configured correctly.</source>
+        <source>THE API ORIGIN IS NOT CONFIGURED CORRECTLY.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="367"/>
         <location filename="../src/core/AuthSession.cpp" line="1172"/>
-        <source>The session could not be refreshed.</source>
+        <source>THE SESSION COULD NOT BE REFRESHED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="403"/>
         <location filename="../src/core/AuthSession.cpp" line="425"/>
-        <source>Enter a valid email address.</source>
+        <source>ENTER A VALID EMAIL ADDRESS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="407"/>
         <location filename="../src/core/AuthSession.cpp" line="429"/>
-        <source>Password must be 8 to 72 bytes.</source>
+        <source>PASSWORD MUST BE 8 TO 72 BYTES.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="411"/>
-        <source>Accept the Terms and Conditions to continue.</source>
+        <source>ACCEPT THE TERMS AND CONDITIONS TO CONTINUE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="415"/>
-        <source>The display name or referral code is too long.</source>
+        <source>THE DISPLAY NAME OR REFERRAL CODE IS TOO LONG.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="445"/>
-        <source>Wait for all-device sign-out to finish before signing in again.</source>
+        <source>WAIT FOR ALL-DEVICE SIGN-OUT TO FINISH BEFORE SIGNING IN AGAIN.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="452"/>
         <location filename="../src/core/AuthSession.cpp" line="1228"/>
         <location filename="../src/core/AuthSession.cpp" line="1298"/>
-        <source>Authentication is unavailable.</source>
+        <source>AUTHENTICATION IS UNAVAILABLE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="478"/>
-        <source>The authentication request could not be started.</source>
+        <source>THE AUTHENTICATION REQUEST COULD NOT BE STARTED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="506"/>
-        <source>Email or password is incorrect.</source>
+        <source>EMAIL OR PASSWORD IS INCORRECT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="508"/>
-        <source>An account with this email already exists.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/AuthSession.cpp" line="518"/>
-        <location filename="../src/core/AuthSession.cpp" line="523"/>
-        <source>Registration could not be completed.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/AuthSession.cpp" line="519"/>
-        <location filename="../src/core/AuthSession.cpp" line="524"/>
-        <source>Sign-in could not be completed.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/AuthSession.cpp" line="557"/>
-        <location filename="../src/core/AuthSession.cpp" line="594"/>
-        <location filename="../src/core/AuthSession.cpp" line="655"/>
-        <location filename="../src/core/AuthSession.cpp" line="700"/>
-        <source>Enter a valid account email address.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/AuthSession.cpp" line="563"/>
-        <location filename="../src/core/AuthSession.cpp" line="600"/>
-        <source>Password reset is unavailable.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/AuthSession.cpp" line="569"/>
-        <source>The password reset request could not be started.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/AuthSession.cpp" line="586"/>
-        <source>Enter the complete password reset token.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/AuthSession.cpp" line="590"/>
-        <source>The new password must be 8 to 72 bytes.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/AuthSession.cpp" line="606"/>
-        <source>The password reset could not be started.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/AuthSession.cpp" line="623"/>
-        <source>The password reset email could not be requested.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/AuthSession.cpp" line="628"/>
-        <source>The reset token is invalid or expired. Request a new password reset.</source>
+        <source>AN ACCOUNT WITH THIS EMAIL ALREADY EXISTS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1675,116 +1692,172 @@
         <location filename="../src/core/AuthSession.cpp" line="798"/>
         <location filename="../src/core/AuthSession.cpp" line="900"/>
         <location filename="../src/core/AuthSession.cpp" line="1057"/>
-        <source>Too many attempts. Wait before trying again.</source>
+        <source>TOO MANY ATTEMPTS. WAIT BEFORE TRYING AGAIN.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/AuthSession.cpp" line="518"/>
+        <location filename="../src/core/AuthSession.cpp" line="523"/>
+        <source>REGISTRATION COULD NOT BE COMPLETED.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/AuthSession.cpp" line="519"/>
+        <location filename="../src/core/AuthSession.cpp" line="524"/>
+        <source>SIGN-IN COULD NOT BE COMPLETED.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/AuthSession.cpp" line="557"/>
+        <location filename="../src/core/AuthSession.cpp" line="594"/>
+        <location filename="../src/core/AuthSession.cpp" line="655"/>
+        <location filename="../src/core/AuthSession.cpp" line="700"/>
+        <source>ENTER A VALID ACCOUNT EMAIL ADDRESS.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/AuthSession.cpp" line="563"/>
+        <location filename="../src/core/AuthSession.cpp" line="600"/>
+        <source>PASSWORD RESET IS UNAVAILABLE.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/AuthSession.cpp" line="569"/>
+        <source>THE PASSWORD RESET REQUEST COULD NOT BE STARTED.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/AuthSession.cpp" line="586"/>
+        <source>ENTER THE COMPLETE PASSWORD RESET TOKEN.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/AuthSession.cpp" line="590"/>
+        <source>THE NEW PASSWORD MUST BE 8 TO 72 BYTES.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/AuthSession.cpp" line="606"/>
+        <source>THE PASSWORD RESET COULD NOT BE STARTED.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/AuthSession.cpp" line="623"/>
+        <source>THE PASSWORD RESET EMAIL COULD NOT BE REQUESTED.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/AuthSession.cpp" line="628"/>
+        <source>THE RESET TOKEN IS INVALID OR EXPIRED. REQUEST A NEW PASSWORD RESET.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="634"/>
-        <source>The server could not be reached. Your password was not changed locally; verify before signing in.</source>
+        <source>THE SERVER COULD NOT BE REACHED. YOUR PASSWORD WAS NOT CHANGED LOCALLY; VERIFY BEFORE SIGNING IN.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="636"/>
-        <source>The password could not be reset. Try again later.</source>
+        <source>THE PASSWORD COULD NOT BE RESET. TRY AGAIN LATER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="662"/>
-        <source>Finish the Google sign-in before requesting an email code.</source>
+        <source>FINISH THE GOOGLE SIGN-IN BEFORE REQUESTING AN EMAIL CODE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="666"/>
         <location filename="../src/core/AuthSession.cpp" line="715"/>
-        <source>Email code sign-in is unavailable.</source>
+        <source>EMAIL CODE SIGN-IN IS UNAVAILABLE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="678"/>
-        <source>The code request could not be started.</source>
+        <source>THE CODE REQUEST COULD NOT BE STARTED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="704"/>
-        <source>Enter the code from your email.</source>
+        <source>ENTER THE CODE FROM YOUR EMAIL.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="711"/>
-        <source>Wait for the current code request to finish.</source>
+        <source>WAIT FOR THE CURRENT CODE REQUEST TO FINISH.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="736"/>
-        <source>The code verification could not be started.</source>
+        <source>THE CODE VERIFICATION COULD NOT BE STARTED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="764"/>
-        <source>Too many code requests. Wait before trying again.</source>
+        <source>TOO MANY CODE REQUESTS. WAIT BEFORE TRYING AGAIN.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="766"/>
-        <source>That email cannot receive a sign-in code.</source>
+        <source>THAT EMAIL CANNOT RECEIVE A SIGN-IN CODE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="769"/>
-        <source>Email code delivery is unavailable right now. Try again later.</source>
+        <source>EMAIL CODE DELIVERY IS UNAVAILABLE RIGHT NOW. TRY AGAIN LATER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="773"/>
-        <source>The server could not be reached. No code was sent.</source>
+        <source>THE SERVER COULD NOT BE REACHED. NO CODE WAS SENT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="775"/>
-        <source>The code could not be requested.</source>
+        <source>THE CODE COULD NOT BE REQUESTED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="795"/>
-        <source>That code is incorrect or expired. Request a new one.</source>
+        <source>THAT CODE IS INCORRECT OR EXPIRED. REQUEST A NEW ONE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="800"/>
-        <source>The code expired. Request a new one.</source>
+        <source>THE CODE EXPIRED. REQUEST A NEW ONE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="805"/>
-        <source>The server could not be reached. The code was not verified.</source>
+        <source>THE SERVER COULD NOT BE REACHED. THE CODE WAS NOT VERIFIED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="807"/>
-        <source>The code could not be verified.</source>
+        <source>THE CODE COULD NOT BE VERIFIED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="872"/>
-        <source>Google sign-in is unavailable.</source>
+        <source>GOOGLE SIGN-IN IS UNAVAILABLE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="879"/>
         <location filename="../src/core/AuthSession.cpp" line="902"/>
         <location filename="../src/core/AuthSession.cpp" line="912"/>
-        <source>Google sign-in could not be started.</source>
+        <source>GOOGLE SIGN-IN COULD NOT BE STARTED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="898"/>
-        <source>Google sign-in is not available on this server.</source>
+        <source>GOOGLE SIGN-IN IS NOT AVAILABLE ON THIS SERVER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="973"/>
         <location filename="../src/core/AuthSession.cpp" line="974"/>
-        <source>Google sign-in timed out. Try again.</source>
+        <source>GOOGLE SIGN-IN TIMED OUT. TRY AGAIN.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1793,59 +1866,32 @@
         <location filename="../src/core/AuthSession.cpp" line="1006"/>
         <location filename="../src/core/AuthSession.cpp" line="1035"/>
         <location filename="../src/core/AuthSession.cpp" line="1063"/>
-        <source>Google sign-in could not be completed.</source>
+        <source>GOOGLE SIGN-IN COULD NOT BE COMPLETED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="1055"/>
-        <source>The Google sign-in expired. Try again.</source>
+        <source>THE GOOGLE SIGN-IN EXPIRED. TRY AGAIN.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="1061"/>
-        <source>The server could not be reached. Sign-in was not completed.</source>
+        <source>THE SERVER COULD NOT BE REACHED. SIGN-IN WAS NOT COMPLETED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="1118"/>
-        <source>An authenticated access token is required to sign out all devices.</source>
+        <source>AN AUTHENTICATED ACCESS TOKEN IS REQUIRED TO SIGN OUT ALL DEVICES.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="1124"/>
-        <source>The all-device sign-out could not be started.</source>
+        <source>THE ALL-DEVICE SIGN-OUT COULD NOT BE STARTED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="1145"/>
-        <source>All devices could not be signed out. This session was kept.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/AuthSession.cpp" line="1203"/>
-        <location filename="../src/core/AuthSession.cpp" line="1265"/>
-        <source>The saved session could not be read. Please sign in again.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/AuthSession.cpp" line="1304"/>
-        <source>Sign in to refresh your session.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/AuthSession.cpp" line="1323"/>
-        <source>The refresh request could not be started.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/AuthSession.cpp" line="1360"/>
-        <source>Signed out on this device, but server logout could not be confirmed.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/AuthSession.cpp" line="1502"/>
-        <location filename="../src/core/AuthSession.cpp" line="1515"/>
-        <source>The authentication server returned an incomplete session.</source>
+        <source>ALL DEVICES COULD NOT BE SIGNED OUT. THIS SESSION WAS KEPT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1854,14 +1900,116 @@
         <location filename="../src/core/AuthSession.cpp" line="1508"/>
         <location filename="../src/core/AuthSession.cpp" line="1522"/>
         <location filename="../src/core/AuthSession.cpp" line="1531"/>
-        <source>The authentication server returned an invalid account profile.</source>
+        <source>THE AUTHENTICATION SERVER RETURNED AN INVALID ACCOUNT PROFILE.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/AuthSession.cpp" line="1203"/>
+        <location filename="../src/core/AuthSession.cpp" line="1265"/>
+        <source>THE SAVED SESSION COULD NOT BE READ. PLEASE SIGN IN AGAIN.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/AuthSession.cpp" line="1262"/>
         <location filename="../src/core/AuthSession.cpp" line="1313"/>
         <location filename="../src/core/AuthSession.cpp" line="1633"/>
-        <source>Secure credential storage is unavailable. Any saved session was kept; try again when it is available.</source>
+        <source>SECURE CREDENTIAL STORAGE IS UNAVAILABLE. ANY SAVED SESSION WAS KEPT; TRY AGAIN WHEN IT IS AVAILABLE.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/AuthSession.cpp" line="1304"/>
+        <source>SIGN IN TO REFRESH YOUR SESSION.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/AuthSession.cpp" line="1323"/>
+        <source>THE REFRESH REQUEST COULD NOT BE STARTED.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/AuthSession.cpp" line="1360"/>
+        <source>SIGNED OUT ON THIS DEVICE, BUT SERVER LOGOUT COULD NOT BE CONFIRMED.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/AuthSession.cpp" line="1502"/>
+        <location filename="../src/core/AuthSession.cpp" line="1515"/>
+        <source>THE AUTHENTICATION SERVER RETURNED AN INCOMPLETE SESSION.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AutoTopUpCard</name>
+    <message>
+        <location filename="../qml/billing/AutoTopUpCard.qml" line="24"/>
+        <location filename="../qml/billing/AutoTopUpCard.qml" line="41"/>
+        <location filename="../qml/billing/AutoTopUpCard.qml" line="46"/>
+        <location filename="../qml/billing/AutoTopUpCard.qml" line="76"/>
+        <location filename="../qml/billing/AutoTopUpCard.qml" line="89"/>
+        <source>AUTO TOP-UP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/AutoTopUpCard.qml" line="25"/>
+        <source>CONFIGURE AUTOMATIC CREDIT TOP-UP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/AutoTopUpCard.qml" line="52"/>
+        <source>ENABLED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/AutoTopUpCard.qml" line="52"/>
+        <source>DISABLED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/AutoTopUpCard.qml" line="62"/>
+        <source>WHEN THE BALANCE RUNS LOW, CREDITS ARE ADDED AUTOMATICALLY.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/AutoTopUpCard.qml" line="90"/>
+        <source>ENABLE OR DISABLE AUTOMATIC CREDIT TOP-UP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/AutoTopUpCard.qml" line="100"/>
+        <location filename="../qml/billing/AutoTopUpCard.qml" line="113"/>
+        <source>WHEN BALANCE DROPS BELOW</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/AutoTopUpCard.qml" line="114"/>
+        <source>CREDIT BALANCE THAT TRIGGERS AN AUTOMATIC TOP-UP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/AutoTopUpCard.qml" line="121"/>
+        <location filename="../qml/billing/AutoTopUpCard.qml" line="155"/>
+        <source>CREDITS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/AutoTopUpCard.qml" line="134"/>
+        <location filename="../qml/billing/AutoTopUpCard.qml" line="147"/>
+        <source>ADD CREDITS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/AutoTopUpCard.qml" line="148"/>
+        <source>NUMBER OF CREDITS TO ADD ON EACH AUTOMATIC TOP-UP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/AutoTopUpCard.qml" line="185"/>
+        <source>SAVE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/AutoTopUpCard.qml" line="187"/>
+        <source>SAVE THE AUTO TOP-UP SETTINGS</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1869,7 +2017,7 @@
     <name>Avatar</name>
     <message>
         <location filename="../qml/components/Avatar.qml" line="17"/>
-        <source>User</source>
+        <source>USER</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1877,112 +2025,112 @@
     <name>BalanceCard</name>
     <message>
         <location filename="../qml/billing/BalanceCard.qml" line="42"/>
-        <source>%1 min</source>
+        <source>%1 MIN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/BalanceCard.qml" line="45"/>
-        <source>%1h %2m</source>
+        <source>%1H %2M</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/BalanceCard.qml" line="45"/>
-        <source>%1h</source>
+        <source>%1H</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/BalanceCard.qml" line="49"/>
-        <source>About %1 of generation remaining</source>
+        <source>ABOUT %1 OF GENERATION REMAINING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/BalanceCard.qml" line="54"/>
-        <source>Credit balance</source>
+        <source>CREDIT BALANCE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/BalanceCard.qml" line="56"/>
-        <source>%1 total credits available</source>
+        <source>%1 TOTAL CREDITS AVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/BalanceCard.qml" line="57"/>
-        <source>Credit balance has not loaded</source>
+        <source>CREDIT BALANCE HAS NOT LOADED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/BalanceCard.qml" line="76"/>
-        <source>Available balance</source>
+        <source>AVAILABLE BALANCE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/BalanceCard.qml" line="97"/>
-        <source>credits</source>
+        <source>CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/BalanceCard.qml" line="109"/>
-        <source>You&apos;re out of credits — top up to keep morphing.</source>
+        <source>YOU&apos;RE OUT OF CREDITS — TOP UP TO KEEP MORPHING.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/BalanceCard.qml" line="134"/>
-        <source>Refreshing credit balance</source>
+        <source>REFRESHING CREDIT BALANCE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/BalanceCard.qml" line="147"/>
-        <source>Purchased</source>
+        <source>PURCHASED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/BalanceCard.qml" line="159"/>
-        <source>%1 purchased credits</source>
+        <source>%1 PURCHASED CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/BalanceCard.qml" line="167"/>
-        <source>Bonus</source>
+        <source>BONUS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/BalanceCard.qml" line="179"/>
-        <source>%1 bonus credits</source>
+        <source>%1 BONUS CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/BalanceCard.qml" line="191"/>
-        <source>Current plan: %1</source>
+        <source>CURRENT PLAN: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/BalanceCard.qml" line="199"/>
-        <source>Balance unavailable</source>
+        <source>BALANCE UNAVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/BalanceCard.qml" line="211"/>
-        <source>Add credits</source>
+        <source>ADD CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/BalanceCard.qml" line="214"/>
-        <source>Finish or cancel the pending payment before creating another order</source>
+        <source>FINISH OR CANCEL THE PENDING PAYMENT BEFORE CREATING ANOTHER ORDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/BalanceCard.qml" line="215"/>
-        <source>Choose a credit package</source>
+        <source>CHOOSE A CREDIT PACKAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/BalanceCard.qml" line="221"/>
-        <source>Refresh</source>
+        <source>REFRESH</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/BalanceCard.qml" line="234"/>
-        <source>A payment is already in progress. Its status and verification controls are shown below.</source>
+        <source>A PAYMENT IS ALREADY IN PROGRESS. ITS STATUS AND VERIFICATION CONTROLS ARE SHOWN BELOW.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1990,37 +2138,37 @@
     <name>BatchEditor</name>
     <message>
         <location filename="../qml/workspace/BatchEditor.qml" line="43"/>
-        <source>Supply an input video and either editing instructions or a garment reference. Generation remains unavailable under the current backend contract.</source>
+        <source>SUPPLY AN INPUT VIDEO AND EITHER EDITING INSTRUCTIONS OR A GARMENT REFERENCE. GENERATION REMAINS UNAVAILABLE UNDER THE CURRENT BACKEND CONTRACT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/BatchEditor.qml" line="44"/>
-        <source>Supply an MP4, WebM, or MOV input video and editing instructions.</source>
+        <source>SUPPLY AN MP4, WEBM, OR MOV INPUT VIDEO AND EDITING INSTRUCTIONS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/BatchEditor.qml" line="92"/>
-        <source>Batch generation is unavailable until the Rust backend exposes a supported job contract.</source>
+        <source>BATCH GENERATION IS UNAVAILABLE UNTIL THE RUST BACKEND EXPOSES A SUPPORTED JOB CONTRACT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/BatchEditor.qml" line="103"/>
-        <source>The selected video is invalid</source>
+        <source>THE SELECTED VIDEO IS INVALID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/BatchEditor.qml" line="109"/>
-        <source>Input is ready. Generation remains unavailable under the current backend contract.</source>
+        <source>INPUT IS READY. GENERATION REMAINS UNAVAILABLE UNDER THE CURRENT BACKEND CONTRACT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/BatchEditor.qml" line="123"/>
-        <source> MiB</source>
+        <source> MIB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/BatchEditor.qml" line="125"/>
-        <source> KiB</source>
+        <source> KIB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2030,193 +2178,193 @@
     </message>
     <message>
         <location filename="../qml/workspace/BatchEditor.qml" line="133"/>
-        <source>Choose a PNG, JPEG, or WebP garment image</source>
+        <source>CHOOSE A PNG, JPEG, OR WEBP GARMENT IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/BatchEditor.qml" line="153"/>
-        <source>Choose a valid input video</source>
+        <source>CHOOSE A VALID INPUT VIDEO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/BatchEditor.qml" line="158"/>
-        <source>Enter editing instructions or choose a garment reference</source>
+        <source>ENTER EDITING INSTRUCTIONS OR CHOOSE A GARMENT REFERENCE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/BatchEditor.qml" line="159"/>
-        <source>Enter editing instructions for the batch job</source>
+        <source>ENTER EDITING INSTRUCTIONS FOR THE BATCH JOB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/BatchEditor.qml" line="171"/>
-        <location filename="../qml/workspace/BatchEditor.qml" line="224"/>
-        <source>Batch editor</source>
+        <location filename="../qml/workspace/BatchEditor.qml" line="225"/>
+        <source>BATCH EDITOR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/BatchEditor.qml" line="176"/>
-        <source>Choose an input video</source>
+        <source>CHOOSE AN INPUT VIDEO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/BatchEditor.qml" line="177"/>
-        <source>Video files (*.mp4 *.webm *.mov)</source>
+        <source>VIDEO FILES (*.MP4 *.WEBM *.MOV)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/BatchEditor.qml" line="184"/>
-        <source>Choose a garment reference</source>
+        <source>CHOOSE A GARMENT REFERENCE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/BatchEditor.qml" line="185"/>
-        <source>Images (*.png *.jpg *.jpeg *.webp)</source>
+        <source>IMAGES (*.PNG *.JPG *.JPEG *.WEBP)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/BatchEditor.qml" line="199"/>
-        <source>The garment image could not be decoded</source>
+        <location filename="../qml/workspace/BatchEditor.qml" line="200"/>
+        <source>THE GARMENT IMAGE COULD NOT BE DECODED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/BatchEditor.qml" line="212"/>
-        <source>Batch editor scroll bar</source>
+        <location filename="../qml/workspace/BatchEditor.qml" line="213"/>
+        <source>BATCH EDITOR SCROLL BAR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/BatchEditor.qml" line="239"/>
-        <source>CONTRACT</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/BatchEditor.qml" line="241"/>
-        <source>Backend contract limitation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/BatchEditor.qml" line="266"/>
-        <source>Input video</source>
+        <location filename="../qml/workspace/BatchEditor.qml" line="242"/>
+        <source>BACKEND CONTRACT LIMITATION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/BatchEditor.qml" line="267"/>
-        <source>MP4, WebM, or MOV, up to 500 MiB</source>
+        <source>INPUT VIDEO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/BatchEditor.qml" line="279"/>
-        <source>Replace video</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/BatchEditor.qml" line="279"/>
-        <source>Choose video</source>
+        <location filename="../qml/workspace/BatchEditor.qml" line="268"/>
+        <source>MP4, WEBM, OR MOV, UP TO 500 MIB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/BatchEditor.qml" line="280"/>
-        <source>Choose batch input video</source>
+        <source>REPLACE VIDEO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/BatchEditor.qml" line="288"/>
-        <source>Clear</source>
+        <location filename="../qml/workspace/BatchEditor.qml" line="280"/>
+        <source>CHOOSE VIDEO</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/BatchEditor.qml" line="281"/>
+        <source>CHOOSE BATCH INPUT VIDEO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/BatchEditor.qml" line="289"/>
-        <source>Clear batch input video</source>
+        <source>CLEAR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/BatchEditor.qml" line="326"/>
-        <source>Replace garment</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/BatchEditor.qml" line="326"/>
-        <source>Choose garment</source>
+        <location filename="../qml/workspace/BatchEditor.qml" line="290"/>
+        <source>CLEAR BATCH INPUT VIDEO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/BatchEditor.qml" line="327"/>
-        <source>Choose garment reference image</source>
+        <source>REPLACE GARMENT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/BatchEditor.qml" line="335"/>
-        <source>Clear garment</source>
+        <location filename="../qml/workspace/BatchEditor.qml" line="327"/>
+        <source>CHOOSE GARMENT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/BatchEditor.qml" line="328"/>
+        <source>CHOOSE GARMENT REFERENCE IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/BatchEditor.qml" line="336"/>
-        <source>Clear garment reference image</source>
+        <source>CLEAR GARMENT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/BatchEditor.qml" line="364"/>
-        <source>Editing instructions</source>
+        <location filename="../qml/workspace/BatchEditor.qml" line="337"/>
+        <source>CLEAR GARMENT REFERENCE IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/BatchEditor.qml" line="365"/>
-        <source>Describe the transformation for the entire video…</source>
+        <source>EDITING INSTRUCTIONS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/BatchEditor.qml" line="369"/>
-        <source>Editing instructions or a garment reference are required</source>
+        <location filename="../qml/workspace/BatchEditor.qml" line="366"/>
+        <source>DESCRIBE THE TRANSFORMATION FOR THE ENTIRE VIDEO…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/BatchEditor.qml" line="391"/>
-        <source>Validate input</source>
+        <location filename="../qml/workspace/BatchEditor.qml" line="370"/>
+        <source>EDITING INSTRUCTIONS OR A GARMENT REFERENCE ARE REQUIRED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/BatchEditor.qml" line="392"/>
-        <source>Validate batch input without generating</source>
+        <location filename="../qml/workspace/BatchEditor.qml" line="393"/>
+        <source>VALIDATE INPUT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/BatchEditor.qml" line="400"/>
-        <source>Generate batch video</source>
+        <location filename="../qml/workspace/BatchEditor.qml" line="394"/>
+        <source>VALIDATE BATCH INPUT WITHOUT GENERATING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/BatchEditor.qml" line="401"/>
-        <source>Batch generation unavailable</source>
+        <location filename="../qml/workspace/BatchEditor.qml" line="402"/>
+        <source>GENERATE BATCH VIDEO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/BatchEditor.qml" line="417"/>
-        <source>Generation status</source>
+        <location filename="../qml/workspace/BatchEditor.qml" line="403"/>
+        <source>BATCH GENERATION UNAVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/BatchEditor.qml" line="435"/>
-        <source>Progress: unavailable</source>
+        <location filename="../qml/workspace/BatchEditor.qml" line="419"/>
+        <source>GENERATION STATUS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/BatchEditor.qml" line="444"/>
-        <source>No batch output</source>
+        <location filename="../qml/workspace/BatchEditor.qml" line="438"/>
+        <source>PROGRESS: UNAVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/BatchEditor.qml" line="445"/>
-        <source>No file has been generated. The current backend exposes no batch-job endpoint, so queued progress and output are never simulated.</source>
+        <location filename="../qml/workspace/BatchEditor.qml" line="448"/>
+        <source>NO BATCH OUTPUT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/BatchEditor.qml" line="451"/>
-        <source>Generation feedback (unavailable)</source>
+        <location filename="../qml/workspace/BatchEditor.qml" line="449"/>
+        <source>NO FILE HAS BEEN GENERATED. THE CURRENT BACKEND EXPOSES NO BATCH-JOB ENDPOINT, SO QUEUED PROGRESS AND OUTPUT ARE NEVER SIMULATED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/BatchEditor.qml" line="452"/>
-        <source>Feedback becomes available only after a supported batch-job contract exists.</source>
+        <location filename="../qml/workspace/BatchEditor.qml" line="455"/>
+        <source>GENERATION FEEDBACK (UNAVAILABLE)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/BatchEditor.qml" line="456"/>
+        <source>FEEDBACK BECOMES AVAILABLE ONLY AFTER A SUPPORTED BATCH-JOB CONTRACT EXISTS.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/BatchEditor.qml" line="240"/>
+        <source>CONTRACT</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2224,183 +2372,221 @@
     <name>BeforeAfterSlider</name>
     <message>
         <location filename="../qml/components/BeforeAfterSlider.qml" line="10"/>
-        <source>Sample</source>
+        <source>SAMPLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/BeforeAfterSlider.qml" line="11"/>
-        <source>Preview</source>
+        <source>PREVIEW</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/BeforeAfterSlider.qml" line="12"/>
-        <source>Compare the sample image with the preview</source>
+        <source>COMPARE THE SAMPLE IMAGE WITH THE PREVIEW</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/BeforeAfterSlider.qml" line="39"/>
-        <source>Drag to compare. Use the left and right arrow keys to move by %1 percent, Home for the sample, and End for the preview.</source>
+        <source>DRAG TO COMPARE. USE THE LEFT AND RIGHT ARROW KEYS TO MOVE BY %1 PERCENT, HOME FOR THE SAMPLE, AND END FOR THE PREVIEW.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/BeforeAfterSlider.qml" line="122"/>
-        <source>Preview image unavailable</source>
+        <source>PREVIEW IMAGE UNAVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/BeforeAfterSlider.qml" line="122"/>
-        <source>No preview image</source>
+        <source>NO PREVIEW IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>BillingModel</name>
     <message>
-        <location filename="../src/models/BillingLedger.cpp" line="156"/>
+        <location filename="../src/models/BillingAutoTopUp.cpp" line="14"/>
+        <location filename="../src/models/BillingAutoTopUp.cpp" line="32"/>
+        <location filename="../src/models/BillingAutoTopUp.cpp" line="53"/>
+        <location filename="../src/models/BillingLedger.cpp" line="160"/>
         <location filename="../src/models/BillingModel.cpp" line="232"/>
         <location filename="../src/models/BillingModel.cpp" line="239"/>
         <location filename="../src/models/BillingModel.cpp" line="259"/>
-        <source>The billing service is not configured.</source>
+        <source>THE BILLING SERVICE IS NOT CONFIGURED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/models/BillingLedger.cpp" line="164"/>
-        <source>The ledger request could not be started.</source>
+        <location filename="../src/models/BillingAutoTopUp.cpp" line="22"/>
+        <source>THE AUTO TOP-UP REQUEST COULD NOT BE STARTED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/models/BillingLedger.cpp" line="263"/>
-        <source>Unable to load the credit ledger.</source>
+        <location filename="../src/models/BillingAutoTopUp.cpp" line="43"/>
+        <source>THE AUTO TOP-UP UPDATE COULD NOT BE STARTED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/models/BillingLedger.cpp" line="277"/>
-        <source>The ledger response was invalid.</source>
+        <location filename="../src/models/BillingAutoTopUp.cpp" line="58"/>
+        <source>A REFUND REASON OF 1 TO 2000 CHARACTERS IS REQUIRED.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/models/BillingAutoTopUp.cpp" line="69"/>
+        <source>THE REFUND REQUEST COULD NOT BE STARTED.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/models/BillingAutoTopUp.cpp" line="86"/>
+        <source>THE AUTO TOP-UP RESPONSE WAS INVALID.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/models/BillingAutoTopUp.cpp" line="105"/>
+        <source>REFUND REQUEST SUBMITTED. WE&apos;LL REVIEW IT SHORTLY.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/models/BillingLedger.cpp" line="168"/>
+        <source>THE LEDGER REQUEST COULD NOT BE STARTED.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/models/BillingLedger.cpp" line="268"/>
+        <source>UNABLE TO LOAD THE CREDIT LEDGER.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/models/BillingLedger.cpp" line="282"/>
+        <source>THE LEDGER RESPONSE WAS INVALID.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/models/BillingModel.cpp" line="154"/>
-        <source>Custom amount</source>
+        <source>CUSTOM AMOUNT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/models/BillingModel.cpp" line="178"/>
-        <source>Enter a whole-dollar amount from $%1 to $%2.</source>
+        <source>ENTER A WHOLE-DOLLAR AMOUNT FROM $%1 TO $%2.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/models/BillingModel.cpp" line="182"/>
-        <source>Enter a whole-dollar amount.</source>
+        <source>ENTER A WHOLE-DOLLAR AMOUNT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/models/BillingModel.cpp" line="188"/>
-        <source>Custom amounts from $%1 to $%2 are shown for parity, but this billing service only accepts listed packages.</source>
+        <source>CUSTOM AMOUNTS FROM $%1 TO $%2 ARE SHOWN FOR PARITY, BUT THIS BILLING SERVICE ONLY ACCEPTS LISTED PACKAGES.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/models/BillingModel.cpp" line="196"/>
-        <source>Custom purchases are unavailable with this billing service. Choose a listed package.</source>
+        <source>CUSTOM PURCHASES ARE UNAVAILABLE WITH THIS BILLING SERVICE. CHOOSE A LISTED PACKAGE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/models/BillingModel.cpp" line="220"/>
-        <source>A payment is already in progress.</source>
+        <source>A PAYMENT IS ALREADY IN PROGRESS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/models/BillingModel.cpp" line="222"/>
-        <source>The billing service is shutting down.</source>
+        <source>THE BILLING SERVICE IS SHUTTING DOWN.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/models/BillingModel.cpp" line="224"/>
-        <source>A payment request is already in progress.</source>
+        <source>A PAYMENT REQUEST IS ALREADY IN PROGRESS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/models/BillingModel.cpp" line="226"/>
-        <source>Credit packages have not loaded yet.</source>
+        <source>CREDIT PACKAGES HAVE NOT LOADED YET.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/models/BillingModel.cpp" line="228"/>
-        <source>Choose a credit package.</source>
+        <source>CHOOSE A CREDIT PACKAGE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/models/BillingModel.cpp" line="230"/>
-        <source>No payment provider is available.</source>
+        <source>NO PAYMENT PROVIDER IS AVAILABLE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/models/BillingModel.cpp" line="249"/>
-        <source>The balance request could not be started.</source>
+        <source>THE BALANCE REQUEST COULD NOT BE STARTED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/models/BillingModel.cpp" line="269"/>
-        <source>The package request could not be started.</source>
+        <source>THE PACKAGE REQUEST COULD NOT BE STARTED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/models/BillingOrders.cpp" line="164"/>
-        <source>Automatic top-up is not available with this billing service.</source>
+        <source>AUTOMATIC TOP-UP IS NOT AVAILABLE WITH THIS BILLING SERVICE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/models/BillingOrders.cpp" line="165"/>
-        <source>Self-service refunds are not available with this billing service.</source>
+        <source>SELF-SERVICE REFUNDS ARE NOT AVAILABLE WITH THIS BILLING SERVICE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/models/BillingOrders.cpp" line="166"/>
-        <source>A hosted billing portal is not available with this billing service.</source>
+        <source>A HOSTED BILLING PORTAL IS NOT AVAILABLE WITH THIS BILLING SERVICE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/models/BillingOrders.cpp" line="201"/>
-        <source>The selected payment provider is unavailable.</source>
+        <location filename="../src/models/BillingOrders.cpp" line="202"/>
+        <source>THE SELECTED PAYMENT PROVIDER IS UNAVAILABLE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/models/BillingOrders.cpp" line="211"/>
-        <source>The payment order could not be started.</source>
+        <location filename="../src/models/BillingOrders.cpp" line="212"/>
+        <source>ENTER THE CARD DETAILS TO PAY WITH FLUTTERWAVE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/models/BillingOrders.cpp" line="236"/>
-        <source>Payment verification could not be started.</source>
+        <location filename="../src/models/BillingOrders.cpp" line="223"/>
+        <source>THE PAYMENT ORDER COULD NOT BE STARTED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/models/BillingOrders.cpp" line="264"/>
-        <source>The payment status request could not be started.</source>
+        <location filename="../src/models/BillingOrders.cpp" line="272"/>
+        <source>PAYMENT VERIFICATION COULD NOT BE STARTED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/models/BillingOrders.cpp" line="288"/>
-        <source>The payment could not be cancelled.</source>
+        <location filename="../src/models/BillingOrders.cpp" line="300"/>
+        <source>THE PAYMENT STATUS REQUEST COULD NOT BE STARTED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/models/BillingOrders.cpp" line="433"/>
-        <source>The balance response was invalid.</source>
+        <location filename="../src/models/BillingOrders.cpp" line="324"/>
+        <source>THE PAYMENT COULD NOT BE CANCELLED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/models/BillingOrders.cpp" line="458"/>
-        <source>The package response was invalid.</source>
+        <location filename="../src/models/BillingOrders.cpp" line="475"/>
+        <source>THE BALANCE RESPONSE WAS INVALID.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/models/BillingOrders.cpp" line="472"/>
-        <source>The payment response was invalid.</source>
+        <location filename="../src/models/BillingOrders.cpp" line="500"/>
+        <source>THE PACKAGE RESPONSE WAS INVALID.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/models/BillingOrders.cpp" line="795"/>
-        <source>The billing request failed.</source>
+        <location filename="../src/models/BillingOrders.cpp" line="514"/>
+        <source>THE PAYMENT RESPONSE WAS INVALID.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/models/BillingOrders.cpp" line="837"/>
+        <source>THE BILLING REQUEST FAILED.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2408,73 +2594,83 @@
     <name>BillingPage</name>
     <message>
         <location filename="../qml/pages/BillingPage.qml" line="42"/>
-        <location filename="../qml/pages/BillingPage.qml" line="204"/>
-        <source>Billing</source>
+        <location filename="../qml/pages/BillingPage.qml" line="209"/>
+        <source>BILLING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/BillingPage.qml" line="43"/>
-        <source>Server-provided credit balance, packages, payment orders, and transaction history</source>
+        <source>SERVER-PROVIDED CREDIT BALANCE, PACKAGES, PAYMENT ORDERS, AND TRANSACTION HISTORY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/BillingPage.qml" line="99"/>
-        <source>This order does not include a browser checkout link. Use the provider payment details or the verification controls instead.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/BillingPage.qml" line="109"/>
-        <source>The system browser could not be opened. The order is still pending; use the provider details or verification controls, and do not create a duplicate order.</source>
+        <location filename="../qml/pages/BillingPage.qml" line="104"/>
+        <source>THIS ORDER DOES NOT INCLUDE A BROWSER CHECKOUT LINK. USE THE PROVIDER PAYMENT DETAILS OR THE VERIFICATION CONTROLS INSTEAD.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/BillingPage.qml" line="114"/>
-        <source>Checkout opened in your system browser. Return here to verify or check the payment status.</source>
+        <source>THE SYSTEM BROWSER COULD NOT BE OPENED. THE ORDER IS STILL PENDING; USE THE PROVIDER DETAILS OR VERIFICATION CONTROLS, AND DO NOT CREATE A DUPLICATE ORDER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/BillingPage.qml" line="178"/>
-        <source>Billing vertical scroll bar</source>
+        <location filename="../qml/pages/BillingPage.qml" line="119"/>
+        <source>CHECKOUT OPENED IN YOUR SYSTEM BROWSER. RETURN HERE TO VERIFY OR CHECK THE PAYMENT STATUS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/BillingPage.qml" line="217"/>
-        <source>Credit purchases, payment status, and server-recorded balance changes.</source>
+        <location filename="../qml/pages/BillingPage.qml" line="183"/>
+        <source>BILLING VERTICAL SCROLL BAR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/BillingPage.qml" line="240"/>
-        <source>Refresh all</source>
+        <location filename="../qml/pages/BillingPage.qml" line="222"/>
+        <source>CREDIT PURCHASES, PAYMENT STATUS, AND SERVER-RECORDED BALANCE CHANGES.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/BillingPage.qml" line="243"/>
-        <source>Refresh balance, packages, and transaction history</source>
+        <location filename="../qml/pages/BillingPage.qml" line="245"/>
+        <source>REFRESH ALL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/BillingPage.qml" line="244"/>
-        <source>Fetch the latest server-provided billing information</source>
+        <location filename="../qml/pages/BillingPage.qml" line="248"/>
+        <source>REFRESH BALANCE, PACKAGES, AND TRANSACTION HISTORY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/BillingPage.qml" line="253"/>
-        <source>Add credits</source>
+        <location filename="../qml/pages/BillingPage.qml" line="249"/>
+        <source>FETCH THE LATEST SERVER-PROVIDED BILLING INFORMATION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/BillingPage.qml" line="256"/>
-        <source>Choose a credit package and payment provider</source>
+        <location filename="../qml/pages/BillingPage.qml" line="258"/>
+        <source>ADD CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/BillingPage.qml" line="341"/>
-        <source>Payment confirmed. Your credit balance and transaction history are being refreshed.</source>
+        <location filename="../qml/pages/BillingPage.qml" line="261"/>
+        <source>CHOOSE A CREDIT PACKAGE AND PAYMENT PROVIDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/BillingPage.qml" line="346"/>
-        <source>The pending payment order was cancelled.</source>
+        <location filename="../qml/pages/BillingPage.qml" line="347"/>
+        <source>REQUEST A REFUND</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/BillingPage.qml" line="348"/>
+        <source>OPEN THE REFUND REQUEST FORM</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/BillingPage.qml" line="399"/>
+        <source>PAYMENT CONFIRMED. YOUR CREDIT BALANCE AND TRANSACTION HISTORY ARE BEING REFRESHED.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/BillingPage.qml" line="404"/>
+        <source>THE PENDING PAYMENT ORDER WAS CANCELLED.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2482,477 +2678,497 @@
     <name>BusyIndicator</name>
     <message>
         <location filename="../qml/components/BusyIndicator.qml" line="25"/>
-        <source>Loading</source>
+        <source>LOADING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/BusyIndicator.qml" line="26"/>
-        <source>%1% complete</source>
+        <source>%1% COMPLETE</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>ConfirmDialog</name>
     <message>
-        <location filename="../qml/components/ConfirmDialog.qml" line="11"/>
-        <location filename="../qml/components/ConfirmDialog.qml" line="138"/>
-        <location filename="../qml/components/ConfirmDialog.qml" line="179"/>
-        <source>Confirm</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../qml/components/ConfirmDialog.qml" line="12"/>
-        <source>Cancel</source>
+        <location filename="../qml/components/ConfirmDialog.qml" line="13"/>
+        <source>CONFIRM</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ConfirmDialog.qml" line="343"/>
-        <source>Close</source>
+        <location filename="../qml/components/ConfirmDialog.qml" line="14"/>
+        <source>CANCEL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ConfirmDialog.qml" line="357"/>
+        <source>CLOSE</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>ConnectionPill</name>
     <message>
-        <location filename="../qml/components/ConnectionPill.qml" line="17"/>
-        <source>Reconnecting…</source>
+        <location filename="../qml/components/ConnectionPill.qml" line="24"/>
+        <source>RECONNECTING…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ConnectionPill.qml" line="19"/>
-        <source>Connecting…</source>
+        <location filename="../qml/components/ConnectionPill.qml" line="26"/>
+        <source>CONNECTING…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ConnectionPill.qml" line="21"/>
-        <source>Not connected</source>
+        <location filename="../qml/components/ConnectionPill.qml" line="28"/>
+        <source>NOT CONNECTED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ConnectionPill.qml" line="23"/>
-        <source>Connection error</source>
+        <location filename="../qml/components/ConnectionPill.qml" line="33"/>
+        <source>CONNECTION TIMEOUT - PLEASE TRY AGAIN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ConnectionPill.qml" line="25"/>
-        <source>Poor connection</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ConnectionPill.qml" line="27"/>
-        <source>Unstable connection</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ConnectionPill.qml" line="29"/>
-        <source>Fair connection</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ConnectionPill.qml" line="31"/>
-        <source>Good connection</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ConnectionPill.qml" line="32"/>
-        <source>Connected</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ConnectionPill.qml" line="36"/>
-        <source>Connection lost. The stream will resume once it&apos;s back.</source>
+        <location filename="../qml/components/ConnectionPill.qml" line="35"/>
+        <source>WEBSOCKET CONNECTION FAILED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/ConnectionPill.qml" line="38"/>
-        <source>Establishing the realtime media connection.</source>
+        <source>SIGNALING ERROR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ConnectionPill.qml" line="40"/>
-        <source>No realtime session is active.</source>
+        <location filename="../qml/components/ConnectionPill.qml" line="39"/>
+        <source>CONNECTION ERROR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/ConnectionPill.qml" line="42"/>
-        <source>The realtime connection failed.</source>
+        <source>POOR CONNECTION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/ConnectionPill.qml" line="44"/>
-        <source>Video may stutter or blur. A wired connection or stronger Wi-Fi will help.</source>
+        <source>UNSTABLE CONNECTION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/ConnectionPill.qml" line="46"/>
-        <source>The connection is unstable. Pause other network activity or move closer to your router.</source>
+        <source>FAIR CONNECTION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/ConnectionPill.qml" line="48"/>
-        <source>The connection is usable but may occasionally lag.</source>
+        <source>GOOD CONNECTION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ConnectionPill.qml" line="50"/>
-        <source>Realtime media is flowing normally.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ConnectionPill.qml" line="51"/>
-        <source>Waiting for connection quality measurements.</source>
+        <location filename="../qml/components/ConnectionPill.qml" line="49"/>
+        <source>CONNECTED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/ConnectionPill.qml" line="53"/>
-        <source>Round trip: %1 ms</source>
+        <source>CONNECTION LOST. THE STREAM WILL RESUME ONCE IT&apos;S BACK.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ConnectionPill.qml" line="55"/>
+        <source>ESTABLISHING THE REALTIME MEDIA CONNECTION.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ConnectionPill.qml" line="57"/>
+        <source>NO REALTIME SESSION IS ACTIVE.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ConnectionPill.qml" line="59"/>
+        <source>THE REALTIME CONNECTION FAILED.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ConnectionPill.qml" line="61"/>
+        <source>VIDEO MAY STUTTER OR BLUR. A WIRED CONNECTION OR STRONGER WI-FI WILL HELP.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ConnectionPill.qml" line="63"/>
+        <source>THE CONNECTION IS UNSTABLE. PAUSE OTHER NETWORK ACTIVITY OR MOVE CLOSER TO YOUR ROUTER.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ConnectionPill.qml" line="65"/>
+        <source>THE CONNECTION IS USABLE BUT MAY OCCASIONALLY LAG.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ConnectionPill.qml" line="67"/>
+        <source>REALTIME MEDIA IS FLOWING NORMALLY.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ConnectionPill.qml" line="68"/>
+        <source>WAITING FOR CONNECTION QUALITY MEASUREMENTS.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ConnectionPill.qml" line="70"/>
+        <source>ROUND TRIP: %1 MS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ConnectionPill.qml" line="157"/>
+        <source>RETRY</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ConnectionPill.qml" line="164"/>
+        <source>RETRY THE REALTIME CONNECTION</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>ContactDialog</name>
     <message>
+        <location filename="../qml/components/ContactDialog.qml" line="31"/>
+        <source>ADVERTISING/MARKETING</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="32"/>
+        <source>GAMING</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="33"/>
+        <source>FILMMAKING/VFX</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="34"/>
+        <source>E-COMMERCE/RETAIL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="35"/>
+        <source>ONLINE/SOCIAL MEDIA</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="36"/>
+        <source>MUSIC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="37"/>
+        <source>DESIGN/CREATIVE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="38"/>
+        <source>AI/TECHNOLOGY</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="39"/>
+        <source>EDUCATION</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="40"/>
+        <source>HEALTHCARE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="41"/>
+        <source>OTHER</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="44"/>
+        <source>LUCY IMAGE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="44"/>
+        <source>LUCY</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="44"/>
+        <source>LUCY REALTIME</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="44"/>
+        <source>LUCY RESTYLE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="44"/>
+        <source>LUCY RESTYLE REALTIME</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../qml/components/ContactDialog.qml" line="52"/>
-        <source>%1 must be at least 2 characters</source>
+        <source>%1 MUST BE AT LEAST 2 CHARACTERS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/ContactDialog.qml" line="54"/>
-        <source>%1 is too long</source>
+        <source>%1 IS TOO LONG</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/ContactDialog.qml" line="60"/>
-        <source>Please enter a valid email address</source>
+        <source>PLEASE ENTER A VALID EMAIL ADDRESS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/ContactDialog.qml" line="65"/>
-        <source>Company name must be at least 2 characters</source>
+        <source>COMPANY NAME MUST BE AT LEAST 2 CHARACTERS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/ContactDialog.qml" line="67"/>
-        <source>Company name is too long</source>
+        <source>COMPANY NAME IS TOO LONG</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/ContactDialog.qml" line="72"/>
-        <source>Please select an industry</source>
+        <source>PLEASE SELECT AN INDUSTRY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/ContactDialog.qml" line="76"/>
-        <source>Please select a company size</source>
+        <source>PLEASE SELECT A COMPANY SIZE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/ContactDialog.qml" line="82"/>
-        <source>Invalid product selected</source>
+        <source>INVALID PRODUCT SELECTED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/ContactDialog.qml" line="89"/>
-        <source>Message must be at least 10 characters</source>
+        <source>MESSAGE MUST BE AT LEAST 10 CHARACTERS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/ContactDialog.qml" line="91"/>
-        <source>Message is too long (max 2000 characters)</source>
+        <source>MESSAGE IS TOO LONG (MAX 2000 CHARACTERS)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/ContactDialog.qml" line="96"/>
         <location filename="../qml/components/ContactDialog.qml" line="107"/>
         <location filename="../qml/components/ContactDialog.qml" line="132"/>
-        <location filename="../qml/components/ContactDialog.qml" line="412"/>
-        <source>First name</source>
+        <location filename="../qml/components/ContactDialog.qml" line="423"/>
+        <location filename="../qml/components/ContactDialog.qml" line="425"/>
+        <source>FIRST NAME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/ContactDialog.qml" line="97"/>
         <location filename="../qml/components/ContactDialog.qml" line="110"/>
         <location filename="../qml/components/ContactDialog.qml" line="134"/>
-        <location filename="../qml/components/ContactDialog.qml" line="422"/>
-        <source>Last name</source>
+        <location filename="../qml/components/ContactDialog.qml" line="433"/>
+        <location filename="../qml/components/ContactDialog.qml" line="435"/>
+        <source>LAST NAME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/ContactDialog.qml" line="175"/>
-        <source>Contact inquiry</source>
+        <source>CONTACT INQUIRY</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="177"/>
+        <source>FIRST NAME: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="178"/>
+        <source>LAST NAME: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="179"/>
+        <source>EMAIL: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="180"/>
+        <source>COMPANY NAME: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="181"/>
+        <source>INDUSTRY: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="182"/>
+        <source>COMPANY SIZE: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="182"/>
+        <location filename="../qml/components/ContactDialog.qml" line="475"/>
+        <source> EMPLOYEES</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="183"/>
+        <source>PRODUCTS: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="183"/>
+        <source>NONE SELECTED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="185"/>
+        <source>MESSAGE:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/ContactDialog.qml" line="208"/>
         <location filename="../qml/components/ContactDialog.qml" line="308"/>
-        <source>Failed to send message</source>
+        <source>FAILED TO SEND MESSAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/ContactDialog.qml" line="227"/>
-        <source>The support request is too long</source>
+        <source>THE SUPPORT REQUEST IS TOO LONG</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/ContactDialog.qml" line="238"/>
-        <source>Support is unavailable. Please try again later.</source>
+        <source>SUPPORT IS UNAVAILABLE. PLEASE TRY AGAIN LATER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/ContactDialog.qml" line="249"/>
-        <source>Contact us</source>
+        <source>CONTACT US</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/ContactDialog.qml" line="300"/>
-        <source>Message sent successfully!</source>
+        <source>MESSAGE SENT SUCCESSFULLY!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/ContactDialog.qml" line="307"/>
-        <source>Please try again later.</source>
+        <source>PLEASE TRY AGAIN LATER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ContactDialog.qml" line="383"/>
-        <source>Close contact form</source>
+        <location filename="../qml/components/ContactDialog.qml" line="352"/>
+        <source>PLEASE FILL OUT THE FORM BELOW, AND A TEAM MEMBER WILL GET IN TOUCH WITH YOU SHORTLY. IF YOU&apos;RE INTERESTED TO USE THE API, PLEASE REVIEW OUR API DOCUMENTATION.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ContactDialog.qml" line="342"/>
-        <location filename="../qml/components/ContactDialog.qml" line="392"/>
-        <source>Please fill out the form below, and a team member will get in touch with you shortly.</source>
+        <location filename="../qml/components/ContactDialog.qml" line="395"/>
+        <source>CLOSE CONTACT FORM</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ContactDialog.qml" line="410"/>
-        <source>First Name</source>
+        <location filename="../qml/components/ContactDialog.qml" line="404"/>
+        <source>PLEASE FILL OUT THE FORM BELOW, AND A TEAM MEMBER WILL GET IN TOUCH WITH YOU SHORTLY.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ContactDialog.qml" line="420"/>
-        <source>Last Name</source>
+        <location filename="../qml/components/ContactDialog.qml" line="424"/>
+        <source>JOHN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ContactDialog.qml" line="431"/>
-        <source>Email</source>
+        <location filename="../qml/components/ContactDialog.qml" line="434"/>
+        <source>DOE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ContactDialog.qml" line="448"/>
-        <source>Company Name</source>
+        <location filename="../qml/components/ContactDialog.qml" line="444"/>
+        <source>EMAIL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ContactDialog.qml" line="458"/>
-        <source>Company Size</source>
+        <location filename="../qml/components/ContactDialog.qml" line="445"/>
+        <source>JOHN@COMPANY.COM</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ContactDialog.qml" line="459"/>
-        <source>Select company size</source>
+        <location filename="../qml/components/ContactDialog.qml" line="461"/>
+        <source>COMPANY NAME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ContactDialog.qml" line="182"/>
         <location filename="../qml/components/ContactDialog.qml" line="462"/>
-        <source> employees</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="31"/>
-        <source>Advertising/Marketing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="32"/>
-        <source>Gaming</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="33"/>
-        <source>Filmmaking/VFX</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="34"/>
-        <source>E-Commerce/Retail</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="35"/>
-        <source>Online/Social Media</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="36"/>
-        <source>Music</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="37"/>
-        <source>Design/Creative</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="38"/>
-        <source>AI/Technology</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="39"/>
-        <source>Education</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="40"/>
-        <source>Healthcare</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="41"/>
-        <source>Other</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="44"/>
-        <source>Lucy Image</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="44"/>
-        <source>Lucy</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="44"/>
-        <source>Lucy Realtime</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="44"/>
-        <source>Lucy Restyle</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="44"/>
-        <source>Lucy Restyle Realtime</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="177"/>
-        <source>First Name: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="178"/>
-        <source>Last Name: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="179"/>
-        <source>Email: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="180"/>
-        <source>Company Name: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="181"/>
-        <source>Industry: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="182"/>
-        <source>Company Size: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="183"/>
-        <source>Products: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="183"/>
-        <source>None selected</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="185"/>
-        <source>Message:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="411"/>
-        <source>John</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="421"/>
-        <source>Doe</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="432"/>
-        <source>john@company.com</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="449"/>
-        <source>Acme Inc.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/ContactDialog.qml" line="470"/>
-        <source>Industry</source>
+        <source>ACME INC.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/ContactDialog.qml" line="471"/>
-        <source>Select your industry</source>
+        <source>COMPANY SIZE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ContactDialog.qml" line="482"/>
-        <source>What products are you interested in?</source>
+        <location filename="../qml/components/ContactDialog.qml" line="472"/>
+        <source>SELECT COMPANY SIZE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ContactDialog.qml" line="491"/>
-        <source>Message</source>
+        <location filename="../qml/components/ContactDialog.qml" line="483"/>
+        <source>INDUSTRY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ContactDialog.qml" line="492"/>
-        <source>Tell us about your use case and how we can help...</source>
+        <location filename="../qml/components/ContactDialog.qml" line="484"/>
+        <source>SELECT YOUR INDUSTRY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ContactDialog.qml" line="520"/>
-        <source>Need custom volumes or SLAs?</source>
+        <location filename="../qml/components/ContactDialog.qml" line="495"/>
+        <source>WHAT PRODUCTS ARE YOU INTERESTED IN?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ContactDialog.qml" line="528"/>
-        <source>Talk to sales</source>
+        <location filename="../qml/components/ContactDialog.qml" line="504"/>
+        <source>MESSAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ContactDialog.qml" line="547"/>
-        <source>Cancel</source>
+        <location filename="../qml/components/ContactDialog.qml" line="505"/>
+        <source>TELL US ABOUT YOUR USE CASE AND HOW WE CAN HELP...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ContactDialog.qml" line="554"/>
-        <source>Sending...</source>
+        <location filename="../qml/components/ContactDialog.qml" line="534"/>
+        <source>NEED CUSTOM VOLUMES OR SLAS?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ContactDialog.qml" line="554"/>
-        <source>Send message</source>
+        <location filename="../qml/components/ContactDialog.qml" line="543"/>
+        <source>TALK TO SALES</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="562"/>
+        <source>CANCEL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="569"/>
+        <source>SENDING...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/ContactDialog.qml" line="569"/>
+        <source>SEND MESSAGE</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2960,57 +3176,57 @@
     <name>ContractLimitsCard</name>
     <message>
         <location filename="../qml/billing/ContractLimitsCard.qml" line="12"/>
-        <source>Automatic top-up</source>
+        <source>AUTOMATIC TOP-UP</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/ContractLimitsCard.qml" line="17"/>
-        <source>Hosted invoices</source>
+        <source>HOSTED INVOICES</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/ContractLimitsCard.qml" line="18"/>
-        <source>Hosted invoices and receipts are not available with this billing service.</source>
+        <source>HOSTED INVOICES AND RECEIPTS ARE NOT AVAILABLE WITH THIS BILLING SERVICE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/ContractLimitsCard.qml" line="22"/>
-        <source>Hosted billing portal</source>
+        <source>HOSTED BILLING PORTAL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/ContractLimitsCard.qml" line="27"/>
-        <source>Self-service refunds</source>
+        <source>SELF-SERVICE REFUNDS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/ContractLimitsCard.qml" line="36"/>
-        <source>Billing service limitations</source>
+        <source>BILLING SERVICE LIMITATIONS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/ContractLimitsCard.qml" line="37"/>
-        <source>Unsupported billing capabilities are disabled by the current service contract</source>
+        <source>UNSUPPORTED BILLING CAPABILITIES ARE DISABLED BY THE CURRENT SERVICE CONTRACT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/ContractLimitsCard.qml" line="49"/>
-        <source>Billing service limits</source>
+        <source>BILLING SERVICE LIMITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/ContractLimitsCard.qml" line="60"/>
-        <source>These capabilities are not part of the current payment contract. No settings, invoices, receipts, portal sessions, or refunds are created locally.</source>
+        <source>THESE CAPABILITIES ARE NOT PART OF THE CURRENT PAYMENT CONTRACT. NO SETTINGS, INVOICES, RECEIPTS, PORTAL SESSIONS, OR REFUNDS ARE CREATED LOCALLY.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/ContractLimitsCard.qml" line="87"/>
-        <source>Contract disabled. %1</source>
+        <source>CONTRACT DISABLED. %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/ContractLimitsCard.qml" line="113"/>
-        <source>Contract disabled</source>
+        <source>CONTRACT DISABLED</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3018,13 +3234,13 @@
     <name>ContractNotice</name>
     <message>
         <location filename="../qml/accesskeys/ContractNotice.qml" line="15"/>
-        <source>The Rust service supports product-license activation, lookup, and status only. It has no production contract for generic API-key lists, creation, editing, deletion or revocation, credit quotas, reset periods, per-key usage, or management keys. Those operations are unavailable and are never attempted.</source>
+        <source>THE RUST SERVICE SUPPORTS PRODUCT-LICENSE ACTIVATION, LOOKUP, AND STATUS ONLY. IT HAS NO PRODUCTION CONTRACT FOR GENERIC API-KEY LISTS, CREATION, EDITING, DELETION OR REVOCATION, CREDIT QUOTAS, RESET PERIODS, PER-KEY USAGE, OR MANAGEMENT KEYS. THOSE OPERATIONS ARE UNAVAILABLE AND ARE NEVER ATTEMPTED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/ContractNotice.qml" line="20"/>
         <location filename="../qml/accesskeys/ContractNotice.qml" line="49"/>
-        <source>Generic API-key administration unavailable</source>
+        <source>GENERIC API-KEY ADMINISTRATION UNAVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3034,12 +3250,12 @@
     </message>
     <message>
         <location filename="../qml/accesskeys/ContractNotice.qml" line="61"/>
-        <source>Backend contract limitation</source>
+        <source>BACKEND CONTRACT LIMITATION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/ContractNotice.qml" line="78"/>
-        <source>Development or administrative key issuance is also excluded; no administrator credential is collected or sent.</source>
+        <source>DEVELOPMENT OR ADMINISTRATIVE KEY ISSUANCE IS ALSO EXCLUDED; NO ADMINISTRATOR CREDENTIAL IS COLLECTED OR SENT.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3047,319 +3263,80 @@
     <name>CreditBalance</name>
     <message>
         <location filename="../qml/components/CreditBalance.qml" line="33"/>
-        <source>%1 credits</source>
+        <source>%1 CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/CreditBalance.qml" line="94"/>
-        <source>You&apos;re out of credits — top up to keep morphing.</source>
+        <source>YOU&apos;RE OUT OF CREDITS — TOP UP TO KEEP MORPHING.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/CreditBalance.qml" line="95"/>
-        <source>Credits: %1</source>
+        <source>CREDITS: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>DeepfakeDialog</name>
     <message>
-        <location filename="../qml/components/DeepfakeDialog.qml" line="133"/>
-        <location filename="../qml/components/DeepfakeDialog.qml" line="181"/>
-        <source>Deepfake disclosure notice</source>
+        <location filename="../qml/components/DeepfakeDialog.qml" line="140"/>
+        <location filename="../qml/components/DeepfakeDialog.qml" line="188"/>
+        <source>DEEPFAKE DISCLOSURE NOTICE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/DeepfakeDialog.qml" line="134"/>
-        <source>Acknowledgement is required before continuing.</source>
+        <location filename="../qml/components/DeepfakeDialog.qml" line="141"/>
+        <source>ACKNOWLEDGEMENT IS REQUIRED BEFORE CONTINUING.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/DeepfakeDialog.qml" line="192"/>
-        <source>Starting 2 August 2026, applicable law may require disclosure when AI-generated or manipulated image, audio or video content constitutes a deepfake.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/DeepfakeDialog.qml" line="206"/>
-        <source>Deepfake content generally means realistic AI-generated or manipulated content that resembles an existing person, object, place, organization or event and could appear authentic or truthful.</source>
+        <location filename="../qml/components/DeepfakeDialog.qml" line="200"/>
+        <source>STARTING 2 AUGUST 2026, APPLICABLE LAW MAY REQUIRE DISCLOSURE WHEN AI-GENERATED OR MANIPULATED IMAGE, AUDIO OR VIDEO CONTENT CONSTITUTES A DEEPFAKE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/DeepfakeDialog.qml" line="215"/>
-        <source>You are responsible for determining and applying any disclosure required for your content. Do not remove, hide or interfere with any AI label, watermark or machine-readable marker applied by OmegaMorph.</source>
+        <source>DEEPFAKE CONTENT GENERALLY MEANS REALISTIC AI-GENERATED OR MANIPULATED CONTENT THAT RESEMBLES AN EXISTING PERSON, OBJECT, PLACE, ORGANIZATION OR EVENT AND COULD APPEAR AUTHENTIC OR TRUTHFUL.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/DeepfakeDialog.qml" line="240"/>
-        <source>I acknowledge this notice and agree to the updated Terms of Service and Acceptable Use Policy.</source>
+        <location filename="../qml/components/DeepfakeDialog.qml" line="225"/>
+        <source>YOU ARE RESPONSIBLE FOR DETERMINING AND APPLYING ANY DISCLOSURE REQUIRED FOR YOUR CONTENT. DO NOT REMOVE, HIDE OR INTERFERE WITH ANY AI LABEL, WATERMARK OR MACHINE-READABLE MARKER APPLIED BY OMEGAMORPH.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/DeepfakeDialog.qml" line="279"/>
-        <source>I acknowledge this notice </source>
+        <location filename="../qml/components/DeepfakeDialog.qml" line="251"/>
+        <source>I ACKNOWLEDGE THIS NOTICE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/DeepfakeDialog.qml" line="290"/>
-        <source>and agree to the updated </source>
+        <location filename="../qml/components/DeepfakeDialog.qml" line="291"/>
+        <source>I ACKNOWLEDGE THIS NOTICE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/DeepfakeDialog.qml" line="312"/>
-        <location filename="../qml/components/DeepfakeDialog.qml" line="336"/>
-        <source>Terms of Service</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/DeepfakeDialog.qml" line="350"/>
-        <source> and </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/DeepfakeDialog.qml" line="372"/>
-        <location filename="../qml/components/DeepfakeDialog.qml" line="386"/>
-        <source>Acceptable Use Policy</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/DeepfakeDialog.qml" line="400"/>
+        <location filename="../qml/components/DeepfakeDialog.qml" line="303"/>
         <source>.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/DeepfakeDialog.qml" line="427"/>
-        <location filename="../qml/components/DeepfakeDialog.qml" line="457"/>
-        <source>Accept and continue</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>DocumentationDialog</name>
-    <message>
-        <location filename="../qml/components/DocumentationDialog.qml" line="68"/>
-        <source>Native API quickstart</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/DocumentationDialog.qml" line="203"/>
-        <source>Local API setup and native workspace actions</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/DocumentationDialog.qml" line="209"/>
-        <source>API quickstart scroll bar</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/DocumentationDialog.qml" line="239"/>
-        <source>×</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/DocumentationDialog.qml" line="240"/>
-        <source>Close API quickstart</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/DocumentationDialog.qml" line="253"/>
-        <source>This guide is stored in the app and uses only your native configuration. Use the API origin already configured on this device; every path below is relative to that origin. Product ID: %1.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/DocumentationDialog.qml" line="264"/>
-        <source>1. Authenticate locally</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/DocumentationDialog.qml" line="265"/>
-        <source>Sign in through the native account screen. Send the resulting access token as a bearer token together with the configured product and device identifiers. A product license key is not a bearer token, and provider or engine secrets never belong in client code.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/DocumentationDialog.qml" line="271"/>
-        <source>2. Declare a realtime session</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/DocumentationDialog.qml" line="272"/>
-        <source>Choose a model from the native registry and declare the session intent before connecting media. Use standard or HD only when that tier is enabled for the selected model.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/DocumentationDialog.qml" line="278"/>
-        <source>3. Connect and send input</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/DocumentationDialog.qml" line="279"/>
-        <source>Use the returned realtime address and session identifier for the native signaling flow. The workspace handles SDP, ICE, bounded media, prompts, reference images, reconnection, and credit telemetry without embedding an engine credential.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/DocumentationDialog.qml" line="285"/>
-        <source>4. End the session</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/DocumentationDialog.qml" line="286"/>
-        <source>Stop local capture and playback, close signaling, and then end the declared session. The server remains authoritative for session cleanup and credit billing.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/DocumentationDialog.qml" line="292"/>
-        <source>5. Handle credits and errors</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/DocumentationDialog.qml" line="293"/>
-        <source>Read packages and balances from the billing service. Create orders natively, use only validated checkout state, and verify or poll until the server provisions credits. Preserve server error codes and operation identifiers; never treat a browser return alone as payment success.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/DocumentationDialog.qml" line="309"/>
-        <source>Open API workspace</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/DocumentationDialog.qml" line="325"/>
-        <source>Manage license</source>
+        <location filename="../qml/components/DeepfakeDialog.qml" line="331"/>
+        <location filename="../qml/components/DeepfakeDialog.qml" line="361"/>
+        <source>ACCEPT AND CONTINUE</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>EmptyState</name>
     <message>
-        <location filename="../qml/components/EmptyState.qml" line="97"/>
-        <source>Busy</source>
+        <location filename="../qml/components/EmptyState.qml" line="125"/>
+        <source>BUSY</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>EnterpriseDialog</name>
-    <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="41"/>
-        <source>%1 must be at least 2 characters</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="43"/>
-        <source>%1 is too long</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="49"/>
-        <source>Please enter a valid email address</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="54"/>
-        <source>Company name must be at least 2 characters</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="56"/>
-        <source>Company name is too long</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="61"/>
-        <source>Please select expected monthly spend</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="65"/>
-        <source>Please select expected volume</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="69"/>
-        <source>Please select overage behavior</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="75"/>
-        <source>Invalid model selected</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="82"/>
-        <source>Please describe your use case (at least 10 characters)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="84"/>
-        <source>Use case description is too long (max 2000 characters)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="89"/>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="101"/>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="129"/>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="411"/>
-        <source>First name</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="90"/>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="104"/>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="131"/>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="421"/>
-        <source>Last name</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="174"/>
-        <source>Enterprise Plan inquiry</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="209"/>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="307"/>
-        <source>Failed to send inquiry</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="228"/>
-        <source>The support request is too long</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="239"/>
-        <source>Support is unavailable. Please try again later.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="250"/>
-        <source>Enterprise Plan</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="299"/>
-        <source>Enterprise inquiry sent!</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="306"/>
-        <source>Please try again later.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="382"/>
-        <source>Close enterprise form</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="341"/>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="391"/>
-        <source>Tell us about your needs and our sales team will put together a custom enterprise plan for you.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="31"/>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="32"/>
-        <source>Not sure yet</source>
-        <translation type="unfinished"></translation>
-    </message>
     <message>
         <location filename="../qml/components/EnterpriseDialog.qml" line="31"/>
         <source>$1K-5K</source>
@@ -3381,275 +3358,480 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="31"/>
         <location filename="../qml/components/EnterpriseDialog.qml" line="32"/>
-        <source>&lt; 100 hours/mo</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="32"/>
-        <source>100-500 hours/mo</source>
+        <source>NOT SURE YET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/EnterpriseDialog.qml" line="32"/>
-        <source>500-2,000 hours/mo</source>
+        <source>&lt; 100 HOURS/MO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/EnterpriseDialog.qml" line="32"/>
-        <source>2,000+ hours/mo</source>
+        <source>100-500 HOURS/MO</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="32"/>
+        <source>500-2,000 HOURS/MO</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="32"/>
+        <source>2,000+ HOURS/MO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/EnterpriseDialog.qml" line="33"/>
-        <source>Not sure / Let&apos;s discuss</source>
+        <source>NOT SURE / LET&apos;S DISCUSS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/EnterpriseDialog.qml" line="33"/>
-        <source>Hard cap (stop usage)</source>
+        <source>HARD CAP (STOP USAGE)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/EnterpriseDialog.qml" line="33"/>
-        <source>Invoice overage</source>
+        <source>INVOICE OVERAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/EnterpriseDialog.qml" line="33"/>
-        <source>Manual approval</source>
+        <source>MANUAL APPROVAL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/EnterpriseDialog.qml" line="34"/>
-        <source>Lucy Image</source>
+        <source>LUCY IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/EnterpriseDialog.qml" line="34"/>
-        <source>Lucy</source>
+        <source>LUCY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/EnterpriseDialog.qml" line="34"/>
-        <source>Lucy Realtime</source>
+        <source>LUCY REALTIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/EnterpriseDialog.qml" line="34"/>
-        <source>Lucy Restyle</source>
+        <source>LUCY RESTYLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/EnterpriseDialog.qml" line="34"/>
-        <source>Lucy Restyle Realtime</source>
+        <source>LUCY RESTYLE REALTIME</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="41"/>
+        <source>%1 MUST BE AT LEAST 2 CHARACTERS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="43"/>
+        <source>%1 IS TOO LONG</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="49"/>
+        <source>PLEASE ENTER A VALID EMAIL ADDRESS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="54"/>
+        <source>COMPANY NAME MUST BE AT LEAST 2 CHARACTERS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="56"/>
+        <source>COMPANY NAME IS TOO LONG</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="61"/>
+        <source>PLEASE SELECT EXPECTED MONTHLY SPEND</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="65"/>
+        <source>PLEASE SELECT EXPECTED VOLUME</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="69"/>
+        <source>PLEASE SELECT OVERAGE BEHAVIOR</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="75"/>
+        <source>INVALID MODEL SELECTED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="82"/>
+        <source>PLEASE DESCRIBE YOUR USE CASE (AT LEAST 10 CHARACTERS)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="84"/>
+        <source>USE CASE DESCRIPTION IS TOO LONG (MAX 2000 CHARACTERS)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="89"/>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="101"/>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="129"/>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="422"/>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="424"/>
+        <source>FIRST NAME</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="90"/>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="104"/>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="131"/>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="432"/>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="434"/>
+        <source>LAST NAME</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="174"/>
+        <source>ENTERPRISE PLAN INQUIRY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/EnterpriseDialog.qml" line="176"/>
-        <source>First Name: </source>
+        <source>FIRST NAME: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/EnterpriseDialog.qml" line="177"/>
-        <source>Last Name: </source>
+        <source>LAST NAME: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/EnterpriseDialog.qml" line="178"/>
-        <source>Email: </source>
+        <source>EMAIL: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/EnterpriseDialog.qml" line="179"/>
-        <source>Company Name: </source>
+        <source>COMPANY NAME: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/EnterpriseDialog.qml" line="180"/>
-        <source>Expected Monthly Spend: </source>
+        <source>EXPECTED MONTHLY SPEND: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/EnterpriseDialog.qml" line="181"/>
-        <source>Expected Volume: </source>
+        <source>EXPECTED VOLUME: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/EnterpriseDialog.qml" line="182"/>
-        <source>Preferred Overage Behavior: </source>
+        <source>PREFERRED OVERAGE BEHAVIOR: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/EnterpriseDialog.qml" line="183"/>
-        <source>Models: </source>
+        <source>MODELS: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/EnterpriseDialog.qml" line="183"/>
-        <source>None selected</source>
+        <source>NONE SELECTED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/EnterpriseDialog.qml" line="185"/>
-        <source>Use Case:</source>
+        <source>USE CASE:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="409"/>
-        <source>First Name</source>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="209"/>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="307"/>
+        <source>FAILED TO SEND INQUIRY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="410"/>
-        <source>John</source>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="228"/>
+        <source>THE SUPPORT REQUEST IS TOO LONG</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="419"/>
-        <source>Last Name</source>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="239"/>
+        <source>SUPPORT IS UNAVAILABLE. PLEASE TRY AGAIN LATER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="420"/>
-        <source>Doe</source>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="250"/>
+        <source>ENTERPRISE PLAN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="436"/>
-        <source>Email</source>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="299"/>
+        <source>ENTERPRISE INQUIRY SENT!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="437"/>
-        <source>john@company.com</source>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="306"/>
+        <source>PLEASE TRY AGAIN LATER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="447"/>
-        <source>Company Name</source>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="351"/>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="403"/>
+        <source>TELL US ABOUT YOUR NEEDS AND OUR SALES TEAM WILL PUT TOGETHER A CUSTOM ENTERPRISE PLAN FOR YOU.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="448"/>
-        <source>Acme Inc.</source>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="394"/>
+        <source>CLOSE ENTERPRISE FORM</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="464"/>
-        <source>Expected Monthly Spend</source>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="423"/>
+        <source>JOHN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="465"/>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="476"/>
-        <source>Select range</source>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="433"/>
+        <source>DOE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="475"/>
-        <source>Expected Volume</source>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="449"/>
+        <source>EMAIL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="487"/>
-        <source>If you exceed your monthly allowance, what should happen?</source>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="450"/>
+        <source>JOHN@COMPANY.COM</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="460"/>
+        <source>COMPANY NAME</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="461"/>
+        <source>ACME INC.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="477"/>
+        <source>EXPECTED MONTHLY SPEND</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="478"/>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="489"/>
+        <source>SELECT RANGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/EnterpriseDialog.qml" line="488"/>
-        <source>Select preference</source>
+        <source>EXPECTED VOLUME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="498"/>
-        <source>Which models are you interested in?</source>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="500"/>
+        <source>IF YOU EXCEED YOUR MONTHLY ALLOWANCE, WHAT SHOULD HAPPEN?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="507"/>
-        <source>Use Case</source>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="501"/>
+        <source>SELECT PREFERENCE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="508"/>
-        <source>Tell us about your use case, expected integration, and any specific requirements...</source>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="511"/>
+        <source>WHICH MODELS ARE YOU INTERESTED IN?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="534"/>
-        <source>Cancel</source>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="520"/>
+        <source>USE CASE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="541"/>
-        <source>Sending...</source>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="521"/>
+        <source>TELL US ABOUT YOUR USE CASE, EXPECTED INTEGRATION, AND ANY SPECIFIC REQUIREMENTS...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/EnterpriseDialog.qml" line="541"/>
-        <source>Submit inquiry</source>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="548"/>
+        <source>CANCEL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="555"/>
+        <source>SENDING...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/EnterpriseDialog.qml" line="555"/>
+        <source>SUBMIT INQUIRY</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>ErrorState</name>
     <message>
-        <location filename="../qml/components/ErrorState.qml" line="7"/>
-        <source>Something went wrong</source>
+        <location filename="../qml/components/ErrorState.qml" line="8"/>
+        <source>SOMETHING WENT WRONG</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ErrorState.qml" line="9"/>
-        <source>Try again</source>
+        <location filename="../qml/components/ErrorState.qml" line="10"/>
+        <source>TRY AGAIN</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FlutterwaveCardForm</name>
+    <message>
+        <location filename="../qml/billing/FlutterwaveCardForm.qml" line="26"/>
+        <location filename="../qml/billing/FlutterwaveCardForm.qml" line="76"/>
+        <source>CARD DETAILS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/FlutterwaveCardForm.qml" line="56"/>
+        <source>ENTER THE FULL CARD NUMBER (12–19 DIGITS).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/FlutterwaveCardForm.qml" line="58"/>
+        <source>THAT CARD NUMBER FAILED THE CHECKSUM — RE-CHECK THE DIGITS.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/FlutterwaveCardForm.qml" line="60"/>
+        <source>ENTER THE EXPIRY MONTH (01–12).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/FlutterwaveCardForm.qml" line="62"/>
+        <source>ENTER THE EXPIRY YEAR (2 DIGITS, E.G. 29, OR 2029).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/FlutterwaveCardForm.qml" line="64"/>
+        <source>THAT CARD HAS EXPIRED.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/FlutterwaveCardForm.qml" line="66"/>
+        <source>ENTER THE 3- OR 4-DIGIT SECURITY CODE.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/FlutterwaveCardForm.qml" line="68"/>
+        <source>CARD DETAILS COULD NOT BE VERIFIED — TRY AGAIN.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/FlutterwaveCardForm.qml" line="86"/>
+        <source>SENT OVER AN ENCRYPTED CONNECTION TO OUR PAYMENT SERVER — CARD DETAILS ARE NEVER STORED OR LOGGED.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/FlutterwaveCardForm.qml" line="100"/>
+        <source>CARD NUMBER</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/FlutterwaveCardForm.qml" line="101"/>
+        <source>1234 5678 9012 3456</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/FlutterwaveCardForm.qml" line="121"/>
+        <source>EXPIRY MONTH</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/FlutterwaveCardForm.qml" line="138"/>
+        <source>EXPIRY YEAR</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/FlutterwaveCardForm.qml" line="158"/>
+        <source>SECURITY CODE (CVV)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/FlutterwaveCardForm.qml" line="122"/>
+        <source>MM</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/FlutterwaveCardForm.qml" line="139"/>
+        <source>YY</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/FlutterwaveCardForm.qml" line="159"/>
+        <source>CVV</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>HeroShowcase</name>
     <message>
-        <location filename="../qml/home/HeroShowcase.qml" line="45"/>
-        <source>Live video use cases</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/home/HeroShowcase.qml" line="70"/>
-        <source>Virtual try-on</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/home/HeroShowcase.qml" line="71"/>
-        <source>Space edit</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/home/HeroShowcase.qml" line="72"/>
-        <source>Ad variations</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/home/HeroShowcase.qml" line="73"/>
-        <source>Social engagement</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/home/HeroShowcase.qml" line="74"/>
-        <source>Social monetization</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/home/HeroShowcase.qml" line="75"/>
-        <source>Live shopping</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../qml/home/HeroShowcase.qml" line="32"/>
-        <source>base clip</source>
+        <source>BASE CLIP</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/home/HeroShowcase.qml" line="33"/>
-        <source>variation %1 of %2</source>
+        <source>VARIATION %1 OF %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/home/HeroShowcase.qml" line="45"/>
+        <source>LIVE VIDEO USE CASES</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/home/HeroShowcase.qml" line="70"/>
+        <source>VIRTUAL TRY-ON</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/home/HeroShowcase.qml" line="71"/>
+        <source>SPACE EDIT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/home/HeroShowcase.qml" line="72"/>
+        <source>AD VARIATIONS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/home/HeroShowcase.qml" line="73"/>
+        <source>SOCIAL ENGAGEMENT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/home/HeroShowcase.qml" line="74"/>
+        <source>SOCIAL MONETIZATION</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/home/HeroShowcase.qml" line="75"/>
+        <source>LIVE SHOPPING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3659,106 +3841,92 @@
     </message>
     <message>
         <location filename="../qml/home/HeroShowcase.qml" line="312"/>
-        <source>playing</source>
+        <source>PLAYING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/home/HeroShowcase.qml" line="312"/>
-        <source>paused</source>
+        <source>PAUSED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/home/HeroShowcase.qml" line="313"/>
-        <source>preview unavailable</source>
+        <location filename="../qml/home/HeroShowcase.qml" line="420"/>
+        <source>PREVIEW UNAVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/home/HeroShowcase.qml" line="314"/>
-        <source>Hero media for the selected use case</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/home/HeroShowcase.qml" line="420"/>
-        <source>Preview unavailable</source>
+        <source>HERO MEDIA FOR THE SELECTED USE CASE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/home/HeroShowcase.qml" line="445"/>
-        <source>Pause showcase</source>
+        <source>PAUSE SHOWCASE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/home/HeroShowcase.qml" line="445"/>
-        <source>Play showcase</source>
+        <source>PLAY SHOWCASE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/home/HeroShowcase.qml" line="447"/>
-        <source>Restart the complete use-case cycle</source>
+        <source>RESTART THE COMPLETE USE-CASE CYCLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/home/HeroShowcase.qml" line="448"/>
-        <source>Toggle showcase playback</source>
+        <source>TOGGLE SHOWCASE PLAYBACK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/home/HeroShowcase.qml" line="490"/>
-        <source>Use cases</source>
+        <source>USE CASES</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/home/HeroShowcase.qml" line="525"/>
-        <source>Use case %1 of %2</source>
+        <source>USE CASE %1 OF %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/home/HeroShowcase.qml" line="621"/>
-        <source>Scroll use cases left</source>
+        <source>SCROLL USE CASES LEFT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/home/HeroShowcase.qml" line="639"/>
-        <source>Scroll use cases right</source>
+        <source>SCROLL USE CASES RIGHT</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>HomeFooter</name>
     <message>
-        <location filename="../qml/home/HomeFooter.qml" line="24"/>
-        <source>Footer</source>
+        <location filename="../qml/home/HomeFooter.qml" line="22"/>
+        <source>FOOTER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/home/HomeFooter.qml" line="59"/>
-        <source>© 2026 OmegaMorph. Powered by cutting-edge AI technology.</source>
+        <location filename="../qml/home/HomeFooter.qml" line="57"/>
+        <source>© 2026 DECART AI PLATFORM. POWERED BY CUTTING-EDGE AI TECHNOLOGY.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/home/HomeFooter.qml" line="83"/>
-        <source>Documentation</source>
+        <location filename="../qml/home/HomeFooter.qml" line="81"/>
+        <location filename="../qml/home/HomeFooter.qml" line="82"/>
+        <source>CONTACT US</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/home/HomeFooter.qml" line="84"/>
-        <source>Open API documentation</source>
+        <location filename="../qml/home/HomeFooter.qml" line="93"/>
+        <source>API KEYS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/home/HomeFooter.qml" line="95"/>
-        <location filename="../qml/home/HomeFooter.qml" line="96"/>
-        <source>Contact us</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/home/HomeFooter.qml" line="107"/>
-        <source>API Keys</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/home/HomeFooter.qml" line="108"/>
-        <source>Open API keys</source>
+        <location filename="../qml/home/HomeFooter.qml" line="94"/>
+        <source>OPEN API KEYS</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3766,104 +3934,89 @@
     <name>HomePage</name>
     <message>
         <location filename="../qml/pages/HomePage.qml" line="31"/>
-        <source>Lucy</source>
+        <source>LUCY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/HomePage.qml" line="32"/>
-        <source>Live video editing</source>
+        <source>LIVE VIDEO EDITING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/HomePage.qml" line="42"/>
-        <source>Virtual Try-On</source>
+        <source>VIRTUAL TRY-ON</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/HomePage.qml" line="43"/>
-        <source>Garment swap</source>
+        <source>GARMENT SWAP</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/HomePage.qml" line="53"/>
-        <source>Restyle</source>
+        <source>RESTYLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/HomePage.qml" line="54"/>
-        <source>Video restyling</source>
+        <source>VIDEO RESTYLING</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/HomePage.qml" line="86"/>
+        <source>HOME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/HomePage.qml" line="87"/>
-        <source>Home</source>
+        <source>EXPLORE LIVE VIDEO EDITING, VIRTUAL TRY-ON, AND VIDEO RESTYLING WORKSPACES</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/HomePage.qml" line="88"/>
-        <source>Explore live video editing, virtual try-on, and video restyling workspaces</source>
+        <location filename="../qml/pages/HomePage.qml" line="105"/>
+        <source>REALTIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/HomePage.qml" line="110"/>
-        <source>Realtime</source>
+        <location filename="../qml/pages/HomePage.qml" line="108"/>
+        <source>BATCH</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/HomePage.qml" line="113"/>
-        <source>Batch</source>
+        <location filename="../qml/pages/HomePage.qml" line="124"/>
+        <source>HOME PAGE SCROLL BAR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/HomePage.qml" line="129"/>
-        <source>Home page scroll bar</source>
+        <location filename="../qml/pages/HomePage.qml" line="167"/>
+        <source>EVERY INDUSTRY
+THAT RUNS ON VIDEO
+JUST WENT LIVE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/HomePage.qml" line="172"/>
-        <source>Every industry
-that runs on video
-just went live</source>
+        <location filename="../qml/pages/HomePage.qml" line="184"/>
+        <source>LUCY GIVES ENTERPRISES, BRANDS, CREATORS, AND VIEWERS A LIVE CANVAS - THE FASTEST, MOST SEAMLESS EDITING EXPERIENCE EVER BUILT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/HomePage.qml" line="189"/>
-        <source>Lucy gives enterprises, brands, creators, and viewers a live canvas - the fastest, most seamless editing experience ever built.</source>
+        <location filename="../qml/pages/HomePage.qml" line="207"/>
+        <source>TRY NOW →</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/HomePage.qml" line="212"/>
-        <source>Try Now →</source>
+        <location filename="../qml/pages/HomePage.qml" line="208"/>
+        <source>TRY LUCY NOW</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/HomePage.qml" line="213"/>
-        <source>Try Lucy now</source>
+        <location filename="../qml/pages/HomePage.qml" line="209"/>
+        <source>OPEN THE LUCY LIVE VIDEO EDITOR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/HomePage.qml" line="214"/>
-        <source>Open the Lucy live video editor</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/HomePage.qml" line="224"/>
-        <source>API quickstart guide</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/HomePage.qml" line="227"/>
-        <source>Open API quickstart guide</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/HomePage.qml" line="228"/>
-        <source>Open the local Lucy API guide</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/HomePage.qml" line="271"/>
-        <source>Open the %1 workspace: %2</source>
+        <location filename="../qml/pages/HomePage.qml" line="252"/>
+        <source>OPEN THE %1 WORKSPACE: %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3871,90 +4024,90 @@ just went live</source>
     <name>IdleDisconnectDialog</name>
     <message>
         <location filename="../qml/components/IdleDisconnectDialog.qml" line="41"/>
-        <source>Your session will disconnect in %1 seconds due to inactivity. This helps prevent unnecessary credit usage.</source>
+        <source>YOUR SESSION WILL DISCONNECT IN %1 SECONDS DUE TO INACTIVITY. THIS HELPS PREVENT UNNECESSARY CREDIT USAGE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/IdleDisconnectDialog.qml" line="128"/>
-        <location filename="../qml/components/IdleDisconnectDialog.qml" line="166"/>
-        <source>Are you still there?</source>
+        <location filename="../qml/components/IdleDisconnectDialog.qml" line="138"/>
+        <location filename="../qml/components/IdleDisconnectDialog.qml" line="176"/>
+        <source>ARE YOU STILL THERE?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/IdleDisconnectDialog.qml" line="183"/>
-        <source>Your session will disconnect in </source>
+        <location filename="../qml/components/IdleDisconnectDialog.qml" line="194"/>
+        <source>YOUR SESSION WILL DISCONNECT IN </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/IdleDisconnectDialog.qml" line="205"/>
-        <source> seconds due to inactivity. </source>
+        <location filename="../qml/components/IdleDisconnectDialog.qml" line="218"/>
+        <source> SECONDS DUE TO INACTIVITY. </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/IdleDisconnectDialog.qml" line="215"/>
-        <source>This helps prevent unnecessary credit usage.</source>
+        <location filename="../qml/components/IdleDisconnectDialog.qml" line="229"/>
+        <source>THIS HELPS PREVENT UNNECESSARY CREDIT USAGE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/IdleDisconnectDialog.qml" line="238"/>
-        <location filename="../qml/components/IdleDisconnectDialog.qml" line="263"/>
-        <source>Yes, I&apos;m here</source>
+        <location filename="../qml/components/IdleDisconnectDialog.qml" line="253"/>
+        <location filename="../qml/components/IdleDisconnectDialog.qml" line="278"/>
+        <source>YES, I&apos;M HERE</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>InputPip</name>
     <message>
-        <location filename="../qml/components/InputPip.qml" line="19"/>
-        <source>Camera</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/InputPip.qml" line="21"/>
-        <source>Uploaded video</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/InputPip.qml" line="23"/>
-        <source>Example video</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../qml/components/InputPip.qml" line="24"/>
-        <source>No input</source>
+        <source>CAMERA</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/InputPip.qml" line="46"/>
-        <source>Input preview: %1</source>
+        <location filename="../qml/components/InputPip.qml" line="26"/>
+        <source>UPLOADED VIDEO</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/InputPip.qml" line="28"/>
+        <source>EXAMPLE VIDEO</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/InputPip.qml" line="29"/>
+        <source>NO INPUT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/InputPip.qml" line="62"/>
-        <source>Input</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/InputPip.qml" line="75"/>
-        <location filename="../qml/components/InputPip.qml" line="114"/>
-        <source>Change input</source>
+        <source>INPUT PREVIEW: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/InputPip.qml" line="78"/>
-        <location filename="../qml/components/InputPip.qml" line="117"/>
-        <source>Change video input</source>
+        <source>INPUT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/InputPip.qml" line="79"/>
+        <location filename="../qml/components/InputPip.qml" line="91"/>
+        <location filename="../qml/components/InputPip.qml" line="130"/>
+        <source>CHANGE INPUT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/InputPip.qml" line="94"/>
+        <location filename="../qml/components/InputPip.qml" line="133"/>
+        <source>CHANGE VIDEO INPUT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/InputPip.qml" line="95"/>
+        <location filename="../qml/components/InputPip.qml" line="134"/>
+        <source>CHOOSE A CAMERA, UPLOADED VIDEO, OR EXAMPLE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../qml/components/InputPip.qml" line="118"/>
-        <source>Choose a camera, uploaded video, or example</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/InputPip.qml" line="102"/>
-        <source>Live input: %1</source>
+        <source>LIVE INPUT: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3962,42 +4115,42 @@ just went live</source>
     <name>InsufficientCreditsDialog</name>
     <message>
         <location filename="../qml/components/InsufficientCreditsDialog.qml" line="14"/>
-        <source>This action needs more credits than your current balance provides.</source>
+        <source>THIS ACTION NEEDS MORE CREDITS THAN YOUR CURRENT BALANCE PROVIDES.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/InsufficientCreditsDialog.qml" line="65"/>
-        <source>Sign in to continue</source>
+        <source>SIGN IN TO CONTINUE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/InsufficientCreditsDialog.qml" line="65"/>
-        <source>Not enough credits</source>
+        <source>NOT ENOUGH CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/InsufficientCreditsDialog.qml" line="67"/>
-        <source>Available balance: %1 credits.</source>
+        <source>AVAILABLE BALANCE: %1 CREDITS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/InsufficientCreditsDialog.qml" line="68"/>
-        <source>Sign in to restore your account balance and purchase credits.</source>
+        <source>SIGN IN TO RESTORE YOUR ACCOUNT BALANCE AND PURCHASE CREDITS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/InsufficientCreditsDialog.qml" line="69"/>
-        <source>Sign in</source>
+        <source>SIGN IN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/InsufficientCreditsDialog.qml" line="69"/>
-        <source>Add credits</source>
+        <source>ADD CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/InsufficientCreditsDialog.qml" line="70"/>
-        <source>Not now</source>
+        <source>NOT NOW</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4005,37 +4158,37 @@ just went live</source>
     <name>LibraryFamilyFilter</name>
     <message>
         <location filename="../qml/studio/LibraryFamilyFilter.qml" line="24"/>
-        <source>All models</source>
+        <source>ALL MODELS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryFamilyFilter.qml" line="26"/>
-        <source>Lucy</source>
+        <source>LUCY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryFamilyFilter.qml" line="28"/>
-        <source>Restyle</source>
+        <source>RESTYLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryFamilyFilter.qml" line="30"/>
-        <source>Try-On</source>
+        <source>TRY-ON</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryFamilyFilter.qml" line="59"/>
-        <source>Filter presets by model family</source>
+        <source>FILTER PRESETS BY MODEL FAMILY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryFamilyFilter.qml" line="60"/>
-        <source>Use the left and right arrow keys to change the model filter. Home and End select the first and last filters.</source>
+        <source>USE THE LEFT AND RIGHT ARROW KEYS TO CHANGE THE MODEL FILTER. HOME AND END SELECT THE FIRST AND LAST FILTERS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryFamilyFilter.qml" line="86"/>
-        <source>%1 of %2</source>
+        <source>%1 OF %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4043,113 +4196,113 @@ just went live</source>
     <name>LibraryFilterBar</name>
     <message>
         <location filename="../qml/studio/LibraryFilterBar.qml" line="25"/>
-        <source>Search names, prompts, and notes</source>
+        <source>SEARCH ALL PRESETS...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryFilterBar.qml" line="27"/>
-        <source>Search presets</source>
+        <source>SEARCH PRESETS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryFilterBar.qml" line="28"/>
-        <source>Filter the current preset tab by name, prompt, or local note</source>
+        <source>FILTER THE CURRENT PRESET TAB BY NAME, PROMPT, OR LOCAL NOTE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryFilterBar.qml" line="47"/>
-        <source>Model</source>
+        <source>MODEL</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>LibraryFolderDialog</name>
     <message>
+        <location filename="../qml/studio/LibraryFolderDialog.qml" line="19"/>
+        <source>REMOVE %1? PRESETS INSIDE ARE NOT DELETED AND WILL MOVE TO GENERAL. THIS CHANGES ONLY THIS DEVICE.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/studio/LibraryFolderDialog.qml" line="19"/>
+        <source>FOLDERS ORGANIZE THE LIBRARY ON THIS DEVICE. THEY ARE NOT SYNCHRONIZED TO THE SERVER.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../qml/studio/LibraryFolderDialog.qml" line="54"/>
-        <source>The local preset library is unavailable.</source>
+        <source>THE LOCAL PRESET LIBRARY IS UNAVAILABLE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryFolderDialog.qml" line="59"/>
-        <source>This folder could not be removed.</source>
+        <source>THIS FOLDER COULD NOT BE REMOVED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryFolderDialog.qml" line="64"/>
-        <source>Folder %1 was removed on this device. Its presets moved to General.</source>
+        <source>FOLDER %1 WAS REMOVED ON THIS DEVICE. ITS PRESETS MOVED TO GENERAL.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryFolderDialog.qml" line="69"/>
-        <source>Enter a folder name.</source>
+        <source>ENTER A FOLDER NAME.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryFolderDialog.qml" line="75"/>
-        <source>Choose a unique folder name.</source>
+        <source>CHOOSE A UNIQUE FOLDER NAME.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryFolderDialog.qml" line="80"/>
-        <source>Folder renamed on this device.</source>
+        <source>FOLDER RENAMED ON THIS DEVICE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryFolderDialog.qml" line="85"/>
-        <source>Choose a unique folder name. Folder capacity may also be full.</source>
+        <source>CHOOSE A UNIQUE FOLDER NAME. FOLDER CAPACITY MAY ALSO BE FULL.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryFolderDialog.qml" line="90"/>
-        <source>Folder created on this device.</source>
+        <source>FOLDER CREATED ON THIS DEVICE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryFolderDialog.qml" line="100"/>
-        <location filename="../qml/studio/LibraryFolderDialog.qml" line="219"/>
-        <source>Remove folder</source>
+        <location filename="../qml/studio/LibraryFolderDialog.qml" line="220"/>
+        <source>REMOVE FOLDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryFolderDialog.qml" line="100"/>
-        <source>Rename folder</source>
+        <source>RENAME FOLDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryFolderDialog.qml" line="100"/>
-        <source>New local folder</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/studio/LibraryFolderDialog.qml" line="19"/>
-        <source>Remove %1? Presets inside are not deleted and will move to General. This changes only this device.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/studio/LibraryFolderDialog.qml" line="19"/>
-        <source>Folders organize the library on this device. They are not synchronized to the server.</source>
+        <source>NEW LOCAL FOLDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryFolderDialog.qml" line="170"/>
-        <location filename="../qml/studio/LibraryFolderDialog.qml" line="183"/>
         <location filename="../qml/studio/LibraryFolderDialog.qml" line="184"/>
-        <source>Folder name</source>
+        <location filename="../qml/studio/LibraryFolderDialog.qml" line="185"/>
+        <source>FOLDER NAME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryFolderDialog.qml" line="211"/>
-        <source>Cancel</source>
+        <location filename="../qml/studio/LibraryFolderDialog.qml" line="212"/>
+        <source>CANCEL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryFolderDialog.qml" line="219"/>
-        <source>Rename</source>
+        <location filename="../qml/studio/LibraryFolderDialog.qml" line="220"/>
+        <source>RENAME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryFolderDialog.qml" line="219"/>
-        <source>Create folder</source>
+        <location filename="../qml/studio/LibraryFolderDialog.qml" line="220"/>
+        <source>CREATE FOLDER</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4157,283 +4310,283 @@ just went live</source>
     <name>LibraryPreviewPane</name>
     <message>
         <location filename="../qml/studio/LibraryPreviewPane.qml" line="19"/>
-        <source>Untitled preset</source>
+        <source>UNTITLED PRESET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryPreviewPane.qml" line="57"/>
-        <source>Lucy</source>
+        <source>LUCY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryPreviewPane.qml" line="59"/>
-        <source>Lucy Restyle</source>
+        <source>LUCY RESTYLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryPreviewPane.qml" line="61"/>
-        <source>Lucy Try-On</source>
+        <source>LUCY TRY-ON</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryPreviewPane.qml" line="67"/>
-        <source>Built-in</source>
+        <source>BUILT-IN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryPreviewPane.qml" line="69"/>
-        <source>Synced character</source>
+        <source>SYNCED CHARACTER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryPreviewPane.qml" line="71"/>
-        <source>Cached character</source>
+        <source>CACHED CHARACTER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryPreviewPane.qml" line="73"/>
-        <source>Local changes</source>
+        <source>LOCAL CHANGES</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryPreviewPane.qml" line="75"/>
-        <source>Sync conflict</source>
+        <source>SYNC CONFLICT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryPreviewPane.qml" line="77"/>
-        <source>Missing on server</source>
+        <source>MISSING ON SERVER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryPreviewPane.qml" line="78"/>
-        <source>Local only</source>
+        <source>LOCAL ONLY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryPreviewPane.qml" line="89"/>
-        <source>Preview and actions for %1</source>
+        <source>PREVIEW AND ACTIONS FOR %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryPreviewPane.qml" line="89"/>
         <location filename="../qml/studio/LibraryPreviewPane.qml" line="158"/>
-        <source>Preset preview</source>
+        <source>PRESET PREVIEW</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryPreviewPane.qml" line="105"/>
-        <source>Select a preset</source>
+        <source>SELECT A PRESET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryPreviewPane.qml" line="106"/>
-        <source>Choose a library item to inspect its prompt, reference artwork, versions, and available actions.</source>
+        <source>CHOOSE A LIBRARY ITEM TO INSPECT ITS PROMPT, REFERENCE ARTWORK, VERSIONS, AND AVAILABLE ACTIONS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryPreviewPane.qml" line="146"/>
-        <source>Published locally</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="158"/>
-        <source>Reference</source>
+        <source>PUBLISHED LOCALLY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryPreviewPane.qml" line="157"/>
-        <source>Stored</source>
+        <source>STORED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="158"/>
+        <source>REFERENCE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryPreviewPane.qml" line="159"/>
-        <source>Compare the stored preset with the reference image</source>
+        <source>COMPARE THE STORED PRESET WITH THE REFERENCE IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryPreviewPane.qml" line="159"/>
-        <source>Compare the stored preset with local preset artwork</source>
+        <source>COMPARE THE STORED PRESET WITH LOCAL PRESET ARTWORK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryPreviewPane.qml" line="166"/>
-        <source>This compares bundled local artwork. It does not generate a new result.</source>
+        <source>THIS COMPARES BUNDLED LOCAL ARTWORK. IT DOES NOT GENERATE A NEW RESULT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryPreviewPane.qml" line="166"/>
-        <source>The right side is a reference image, not a generated result.</source>
+        <source>THE RIGHT SIDE IS A REFERENCE IMAGE, NOT A GENERATED RESULT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryPreviewPane.qml" line="166"/>
-        <source>No local preview artwork is stored for this preset.</source>
+        <source>NO LOCAL PREVIEW ARTWORK IS STORED FOR THIS PRESET.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryPreviewPane.qml" line="183"/>
-        <source>Prompt</source>
+        <source>PROMPT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="193"/>
-        <source>Reference-only preset</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="194"/>
+        <source>REFERENCE-ONLY PRESET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="211"/>
-        <source>Version</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="212"/>
+        <source>VERSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="218"/>
-        <source>Read-only</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="220"/>
+        <source>READ-ONLY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="218"/>
-        <source>%1 · %2 saved</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="220"/>
+        <source>%1 · %2 SAVED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="226"/>
-        <source>Folder</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="229"/>
+        <source>FOLDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="233"/>
-        <source>Built-in library</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="237"/>
+        <source>BUILT-IN LIBRARY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="233"/>
-        <source>General</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="237"/>
+        <source>GENERAL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="252"/>
-        <source>Open before/after comparison</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="257"/>
+        <source>OPEN BEFORE/AFTER COMPARISON</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="253"/>
-        <source>Compare the stored preset with an optional local image or prompt</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="258"/>
+        <source>COMPARE THE STORED PRESET WITH AN OPTIONAL LOCAL IMAGE OR PROMPT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="261"/>
-        <source>Use in playground</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="266"/>
+        <source>USE IN PLAYGROUND</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="262"/>
-        <source>Use %1 in its model playground</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="267"/>
+        <source>USE %1 IN ITS MODEL PLAYGROUND</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="269"/>
-        <source>Save prompt as new</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="274"/>
+        <source>SAVE PROMPT AS NEW</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="269"/>
-        <source>Edit</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="274"/>
+        <source>EDIT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="270"/>
-        <source>Save the prompt from %1 as a new local preset</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="275"/>
+        <source>SAVE THE PROMPT FROM %1 AS A NEW LOCAL PRESET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="270"/>
-        <source>Edit %1</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="275"/>
+        <source>EDIT %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="278"/>
-        <source>Save version</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="283"/>
+        <source>SAVE VERSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="279"/>
-        <source>Create a version snapshot on this device</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="284"/>
+        <source>CREATE A VERSION SNAPSHOT ON THIS DEVICE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="287"/>
-        <source>Version history</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="292"/>
+        <source>VERSION HISTORY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="295"/>
-        <source>Roll back</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="300"/>
+        <source>ROLL BACK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="296"/>
-        <source>Choose a local version to restore</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="301"/>
+        <source>CHOOSE A LOCAL VERSION TO RESTORE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="305"/>
-        <source>Unpublish locally</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="310"/>
+        <source>UNPUBLISH LOCALLY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="305"/>
-        <source>Publish locally</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="310"/>
+        <source>PUBLISH LOCALLY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="306"/>
-        <source>Changes only the local publishing marker, never server sharing</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="311"/>
+        <source>CHANGES ONLY THE LOCAL PUBLISHING MARKER, NEVER SERVER SHARING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="316"/>
-        <source>Sign in to sync character</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="321"/>
+        <source>SIGN IN TO SYNC CHARACTER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="316"/>
-        <source>Create server character</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="321"/>
+        <source>CREATE SERVER CHARACTER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="316"/>
-        <source>Sync server character</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="321"/>
+        <source>SYNC SERVER CHARACTER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="316"/>
-        <source>Check server character</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="321"/>
+        <source>CHECK SERVER CHARACTER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="317"/>
-        <source>Uses the server character create or update contract; a request is not confirmation of persistence</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="326"/>
-        <source>Delete</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="322"/>
+        <source>USES THE SERVER CHARACTER CREATE OR UPDATE CONTRACT; A REQUEST IS NOT CONFIRMATION OF PERSISTENCE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/LibraryPreviewPane.qml" line="331"/>
-        <source>Delete %1</source>
+        <source>DELETE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="339"/>
-        <source>Built-ins are read-only. Save the prompt as a new local preset, then choose any needed reference again before editing, versioning, publishing locally, or synchronizing a character.</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="336"/>
+        <source>DELETE %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/LibraryPreviewPane.qml" line="339"/>
-        <source>Folders, versions, notes, thumbnails, and publishing markers stay on this device. Character sync supports only name, prompt, favorite, and supported remote image URLs.</source>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="344"/>
+        <source>BUILT-INS ARE READ-ONLY. SAVE THE PROMPT AS A NEW LOCAL PRESET, THEN CHOOSE ANY NEEDED REFERENCE AGAIN BEFORE EDITING, VERSIONING, PUBLISHING LOCALLY, OR SYNCHRONIZING A CHARACTER.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/studio/LibraryPreviewPane.qml" line="344"/>
+        <source>FOLDERS, VERSIONS, NOTES, THUMBNAILS, AND PUBLISHING MARKERS STAY ON THIS DEVICE. CHARACTER SYNC SUPPORTS ONLY NAME, PROMPT, FAVORITE, AND SUPPORTED REMOTE IMAGE URLS.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4441,98 +4594,103 @@ just went live</source>
     <name>LicenseController</name>
     <message>
         <location filename="../src/core/LicenseController.cpp" line="155"/>
-        <source>Protected · plaintext not returned</source>
+        <source>PROTECTED · PLAINTEXT NOT RETURNED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/LicenseController.cpp" line="212"/>
-        <source>The service supports product-license activation, lookup, and status only. Generic API-key creation, editing, deletion, revocation, quotas, usage attribution, and management keys are unavailable.</source>
+        <source>THE SERVICE SUPPORTS PRODUCT-LICENSE ACTIVATION, LOOKUP, AND STATUS ONLY. GENERIC API-KEY CREATION, EDITING, DELETION, REVOCATION, QUOTAS, USAGE ATTRIBUTION, AND MANAGEMENT KEYS ARE UNAVAILABLE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/LicenseController.cpp" line="243"/>
-        <source>Enter a product license key.</source>
+        <source>ENTER A PRODUCT LICENSE KEY.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/LicenseController.cpp" line="245"/>
-        <source>A license key cannot exceed 256 characters.</source>
+        <source>A LICENSE KEY CANNOT EXCEED 256 CHARACTERS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/LicenseController.cpp" line="247"/>
-        <source>Use one continuous value containing only printable ASCII letters, numbers, and key separators.</source>
+        <source>USE ONE CONTINUOUS VALUE CONTAINING ONLY PRINTABLE ASCII LETTERS, NUMBERS, AND KEY SEPARATORS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/LicenseController.cpp" line="282"/>
-        <source>The native license-status API is not connected. No request was sent.</source>
+        <source>THE NATIVE LICENSE-STATUS API IS NOT CONNECTED. NO REQUEST WAS SENT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/LicenseController.cpp" line="301"/>
-        <source>The license-status request could not be started.</source>
+        <source>THE LICENSE-STATUS REQUEST COULD NOT BE STARTED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/LicenseController.cpp" line="318"/>
-        <source>The native license-activation API is not connected. No request was sent.</source>
+        <source>THE NATIVE LICENSE-ACTIVATION API IS NOT CONNECTED. NO REQUEST WAS SENT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/LicenseController.cpp" line="343"/>
-        <source>The activation request could not be started.</source>
+        <source>THE ACTIVATION REQUEST COULD NOT BE STARTED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/LicenseController.cpp" line="386"/>
-        <source>The activation key is no longer available for copying.</source>
+        <location filename="../src/core/LicenseController.cpp" line="389"/>
+        <source>UNABLE TO LOAD THE API KEY LIST.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/LicenseController.cpp" line="393"/>
-        <source>The system clipboard is unavailable; the activation key was not consumed.</source>
+        <location filename="../src/core/LicenseController.cpp" line="445"/>
+        <source>THE ACTIVATION KEY IS NO LONGER AVAILABLE FOR COPYING.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/LicenseController.cpp" line="491"/>
-        <source>The license-status request was interrupted. Revalidate to try again.</source>
+        <location filename="../src/core/LicenseController.cpp" line="452"/>
+        <source>THE SYSTEM CLIPBOARD IS UNAVAILABLE; THE ACTIVATION KEY WAS NOT CONSUMED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/LicenseController.cpp" line="499"/>
-        <source>Unable to look up the product license.</source>
+        <location filename="../src/core/LicenseController.cpp" line="564"/>
+        <source>THE LICENSE-STATUS REQUEST WAS INTERRUPTED. REVALIDATE TO TRY AGAIN.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/LicenseController.cpp" line="500"/>
-        <source>Unable to load the product license status.</source>
+        <location filename="../src/core/LicenseController.cpp" line="572"/>
+        <source>UNABLE TO LOOK UP THE PRODUCT LICENSE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/LicenseController.cpp" line="513"/>
-        <source>The license service returned an invalid status response.</source>
+        <location filename="../src/core/LicenseController.cpp" line="573"/>
+        <source>UNABLE TO LOAD THE PRODUCT LICENSE STATUS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/LicenseController.cpp" line="542"/>
-        <source>No activation result was received. Revalidate the current license before trying again.</source>
+        <location filename="../src/core/LicenseController.cpp" line="586"/>
+        <source>THE LICENSE SERVICE RETURNED AN INVALID STATUS RESPONSE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/LicenseController.cpp" line="547"/>
-        <location filename="../src/core/LicenseController.cpp" line="558"/>
-        <source>The license could not be activated.</source>
+        <location filename="../src/core/LicenseController.cpp" line="615"/>
+        <source>NO ACTIVATION RESULT WAS RECEIVED. REVALIDATE THE CURRENT LICENSE BEFORE TRYING AGAIN.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/LicenseController.cpp" line="575"/>
-        <source>The license service returned an invalid activation response.</source>
+        <location filename="../src/core/LicenseController.cpp" line="620"/>
+        <location filename="../src/core/LicenseController.cpp" line="631"/>
+        <source>THE LICENSE COULD NOT BE ACTIVATED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/LicenseController.cpp" line="865"/>
-        <source>%1 Try again in %2 seconds.</source>
+        <location filename="../src/core/LicenseController.cpp" line="648"/>
+        <source>THE LICENSE SERVICE RETURNED AN INVALID ACTIVATION RESPONSE.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/LicenseController.cpp" line="938"/>
+        <source>%1 TRY AGAIN IN %2 SECONDS.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4541,208 +4699,107 @@ just went live</source>
     <message>
         <location filename="../qml/accesskeys/LicenseDetails.qml" line="41"/>
         <location filename="../qml/accesskeys/LicenseDetails.qml" line="68"/>
-        <source>Current product license</source>
+        <source>CURRENT PRODUCT LICENSE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/LicenseDetails.qml" line="48"/>
-        <source>License and credit summary</source>
+        <source>LICENSE AND CREDIT SUMMARY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/LicenseDetails.qml" line="78"/>
-        <source>Reconciled with the server for this account and device</source>
+        <source>RECONCILED WITH THE SERVER FOR THIS ACCOUNT AND DEVICE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/LicenseDetails.qml" line="92"/>
-        <source>Revalidating license</source>
+        <source>REVALIDATING LICENSE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/LicenseDetails.qml" line="113"/>
-        <source>Plan</source>
+        <source>PLAN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/LicenseDetails.qml" line="127"/>
-        <source>Plan: %1</source>
+        <source>PLAN: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/LicenseDetails.qml" line="136"/>
-        <source>Available credits</source>
+        <source>AVAILABLE CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/LicenseDetails.qml" line="157"/>
-        <source>%1 credits available</source>
+        <source>%1 CREDITS AVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/LicenseDetails.qml" line="158"/>
-        <source>Credit balance unavailable</source>
+        <source>CREDIT BALANCE UNAVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/LicenseDetails.qml" line="166"/>
-        <source>Refreshing credit balance</source>
+        <source>REFRESHING CREDIT BALANCE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/LicenseDetails.qml" line="173"/>
-        <source>%1 purchased · %2 bonus</source>
+        <source>%1 PURCHASED · %2 BONUS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/LicenseDetails.qml" line="186"/>
-        <source>You&apos;re out of credits — top up to keep morphing.</source>
+        <source>YOU&apos;RE OUT OF CREDITS — TOP UP TO KEEP MORPHING.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/LicenseDetails.qml" line="200"/>
-        <source>Device activation</source>
+        <source>DEVICE ACTIVATION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/LicenseDetails.qml" line="214"/>
-        <source>Device activation: %1</source>
+        <source>DEVICE ACTIVATION: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/LicenseDetails.qml" line="227"/>
-        <source>Masked license key</source>
+        <source>MASKED LICENSE KEY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/LicenseDetails.qml" line="240"/>
-        <source>Secret key</source>
+        <source>SECRET KEY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/LicenseDetails.qml" line="275"/>
-        <source>License record</source>
+        <source>LICENSE RECORD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/LicenseDetails.qml" line="276"/>
-        <source>Server-backed fields are shown where the product-license contract provides them. Unsupported source fields remain explicit.</source>
+        <source>SERVER-BACKED FIELDS ARE SHOWN WHERE THE PRODUCT-LICENSE CONTRACT PROVIDES THEM. UNSUPPORTED SOURCE FIELDS REMAIN EXPLICIT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/LicenseDetails.qml" line="280"/>
-        <source>Revalidate</source>
+        <source>REVALIDATE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/LicenseDetails.qml" line="284"/>
-        <source>Reconcile this license and refresh the account credit balance</source>
+        <source>RECONCILE THIS LICENSE AND REFRESH THE ACCOUNT CREDIT BALANCE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/accesskeys/LicenseDetails.qml" line="293"/>
-        <source>Product license fields</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>LucyAboutPanel</name>
-    <message>
-        <location filename="../qml/workspace/LucyAboutPanel.qml" line="50"/>
-        <source>About %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/LucyAboutPanel.qml" line="87"/>
-        <source>Loading model details</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/LucyAboutPanel.qml" line="94"/>
-        <source>Model details unavailable</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/LucyAboutPanel.qml" line="113"/>
-        <source>About section scroll bar</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/LucyAboutPanel.qml" line="137"/>
-        <source>About</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/LucyAboutPanel.qml" line="170"/>
-        <source>Pricing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/LucyAboutPanel.qml" line="177"/>
-        <source>Pricing unavailable</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/LucyAboutPanel.qml" line="178"/>
-        <source>No credit rates are published for this model version.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/LucyAboutPanel.qml" line="216"/>
-        <source>Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/LucyAboutPanel.qml" line="255"/>
-        <source>Credits</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/LucyAboutPanel.qml" line="307"/>
-        <source>Clips</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/LucyAboutPanel.qml" line="314"/>
-        <source>No clips available</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/LucyAboutPanel.qml" line="315"/>
-        <source>This model has no local about clips.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/LucyAboutPanel.qml" line="347"/>
-        <source>Pause clip</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/LucyAboutPanel.qml" line="347"/>
-        <source>Play clip</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/LucyAboutPanel.qml" line="348"/>
-        <source>About clip %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>LucyDocumentationPanel</name>
-    <message>
-        <location filename="../qml/workspace/LucyDocumentationPanel.qml" line="81"/>
-        <source>Realtime</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/LucyDocumentationPanel.qml" line="82"/>
-        <source>Batch</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/LucyDocumentationPanel.qml" line="86"/>
-        <source>Lucy API surface</source>
+        <source>PRODUCT LICENSE FIELDS</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4750,7 +4807,7 @@ just went live</source>
     <name>LucyModelPage</name>
     <message>
         <location filename="../qml/pages/LucyModelPage.qml" line="14"/>
-        <source>Lucy live video editing workspace</source>
+        <source>LUCY LIVE VIDEO EDITING WORKSPACE</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4758,59 +4815,59 @@ just went live</source>
     <name>LucyRegistry</name>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="6"/>
-        <source>Batch generation is unavailable until the Rust backend exposes a supported job contract.</source>
+        <source>BATCH GENERATION IS UNAVAILABLE UNTIL THE RUST BACKEND EXPOSES A SUPPORTED JOB CONTRACT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="9"/>
-        <source>Latest quality with reference image support</source>
+        <source>LATEST QUALITY WITH REFERENCE IMAGE SUPPORT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="10"/>
-        <source>Previous-generation quality with reference image support</source>
+        <source>PREVIOUS-GENERATION QUALITY WITH REFERENCE IMAGE SUPPORT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="11"/>
-        <source>Previous-generation video editing</source>
+        <source>PREVIOUS-GENERATION VIDEO EDITING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="12"/>
-        <source>Latest long video editing</source>
+        <source>LATEST LONG VIDEO EDITING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="13"/>
-        <source>Previous-generation long video editing (Lucy 2.5)</source>
+        <source>PREVIOUS-GENERATION LONG VIDEO EDITING (LUCY 2.5)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="14"/>
-        <source>Previous-generation long video editing</source>
+        <source>PREVIOUS-GENERATION LONG VIDEO EDITING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="19"/>
-        <source>Realtime</source>
+        <source>REALTIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="22"/>
         <location filename="../qml/workspace/LucyRegistry.qml" line="28"/>
         <location filename="../qml/workspace/LucyRegistry.qml" line="34"/>
-        <source>per 1s</source>
+        <source>PER 1S</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="25"/>
-        <source>Lucy 2.6 (Realtime) · Fast mode, Lucy 2.5 (Realtime) · Fast mode</source>
+        <source>LUCY 2.6 (REALTIME) · FAST MODE, LUCY 2.5 (REALTIME) · FAST MODE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="31"/>
-        <source>Batch</source>
+        <source>BATCH</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4818,186 +4875,186 @@ just went live</source>
         <location filename="../qml/workspace/LucyRegistry.qml" line="44"/>
         <location filename="../qml/workspace/LucyRegistry.qml" line="272"/>
         <location filename="../qml/workspace/LucyRegistry.qml" line="301"/>
-        <source>Lucy</source>
+        <source>LUCY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="41"/>
-        <source>Edit video with controlled, targeted prompts</source>
+        <source>EDIT VIDEO WITH CONTROLLED, TARGETED PROMPTS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="45"/>
-        <source>Lucy enables targeted video edits, modifying specific elements while preserving the rest. Edit infinite long videos in realtime, with zero latency, and see your changes as you type.</source>
+        <source>LUCY ENABLES TARGETED VIDEO EDITS, MODIFYING SPECIFIC ELEMENTS WHILE PRESERVING THE REST. EDIT INFINITE LONG VIDEOS IN REALTIME, WITH ZERO LATENCY, AND SEE YOUR CHANGES AS YOU TYPE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="46"/>
-        <source>Edit entire videos with text prompts and optional reference images. Lucy supports videos up to 30 minutes, making it easy to edit full videos from start to finish in a single workflow.</source>
+        <source>EDIT ENTIRE VIDEOS WITH TEXT PROMPTS AND OPTIONAL REFERENCE IMAGES. LUCY SUPPORTS VIDEOS UP TO 30 MINUTES, MAKING IT EASY TO EDIT FULL VIDEOS FROM START TO FINISH IN A SINGLE WORKFLOW.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="47"/>
         <location filename="../qml/workspace/LucyRegistry.qml" line="273"/>
-        <source>Edit video in realtime with controlled, targeted prompts</source>
+        <source>EDIT VIDEO IN REALTIME WITH CONTROLLED, TARGETED PROMPTS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="48"/>
         <location filename="../qml/workspace/LucyRegistry.qml" line="302"/>
-        <source>Long-Form Video Editing</source>
+        <source>LONG-FORM VIDEO EDITING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="89"/>
-        <source>Video models are charged per second of generated video. Final cost depends on video duration and selected resolution.</source>
+        <source>VIDEO MODELS ARE CHARGED PER SECOND OF GENERATED VIDEO. FINAL COST DEPENDS ON VIDEO DURATION AND SELECTED RESOLUTION.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="90"/>
-        <source>Fast mode gives realtime sessions lower latency and higher throughput; output quality is unchanged.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/LucyRegistry.qml" line="125"/>
-        <source>Speed selection: standard; fast/HD is unavailable for this model.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/LucyRegistry.qml" line="130"/>
-        <source>Native 1088x624 WebRTC video stream at 30 frames per second.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/LucyRegistry.qml" line="136"/>
-        <source>Declare realtime session</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/LucyRegistry.qml" line="137"/>
-        <source>Creates a bounded realtime session intent through the configured Rust proxy.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/LucyRegistry.qml" line="145"/>
-        <source>Registry model identifier.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/LucyRegistry.qml" line="146"/>
-        <source>Optional synchronized character identifier.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/LucyRegistry.qml" line="230"/>
-        <source>Realtime operations use session-start credentials, the Decart SDK stream route, and the billing tier bound to the session intent.</source>
+        <source>FAST MODE GIVES REALTIME SESSIONS LOWER LATENCY AND HIGHER THROUGHPUT; OUTPUT QUALITY IS UNCHANGED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="124"/>
-        <source>Speed selection: standard or HD; HD represents fast mode.</source>
+        <source>SPEED SELECTION: STANDARD OR HD; HD REPRESENTS FAST MODE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/LucyRegistry.qml" line="154"/>
-        <source>Open realtime signaling</source>
+        <location filename="../qml/workspace/LucyRegistry.qml" line="125"/>
+        <source>SPEED SELECTION: STANDARD; FAST/HD IS UNAVAILABLE FOR THIS MODEL.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/LucyRegistry.qml" line="130"/>
+        <source>NATIVE 1088X624 WEBRTC VIDEO STREAM AT 30 FRAMES PER SECOND.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="131"/>
-        <source>Native 1280x720 WebRTC video stream at 30 frames per second.</source>
+        <source>NATIVE 1280X720 WEBRTC VIDEO STREAM AT 30 FRAMES PER SECOND.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/LucyRegistry.qml" line="136"/>
+        <source>DECLARE REALTIME SESSION</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/LucyRegistry.qml" line="137"/>
+        <source>CREATES A BOUNDED REALTIME SESSION INTENT THROUGH THE CONFIGURED RUST PROXY.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/LucyRegistry.qml" line="145"/>
+        <source>REGISTRY MODEL IDENTIFIER.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/LucyRegistry.qml" line="146"/>
+        <source>OPTIONAL SYNCHRONIZED CHARACTER IDENTIFIER.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/LucyRegistry.qml" line="154"/>
+        <source>OPEN REALTIME SIGNALING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="155"/>
-        <source>Opens Decart SDK signaling by appending /v1/stream to the session-start realtime_base_url; LiveKit carries media.</source>
+        <source>OPENS DECART SDK SIGNALING BY APPENDING /v1/stream TO THE SESSION-START realtime_base_url; LIVEKIT CARRIES MEDIA.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="163"/>
-        <source>Single-use credential returned by session-start; never the user access token.</source>
+        <source>SINGLE-USE CREDENTIAL RETURNED BY SESSION-START; NEVER THE USER ACCESS TOKEN.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="164"/>
-        <source>Canonical registry model identifier selected for the session intent.</source>
+        <source>CANONICAL REGISTRY MODEL IDENTIFIER SELECTED FOR THE SESSION INTENT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="165"/>
-        <source>Integration user agent appended by the Decart SDK.</source>
+        <source>INTEGRATION USER AGENT APPENDED BY THE DECART SDK.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="173"/>
-        <source>Submit prompt</source>
+        <source>SUBMIT PROMPT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="174"/>
-        <source>Updates the live edit prompt after signaling is connected.</source>
+        <source>UPDATES THE LIVE EDIT PROMPT AFTER SIGNALING IS CONNECTED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="182"/>
-        <source>Edit description for live transformation.</source>
+        <source>EDIT DESCRIPTION FOR LIVE TRANSFORMATION.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="183"/>
         <location filename="../qml/workspace/LucyRegistry.qml" line="200"/>
-        <source>Requests server-side prompt enhancement.</source>
+        <source>REQUESTS SERVER-SIDE PROMPT ENHANCEMENT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="190"/>
-        <source>Set reference image</source>
+        <source>SET REFERENCE IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="191"/>
-        <source>Sets or clears the live editing reference image.</source>
+        <source>SETS OR CLEARS THE LIVE EDITING REFERENCE IMAGE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="199"/>
-        <source>Raw base64 JPEG, PNG, or WebP data; null clears the reference.</source>
+        <source>RAW BASE64 JPEG, PNG, OR WEBP DATA; NULL CLEARS THE REFERENCE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="201"/>
-        <source>Optional prompt applied with the reference image.</source>
+        <source>OPTIONAL PROMPT APPLIED WITH THE REFERENCE IMAGE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="208"/>
-        <source>End realtime session</source>
+        <source>END REALTIME SESSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="209"/>
-        <source>Performs idempotent realtime session cleanup through the configured Rust proxy.</source>
+        <source>PERFORMS IDEMPOTENT REALTIME SESSION CLEANUP THROUGH THE CONFIGURED RUST PROXY.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="217"/>
-        <source>Realtime session intent identifier.</source>
+        <source>REALTIME SESSION INTENT IDENTIFIER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="218"/>
-        <source>Optional bounded local disconnect reason.</source>
+        <source>OPTIONAL BOUNDED LOCAL DISCONNECT REASON.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/LucyRegistry.qml" line="230"/>
+        <source>REALTIME OPERATIONS USE SESSION-START CREDENTIALS, THE DECART SDK STREAM ROUTE, AND THE BILLING TIER BOUND TO THE SESSION INTENT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="241"/>
-        <source>Submit batch generation</source>
+        <source>SUBMIT BATCH GENERATION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/LucyRegistry.qml" line="275"/>
         <location filename="../qml/workspace/LucyRegistry.qml" line="304"/>
-        <source>Lucy %1</source>
+        <source>LUCY %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5005,264 +5062,264 @@ just went live</source>
     <name>MaintenanceView</name>
     <message>
         <location filename="../qml/components/MaintenanceView.qml" line="13"/>
-        <source>OmegaMorph is temporarily unavailable. Please try again later.</source>
+        <source>OMEGAMORPH IS TEMPORARILY UNAVAILABLE. PLEASE TRY AGAIN LATER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/MaintenanceView.qml" line="66"/>
         <location filename="../qml/components/MaintenanceView.qml" line="145"/>
-        <source>Maintenance in progress</source>
+        <source>MAINTENANCE IN PROGRESS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/MaintenanceView.qml" line="68"/>
-        <source>%1 Expected availability: %2</source>
+        <source>%1 EXPECTED AVAILABILITY: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/MaintenanceView.qml" line="130"/>
-        <source>Maintenance message scroll bar</source>
+        <source>MAINTENANCE MESSAGE SCROLL BAR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/MaintenanceView.qml" line="170"/>
-        <source>Expected availability: %1</source>
+        <source>EXPECTED AVAILABILITY: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/MaintenanceView.qml" line="185"/>
-        <source>Quit OmegaMorph</source>
+        <source>QUIT OMEGAMORPH</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>MediaController</name>
     <message>
-        <location filename="../src/core/MediaController.cpp" line="630"/>
-        <source>Camera %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/MediaController.cpp" line="660"/>
-        <location filename="../src/core/MediaController.cpp" line="743"/>
-        <source>No camera is available</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/MediaController.cpp" line="744"/>
-        <location filename="../src/core/MediaController.cpp" line="805"/>
-        <location filename="../src/core/MediaController.cpp" line="967"/>
-        <source>The selected camera is not available</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/MediaController.cpp" line="750"/>
-        <location filename="../src/core/MediaController.cpp" line="1086"/>
-        <source>Camera permission was denied</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/MediaController.cpp" line="1005"/>
-        <source>The camera could not be started</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/MediaController.cpp" line="1251"/>
-        <source>The selected media is not available</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/MediaController.cpp" line="1448"/>
-        <source>The selected file is not a supported video</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/MediaController.cpp" line="1459"/>
-        <source>The selected video could not be played</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/MediaController.cpp" line="1481"/>
-        <source>Choose a video file</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/MediaController.cpp" line="1489"/>
-        <location filename="../src/core/MediaController.cpp" line="1574"/>
-        <location filename="../src/core/MediaController.cpp" line="1577"/>
-        <source>Only local videos are supported</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/MediaController.cpp" line="1176"/>
-        <location filename="../src/core/MediaController.cpp" line="1504"/>
-        <location filename="../src/core/MediaController.cpp" line="1519"/>
-        <location filename="../src/core/MediaController.cpp" line="1534"/>
-        <location filename="../src/core/MediaController.cpp" line="1540"/>
-        <location filename="../src/core/MediaController.cpp" line="1543"/>
-        <location filename="../src/core/MediaController.cpp" line="1551"/>
-        <location filename="../src/core/MediaController.cpp" line="1558"/>
-        <location filename="../src/core/MediaController.cpp" line="1565"/>
-        <location filename="../src/core/MediaController.cpp" line="1589"/>
-        <location filename="../src/core/MediaController.cpp" line="1603"/>
-        <source>The selected file cannot be read</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/MediaController.cpp" line="1582"/>
-        <source>The media resource path is invalid</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/MediaController.cpp" line="1197"/>
-        <location filename="../src/core/MediaController.cpp" line="1561"/>
-        <location filename="../src/core/MediaController.cpp" line="1592"/>
-        <source>The selected video is empty</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/MediaController.cpp" line="1194"/>
-        <location filename="../src/core/MediaController.cpp" line="1536"/>
-        <location filename="../src/core/MediaController.cpp" line="1556"/>
-        <location filename="../src/core/MediaController.cpp" line="1594"/>
-        <location filename="../src/core/MediaController.cpp" line="1607"/>
-        <source>Videos must be 500 MiB or smaller</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/MediaController.cpp" line="1189"/>
-        <location filename="../src/core/MediaController.cpp" line="1528"/>
-        <location filename="../src/core/MediaController.cpp" line="1599"/>
-        <source>Choose an MP4, WebM, or MOV video</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../src/core/MediaController.cpp" line="195"/>
         <location filename="../src/core/MediaController.cpp" line="201"/>
-        <source>The recording location must be a local file</source>
+        <source>THE RECORDING LOCATION MUST BE A LOCAL FILE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/MediaController.cpp" line="211"/>
-        <source>No writable movie folder is available</source>
+        <source>NO WRITABLE MOVIE FOLDER IS AVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/MediaController.cpp" line="223"/>
-        <source>The recording output must be an MP4 file</source>
+        <source>THE RECORDING OUTPUT MUST BE AN MP4 FILE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/MediaController.cpp" line="231"/>
         <location filename="../src/core/MediaController.cpp" line="239"/>
-        <source>The recording folder is not writable</source>
+        <source>THE RECORDING FOLDER IS NOT WRITABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/MediaController.cpp" line="246"/>
-        <source>The temporary recording could not be created</source>
+        <source>THE TEMPORARY RECORDING COULD NOT BE CREATED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/MediaController.cpp" line="252"/>
-        <source>No video recorder is available</source>
+        <source>NO VIDEO RECORDER IS AVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/MediaController.cpp" line="348"/>
-        <source>The video encoder failed</source>
+        <source>THE VIDEO ENCODER FAILED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/MediaController.cpp" line="378"/>
-        <source>No video frames were recorded</source>
+        <source>NO VIDEO FRAMES WERE RECORDED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/MediaController.cpp" line="382"/>
-        <source>The encoder did not create a recording</source>
+        <source>THE ENCODER DID NOT CREATE A RECORDING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/MediaController.cpp" line="386"/>
-        <source>The previous recording could not be replaced</source>
+        <source>THE PREVIOUS RECORDING COULD NOT BE REPLACED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/MediaController.cpp" line="390"/>
-        <source>The recording could not be finalized</source>
+        <source>THE RECORDING COULD NOT BE FINALIZED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/MediaController.cpp" line="755"/>
-        <location filename="../src/core/MediaController.cpp" line="1118"/>
-        <source>Microphone permission was denied</source>
+        <location filename="../src/core/MediaController.cpp" line="655"/>
+        <source>CAMERA %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/MediaController.cpp" line="939"/>
-        <source>System permission settings could not be opened</source>
+        <location filename="../src/core/MediaController.cpp" line="685"/>
+        <location filename="../src/core/MediaController.cpp" line="768"/>
+        <source>NO CAMERA IS AVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/MediaController.cpp" line="1803"/>
-        <source>The selected item is not a video output</source>
+        <location filename="../src/core/MediaController.cpp" line="769"/>
+        <location filename="../src/core/MediaController.cpp" line="830"/>
+        <location filename="../src/core/MediaController.cpp" line="992"/>
+        <source>THE SELECTED CAMERA IS NOT AVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/MediaController.cpp" line="1811"/>
-        <source>Stage and input previews require different video outputs</source>
+        <location filename="../src/core/MediaController.cpp" line="775"/>
+        <location filename="../src/core/MediaController.cpp" line="1111"/>
+        <source>CAMERA PERMISSION WAS DENIED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/MediaController.cpp" line="2182"/>
-        <source>Media capture is shutting down</source>
+        <location filename="../src/core/MediaController.cpp" line="780"/>
+        <location filename="../src/core/MediaController.cpp" line="1143"/>
+        <source>MICROPHONE PERMISSION WAS DENIED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/MediaController.cpp" line="2184"/>
-        <source>Recording is already active</source>
+        <location filename="../src/core/MediaController.cpp" line="964"/>
+        <source>SYSTEM PERMISSION SETTINGS COULD NOT BE OPENED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/MediaController.cpp" line="2186"/>
-        <source>Recording is already starting</source>
+        <location filename="../src/core/MediaController.cpp" line="1030"/>
+        <source>THE CAMERA COULD NOT BE STARTED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/MediaController.cpp" line="2188"/>
-        <source>The previous recording is still stopping</source>
+        <location filename="../src/core/MediaController.cpp" line="1201"/>
+        <location filename="../src/core/MediaController.cpp" line="1529"/>
+        <location filename="../src/core/MediaController.cpp" line="1544"/>
+        <location filename="../src/core/MediaController.cpp" line="1559"/>
+        <location filename="../src/core/MediaController.cpp" line="1565"/>
+        <location filename="../src/core/MediaController.cpp" line="1568"/>
+        <location filename="../src/core/MediaController.cpp" line="1576"/>
+        <location filename="../src/core/MediaController.cpp" line="1583"/>
+        <location filename="../src/core/MediaController.cpp" line="1590"/>
+        <location filename="../src/core/MediaController.cpp" line="1614"/>
+        <location filename="../src/core/MediaController.cpp" line="1628"/>
+        <source>THE SELECTED FILE CANNOT BE READ</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/MediaController.cpp" line="2190"/>
-        <source>Start a realtime session before recording</source>
+        <location filename="../src/core/MediaController.cpp" line="1214"/>
+        <location filename="../src/core/MediaController.cpp" line="1553"/>
+        <location filename="../src/core/MediaController.cpp" line="1624"/>
+        <source>CHOOSE AN MP4, WEBM, OR MOV VIDEO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/MediaController.cpp" line="2192"/>
-        <source>The recording path is too long</source>
+        <location filename="../src/core/MediaController.cpp" line="1219"/>
+        <location filename="../src/core/MediaController.cpp" line="1561"/>
+        <location filename="../src/core/MediaController.cpp" line="1581"/>
+        <location filename="../src/core/MediaController.cpp" line="1619"/>
+        <location filename="../src/core/MediaController.cpp" line="1632"/>
+        <source>VIDEOS MUST BE 500 MIB OR SMALLER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/MediaController.cpp" line="2201"/>
-        <source>Recording is unavailable</source>
+        <location filename="../src/core/MediaController.cpp" line="1222"/>
+        <location filename="../src/core/MediaController.cpp" line="1586"/>
+        <location filename="../src/core/MediaController.cpp" line="1617"/>
+        <source>THE SELECTED VIDEO IS EMPTY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/MediaController.cpp" line="2253"/>
-        <location filename="../src/core/MediaController.cpp" line="2265"/>
-        <source>The active recording cannot be stopped</source>
+        <location filename="../src/core/MediaController.cpp" line="1276"/>
+        <source>THE SELECTED MEDIA IS NOT AVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/MediaController.cpp" line="2295"/>
-        <source>The recorder did not provide an output path</source>
+        <location filename="../src/core/MediaController.cpp" line="1473"/>
+        <source>THE SELECTED FILE IS NOT A SUPPORTED VIDEO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/MediaController.cpp" line="2359"/>
-        <source>Recording failed</source>
+        <location filename="../src/core/MediaController.cpp" line="1484"/>
+        <source>THE SELECTED VIDEO COULD NOT BE PLAYED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MediaController.cpp" line="1506"/>
+        <source>CHOOSE A VIDEO FILE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MediaController.cpp" line="1514"/>
+        <location filename="../src/core/MediaController.cpp" line="1599"/>
+        <location filename="../src/core/MediaController.cpp" line="1602"/>
+        <source>ONLY LOCAL VIDEOS ARE SUPPORTED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MediaController.cpp" line="1607"/>
+        <source>THE MEDIA RESOURCE PATH IS INVALID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MediaController.cpp" line="1828"/>
+        <source>THE SELECTED ITEM IS NOT A VIDEO OUTPUT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MediaController.cpp" line="1836"/>
+        <source>STAGE AND INPUT PREVIEWS REQUIRE DIFFERENT VIDEO OUTPUTS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MediaController.cpp" line="2200"/>
+        <source>MEDIA CAPTURE IS SHUTTING DOWN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MediaController.cpp" line="2202"/>
+        <source>RECORDING IS ALREADY ACTIVE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MediaController.cpp" line="2204"/>
+        <source>RECORDING IS ALREADY STARTING</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MediaController.cpp" line="2206"/>
+        <source>THE PREVIOUS RECORDING IS STILL STOPPING</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MediaController.cpp" line="2208"/>
+        <source>START A REALTIME SESSION BEFORE RECORDING</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MediaController.cpp" line="2210"/>
+        <source>THE RECORDING PATH IS TOO LONG</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MediaController.cpp" line="2219"/>
+        <source>RECORDING IS UNAVAILABLE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MediaController.cpp" line="2271"/>
+        <location filename="../src/core/MediaController.cpp" line="2283"/>
+        <source>THE ACTIVE RECORDING CANNOT BE STOPPED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MediaController.cpp" line="2313"/>
+        <source>THE RECORDER DID NOT PROVIDE AN OUTPUT PATH</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MediaController.cpp" line="2377"/>
+        <source>RECORDING FAILED</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5270,340 +5327,12 @@ just went live</source>
     <name>MobileDrawer</name>
     <message>
         <location filename="../qml/components/MobileDrawer.qml" line="33"/>
-        <source>Navigation</source>
+        <source>NAVIGATION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/MobileDrawer.qml" line="73"/>
-        <source>Close navigation</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>ModelAboutPanel</name>
-    <message>
-        <location filename="../qml/workspace/ModelAboutPanel.qml" line="43"/>
-        <source>Video models are charged per second of generated video. Final cost depends on video duration and selected resolution.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelAboutPanel.qml" line="54"/>
-        <source>About %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelAboutPanel.qml" line="70"/>
-        <source>Loading model details</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelAboutPanel.qml" line="77"/>
-        <source>Model details unavailable</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelAboutPanel.qml" line="96"/>
-        <source>About section scroll bar</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelAboutPanel.qml" line="119"/>
-        <source>About</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelAboutPanel.qml" line="164"/>
-        <source>Examples</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelAboutPanel.qml" line="171"/>
-        <source>No examples available</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelAboutPanel.qml" line="172"/>
-        <source>This model has no local example clips.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelAboutPanel.qml" line="203"/>
-        <source>Example clip %1 unavailable</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelAboutPanel.qml" line="205"/>
-        <source>Pause example clip %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelAboutPanel.qml" line="206"/>
-        <source>Play example clip %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelAboutPanel.qml" line="311"/>
-        <source>Clip unavailable</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>ModelApiPanel</name>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="29"/>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="476"/>
-        <source>Batch</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="29"/>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="475"/>
-        <source>Realtime</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="69"/>
-        <source>Batch generation is unavailable until the Rust backend exposes a supported job contract.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="76"/>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="370"/>
-        <source>Python</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="78"/>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="371"/>
-        <source>curl</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="79"/>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="369"/>
-        <source>TypeScript</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="87"/>
-        <source>Model API documentation for %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="200"/>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="712"/>
-        <source>Unavailable</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="230"/>
-        <source>video stream</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="232"/>
-        <source>base64 image</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="266"/>
-        <source>client.realtime.connect(stream, { model: &quot;%1&quot; }) with the realtime_base_url and single-use api_key returned by session-start</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="273"/>
-        <source>Send message &quot;%1&quot; on the realtime session</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="288"/>
-        <source>—</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="303"/>
-        <source>max %1 characters</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="305"/>
-        <source>max %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="314"/>
-        <source>%1 MiB</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="316"/>
-        <source>%1 KiB</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="317"/>
-        <source>%1 bytes</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="379"/>
-        <source>Loading API documentation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="386"/>
-        <source>API documentation unavailable</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="395"/>
-        <source>No API documentation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="396"/>
-        <source>This selection has no API contract to show.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="413"/>
-        <source>API documentation scroll bar</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="434"/>
-        <source>Model API</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="480"/>
-        <source>API surface</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="508"/>
-        <source>Generation unavailable for this surface</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="548"/>
-        <source>Batch generation is unavailable</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="588"/>
-        <source>Example</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="598"/>
-        <source>Code example language</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="606"/>
-        <source>Copied</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="606"/>
-        <source>Copy</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="608"/>
-        <source>Copy code example</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="622"/>
-        <source>Code example in %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="628"/>
-        <source>Copied to clipboard.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="637"/>
-        <source>The session-start response returns realtime_base_url and a single-use api_key; the native Decart SDK uses them to open the realtime stream. Prompts are sent with session.setPrompt and reference images with session.setImage, and the session ends with POST /api/v1/streaming/end.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="653"/>
-        <source>Available Endpoints</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="659"/>
-        <source>Realtime output: %1 WebRTC video stream at 30 frames per second.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="690"/>
-        <source>Endpoint</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="751"/>
-        <source>Parameters</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="767"/>
-        <source>Parameter</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="777"/>
-        <source>Type</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="787"/>
-        <source>In</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="797"/>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="895"/>
-        <source>Required</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="806"/>
-        <source>Default</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="864"/>
-        <source>Yes</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="864"/>
-        <source>No</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="895"/>
-        <source>Optional</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="903"/>
-        <source>Type: %1 · In: %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="913"/>
-        <source>Default: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelApiPanel.qml" line="940"/>
-        <source>nullable</source>
+        <source>CLOSE NAVIGATION</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5611,241 +5340,111 @@ just went live</source>
     <name>ModelCard</name>
     <message>
         <location filename="../qml/home/ModelCard.qml" line="34"/>
-        <source>Open the %1 workspace</source>
+        <source>OPEN THE %1 WORKSPACE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/home/ModelCard.qml" line="171"/>
-        <source>Open workspace →</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>ModelPricingTable</name>
-    <message>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="11"/>
-        <source>Pricing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="13"/>
-        <source>Fast mode gives realtime sessions lower latency and higher throughput; output quality is unchanged.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="44"/>
-        <source>Batch</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="44"/>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="114"/>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="138"/>
-        <source>Realtime</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="91"/>
-        <source>1 Credit</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="91"/>
-        <source>%1 Credits</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="106"/>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="117"/>
-        <source>credits/sec</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="114"/>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="138"/>
-        <source>%1 · %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="141"/>
-        <source>per 1s</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="151"/>
-        <source>Mode %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="153"/>
-        <source>Resolution %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="154"/>
-        <source>%1 %2 %3</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="154"/>
-        <source>per second</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="173"/>
-        <source>Pricing unavailable</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="174"/>
-        <source>No credit rates are published for this model version.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="221"/>
-        <source>Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="221"/>
-        <source>Resolution</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="254"/>
-        <source>Price</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="52"/>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="114"/>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="132"/>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="138"/>
-        <source>Fast mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="12"/>
-        <source>Video models are charged per second of generated video. Final cost depends on video duration and selected resolution.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelPricingTable.qml" line="14"/>
-        <source>Fast mode is billed as the HD tier at the fast rate; the server binds the entitlement and rate.</source>
+        <source>OPEN WORKSPACE →</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>ModelWorkspace</name>
     <message>
-        <location filename="../qml/workspace/ModelWorkspace.qml" line="39"/>
-        <source>Model</source>
+        <location filename="../qml/workspace/ModelWorkspace.qml" line="36"/>
+        <source>MODEL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/ModelWorkspace.qml" line="142"/>
-        <source>Select version</source>
+        <location filename="../qml/workspace/ModelWorkspace.qml" line="135"/>
+        <source>SELECT VERSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/ModelWorkspace.qml" line="151"/>
-        <location filename="../qml/workspace/ModelWorkspace.qml" line="433"/>
-        <source>Model version</source>
+        <location filename="../qml/workspace/ModelWorkspace.qml" line="144"/>
+        <location filename="../qml/workspace/ModelWorkspace.qml" line="421"/>
+        <source>MODEL VERSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/ModelWorkspace.qml" line="434"/>
-        <source>Stop the session before changing model version</source>
+        <location filename="../qml/workspace/ModelWorkspace.qml" line="422"/>
+        <source>STOP THE SESSION BEFORE CHANGING MODEL VERSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/ModelWorkspace.qml" line="492"/>
-        <source>Realtime</source>
+        <location filename="../qml/workspace/ModelWorkspace.qml" line="481"/>
+        <source>REALTIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/ModelWorkspace.qml" line="493"/>
-        <source>Batch</source>
+        <location filename="../qml/workspace/ModelWorkspace.qml" line="482"/>
+        <source>BATCH</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/ModelWorkspace.qml" line="494"/>
-        <source>API</source>
+        <location filename="../qml/workspace/ModelWorkspace.qml" line="483"/>
+        <source>ABOUT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/ModelWorkspace.qml" line="495"/>
-        <source>About</source>
+        <location filename="../qml/workspace/ModelWorkspace.qml" line="488"/>
+        <source>MODEL WORKSPACE SECTIONS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/ModelWorkspace.qml" line="500"/>
-        <source>Model workspace sections</source>
+        <location filename="../qml/workspace/ModelWorkspace.qml" line="490"/>
+        <source>STOP THE SESSION BEFORE SWITCHING SECTIONS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/ModelWorkspace.qml" line="502"/>
-        <source>Stop the session before switching sections</source>
+        <location filename="../qml/workspace/ModelWorkspace.qml" line="561"/>
+        <source>BATCH GENERATION IS UNAVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/ModelWorkspace.qml" line="587"/>
-        <source>API documentation is unavailable</source>
+        <location filename="../qml/workspace/ModelWorkspace.qml" line="566"/>
+        <source>THE BACKEND DOES NOT YET EXPOSE A SUPPORTED BATCH JOB CONTRACT. NO GENERATION REQUEST CAN BE SUBMITTED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/ModelWorkspace.qml" line="588"/>
-        <source>No native API documentation is registered for this model version. Realtime controls remain available in the Realtime tab.</source>
+        <location filename="../qml/workspace/ModelWorkspace.qml" line="567"/>
+        <source>OPEN BATCH EDITOR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/ModelWorkspace.qml" line="597"/>
-        <source>Batch generation is unavailable</source>
+        <location filename="../qml/workspace/ModelWorkspace.qml" line="630"/>
+        <source>PAUSE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/ModelWorkspace.qml" line="602"/>
-        <source>The backend does not yet expose a supported batch job contract. No generation request can be submitted.</source>
+        <location filename="../qml/workspace/ModelWorkspace.qml" line="630"/>
+        <source>PLAY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/ModelWorkspace.qml" line="603"/>
-        <source>Open batch editor</source>
+        <location filename="../qml/workspace/ModelWorkspace.qml" line="631"/>
+        <source>PLAY OR PAUSE THE SELECTED LOCAL MODEL CLIP</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/ModelWorkspace.qml" line="664"/>
-        <source>Pause</source>
+        <location filename="../qml/workspace/ModelWorkspace.qml" line="642"/>
+        <source>LOCAL MODEL PREVIEW</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/ModelWorkspace.qml" line="664"/>
-        <source>Play</source>
+        <location filename="../qml/workspace/ModelWorkspace.qml" line="662"/>
+        <source>EXAMPLE CLIPS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/ModelWorkspace.qml" line="665"/>
-        <source>Play or pause the selected local model clip</source>
+        <location filename="../qml/workspace/ModelWorkspace.qml" line="682"/>
+        <source>EXAMPLE %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/ModelWorkspace.qml" line="676"/>
-        <source>Local model preview</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelWorkspace.qml" line="695"/>
-        <source>Example clips</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelWorkspace.qml" line="714"/>
-        <source>Example %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/ModelWorkspace.qml" line="716"/>
-        <source>Select local example clip %1</source>
+        <location filename="../qml/workspace/ModelWorkspace.qml" line="684"/>
+        <source>SELECT LOCAL EXAMPLE CLIP %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5853,32 +5452,32 @@ just went live</source>
     <name>PackageCard</name>
     <message>
         <location filename="../qml/billing/PackageCard.qml" line="57"/>
-        <source>%1 min</source>
+        <source>%1 MIN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PackageCard.qml" line="60"/>
-        <source>%1h %2m</source>
+        <source>%1H %2M</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PackageCard.qml" line="60"/>
-        <source>%1h</source>
+        <source>%1H</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PackageCard.qml" line="64"/>
-        <source>Custom amount</source>
+        <source>CUSTOM AMOUNT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PackageCard.qml" line="66"/>
-        <source>Whole-dollar purchase</source>
+        <source>WHOLE-DOLLAR PURCHASE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PackageCard.qml" line="67"/>
-        <source>%1 credits</source>
+        <source>%1 CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5889,7 +5488,42 @@ just went live</source>
     </message>
     <message>
         <location filename="../qml/billing/PackageCard.qml" line="69"/>
-        <source>Set an amount below</source>
+        <source>SET AN AMOUNT BELOW</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/PackageCard.qml" line="74"/>
+        <source>ABOUT %1 OF GENERATION</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/PackageCard.qml" line="76"/>
+        <source>ABOUT %1 AT THE HD RATE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/PackageCard.qml" line="78"/>
+        <source>SAVE %1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/PackageCard.qml" line="91"/>
+        <source>CUSTOM CHECKOUT IS UNAVAILABLE WITH THE CURRENT BILLING SERVICE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/PackageCard.qml" line="166"/>
+        <source>POPULAR</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/PackageCard.qml" line="176"/>
+        <source>%1 COMPARED WITH THE SMALLEST PACKAGE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/PackageCard.qml" line="236"/>
+        <source>SELECTION ONLY; CHECKOUT IS CONTRACT-DISABLED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5897,172 +5531,226 @@ just went live</source>
         <source>%1 NGN</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <location filename="../qml/billing/PackageCard.qml" line="74"/>
-        <source>About %1 of generation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/billing/PackageCard.qml" line="76"/>
-        <source>About %1 at the HD rate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/billing/PackageCard.qml" line="78"/>
-        <source>Save %1%</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/billing/PackageCard.qml" line="91"/>
-        <source>Custom checkout is unavailable with the current billing service</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/billing/PackageCard.qml" line="166"/>
-        <source>Popular</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/billing/PackageCard.qml" line="176"/>
-        <source>%1 compared with the smallest package</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/billing/PackageCard.qml" line="236"/>
-        <source>Selection only; checkout is contract-disabled</source>
-        <translation type="unfinished"></translation>
-    </message>
 </context>
 <context>
     <name>PackageSelector</name>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="13"/>
-        <source>A payment request is in progress.</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="16"/>
+        <source>A PAYMENT REQUEST IS IN PROGRESS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="19"/>
-        <source>Paystack</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="22"/>
+        <source>PAYSTACK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="21"/>
-        <source>Crypto</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="24"/>
+        <source>CRYPTO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="23"/>
-        <source>Flutterwave</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="26"/>
+        <source>FLUTTERWAVE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="25"/>
-        <source>Manual verification</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="28"/>
+        <source>MANUAL VERIFICATION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="76"/>
-        <source>Package prices are shown in USD and charged in %1.</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="52"/>
+        <source>CARDS, BANK TRANSFER AND USSD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="81"/>
-        <source>Credit packages and payment provider</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="54"/>
+        <source>INTERNATIONAL CARD, ENCRYPTED BY OUR PAYMENT SERVER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="101"/>
-        <source>Add credits</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="56"/>
+        <source>USDT, BITCOIN AND OTHER COINS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="112"/>
-        <source>Packages and payment methods are supplied by the billing service. Payment details are completed with the selected provider, never in this app.</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="58"/>
+        <source>CREDITS ARE ADDED BY AN OPERATOR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="123"/>
-        <source>Reload</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="67"/>
+        <location filename="../qml/billing/PackageSelector.qml" line="69"/>
+        <source>CARDS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="135"/>
-        <source>Loading credit packages</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="67"/>
+        <source>BANK TRANSFER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="142"/>
-        <source>Credit packages could not be loaded</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="67"/>
+        <source>USSD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="152"/>
-        <source>No credit packages are available</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="69"/>
+        <source>ENCRYPTED SERVER-SIDE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="153"/>
-        <source>The billing service did not return any packages. Custom checkout is unavailable, so no purchase can be started.</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="71"/>
+        <source>USDT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="154"/>
-        <source>Check again</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="71"/>
+        <source>BTC</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="205"/>
-        <source>Custom amount in USD</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="71"/>
+        <source>ETH</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="219"/>
-        <source>%1 to %2</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="73"/>
+        <source>OPERATOR REVIEW</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="220"/>
-        <source>Custom purchase amount in US dollars</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="85"/>
+        <source>CHARGED IN %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="267"/>
-        <source>Payment provider</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="86"/>
+        <source>CHARGED IN YOUR LOCAL CURRENCY.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="291"/>
-        <source>Available payment providers</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="88"/>
+        <source>BILLED IN US DOLLARS; THE COIN IS CHOSEN AT CHECKOUT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="305"/>
-        <source>Pay with %1</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="90"/>
+        <source>NO CARD OR CRYPTO IS CHARGED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="316"/>
-        <source>No payment provider is currently available. Checkout remains disabled.</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="131"/>
+        <source>PACKAGE PRICES ARE SHOWN IN USD AND CHARGED IN %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="333"/>
-        <source>Custom checkout unavailable</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="136"/>
+        <source>CREDIT PACKAGES AND PAYMENT PROVIDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="334"/>
-        <source>Payment in progress</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="156"/>
+        <source>ADD CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="334"/>
-        <source>Continue to payment</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="168"/>
+        <source>CARD DETAILS ARE ENTERED HERE AND ENCRYPTED BY OUR PAYMENT SERVER; THE CHARGE IS COMPLETED BY FLUTTERWAVE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/billing/PackageSelector.qml" line="338"/>
-        <source>Create an order with the selected server-provided package and payment provider</source>
+        <location filename="../qml/billing/PackageSelector.qml" line="169"/>
+        <source>PACKAGES AND PAYMENT METHODS ARE SUPPLIED BY THE BILLING SERVICE. PAYMENT DETAILS ARE COMPLETED WITH THE SELECTED PROVIDER, NEVER IN THIS APP.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/PackageSelector.qml" line="180"/>
+        <source>RELOAD</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/PackageSelector.qml" line="192"/>
+        <source>LOADING CREDIT PACKAGES</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/PackageSelector.qml" line="199"/>
+        <source>CREDIT PACKAGES COULD NOT BE LOADED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/PackageSelector.qml" line="209"/>
+        <source>NO CREDIT PACKAGES ARE AVAILABLE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/PackageSelector.qml" line="210"/>
+        <source>THE BILLING SERVICE DID NOT RETURN ANY PACKAGES. CUSTOM CHECKOUT IS UNAVAILABLE, SO NO PURCHASE CAN BE STARTED.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/PackageSelector.qml" line="211"/>
+        <source>CHECK AGAIN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/PackageSelector.qml" line="262"/>
+        <source>CUSTOM AMOUNT IN USD</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/PackageSelector.qml" line="276"/>
+        <source>%1 TO %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/PackageSelector.qml" line="277"/>
+        <source>CUSTOM PURCHASE AMOUNT IN US DOLLARS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/PackageSelector.qml" line="324"/>
+        <source>PAYMENT PROVIDER</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/PackageSelector.qml" line="350"/>
+        <source>AVAILABLE PAYMENT PROVIDERS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/PackageSelector.qml" line="377"/>
+        <source>NO PAYMENT PROVIDER IS CURRENTLY AVAILABLE. CHECKOUT REMAINS DISABLED.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/PackageSelector.qml" line="407"/>
+        <source>CUSTOM CHECKOUT UNAVAILABLE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/PackageSelector.qml" line="408"/>
+        <source>PAYMENT IN PROGRESS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/PackageSelector.qml" line="408"/>
+        <source>CONTINUE TO PAYMENT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/PackageSelector.qml" line="412"/>
+        <source>CREATE AN ORDER WITH THE SELECTED SERVER-PROVIDED PACKAGE AND PAYMENT PROVIDER</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PaymentMethodCard</name>
+    <message>
+        <location filename="../qml/billing/PaymentMethodCard.qml" line="61"/>
+        <source>PAY WITH %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6070,288 +5758,288 @@ just went live</source>
     <name>PaymentStatusCard</name>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="28"/>
-        <source>Creating payment order</source>
+        <source>CREATING PAYMENT ORDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="29"/>
-        <source>Payment pending</source>
+        <source>PAYMENT PENDING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="30"/>
-        <source>Payment return received</source>
+        <source>PAYMENT RETURN RECEIVED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="31"/>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="211"/>
-        <source>Verifying payment</source>
+        <source>VERIFYING PAYMENT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="32"/>
-        <source>Payment received</source>
+        <source>PAYMENT RECEIVED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="33"/>
-        <source>Adding credits</source>
+        <source>ADDING CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="34"/>
-        <source>Payment complete</source>
+        <source>PAYMENT COMPLETE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="35"/>
-        <source>Cancelling payment</source>
+        <source>CANCELLING PAYMENT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="36"/>
-        <source>Payment cancelled</source>
+        <source>PAYMENT CANCELLED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="37"/>
-        <source>Payment failed</source>
+        <source>PAYMENT FAILED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="38"/>
-        <source>Payment expired</source>
+        <source>PAYMENT EXPIRED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="39"/>
-        <source>Payment refunded</source>
+        <source>PAYMENT REFUNDED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="40"/>
-        <source>Payment needs attention</source>
+        <source>PAYMENT NEEDS ATTENTION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="41"/>
-        <source>Payment update</source>
+        <source>PAYMENT UPDATE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="46"/>
-        <source>The billing service is creating your order. No browser checkout has been opened yet.</source>
+        <source>THE BILLING SERVICE IS CREATING YOUR ORDER. NO BROWSER CHECKOUT HAS BEEN OPENED YET.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="48"/>
-        <source>Complete the payment in your system browser. The app will check the order with the billing service; your balance changes only after the server provisions the credits.</source>
+        <source>COMPLETE THE PAYMENT IN YOUR SYSTEM BROWSER. THE APP WILL CHECK THE ORDER WITH THE BILLING SERVICE; YOUR BALANCE CHANGES ONLY AFTER THE SERVER PROVISIONS THE CREDITS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="50"/>
-        <source>Send the exact provider amount using the payment details below. The app checks the billing service for confirmation and provisioning.</source>
+        <source>SEND THE EXACT PROVIDER AMOUNT USING THE PAYMENT DETAILS BELOW. THE APP CHECKS THE BILLING SERVICE FOR CONFIRMATION AND PROVISIONING.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="52"/>
-        <source>The order is pending. Use Verify payment after the provider confirms it, or check the current status with the billing service.</source>
+        <source>THE ORDER IS PENDING. USE VERIFY PAYMENT AFTER THE PROVIDER CONFIRMS IT, OR CHECK THE CURRENT STATUS WITH THE BILLING SERVICE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="54"/>
-        <source>A native payment return was received. The app is checking the server before treating the order as paid or changing your balance.</source>
+        <source>A NATIVE PAYMENT RETURN WAS RECEIVED. THE APP IS CHECKING THE SERVER BEFORE TREATING THE ORDER AS PAID OR CHANGING YOUR BALANCE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="56"/>
-        <source>The billing service is verifying the provider reference. Keep this order pending until the server returns a final state.</source>
+        <source>THE BILLING SERVICE IS VERIFYING THE PROVIDER REFERENCE. KEEP THIS ORDER PENDING UNTIL THE SERVER RETURNS A FINAL STATE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="58"/>
-        <source>The provider reports that payment was received. The billing service has not finished provisioning the credits yet.</source>
+        <source>THE PROVIDER REPORTS THAT PAYMENT WAS RECEIVED. THE BILLING SERVICE HAS NOT FINISHED PROVISIONING THE CREDITS YET.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="60"/>
-        <source>Payment is confirmed and the billing service is adding the order credits. Status checks continue until provisioning finishes.</source>
+        <source>PAYMENT IS CONFIRMED AND THE BILLING SERVICE IS ADDING THE ORDER CREDITS. STATUS CHECKS CONTINUE UNTIL PROVISIONING FINISHES.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="62"/>
-        <source>The billing service confirmed this order and provisioned its credits. Your balance and transaction history are refreshed from the server automatically.</source>
+        <source>THE BILLING SERVICE CONFIRMED THIS ORDER AND PROVISIONED ITS CREDITS. YOUR BALANCE AND TRANSACTION HISTORY ARE REFRESHED FROM THE SERVER AUTOMATICALLY.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="64"/>
-        <source>The billing service is processing the cancellation request for this pending order.</source>
+        <source>THE BILLING SERVICE IS PROCESSING THE CANCELLATION REQUEST FOR THIS PENDING ORDER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="66"/>
-        <source>The billing service marked this order as cancelled. Automatic status checks have stopped.</source>
+        <source>THE BILLING SERVICE MARKED THIS ORDER AS CANCELLED. AUTOMATIC STATUS CHECKS HAVE STOPPED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="68"/>
-        <source>The billing service marked this order as %1. Automatic status checks have stopped.</source>
+        <source>THE BILLING SERVICE MARKED THIS ORDER AS %1. AUTOMATIC STATUS CHECKS HAVE STOPPED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="71"/>
-        <source>The last payment request failed. The order remains pending; verify it or check its status before starting another order.</source>
+        <source>THE LAST PAYMENT REQUEST FAILED. THE ORDER REMAINS PENDING; VERIFY IT OR CHECK ITS STATUS BEFORE STARTING ANOTHER ORDER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="72"/>
-        <source>The payment request did not complete. Review the error below before trying again.</source>
+        <source>THE PAYMENT REQUEST DID NOT COMPLETE. REVIEW THE ERROR BELOW BEFORE TRYING AGAIN.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="73"/>
-        <source>Payment state is supplied by the billing service.</source>
+        <source>PAYMENT STATE IS SUPPLIED BY THE BILLING SERVICE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="80"/>
-        <source>Checking payment status with the billing service.</source>
+        <source>CHECKING PAYMENT STATUS WITH THE BILLING SERVICE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="82"/>
-        <source>Automatic checks stopped after %1 attempts. Verify the payment or start another status check.</source>
+        <source>AUTOMATIC CHECKS STOPPED AFTER %1 ATTEMPTS. VERIFY THE PAYMENT OR START ANOTHER STATUS CHECK.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="84"/>
-        <source>Automatic status checks are enabled. Checks made: %1 of %2. Next delay: %3 seconds.</source>
+        <source>AUTOMATIC STATUS CHECKS ARE ENABLED. CHECKS MADE: %1 OF %2. NEXT DELAY: %3 SECONDS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="87"/>
-        <source>Automatic status checks are enabled. Checks made: %1 of %2.</source>
+        <source>AUTOMATIC STATUS CHECKS ARE ENABLED. CHECKS MADE: %1 OF %2.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="90"/>
-        <source>Automatic status checks are paused. Verification and manual status checks remain available.</source>
+        <source>AUTOMATIC STATUS CHECKS ARE PAUSED. VERIFICATION AND MANUAL STATUS CHECKS REMAIN AVAILABLE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="145"/>
-        <source>Order %1</source>
+        <source>ORDER %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="150"/>
-        <source>Payment order identifier %1</source>
+        <source>PAYMENT ORDER IDENTIFIER %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="174"/>
-        <source>Return state: the native app supplied this order to BillingModel. A return link alone never marks a payment as successful.</source>
+        <source>RETURN STATE: THE NATIVE APP SUPPLIED THIS ORDER TO BILLINGMODEL. A RETURN LINK ALONE NEVER MARKS A PAYMENT AS SUCCESSFUL.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="185"/>
-        <source>This pending order was restored from this device. Verify its current server state before paying again.</source>
+        <source>THIS PENDING ORDER WAS RESTORED FROM THIS DEVICE. VERIFY ITS CURRENT SERVER STATE BEFORE PAYING AGAIN.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="210"/>
-        <source>Creating order</source>
+        <source>CREATING ORDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="212"/>
-        <source>Cancelling order</source>
+        <source>CANCELLING ORDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="212"/>
-        <source>Checking payment status</source>
+        <source>CHECKING PAYMENT STATUS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="221"/>
-        <source>Provider payment details</source>
+        <source>PROVIDER PAYMENT DETAILS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="237"/>
-        <source>Amount</source>
+        <source>AMOUNT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="249"/>
-        <source>Payment amount %1</source>
+        <source>PAYMENT AMOUNT %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="258"/>
-        <source>Currency</source>
+        <source>CURRENCY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="270"/>
-        <source>Payment currency %1</source>
+        <source>PAYMENT CURRENCY %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="279"/>
-        <source>Network</source>
+        <source>NETWORK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="291"/>
-        <source>Payment network %1</source>
+        <source>PAYMENT NETWORK %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="303"/>
-        <source>Provider status: %1</source>
+        <source>PROVIDER STATUS: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="323"/>
-        <source>Provider payment address</source>
+        <source>PROVIDER PAYMENT ADDRESS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="324"/>
-        <source>Read-only payment destination supplied by the billing service</source>
+        <source>READ-ONLY PAYMENT DESTINATION SUPPLIED BY THE BILLING SERVICE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="329"/>
-        <source>Copy</source>
+        <source>COPY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="335"/>
-        <source>Payment address copied.</source>
+        <source>PAYMENT ADDRESS COPIED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="345"/>
-        <source>Payment service error</source>
+        <source>PAYMENT SERVICE ERROR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="346"/>
-        <source>The billing service rejected the request.</source>
+        <source>THE BILLING SERVICE REJECTED THE REQUEST.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="356"/>
-        <source>unknown</source>
+        <source>ERROR CODE %1%2%3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="356"/>
-        <source>Error code %1%2%3</source>
+        <source>UNKNOWN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6361,57 +6049,57 @@ just went live</source>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="358"/>
-        <source> · Operation %1</source>
+        <source> · OPERATION %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="370"/>
-        <source>Browser checkout unavailable</source>
+        <source>BROWSER CHECKOUT UNAVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="378"/>
-        <source>The billing service has already received this payment. Cancellation is no longer available; verification continues automatically.</source>
+        <source>THE BILLING SERVICE HAS ALREADY RECEIVED THIS PAYMENT. CANCELLATION IS NO LONGER AVAILABLE; VERIFICATION CONTINUES AUTOMATICALLY.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="393"/>
-        <source>Open secure checkout</source>
+        <source>OPEN SECURE CHECKOUT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="400"/>
-        <source>Verify payment</source>
+        <source>VERIFY PAYMENT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="409"/>
-        <source>Restart status checks</source>
+        <source>RESTART STATUS CHECKS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="409"/>
-        <source>Check status now</source>
+        <source>CHECK STATUS NOW</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="418"/>
-        <source>Cancel order</source>
+        <source>CANCEL ORDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="421"/>
-        <source>Ask the billing service to cancel this pending order</source>
+        <source>ASK THE BILLING SERVICE TO CANCEL THIS PENDING ORDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="428"/>
-        <source>Done</source>
+        <source>DONE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/PaymentStatusCard.qml" line="428"/>
-        <source>Dismiss</source>
+        <source>DISMISS</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6419,22 +6107,42 @@ just went live</source>
     <name>PersonalAccount</name>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="31"/>
-        <source>User</source>
+        <source>USER</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/account/PersonalAccount.qml" line="39"/>
+        <source>SIGN OUT ON ALL DEVICES?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/account/PersonalAccount.qml" line="40"/>
+        <source>THIS ENDS EVERY ACTIVE SESSION FOR YOUR ACCOUNT, INCLUDING THIS ONE. YOU WILL NEED YOUR PASSWORD TO SIGN IN AGAIN.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/account/PersonalAccount.qml" line="41"/>
+        <source>SIGN OUT EVERYWHERE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/account/PersonalAccount.qml" line="42"/>
+        <source>KEEP SESSIONS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="68"/>
-        <source>Personal account</source>
+        <source>PERSONAL ACCOUNT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="69"/>
-        <source>Your identity, balances, and native session controls.</source>
+        <source>YOUR IDENTITY, BALANCES, AND NATIVE SESSION CONTROLS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="137"/>
-        <source>Email address: %1</source>
+        <source>EMAIL ADDRESS: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6444,158 +6152,138 @@ just went live</source>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="165"/>
-        <source>Account details</source>
+        <source>ACCOUNT DETAILS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="166"/>
-        <source>Read-only details reported by the authentication service.</source>
+        <source>READ-ONLY DETAILS REPORTED BY THE AUTHENTICATION SERVICE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="177"/>
-        <source>Display name</source>
+        <source>DISPLAY NAME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="183"/>
-        <source>Email address</source>
+        <source>EMAIL ADDRESS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="189"/>
-        <source>Account ID</source>
+        <source>ACCOUNT ID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="195"/>
-        <source>Plan</source>
+        <source>PLAN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="201"/>
-        <source>Available credits</source>
+        <source>AVAILABLE CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="207"/>
-        <source>Credit balance</source>
+        <source>CREDIT BALANCE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="213"/>
-        <source>Bonus credits</source>
+        <source>BONUS CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="219"/>
-        <source>Tier</source>
+        <source>TIER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="240"/>
-        <source>Session</source>
+        <source>SESSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="241"/>
-        <source>OmegaMorph renews short-lived sessions natively and keeps saved credentials out of the interface.</source>
+        <source>OMEGAMORPH RENEWS SHORT-LIVED SESSIONS NATIVELY AND KEEPS SAVED CREDENTIALS OUT OF THE INTERFACE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="249"/>
-        <source>Signed in</source>
+        <source>SIGNED IN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="249"/>
-        <source>Restoring</source>
+        <source>RESTORING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="256"/>
-        <source>A saved session is available for native restore on this device.</source>
+        <source>A SAVED SESSION IS AVAILABLE FOR NATIVE RESTORE ON THIS DEVICE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="257"/>
-        <source>This active session is not saved for restore after restarting.</source>
+        <source>THIS ACTIVE SESSION IS NOT SAVED FOR RESTORE AFTER RESTARTING.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="270"/>
-        <source>Renewing the session securely</source>
+        <source>RENEWING THE SESSION SECURELY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="276"/>
-        <source>Refreshing session</source>
+        <source>REFRESHING SESSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="276"/>
-        <source>Refresh session</source>
+        <source>REFRESH SESSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="279"/>
-        <source>Refresh the native session</source>
+        <source>REFRESH THE NATIVE SESSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="299"/>
-        <source>Sign-in options</source>
+        <source>SIGN-IN OPTIONS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="300"/>
-        <source>Sign out only this device, or end every session associated with this account.</source>
+        <source>SIGN OUT ONLY THIS DEVICE, OR END EVERY SESSION ASSOCIATED WITH THIS ACCOUNT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="312"/>
-        <source>Signing out</source>
+        <source>SIGNING OUT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="312"/>
-        <source>Sign out</source>
+        <source>SIGN OUT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="315"/>
-        <source>Sign out on this device</source>
+        <source>SIGN OUT ON THIS DEVICE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="322"/>
-        <source>Signing out everywhere</source>
+        <source>SIGNING OUT EVERYWHERE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/account/PersonalAccount.qml" line="322"/>
         <location filename="../qml/account/PersonalAccount.qml" line="331"/>
-        <source>Sign out on all devices</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/account/PersonalAccount.qml" line="39"/>
-        <source>Sign out on all devices?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/account/PersonalAccount.qml" line="40"/>
-        <source>This ends every active session for your account, including this one. You will need your password to sign in again.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/account/PersonalAccount.qml" line="41"/>
-        <source>Sign out everywhere</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/account/PersonalAccount.qml" line="42"/>
-        <source>Keep sessions</source>
+        <source>SIGN OUT ON ALL DEVICES</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6604,54 +6292,54 @@ just went live</source>
     <message>
         <location filename="../src/core/PlatformServices.cpp" line="702"/>
         <location filename="../src/core/PlatformServices.cpp" line="1001"/>
-        <source>Revealing files is unavailable on this platform.</source>
+        <source>REVEALING FILES IS UNAVAILABLE ON THIS PLATFORM.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PlatformServices.cpp" line="704"/>
-        <source>Native file pickers are unavailable on this platform.</source>
+        <source>NATIVE FILE PICKERS ARE UNAVAILABLE ON THIS PLATFORM.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PlatformServices.cpp" line="706"/>
-        <source>This capability is available only on mobile platforms.</source>
+        <source>THIS CAPABILITY IS AVAILABLE ONLY ON MOBILE PLATFORMS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PlatformServices.cpp" line="708"/>
-        <source>Deep link delivery is available only on desktop platforms.</source>
+        <source>DEEP LINK DELIVERY IS AVAILABLE ONLY ON DESKTOP PLATFORMS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PlatformServices.cpp" line="709"/>
-        <source>The requested capability is unavailable.</source>
+        <source>THE REQUESTED CAPABILITY IS UNAVAILABLE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PlatformServices.cpp" line="915"/>
         <location filename="../src/core/PlatformServices.cpp" line="931"/>
-        <source>The external URL is invalid or uses an untrusted transport.</source>
+        <source>THE EXTERNAL URL IS INVALID OR USES AN UNTRUSTED TRANSPORT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PlatformServices.cpp" line="917"/>
         <location filename="../src/core/PlatformServices.cpp" line="935"/>
-        <source>No system browser accepted the request.</source>
+        <source>NO SYSTEM BROWSER ACCEPTED THE REQUEST.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PlatformServices.cpp" line="933"/>
-        <source>The external URL host is not approved.</source>
+        <source>THE EXTERNAL URL HOST IS NOT APPROVED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PlatformServices.cpp" line="951"/>
-        <source>The OmegaMorph deep link is invalid.</source>
+        <source>THE OMEGAMORPH DEEP LINK IS INVALID.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PlatformServices.cpp" line="966"/>
-        <source>The text is too large for the system clipboard.</source>
+        <source>THE TEXT IS TOO LARGE FOR THE SYSTEM CLIPBOARD.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6659,129 +6347,129 @@ just went live</source>
         <location filename="../src/core/PlatformServices.cpp" line="972"/>
         <location filename="../src/core/PlatformServices.cpp" line="987"/>
         <location filename="../src/core/PlatformServices.cpp" line="991"/>
-        <source>The system clipboard is unavailable.</source>
+        <source>THE SYSTEM CLIPBOARD IS UNAVAILABLE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PlatformServices.cpp" line="1005"/>
         <location filename="../src/core/PlatformServices.cpp" line="1021"/>
-        <source>The local file path is invalid.</source>
+        <source>THE LOCAL FILE PATH IS INVALID.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PlatformServices.cpp" line="1012"/>
-        <source>Only local file URLs can be revealed.</source>
+        <source>ONLY LOCAL FILE URLS CAN BE REVEALED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PlatformServices.cpp" line="1023"/>
-        <source>Only local file paths can be revealed.</source>
+        <source>ONLY LOCAL FILE PATHS CAN BE REVEALED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PlatformServices.cpp" line="1027"/>
-        <source>Network paths cannot be revealed as local files.</source>
+        <source>NETWORK PATHS CANNOT BE REVEALED AS LOCAL FILES.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PlatformServices.cpp" line="1029"/>
-        <source>An absolute local file path is required.</source>
+        <source>AN ABSOLUTE LOCAL FILE PATH IS REQUIRED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PlatformServices.cpp" line="1033"/>
-        <source>The requested file or directory does not exist.</source>
+        <source>THE REQUESTED FILE OR DIRECTORY DOES NOT EXIST.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PlatformServices.cpp" line="1036"/>
         <location filename="../src/core/PlatformServices.cpp" line="1040"/>
-        <source>The local file path cannot be resolved.</source>
+        <source>THE LOCAL FILE PATH CANNOT BE RESOLVED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PlatformServices.cpp" line="1045"/>
-        <source>No system file manager accepted the request.</source>
+        <source>NO SYSTEM FILE MANAGER ACCEPTED THE REQUEST.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>PresetDeleteDialog</name>
     <message>
+        <location filename="../qml/studio/PresetDeleteDialog.qml" line="24"/>
+        <source>THIS PERMANENTLY DELETES &quot;%1&quot; AND ITS LOCAL VERSIONS, FOLDER ASSIGNMENT, NOTE, AND VISIBILITY FROM THIS DEVICE.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/studio/PresetDeleteDialog.qml" line="24"/>
+        <source>THIS PERMANENTLY DELETES THE SELECTED PRESET AND ITS LOCAL METADATA FROM THIS DEVICE.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../qml/studio/PresetDeleteDialog.qml" line="54"/>
-        <source>The preset could not be deleted</source>
+        <source>THE PRESET COULD NOT BE DELETED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetDeleteDialog.qml" line="70"/>
-        <source>Preset deleted from this device</source>
+        <source>PRESET DELETED FROM THIS DEVICE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetDeleteDialog.qml" line="104"/>
         <location filename="../qml/studio/PresetDeleteDialog.qml" line="182"/>
-        <location filename="../qml/studio/PresetDeleteDialog.qml" line="297"/>
-        <source>Delete preset</source>
+        <location filename="../qml/studio/PresetDeleteDialog.qml" line="302"/>
+        <source>DELETE PRESET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetDeleteDialog.qml" line="211"/>
-        <source>Delete preset?</source>
+        <source>DELETE PRESET?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetDeleteDialog.qml" line="222"/>
-        <source>Close</source>
+        <location filename="../qml/studio/PresetDeleteDialog.qml" line="223"/>
+        <source>CLOSE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetDeleteDialog.qml" line="24"/>
-        <source>This permanently deletes &quot;%1&quot; and its local versions, folder assignment, note, and visibility from this device.</source>
+        <location filename="../qml/studio/PresetDeleteDialog.qml" line="242"/>
+        <source>ALSO REQUEST DELETION OF THE LINKED SERVER CHARACTER THROUGH THE CHARACTERS API</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetDeleteDialog.qml" line="24"/>
-        <source>This permanently deletes the selected preset and its local metadata from this device.</source>
+        <location filename="../qml/studio/PresetDeleteDialog.qml" line="254"/>
+        <source>A SERVER DELETION REQUEST IS DISPATCHED THROUGH THE LOCAL PRESET MODEL; THE LOCAL COPY IS REMOVED IMMEDIATELY.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetDeleteDialog.qml" line="240"/>
-        <source>Also request deletion of the linked server character through the characters API</source>
+        <location filename="../qml/studio/PresetDeleteDialog.qml" line="255"/>
+        <source>THIS PRESET IS LINKED TO A SERVER CHARACTER, BUT SERVER DELETION CANNOT BE REQUESTED FROM THIS DIALOG.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetDeleteDialog.qml" line="252"/>
-        <source>A server deletion request is dispatched through the local preset model; the local copy is removed immediately.</source>
+        <location filename="../qml/studio/PresetDeleteDialog.qml" line="265"/>
+        <source>BUILT-IN PRESETS CANNOT BE DELETED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetDeleteDialog.qml" line="253"/>
-        <source>This preset is linked to a server character, but server deletion cannot be requested from this dialog.</source>
+        <location filename="../qml/studio/PresetDeleteDialog.qml" line="295"/>
+        <source>CANCEL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetDeleteDialog.qml" line="262"/>
-        <source>Built-in presets cannot be deleted.</source>
+        <location filename="../qml/studio/PresetDeleteDialog.qml" line="297"/>
+        <source>CANCEL DELETION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetDeleteDialog.qml" line="290"/>
-        <source>Cancel</source>
+        <location filename="../qml/studio/PresetDeleteDialog.qml" line="309"/>
+        <source>DELETE PRESET PERMANENTLY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetDeleteDialog.qml" line="292"/>
-        <source>Cancel deletion</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/studio/PresetDeleteDialog.qml" line="304"/>
-        <source>Delete preset permanently</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/studio/PresetDeleteDialog.qml" line="305"/>
-        <source>This cannot be undone</source>
+        <location filename="../qml/studio/PresetDeleteDialog.qml" line="310"/>
+        <source>THIS CANNOT BE UNDONE</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6789,423 +6477,423 @@ just went live</source>
     <name>PresetEditorDialog</name>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="63"/>
-        <source>Private</source>
+        <source>PRIVATE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="64"/>
-        <source>Shared</source>
+        <source>SHARED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="66"/>
-        <source>Edit preset</source>
+        <source>EDIT PRESET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="67"/>
-        <source>Save preset as new</source>
+        <source>SAVE PRESET AS NEW</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="68"/>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="71"/>
-        <source>Create preset</source>
+        <source>CREATE PRESET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="69"/>
-        <source>Save changes</source>
+        <source>SAVE CHANGES</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="70"/>
-        <source>Save as new preset</source>
+        <source>SAVE AS NEW PRESET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="81"/>
-        <source>Lucy</source>
+        <source>LUCY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="83"/>
-        <source>Lucy Restyle</source>
+        <source>LUCY RESTYLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="85"/>
-        <source>Lucy Try-On</source>
+        <source>LUCY TRY-ON</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="124"/>
-        <source>Name is required</source>
+        <source>NAME IS REQUIRED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="126"/>
-        <source>Name must be %1 characters or fewer</source>
+        <source>NAME MUST BE %1 CHARACTERS OR FEWER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="133"/>
-        <source>Enter a prompt or choose an image</source>
+        <source>ENTER A PROMPT OR CHOOSE AN IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="135"/>
-        <source>Prompt must be %1 characters or fewer</source>
+        <source>PROMPT MUST BE %1 CHARACTERS OR FEWER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="144"/>
-        <source>Choose a model</source>
+        <source>CHOOSE A MODEL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="149"/>
-        <source>Choose an existing folder</source>
+        <source>CHOOSE AN EXISTING FOLDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="154"/>
-        <source>Choose a visibility</source>
+        <source>CHOOSE A VISIBILITY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="158"/>
-        <source>Note must be %1 characters or fewer</source>
+        <source>NOTE MUST BE %1 CHARACTERS OR FEWER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="212"/>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="346"/>
-        <source>The preset could not be saved</source>
+        <source>THE PRESET COULD NOT BE SAVED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="313"/>
-        <source>Choose a PNG, JPEG, or WebP image</source>
+        <source>CHOOSE A PNG, JPEG, OR WEBP IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="334"/>
-        <source>Folder name is required</source>
+        <source>FOLDER NAME IS REQUIRED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="339"/>
-        <source>Folder name must be %1 characters or fewer</source>
+        <source>FOLDER NAME MUST BE %1 CHARACTERS OR FEWER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="346"/>
-        <source>A folder with this name already exists</source>
+        <source>A FOLDER WITH THIS NAME ALREADY EXISTS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="392"/>
-        <source>Preset saved</source>
+        <source>PRESET SAVED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="402"/>
-        <source>Server sync requested for this preset</source>
+        <source>SERVER SYNC REQUESTED FOR THIS PRESET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="402"/>
-        <source>No server changes to sync</source>
+        <source>NO SERVER CHANGES TO SYNC</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="530"/>
-        <source>Built-in presets are read-only.</source>
+        <source>BUILT-IN PRESETS ARE READ-ONLY.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="530"/>
-        <source>Edit the preset name, prompt, model, folder, visibility, note, and image.</source>
+        <source>EDIT THE PRESET NAME, PROMPT, MODEL, FOLDER, VISIBILITY, NOTE, AND IMAGE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="539"/>
-        <source>Preset editor vertical scroll bar</source>
+        <source>PRESET EDITOR VERTICAL SCROLL BAR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="567"/>
-        <source>Close</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="568"/>
+        <source>CLOSE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="575"/>
-        <source>Built-in presets are read-only. Use &quot;Save as new preset&quot; to create your own copy.</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="576"/>
+        <source>BUILT-IN PRESETS ARE READ-ONLY. USE &quot;SAVE AS NEW PRESET&quot; TO CREATE YOUR OWN COPY.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="585"/>
-        <source>Name</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="587"/>
+        <source>NAME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="586"/>
-        <source>Preset name</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="588"/>
+        <source>PRESET NAME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="598"/>
-        <source>Prompt</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="600"/>
+        <source>PROMPT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="599"/>
-        <source>Describe the style or character</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="601"/>
+        <source>DESCRIBE THE STYLE OR EDIT THIS PRESET APPLIES...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="622"/>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="634"/>
-        <source>Model</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="625"/>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="638"/>
+        <source>MODEL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="654"/>
-        <source>Folder</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="659"/>
+        <source>FOLDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="655"/>
-        <source>No folder</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="660"/>
+        <source>NO FOLDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="677"/>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="678"/>
-        <source>New folder name</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="682"/>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="683"/>
+        <source>NEW FOLDER NAME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="679"/>
-        <source>Enter a folder name, then press Enter or activate Create folder</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="684"/>
+        <source>ENTER A FOLDER NAME, THEN PRESS ENTER OR ACTIVATE CREATE FOLDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="689"/>
-        <source>Add folder</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="694"/>
+        <source>ADD FOLDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="692"/>
-        <source>Create folder</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="697"/>
+        <source>CREATE FOLDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="711"/>
-        <source>Folders are stored locally on this device; the character API has no folder support.</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="717"/>
+        <source>FOLDERS ARE STORED LOCALLY ON THIS DEVICE; THE CHARACTER API HAS NO FOLDER SUPPORT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="722"/>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="734"/>
-        <source>Visibility</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="729"/>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="742"/>
+        <source>VISIBILITY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="735"/>
-        <source>Shared presets are stored locally only and cannot be published</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="743"/>
+        <source>SHARED PRESETS ARE STORED LOCALLY ONLY AND CANNOT BE PUBLISHED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="741"/>
-        <source>Shared presets are not supported by the current backend; they are stored locally only and cannot be published.</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="749"/>
+        <source>SHARED PRESETS ARE NOT SUPPORTED BY THE CURRENT BACKEND; THEY ARE STORED LOCALLY ONLY AND CANNOT BE PUBLISHED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="752"/>
-        <source>Note (optional, local only)</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="761"/>
+        <source>NOTE (OPTIONAL, LOCAL ONLY)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="753"/>
-        <source>Private note for this preset</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="762"/>
+        <source>PRIVATE NOTE FOR THIS PRESET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="769"/>
-        <source>Enhance prompt</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="778"/>
+        <source>ENHANCE PROMPT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="775"/>
-        <source>Let the model expand the prompt when the preset is used</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="784"/>
+        <source>LET THE MODEL EXPAND THE PROMPT WHEN THE PRESET IS USED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="787"/>
-        <source>Image</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="797"/>
+        <source>IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="829"/>
-        <source>No image</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="856"/>
-        <source>Replace image</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="856"/>
-        <source>Choose image</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="859"/>
-        <source>Replace preset image</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="859"/>
-        <source>Choose preset image</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="860"/>
-        <source>Choose a local PNG, JPEG, or WebP image; the preview is bounded to %1 px</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="865"/>
-        <source>Remove</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="840"/>
+        <source>NO IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="869"/>
-        <source>Remove preset image</source>
+        <source>REPLACE IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="887"/>
-        <source>Local images stay on this device and are sent to realtime sessions directly; only remote image URLs can be attached to a server character.</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="869"/>
+        <source>CHOOSE IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="912"/>
-        <source>Linked to a server character.</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="872"/>
+        <source>REPLACE PRESET IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="912"/>
-        <source>Local only; not uploaded as a server character.</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="872"/>
+        <source>CHOOSE PRESET IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="924"/>
-        <source>Sync with server</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="873"/>
+        <source>CHOOSE A LOCAL PNG, JPEG, OR WEBP IMAGE; THE PREVIEW IS BOUNDED TO %1 PX</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="878"/>
+        <source>REMOVE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="882"/>
+        <source>REMOVE PRESET IMAGE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="901"/>
+        <source>LOCAL IMAGES STAY ON THIS DEVICE AND ARE SENT TO REALTIME SESSIONS DIRECTLY; ONLY REMOTE IMAGE URLS CAN BE ATTACHED TO A SERVER CHARACTER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="927"/>
-        <source>Sync preset with server character</source>
+        <source>LINKED TO A SERVER CHARACTER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="928"/>
-        <source>Create or update the matching server character through the characters API</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="927"/>
+        <source>LOCAL ONLY; NOT UPLOADED AS A SERVER CHARACTER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="928"/>
-        <source>Sign in to sync presets with server characters</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="940"/>
+        <source>SYNC WITH SERVER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="935"/>
-        <source>Server sync uses the character endpoints and covers name, prompt, favorite, and remote image URL only; folders, versions, notes, and visibility stay local.</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="943"/>
+        <source>SYNC PRESET WITH SERVER CHARACTER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="936"/>
-        <source>Sign in to sync this preset as a server character.</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="944"/>
+        <source>CREATE OR UPDATE THE MATCHING SERVER CHARACTER THROUGH THE CHARACTERS API</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="950"/>
-        <source>Publish preset (unavailable: the current backend has no publish endpoint)</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="944"/>
+        <source>SIGN IN TO SYNC PRESETS WITH SERVER CHARACTERS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="955"/>
-        <source>Publishing to a shared gallery is not supported by the current backend and stays disabled.</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="951"/>
+        <source>SERVER SYNC USES THE CHARACTER ENDPOINTS AND COVERS NAME, PROMPT, FAVORITE, AND REMOTE IMAGE URL ONLY; FOLDERS, VERSIONS, NOTES, AND VISIBILITY STAY LOCAL.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="979"/>
-        <source>Delete</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="952"/>
+        <source>SIGN IN TO SYNC THIS PRESET AS A SERVER CHARACTER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="984"/>
-        <source>Delete this preset</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="967"/>
+        <source>PUBLISH PRESET (UNAVAILABLE: THE CURRENT BACKEND HAS NO PUBLISH ENDPOINT)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="989"/>
-        <source>Version history</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="972"/>
+        <source>PUBLISHING TO A SHARED GALLERY IS NOT SUPPORTED BY THE CURRENT BACKEND AND STAYS DISABLED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="992"/>
-        <source>Open version history</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="998"/>
+        <source>DELETE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="997"/>
-        <source>Compare</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="1003"/>
+        <source>DELETE THIS PRESET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="1000"/>
-        <source>Compare stored and selected image</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="1008"/>
+        <source>VERSION HISTORY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="1009"/>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="1011"/>
-        <source>Cancel</source>
+        <source>OPEN VERSION HISTORY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="1029"/>
-        <source>Choose a preset image</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="1016"/>
+        <source>COMPARE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="1031"/>
-        <source>Images (*.png *.jpg *.jpeg *.webp)</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="1019"/>
+        <source>COMPARE STORED AND SELECTED IMAGE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="1028"/>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="1030"/>
+        <source>CANCEL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="1048"/>
+        <source>CHOOSE A PRESET IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetEditorDialog.qml" line="1050"/>
-        <source>The image could not be read</source>
+        <source>IMAGES (*.PNG *.JPG *.JPEG *.WEBP)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="1057"/>
-        <source>Synced</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="1069"/>
+        <source>THE IMAGE COULD NOT BE READ</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="1059"/>
-        <source>Local changes</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="1076"/>
+        <source>SYNCED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetEditorDialog.qml" line="1060"/>
-        <source>Local only</source>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="1078"/>
+        <source>LOCAL CHANGES</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/studio/PresetEditorDialog.qml" line="1079"/>
+        <source>LOCAL ONLY</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -7213,62 +6901,62 @@ just went live</source>
     <name>PresetFolderSections</name>
     <message>
         <location filename="../qml/components/PresetFolderSections.qml" line="115"/>
-        <source>General</source>
+        <source>GENERAL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PresetFolderSections.qml" line="130"/>
-        <source>Folder</source>
+        <source>FOLDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PresetFolderSections.qml" line="193"/>
-        <source>Folders</source>
+        <source>FOLDERS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PresetFolderSections.qml" line="204"/>
-        <source>New folder</source>
+        <source>NEW FOLDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PresetFolderSections.qml" line="206"/>
-        <source>Create a preset folder</source>
+        <source>CREATE A PRESET FOLDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PresetFolderSections.qml" line="248"/>
-        <source>%1, %2 presets, %3</source>
+        <source>%1, %2 PRESETS, %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PresetFolderSections.qml" line="248"/>
-        <source>expanded</source>
+        <source>EXPANDED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PresetFolderSections.qml" line="248"/>
-        <source>collapsed</source>
+        <source>COLLAPSED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PresetFolderSections.qml" line="307"/>
-        <source>Actions for %1 folder</source>
+        <location filename="../qml/components/PresetFolderSections.qml" line="309"/>
+        <source>ACTIONS FOR %1 FOLDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PresetFolderSections.qml" line="343"/>
-        <source>Rename</source>
+        <location filename="../qml/components/PresetFolderSections.qml" line="346"/>
+        <source>RENAME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PresetFolderSections.qml" line="351"/>
-        <source>Delete</source>
+        <location filename="../qml/components/PresetFolderSections.qml" line="354"/>
+        <source>DELETE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PresetFolderSections.qml" line="396"/>
-        <source>No presets in this view.</source>
+        <location filename="../qml/components/PresetFolderSections.qml" line="399"/>
+        <source>NO PRESETS IN THIS VIEW.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -7276,95 +6964,95 @@ just went live</source>
     <name>PresetGrid</name>
     <message>
         <location filename="../qml/components/PresetGrid.qml" line="95"/>
-        <source>All models</source>
+        <source>ALL MODELS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PresetGrid.qml" line="97"/>
-        <source>Lucy</source>
+        <source>LUCY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PresetGrid.qml" line="99"/>
-        <source>Lucy Restyle</source>
+        <source>LUCY RESTYLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PresetGrid.qml" line="101"/>
-        <source>Lucy Try-On</source>
+        <source>LUCY TRY-ON</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PresetGrid.qml" line="257"/>
-        <source>All presets</source>
+        <source>ALL PRESETS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PresetGrid.qml" line="258"/>
-        <source>Built-in</source>
+        <source>BUILT-IN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PresetGrid.qml" line="259"/>
-        <source>Mine</source>
+        <source>MINE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PresetGrid.qml" line="325"/>
-        <source>Search all presets…</source>
+        <source>SEARCH ALL PRESETS...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PresetGrid.qml" line="331"/>
-        <source>Search presets</source>
+        <source>SEARCH PRESETS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PresetGrid.qml" line="332"/>
-        <source>Filter presets by name, prompt, or note</source>
+        <source>FILTER PRESETS BY NAME, PROMPT, OR NOTE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PresetGrid.qml" line="357"/>
-        <location filename="../qml/components/PresetGrid.qml" line="551"/>
         <location filename="../qml/components/PresetGrid.qml" line="553"/>
-        <source>Clear search</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/PresetGrid.qml" line="397"/>
-        <source>Use the up and down arrow keys to change the model filter</source>
+        <location filename="../qml/components/PresetGrid.qml" line="555"/>
+        <source>CLEAR SEARCH</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PresetGrid.qml" line="398"/>
-        <source>Filter presets by model</source>
+        <source>USE THE UP AND DOWN ARROW KEYS TO CHANGE THE MODEL FILTER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PresetGrid.qml" line="466"/>
-        <source>Presets</source>
+        <location filename="../qml/components/PresetGrid.qml" line="399"/>
+        <source>FILTER PRESETS BY MODEL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PresetGrid.qml" line="537"/>
-        <source>Loading presets…</source>
+        <location filename="../qml/components/PresetGrid.qml" line="468"/>
+        <source>PRESETS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PresetGrid.qml" line="537"/>
-        <source>No presets match “%1”.</source>
+        <location filename="../qml/components/PresetGrid.qml" line="539"/>
+        <source>LOADING PRESETS…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PresetGrid.qml" line="537"/>
-        <source>No presets yet.</source>
+        <location filename="../qml/components/PresetGrid.qml" line="539"/>
+        <source>NO PRESETS MATCH “%1”.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PresetGrid.qml" line="573"/>
+        <location filename="../qml/components/PresetGrid.qml" line="539"/>
+        <source>NO PRESETS YET.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../qml/components/PresetGrid.qml" line="575"/>
-        <source>Create a preset</source>
+        <location filename="../qml/components/PresetGrid.qml" line="577"/>
+        <source>CREATE A PRESET</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -7372,303 +7060,313 @@ just went live</source>
     <name>PresetLibraryPage</name>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="31"/>
-        <source>The preset library is unavailable.</source>
+        <source>THE PRESET LIBRARY IS UNAVAILABLE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="37"/>
-        <source>Built-in (%1)</source>
+        <source>ALL PRESETS (%1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="38"/>
-        <source>My presets (%1)</source>
+        <source>MY PRESETS (%1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="51"/>
-        <source>The requested preset dialog is unavailable.</source>
+        <source>THE REQUESTED PRESET DIALOG IS UNAVAILABLE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="170"/>
-        <source>The local preset library could not be fully loaded.</source>
+        <source>THE LOCAL PRESET LIBRARY COULD NOT BE FULLY LOADED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="209"/>
-        <source>%1 copy</source>
+        <source>%1 COPY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="209"/>
-        <source>Preset</source>
+        <source>PRESET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="265"/>
-        <source>The local version could not be saved.</source>
+        <source>THE LOCAL VERSION COULD NOT BE SAVED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="268"/>
-        <source>Version %1 saved on this device. The server character was not changed.</source>
+        <source>VERSION %1 SAVED ON THIS DEVICE. THE SERVER CHARACTER WAS NOT CHANGED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="277"/>
-        <source>The selected local version could not be restored.</source>
+        <source>THE SELECTED LOCAL VERSION COULD NOT BE RESTORED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="280"/>
-        <source>Version %1 restored on this device. Review and sync character changes separately.</source>
+        <source>VERSION %1 RESTORED ON THIS DEVICE. REVIEW AND SYNC CHARACTER CHANGES SEPARATELY.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="290"/>
-        <source>The local publishing marker could not be changed.</source>
+        <source>THE LOCAL PUBLISHING MARKER COULD NOT BE CHANGED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="293"/>
-        <source>Published locally. This does not share the preset or change server visibility.</source>
+        <source>PUBLISHED LOCALLY. THIS DOES NOT SHARE THE PRESET OR CHANGE SERVER VISIBILITY.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="293"/>
-        <source>Removed the local publishing marker. No server state was changed.</source>
+        <source>REMOVED THE LOCAL PUBLISHING MARKER. NO SERVER STATE WAS CHANGED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="315"/>
-        <source>Sign in to create or update a server character. Local presets remain available.</source>
+        <source>SIGN IN TO CREATE OR UPDATE A SERVER CHARACTER. LOCAL PRESETS REMAIN AVAILABLE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="320"/>
-        <source>Server characters require a prompt. Edit the preset before synchronizing.</source>
+        <source>SERVER CHARACTERS REQUIRE A PROMPT. EDIT THE PRESET BEFORE SYNCHRONIZING.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="328"/>
-        <source>There are no local character changes to synchronize.</source>
+        <source>THERE ARE NO LOCAL CHARACTER CHANGES TO SYNCHRONIZE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="331"/>
-        <source>The linked character is not confirmed on the server, and there are no changed fields to send. Edit the preset or reconcile server characters before retrying.</source>
+        <source>THE LINKED CHARACTER IS NOT CONFIRMED ON THE SERVER, AND THERE ARE NO CHANGED FIELDS TO SEND. EDIT THE PRESET OR RECONCILE SERVER CHARACTERS BEFORE RETRYING.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="335"/>
-        <source>The character could not be queued for synchronization. Check its name, prompt, and remote image URL.</source>
+        <source>THE CHARACTER COULD NOT BE QUEUED FOR SYNCHRONIZATION. CHECK ITS NAME, PROMPT, AND REMOTE IMAGE URL.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="338"/>
-        <source>Server character update requested. Wait for the server response before treating it as synced.</source>
+        <source>SERVER CHARACTER UPDATE REQUESTED. WAIT FOR THE SERVER RESPONSE BEFORE TREATING IT AS SYNCED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="338"/>
-        <source>Server character creation requested. Wait for the server response before treating it as synced.</source>
+        <source>SERVER CHARACTER CREATION REQUESTED. WAIT FOR THE SERVER RESPONSE BEFORE TREATING IT AS SYNCED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="340"/>
-        <source>Local image files are not uploaded by this operation.</source>
+        <source>LOCAL IMAGE FILES ARE NOT UPLOADED BY THIS OPERATION.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="370"/>
-        <source>The preset could not be deleted from this device.</source>
+        <source>THE PRESET COULD NOT BE DELETED FROM THIS DEVICE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="373"/>
-        <source>Deleted from this device. The server character was not deleted.</source>
+        <source>DELETED FROM THIS DEVICE. THE SERVER CHARACTER WAS NOT DELETED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="373"/>
-        <source>Preset deleted from this device.</source>
+        <source>PRESET DELETED FROM THIS DEVICE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="385"/>
-        <source>Sign in to delete a server character.</source>
+        <source>SIGN IN TO DELETE A SERVER CHARACTER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="390"/>
-        <source>No linked server character deletion could be requested.</source>
+        <source>NO LINKED SERVER CHARACTER DELETION COULD BE REQUESTED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="393"/>
-        <source>Server character deletion requested. The local preset remains until a separate local delete or confirmed reconciliation.</source>
+        <source>SERVER CHARACTER DELETION REQUESTED. THE LOCAL PRESET REMAINS UNTIL A SEPARATE LOCAL DELETE OR CONFIRMED RECONCILIATION.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="436"/>
-        <source>Loading preset library</source>
+        <source>LOADING PRESET LIBRARY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="438"/>
-        <source>Preset library unavailable</source>
+        <source>PRESET LIBRARY UNAVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="440"/>
-        <source>No presets match “%1”</source>
+        <source>NO PRESETS MATCH “%1”</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="442"/>
-        <source>No presets in this filtered view</source>
+        <source>NO PRESETS IN THIS FILTERED VIEW</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="443"/>
-        <source>No custom presets yet</source>
+        <source>NO CUSTOM PRESETS YET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="443"/>
-        <source>No built-in presets available</source>
+        <source>NO PRESETS YET</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PresetLibraryPage.qml" line="443"/>
+        <source>NO BUILT-IN PRESETS AVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="448"/>
-        <source>Loading the bundled library and presets stored on this device.</source>
+        <source>LOADING THE BUNDLED LIBRARY AND PRESETS STORED ON THIS DEVICE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="452"/>
-        <source>Try another search or model family, or clear the filters to see the full tab.</source>
+        <source>TRY ANOTHER SEARCH OR MODEL FAMILY, OR CLEAR THE FILTERS TO SEE THE FULL TAB.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="454"/>
-        <source>Create a reusable prompt or reference preset, or save the prompt from any built-in as a new local preset.</source>
+        <source>CREATE A REUSABLE PROMPT OR REFERENCE PRESET, OR SAVE THE PROMPT FROM ANY BUILT-IN AS A NEW LOCAL PRESET.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="455"/>
-        <source>Reload the local library to restore the bundled presets.</source>
+        <source>RELOAD THE LOCAL LIBRARY TO RESTORE THE BUNDLED PRESETS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="462"/>
-        <source>Try again</source>
+        <source>TRY AGAIN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="464"/>
-        <source>Clear filters</source>
+        <source>CLEAR FILTERS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="465"/>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="771"/>
-        <source>Create a preset</source>
+        <source>CREATE A PRESET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="465"/>
-        <source>Reload library</source>
+        <source>RELOAD LIBRARY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="489"/>
-        <source>Preset Studio library</source>
+        <source>PRESET STUDIO LIBRARY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="490"/>
-        <source>Build and manage reusable local prompts, characters, styles, and garment references</source>
+        <source>BUILD AND MANAGE REUSABLE LOCAL PROMPTS, CHARACTERS, STYLES, AND GARMENT REFERENCES</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="580"/>
-        <source>Preset library vertical scroll bar</source>
+        <source>PRESET LIBRARY VERTICAL SCROLL BAR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="606"/>
-        <source>Preset Studio</source>
+        <source>PRESET STUDIO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="619"/>
-        <source>Build a reusable library of prompts, characters, styles, and garment references.</source>
+        <source>SAVE THE PROMPTS AND REFERENCE IMAGES YOU KEEP REUSING, SHARE THEM WITH YOUR TEAM, AND ROLL BACK TO ANY EARLIER VERSION. START FROM SCRATCH, OR BUILD ON A DECART PRESET, THEN TRY ANY PRESET IN THE MODEL PLAYGROUND.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="635"/>
-        <source>New preset</source>
+        <source>CREATE PRESET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="637"/>
-        <source>Create a new local preset</source>
+        <source>CREATE A NEW LOCAL PRESET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="638"/>
-        <source>Create a reusable preset stored on this device</source>
+        <source>CREATE A REUSABLE PRESET STORED ON THIS DEVICE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="654"/>
-        <source>Preset library tabs</source>
+        <source>PRESET LIBRARY TABS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="682"/>
-        <source>%1 shown</source>
+        <source>%1 SHOWN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="687"/>
-        <source>%1 presets shown</source>
+        <source>%1 PRESETS SHOWN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="693"/>
-        <source>Bundled with the app</source>
+        <source>BUNDLED WITH THE APP</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="693"/>
-        <source>Stored on this device</source>
+        <source>STORED ON THIS DEVICE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PresetLibraryPage.qml" line="693"/>
+        <source>BUILT-IN AND LOCAL PRESETS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="708"/>
-        <source>Some local preset data needs attention</source>
+        <source>SOME LOCAL PRESET DATA NEEDS ATTENTION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="709"/>
-        <source>%1 Built-in and available local presets remain usable.</source>
+        <source>%1 BUILT-IN AND AVAILABLE LOCAL PRESETS REMAIN USABLE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="710"/>
-        <source>Reload local library</source>
+        <source>RELOAD LOCAL LIBRARY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="838"/>
-        <source>Local library and server characters</source>
+        <source>LOCAL LIBRARY AND SERVER CHARACTERS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/PresetLibraryPage.qml" line="849"/>
-        <source>Create, edit, folders, versions, rollback, notes, thumbnails, and publishing markers are persisted locally. Server synchronization uses only the existing character contracts and is confirmed only by a server response. Local publishing never creates organization or public sharing.</source>
+        <source>CREATE, EDIT, FOLDERS, VERSIONS, ROLLBACK, NOTES, THUMBNAILS, AND PUBLISHING MARKERS ARE PERSISTED LOCALLY. SERVER SYNCHRONIZATION USES ONLY THE EXISTING CHARACTER CONTRACTS AND IS CONFIRMED ONLY BY A SERVER RESPONSE. LOCAL PUBLISHING NEVER CREATES ORGANIZATION OR PUBLIC SHARING.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -7677,52 +7375,52 @@ just went live</source>
     <message>
         <location filename="../src/core/PresetSyncController.cpp" line="222"/>
         <location filename="../src/core/PresetSyncController.cpp" line="301"/>
-        <source>The preset library is no longer available</source>
+        <source>THE PRESET LIBRARY IS NO LONGER AVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PresetSyncController.cpp" line="244"/>
-        <source>The server character payload needs a name and a prompt</source>
+        <source>THE SERVER CHARACTER PAYLOAD NEEDS A NAME AND A PROMPT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PresetSyncController.cpp" line="267"/>
-        <source>The synchronization request could not be started</source>
+        <source>THE SYNCHRONIZATION REQUEST COULD NOT BE STARTED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PresetSyncController.cpp" line="320"/>
-        <source>The refreshed characters could not be persisted</source>
+        <source>THE REFRESHED CHARACTERS COULD NOT BE PERSISTED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PresetSyncController.cpp" line="330"/>
-        <source>The server character could not be linked to its local preset</source>
+        <source>THE SERVER CHARACTER COULD NOT BE LINKED TO ITS LOCAL PRESET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PresetSyncController.cpp" line="342"/>
-        <source>The local preset is no longer linked to this server character</source>
+        <source>THE LOCAL PRESET IS NO LONGER LINKED TO THIS SERVER CHARACTER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PresetSyncController.cpp" line="354"/>
-        <source>The server character response id did not match the update</source>
+        <source>THE SERVER CHARACTER RESPONSE ID DID NOT MATCH THE UPDATE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PresetSyncController.cpp" line="363"/>
-        <source>The server character response did not match the linked preset</source>
+        <source>THE SERVER CHARACTER RESPONSE DID NOT MATCH THE LINKED PRESET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PresetSyncController.cpp" line="373"/>
-        <source>The deleted server character could not be unlinked locally</source>
+        <source>THE DELETED SERVER CHARACTER COULD NOT BE UNLINKED LOCALLY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/PresetSyncController.cpp" line="393"/>
-        <source>Preset synchronization failed</source>
+        <source>PRESET SYNCHRONIZATION FAILED</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -7730,37 +7428,37 @@ just went live</source>
     <name>PresetTile</name>
     <message>
         <location filename="../qml/components/PresetTile.qml" line="27"/>
-        <source>Untitled preset</source>
+        <source>UNTITLED PRESET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PresetTile.qml" line="59"/>
-        <source>Lucy</source>
+        <source>LUCY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PresetTile.qml" line="61"/>
-        <source>Lucy Restyle</source>
+        <source>LUCY RESTYLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PresetTile.qml" line="63"/>
-        <source>Lucy Try-On</source>
+        <source>LUCY TRY-ON</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PresetTile.qml" line="65"/>
-        <source>Any model</source>
+        <source>ANY MODEL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PresetTile.qml" line="77"/>
-        <source>Open %1</source>
+        <source>PREVIEW %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PresetTile.qml" line="77"/>
-        <source>Preview %1</source>
+        <source>OPEN %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7770,45 +7468,45 @@ just went live</source>
     </message>
     <message>
         <location filename="../qml/components/PresetTile.qml" line="78"/>
-        <location filename="../qml/components/PresetTile.qml" line="260"/>
-        <source>Shared</source>
+        <location filename="../qml/components/PresetTile.qml" line="263"/>
+        <source>SHARED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PresetTile.qml" line="78"/>
-        <location filename="../qml/components/PresetTile.qml" line="260"/>
-        <source>Private</source>
+        <location filename="../qml/components/PresetTile.qml" line="263"/>
+        <source>PRIVATE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PresetTile.qml" line="141"/>
-        <source>Preset</source>
+        <location filename="../qml/components/PresetTile.qml" line="142"/>
+        <source>PRESET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PresetTile.qml" line="156"/>
-        <location filename="../qml/components/PresetTile.qml" line="180"/>
-        <source>Prompt preset</source>
+        <location filename="../qml/components/PresetTile.qml" line="157"/>
+        <location filename="../qml/components/PresetTile.qml" line="182"/>
+        <source>PROMPT PRESET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PresetTile.qml" line="278"/>
-        <source>Actions for %1</source>
+        <location filename="../qml/components/PresetTile.qml" line="282"/>
+        <source>ACTIONS FOR %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PresetTile.qml" line="315"/>
-        <source>Edit</source>
+        <location filename="../qml/components/PresetTile.qml" line="320"/>
+        <source>EDIT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PresetTile.qml" line="324"/>
-        <source>Test in Playground</source>
+        <location filename="../qml/components/PresetTile.qml" line="329"/>
+        <source>TEST IN PLAYGROUND</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PresetTile.qml" line="337"/>
-        <source>Delete</source>
+        <location filename="../qml/components/PresetTile.qml" line="342"/>
+        <source>DELETE</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -7816,118 +7514,118 @@ just went live</source>
     <name>PresetVersionHistoryDialog</name>
     <message>
         <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="57"/>
-        <source>The version operation failed</source>
+        <source>THE VERSION OPERATION FAILED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="70"/>
-        <source>Preset restored to version %1</source>
+        <source>PRESET RESTORED TO VERSION %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="84"/>
-        <source>Saved current state as version %1</source>
+        <source>SAVED CURRENT STATE AS VERSION %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="105"/>
-        <source>Synced</source>
+        <source>SYNCED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="107"/>
-        <source>Local changes</source>
+        <source>LOCAL CHANGES</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="108"/>
-        <source>Local only</source>
+        <source>LOCAL ONLY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="128"/>
         <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="214"/>
         <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="239"/>
-        <source>Version history</source>
+        <source>VERSION HISTORY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="215"/>
-        <source>Versions of %1</source>
+        <source>VERSIONS OF %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="215"/>
-        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="262"/>
-        <source>No preset selected</source>
+        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="263"/>
+        <source>NO PRESET SELECTED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="224"/>
-        <source>Version history vertical scroll bar</source>
+        <source>VERSION HISTORY VERTICAL SCROLL BAR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="251"/>
-        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="401"/>
-        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="402"/>
-        <source>Close</source>
+        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="252"/>
+        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="410"/>
+        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="411"/>
+        <source>CLOSE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="277"/>
-        <source>Versions are stored locally on this device; the character API has no version support.</source>
+        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="279"/>
+        <source>VERSIONS ARE STORED LOCALLY ON THIS DEVICE; THE CHARACTER API HAS NO VERSION SUPPORT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="286"/>
-        <source>Built-in presets are read-only, so versions cannot be created or restored.</source>
+        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="289"/>
+        <source>BUILT-IN PRESETS ARE READ-ONLY, SO VERSIONS CANNOT BE CREATED OR RESTORED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="295"/>
-        <source>Save current as new version</source>
+        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="299"/>
+        <source>SAVE CURRENT AS NEW VERSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="297"/>
-        <source>Save current state as a new version</source>
+        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="301"/>
+        <source>SAVE CURRENT STATE AS A NEW VERSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="320"/>
-        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="331"/>
-        <source>Version %1</source>
+        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="324"/>
+        <source>VERSION %1, CURRENT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="320"/>
-        <source>Version %1, current</source>
+        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="324"/>
+        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="335"/>
+        <source>VERSION %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="338"/>
-        <source>Current</source>
+        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="343"/>
+        <source>CURRENT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="363"/>
-        <source>Restore</source>
+        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="370"/>
+        <source>RESTORE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="366"/>
-        <source>Version %1 is current</source>
+        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="373"/>
+        <source>VERSION %1 IS CURRENT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="366"/>
-        <source>Restore version %1</source>
+        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="373"/>
+        <source>RESTORE VERSION %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="375"/>
-        <source>No versions recorded yet.</source>
+        <location filename="../qml/studio/PresetVersionHistoryDialog.qml" line="382"/>
+        <source>NO VERSIONS RECORDED YET.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -7935,92 +7633,92 @@ just went live</source>
     <name>PreviewComparison</name>
     <message>
         <location filename="../qml/studio/PreviewComparison.qml" line="15"/>
-        <source>Stored</source>
+        <source>STORED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PreviewComparison.qml" line="16"/>
-        <source>Selected</source>
+        <source>SELECTED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PreviewComparison.qml" line="47"/>
-        <source>Stored preset</source>
+        <source>STORED PRESET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PreviewComparison.qml" line="48"/>
-        <source>Selected image</source>
+        <source>SELECTED IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PreviewComparison.qml" line="48"/>
-        <source>Preview</source>
+        <source>PREVIEW</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PreviewComparison.qml" line="103"/>
         <location filename="../qml/studio/PreviewComparison.qml" line="180"/>
         <location filename="../qml/studio/PreviewComparison.qml" line="205"/>
-        <source>Compare preview</source>
+        <source>COMPARE PREVIEW</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PreviewComparison.qml" line="181"/>
-        <source>Compare the stored preset with the selected image or text.</source>
+        <source>COMPARE THE STORED PRESET WITH THE SELECTED IMAGE OR TEXT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/PreviewComparison.qml" line="190"/>
-        <source>Compare preview vertical scroll bar</source>
+        <source>COMPARE PREVIEW VERTICAL SCROLL BAR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/PreviewComparison.qml" line="217"/>
-        <location filename="../qml/studio/PreviewComparison.qml" line="375"/>
-        <location filename="../qml/studio/PreviewComparison.qml" line="376"/>
-        <source>Close</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/studio/PreviewComparison.qml" line="240"/>
-        <source>Compare the stored preset image with the selected image</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/studio/PreviewComparison.qml" line="279"/>
-        <location filename="../qml/studio/PreviewComparison.qml" line="329"/>
-        <source>Scrollable text. Use the arrow keys, Page Up, Page Down, Home, and End to read it.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/studio/PreviewComparison.qml" line="289"/>
-        <source>No stored prompt</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/studio/PreviewComparison.qml" line="339"/>
-        <source>No selected text</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/studio/PreviewComparison.qml" line="352"/>
-        <source>No stored or selected image to compare.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/studio/PreviewComparison.qml" line="360"/>
-        <source>Generated previews and thumbnails are not available: the current backend has no generation endpoint, so only stored and locally selected images are compared here.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/studio/PreviewComparison.qml" line="381"/>
-        <source>Use selected image</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
+        <location filename="../qml/studio/PreviewComparison.qml" line="218"/>
+        <location filename="../qml/studio/PreviewComparison.qml" line="383"/>
         <location filename="../qml/studio/PreviewComparison.qml" line="384"/>
-        <source>Use the selected image for the preset</source>
+        <source>CLOSE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/studio/PreviewComparison.qml" line="242"/>
+        <source>COMPARE THE STORED PRESET IMAGE WITH THE SELECTED IMAGE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/studio/PreviewComparison.qml" line="282"/>
+        <location filename="../qml/studio/PreviewComparison.qml" line="334"/>
+        <source>SCROLLABLE TEXT. USE THE ARROW KEYS, PAGE UP, PAGE DOWN, HOME, AND END TO READ IT.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/studio/PreviewComparison.qml" line="292"/>
+        <source>NO STORED PROMPT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/studio/PreviewComparison.qml" line="344"/>
+        <source>NO SELECTED TEXT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/studio/PreviewComparison.qml" line="358"/>
+        <source>NO STORED OR SELECTED IMAGE TO COMPARE.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/studio/PreviewComparison.qml" line="367"/>
+        <source>GENERATED PREVIEWS AND THUMBNAILS ARE NOT AVAILABLE: THE CURRENT BACKEND HAS NO GENERATION ENDPOINT, SO ONLY STORED AND LOCALLY SELECTED IMAGES ARE COMPARED HERE.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/studio/PreviewComparison.qml" line="389"/>
+        <source>USE SELECTED IMAGE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/studio/PreviewComparison.qml" line="392"/>
+        <source>USE THE SELECTED IMAGE FOR THE PRESET</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8028,7 +7726,7 @@ just went live</source>
     <name>PrimaryButton</name>
     <message>
         <location filename="../qml/components/PrimaryButton.qml" line="58"/>
-        <source>Busy</source>
+        <source>BUSY</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8039,506 +7737,516 @@ just went live</source>
         <location filename="../qml/components/PromptComposer.qml" line="72"/>
         <location filename="../qml/components/PromptComposer.qml" line="82"/>
         <location filename="../qml/components/PromptComposer.qml" line="134"/>
-        <source>Reference image</source>
+        <source>REFERENCE IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="22"/>
-        <source>Describe how you want to edit the video…</source>
+        <source>DESCRIBE HOW YOU WANT TO EDIT THE VIDEO…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="22"/>
-        <source>Describe the style (e.g. Cyberpunk city)</source>
+        <source>DESCRIBE THE STYLE (E.G. CYBERPUNK CITY)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="38"/>
-        <source>Prompt composer</source>
+        <source>PROMPT COMPOSER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="94"/>
-        <source>The reference image dimensions are invalid</source>
+        <source>THE REFERENCE IMAGE DIMENSIONS ARE INVALID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="106"/>
-        <source>The reference image could not be encoded</source>
+        <source>THE REFERENCE IMAGE COULD NOT BE ENCODED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="116"/>
-        <source>The reference image was rejected</source>
+        <source>THE REFERENCE IMAGE WAS REJECTED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="199"/>
-        <source>Prompt</source>
+        <source>PROMPT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="200"/>
-        <source>Enter submits the prompt. Shift and Enter adds a new line. Prompts are limited to %1 characters.</source>
+        <source>ENTER SUBMITS THE PROMPT. SHIFT AND ENTER ADDS A NEW LINE. PROMPTS ARE LIMITED TO %1 CHARACTERS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PromptComposer.qml" line="245"/>
-        <source>Send</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/PromptComposer.qml" line="247"/>
-        <source>Send prompt</source>
+        <location filename="../qml/components/PromptComposer.qml" line="246"/>
+        <source>SEND</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="248"/>
-        <source>Send the current prompt to the realtime session</source>
+        <source>SEND PROMPT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PromptComposer.qml" line="248"/>
-        <source>Save the prompt for the next session</source>
+        <location filename="../qml/components/PromptComposer.qml" line="249"/>
+        <source>SEND THE CURRENT PROMPT TO THE REALTIME SESSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PromptComposer.qml" line="265"/>
-        <source>Replace reference</source>
+        <location filename="../qml/components/PromptComposer.qml" line="249"/>
+        <source>SAVE THE PROMPT FOR THE NEXT SESSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/PromptComposer.qml" line="265"/>
-        <source>Image reference</source>
+        <location filename="../qml/components/PromptComposer.qml" line="266"/>
+        <source>REPLACE REFERENCE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/PromptComposer.qml" line="266"/>
+        <source>IMAGE REFERENCE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="268"/>
-        <source>Replace reference image</source>
+        <source>REPLACE REFERENCE IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="268"/>
-        <source>Choose reference image</source>
+        <source>CHOOSE REFERENCE IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="269"/>
-        <source>Choose a PNG, JPEG, or WebP image</source>
+        <source>CHOOSE A PNG, JPEG, OR WEBP IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="306"/>
         <location filename="../qml/components/PromptComposer.qml" line="347"/>
-        <source>Remove</source>
+        <source>REMOVE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="309"/>
-        <source>Remove reference image</source>
+        <source>REMOVE REFERENCE IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="335"/>
-        <source>Character: %1</source>
+        <source>CHARACTER: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="350"/>
-        <source>Remove active character</source>
+        <source>REMOVE ACTIVE CHARACTER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="351"/>
-        <source>Clear the synchronized character used by the realtime session</source>
+        <source>CLEAR THE SYNCHRONIZED CHARACTER USED BY THE REALTIME SESSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="370"/>
-        <source>Enhance</source>
+        <source>ENHANCE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="370"/>
         <location filename="../qml/components/PromptComposer.qml" line="376"/>
-        <source>Enhance prompt</source>
+        <source>ENHANCE PROMPT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="377"/>
-        <source>Let the model expand the submitted prompt</source>
+        <source>LET THE MODEL EXPAND THE SUBMITTED PROMPT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="385"/>
-        <source>Fast HD</source>
+        <source>FAST HD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="392"/>
-        <source>Fast HD mode</source>
+        <source>FAST HD MODE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="393"/>
-        <source>Disconnect to change speed</source>
+        <source>DISCONNECT TO CHANGE SPEED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="393"/>
-        <source>Use the HD tier with lower latency and higher throughput</source>
+        <source>USE THE HD TIER WITH LOWER LATENCY AND HIGHER THROUGHPUT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="400"/>
-        <source>Choose a reference image</source>
+        <source>CHOOSE A REFERENCE IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="402"/>
-        <source>Images (*.png *.jpg *.jpeg *.webp)</source>
+        <source>IMAGES (*.PNG *.JPG *.JPEG *.WEBP)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/PromptComposer.qml" line="416"/>
-        <source>The reference image could not be read</source>
+        <source>THE REFERENCE IMAGE COULD NOT BE READ</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../src/main.cpp" line="906"/>
-        <source>The configured API address is invalid.</source>
+        <location filename="../src/main.cpp" line="905"/>
+        <source>THE CONFIGURED API ADDRESS IS INVALID.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="933"/>
+        <location filename="../src/main.cpp" line="932"/>
         <source>%1: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="956"/>
-        <source>Support ticket created.</source>
+        <location filename="../src/main.cpp" line="955"/>
+        <source>SUPPORT TICKET CREATED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="960"/>
-        <source>Account export is ready.</source>
+        <location filename="../src/main.cpp" line="959"/>
+        <source>ACCOUNT EXPORT IS READY.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="965"/>
-        <source>Account deleted.</source>
+        <location filename="../src/main.cpp" line="964"/>
+        <source>ACCOUNT DELETED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="977"/>
-        <source>Server character synchronized.</source>
+        <location filename="../src/main.cpp" line="976"/>
+        <source>SERVER CHARACTER SYNCHRONIZED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="1081"/>
-        <source>The live balance channel is unavailable: %1</source>
+        <location filename="../src/main.cpp" line="1080"/>
+        <source>THE LIVE BALANCE CHANNEL IS UNAVAILABLE: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="1157"/>
-        <source>The selected model is not available for this deployment.</source>
+        <location filename="../src/main.cpp" line="1156"/>
+        <source>THE SELECTED MODEL IS NOT AVAILABLE FOR THIS DEPLOYMENT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="1162"/>
-        <source>The selected model is not available for this deployment. The session uses %1.</source>
+        <location filename="../src/main.cpp" line="1161"/>
+        <source>THE SELECTED MODEL IS NOT AVAILABLE FOR THIS DEPLOYMENT. THE SESSION USES %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="1179"/>
-        <source>This account belongs to another product and cannot be used here.</source>
+        <location filename="../src/main.cpp" line="1178"/>
+        <source>THIS ACCOUNT BELONGS TO ANOTHER PRODUCT AND CANNOT BE USED HERE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="1224"/>
-        <source>Your credits are depleted.</source>
+        <location filename="../src/main.cpp" line="1223"/>
+        <source>YOUR CREDITS ARE DEPLETED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="1226"/>
-        <source>The live balance channel closed the session: %1</source>
+        <location filename="../src/main.cpp" line="1225"/>
+        <source>THE LIVE BALANCE CHANNEL CLOSED THE SESSION: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="1257"/>
-        <source>The server identity could not be verified. Sign-in stays unavailable until the deployment answers.</source>
+        <location filename="../src/main.cpp" line="1256"/>
+        <source>THE SERVER IDENTITY COULD NOT BE VERIFIED. SIGN-IN STAYS UNAVAILABLE UNTIL THE DEPLOYMENT ANSWERS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="1264"/>
-        <source>The server does not serve the configured product. The configuration was not applied.</source>
+        <location filename="../src/main.cpp" line="1263"/>
+        <source>THE SERVER DOES NOT SERVE THE CONFIGURED PRODUCT. THE CONFIGURATION WAS NOT APPLIED.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>RealtimeControlPanel</name>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="42"/>
-        <source>Select a model version before starting</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="46"/>
-        <source>Realtime generation is temporarily unavailable</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="48"/>
-        <source>Realtime generation is under maintenance</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="50"/>
-        <source>Not enough credits to start a realtime session</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="52"/>
-        <source>Sign in before starting a realtime session</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../qml/workspace/RealtimeControlPanel.qml" line="54"/>
-        <source>Realtime media is unavailable in this build</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="56"/>
-        <source>Choose a camera, uploaded video, or bundled example before starting</source>
+        <source>SELECT A MODEL VERSION BEFORE STARTING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimeControlPanel.qml" line="58"/>
-        <source>The session is not ready to start</source>
+        <source>REALTIME GENERATION IS TEMPORARILY UNAVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="67"/>
-        <source>720p: %1 credits/sec standard, %2 credits/sec Fast HD</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="60"/>
+        <source>REALTIME GENERATION IS UNDER MAINTENANCE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="62"/>
+        <source>NOT ENOUGH CREDITS TO START A REALTIME SESSION</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="64"/>
+        <source>SIGN IN BEFORE STARTING A REALTIME SESSION</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="66"/>
+        <source>REALTIME MEDIA IS UNAVAILABLE IN THIS BUILD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimeControlPanel.qml" line="68"/>
-        <source>720p: %1 credits/sec</source>
+        <source>CHOOSE A CAMERA, UPLOADED VIDEO, OR BUNDLED EXAMPLE BEFORE STARTING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="72"/>
-        <source>Queue position %1 of %2</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="70"/>
+        <source>THE SESSION IS NOT READY TO START</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="74"/>
-        <source>Reconnect attempt %1 of %2</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="79"/>
+        <source>720P: %1 CREDITS/SEC STANDARD, %2 CREDITS/SEC FAST HD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="76"/>
-        <source>Generated %1 seconds</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="80"/>
+        <source>720P: %1 CREDITS/SEC</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="102"/>
-        <source>This model version does not support realtime generation</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="84"/>
+        <source>QUEUE POSITION %1 OF %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="203"/>
-        <source>Start realtime</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="86"/>
+        <source>RECONNECT ATTEMPT %1 OF %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="205"/>
-        <source>Start the selected native realtime session</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="88"/>
+        <source>GENERATED %1 SECONDS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="213"/>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="113"/>
+        <source>THIS MODEL VERSION DOES NOT SUPPORT REALTIME GENERATION</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../qml/workspace/RealtimeControlPanel.qml" line="214"/>
-        <source>Stop session</source>
+        <source>START SESSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimeControlPanel.qml" line="215"/>
-        <source>Stop the realtime session and its recording</source>
+        <source>START REALTIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="222"/>
-        <source>Sign in</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="217"/>
+        <source>START THE SELECTED NATIVE REALTIME SESSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="223"/>
-        <source>Open the account page before starting realtime generation</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="225"/>
+        <source>STOPPING…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="234"/>
-        <source>Add credits</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="225"/>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="227"/>
+        <source>STOP SESSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="235"/>
-        <source>Open billing to resolve the insufficient credit state</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="228"/>
+        <source>STOP THE REALTIME SESSION AND ITS RECORDING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="247"/>
-        <source>Reconnect now</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="239"/>
+        <source>SIGN IN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="249"/>
-        <source>Skip the remaining reconnect delay and retry the native realtime connection</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="240"/>
+        <source>OPEN THE ACCOUNT PAGE BEFORE STARTING REALTIME GENERATION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="249"/>
-        <source>Realtime credentials are already being refreshed, or reconnection is paused while the application is suspended</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="251"/>
+        <source>ADD CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="274"/>
-        <source>Session error: %1</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="252"/>
+        <source>OPEN BILLING TO RESOLVE THE INSUFFICIENT CREDIT STATE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="286"/>
-        <source>Describe the garment or accessory to try on…</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="264"/>
+        <source>RECONNECT NOW</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="286"/>
-        <source>Describe the style (e.g. Cyberpunk city)</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="266"/>
+        <source>SKIP THE REMAINING RECONNECT DELAY AND RETRY THE NATIVE REALTIME CONNECTION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="286"/>
-        <source>Describe how you want to edit the video…</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="266"/>
+        <source>REALTIME CREDENTIALS ARE ALREADY BEING REFRESHED, OR RECONNECTION IS PAUSED WHILE THE APPLICATION IS SUSPENDED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="312"/>
-        <source>Live rate: %1 credits/sec</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="291"/>
+        <source>SESSION ERROR: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="333"/>
-        <source>Change input</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="303"/>
+        <source>DESCRIBE THE CHANGES YOU WANT TO MAKE...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="334"/>
-        <source>Choose a camera, uploaded video, or bundled example</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="303"/>
+        <source>DESCRIBE THE STYLE YOU WANT TO APPLY...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="341"/>
-        <source>Pause input</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="303"/>
+        <source>DESCRIBE THE EDITS YOU WANT TO APPLY...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="341"/>
-        <source>Play input</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="329"/>
+        <source>LIVE RATE: %1 CREDITS/SEC</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="342"/>
-        <source>Control playback of the local input video</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="359"/>
+        <source>CHANGE INPUT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="349"/>
-        <source>Turn camera off</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="360"/>
+        <source>CHOOSE A CAMERA, UPLOADED VIDEO, OR BUNDLED EXAMPLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="350"/>
-        <source>Stop the active camera without stopping the realtime session</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="367"/>
+        <source>PAUSE INPUT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="357"/>
-        <source>Mirror camera</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="367"/>
+        <source>PLAY INPUT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="364"/>
-        <source>Mirror camera preview</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="368"/>
+        <source>CONTROL PLAYBACK OF THE LOCAL INPUT VIDEO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="365"/>
-        <source>Flip only the local camera preview horizontally</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="375"/>
+        <source>TURN CAMERA OFF</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="379"/>
-        <source>Start recording</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="376"/>
+        <source>STOP THE ACTIVE CAMERA WITHOUT STOPPING THE REALTIME SESSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="385"/>
-        <source>Record remote output frames for up to five minutes</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="383"/>
+        <source>MIRROR CAMERA</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="385"/>
-        <source>Start a realtime session before recording</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="390"/>
+        <source>MIRROR CAMERA PREVIEW</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="395"/>
-        <source>Stop recording</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="391"/>
+        <source>FLIP ONLY THE LOCAL CAMERA PREVIEW HORIZONTALLY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="396"/>
-        <source>Finish and save the current recording</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="405"/>
+        <source>START RECORDING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="403"/>
-        <source>Open recording</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="411"/>
+        <source>RECORD REMOTE OUTPUT FRAMES FOR UP TO FIVE MINUTES</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="404"/>
-        <source>Open the saved local recording</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="411"/>
+        <source>START A REALTIME SESSION BEFORE RECORDING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="410"/>
-        <source>Recording output; five-minute maximum</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="421"/>
+        <source>STOP RECORDING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="410"/>
-        <source>Recording saved locally</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="422"/>
+        <source>FINISH AND SAVE THE CURRENT RECORDING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="410"/>
-        <source>Recording is available during a realtime session</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="429"/>
+        <source>DOWNLOAD RECORDING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="451"/>
-        <source>Still there? Confirm to keep the realtime session connected (%1s).</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="430"/>
+        <source>OPEN THE SAVED LOCAL RECORDING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="460"/>
-        <source>Keep session</source>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="436"/>
+        <source>RECORDING OUTPUT; FIVE-MINUTE MAXIMUM</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="436"/>
+        <source>RECORDING SAVED LOCALLY</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="436"/>
+        <source>RECORDING IS AVAILABLE DURING A REALTIME SESSION</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="477"/>
+        <source>STILL THERE? CONFIRM TO KEEP THE REALTIME SESSION CONNECTED (%1S).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimeControlPanel.qml" line="487"/>
+        <source>KEEP SESSION</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8546,148 +8254,158 @@ just went live</source>
     <name>RealtimeInputPanel</name>
     <message>
         <location filename="../qml/workspace/RealtimeInputPanel.qml" line="57"/>
-        <source>Example %1</source>
+        <source>EXAMPLE %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimeInputPanel.qml" line="100"/>
         <location filename="../qml/workspace/RealtimeInputPanel.qml" line="120"/>
-        <source>Select video input</source>
+        <source>SELECT VIDEO INPUT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimeInputPanel.qml" line="131"/>
-        <source>Use a camera, a local video, or one of the bundled examples.</source>
+        <source>PRESS PLAY TO START WITH CAMERA</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimeInputPanel.qml" line="145"/>
-        <source>Close input selection</source>
+        <source>CLOSE INPUT SELECTION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimeInputPanel.qml" line="146"/>
-        <source>Return to the realtime stage</source>
+        <source>RETURN TO THE REALTIME STAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimeInputPanel.qml" line="161"/>
-        <source>Open camera</source>
+        <source>START CAMERA STREAMING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimeInputPanel.qml" line="163"/>
-        <source>No camera is available</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="191"/>
-        <source>Select which camera to open. Use the up and down arrow keys to change the selection.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="241"/>
-        <source>Camera or microphone access is denied. Allow access in system settings, then retry. You can still upload a video or choose an example.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="251"/>
-        <source>Camera and microphone access has not been decided yet. Grant access to use your camera, or upload a video instead.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="266"/>
-        <source>Request access</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="267"/>
-        <source>Ask the system for camera and microphone access, then open the selected camera</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="287"/>
-        <source>Retry permissions</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="288"/>
-        <source>Recheck camera and microphone access and open the selected camera if access is now granted</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="298"/>
-        <source>Open settings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="299"/>
-        <source>Open system settings to allow camera and microphone access</source>
+        <source>NO CAMERA IS AVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimeInputPanel.qml" line="163"/>
-        <source>Start the selected camera</source>
+        <source>RECHECK CAMERA AND MICROPHONE ACCESS AFTER CHANGING SYSTEM SETTINGS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimeInputPanel.qml" line="163"/>
-        <source>Recheck camera and microphone access after changing system settings</source>
+        <source>START THE SELECTED CAMERA</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimeInputPanel.qml" line="170"/>
-        <source>Upload video</source>
+        <source>SIGN IN TO UPLOAD VIDEO</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="170"/>
+        <source>UPLOAD VIDEO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimeInputPanel.qml" line="171"/>
-        <source>Choose an MP4, WebM, or MOV video up to 500 MiB</source>
+        <source>SIGN IN BEFORE UPLOADING A VIDEO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="187"/>
-        <source>Choose camera</source>
+        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="171"/>
+        <source>CHOOSE AN MP4, WEBM, OR MOV VIDEO UP TO 500 MIB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="190"/>
-        <source>Camera device</source>
+        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="194"/>
+        <source>CHOOSE CAMERA</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="319"/>
-        <source>Bundled examples</source>
+        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="197"/>
+        <source>CAMERA DEVICE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="349"/>
-        <source>Use example: %1</source>
+        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="198"/>
+        <source>SELECT WHICH CAMERA TO OPEN. USE THE UP AND DOWN ARROW KEYS TO CHANGE THE SELECTION.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="350"/>
-        <source>Load this bundled video as realtime input</source>
+        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="248"/>
+        <source>CAMERA OR MICROPHONE ACCESS IS DENIED. ALLOW ACCESS IN SYSTEM SETTINGS, THEN RETRY. YOU CAN STILL UPLOAD A VIDEO OR CHOOSE AN EXAMPLE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="350"/>
-        <source>This example has no local video source</source>
+        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="258"/>
+        <source>CAMERA AND MICROPHONE ACCESS HAS NOT BEEN DECIDED YET. GRANT ACCESS TO USE YOUR CAMERA, OR UPLOAD A VIDEO INSTEAD.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="365"/>
-        <source>Input error: %1</source>
+        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="273"/>
+        <source>REQUEST ACCESS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="372"/>
-        <source>Choose a video</source>
+        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="274"/>
+        <source>ASK THE SYSTEM FOR CAMERA AND MICROPHONE ACCESS, THEN OPEN THE SELECTED CAMERA</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="374"/>
-        <source>Video files (*.mp4 *.webm *.mov)</source>
+        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="294"/>
+        <source>RETRY PERMISSIONS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="295"/>
+        <source>RECHECK CAMERA AND MICROPHONE ACCESS AND OPEN THE SELECTED CAMERA IF ACCESS IS NOW GRANTED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="305"/>
+        <source>OPEN SETTINGS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="306"/>
+        <source>OPEN SYSTEM SETTINGS TO ALLOW CAMERA AND MICROPHONE ACCESS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="326"/>
+        <source>BUNDLED EXAMPLES</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="357"/>
+        <source>USE EXAMPLE: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="358"/>
+        <source>LOAD THIS BUNDLED VIDEO AS REALTIME INPUT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="358"/>
+        <source>THIS EXAMPLE HAS NO LOCAL VIDEO SOURCE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="373"/>
+        <source>INPUT ERROR: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="380"/>
+        <source>CHOOSE A VIDEO</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimeInputPanel.qml" line="382"/>
+        <source>VIDEO FILES (*.MP4 *.WEBM *.MOV)</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8695,58 +8413,58 @@ just went live</source>
     <name>RealtimePresetPanel</name>
     <message>
         <location filename="../qml/workspace/RealtimePresetPanel.qml" line="43"/>
-        <source>The selected model version does not support this preset&apos;s reference image</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/RealtimePresetPanel.qml" line="95"/>
-        <source>Presets</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/RealtimePresetPanel.qml" line="96"/>
-        <source>Apply a built-in or saved preset to the prompt composer. Reference images are used only by versions that support them.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/RealtimePresetPanel.qml" line="109"/>
-        <source>Save as preset</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/RealtimePresetPanel.qml" line="111"/>
-        <source>Save the current prompt and local reference as a personal preset</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/RealtimePresetPanel.qml" line="154"/>
-        <source>No presets for this model family yet</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/RealtimePresetPanel.qml" line="155"/>
-        <source>Save a preset from the prompt composer or manage presets in the studio to see it here.</source>
+        <source>THE SELECTED MODEL VERSION DOES NOT SUPPORT THIS PRESET&apos;S REFERENCE IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimePresetPanel.qml" line="61"/>
         <location filename="../qml/workspace/RealtimePresetPanel.qml" line="111"/>
-        <source>Enter a prompt or select a reference image first</source>
+        <source>ENTER A PROMPT OR SELECT A REFERENCE IMAGE FIRST</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimePresetPanel.qml" line="95"/>
+        <source>PRESETS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimePresetPanel.qml" line="96"/>
+        <source>APPLY A BUILT-IN OR SAVED PRESET TO THE PROMPT COMPOSER. REFERENCE IMAGES ARE USED ONLY BY VERSIONS THAT SUPPORT THEM.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimePresetPanel.qml" line="109"/>
+        <source>SAVE AS PRESET</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimePresetPanel.qml" line="111"/>
+        <source>SAVE THE CURRENT PROMPT AND LOCAL REFERENCE AS A PERSONAL PRESET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimePresetPanel.qml" line="118"/>
-        <source>Manage</source>
+        <source>MANAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimePresetPanel.qml" line="119"/>
-        <source>Manage presets</source>
+        <source>MANAGE PRESETS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimePresetPanel.qml" line="120"/>
-        <source>Open the preset studio</source>
+        <source>OPEN THE PRESET STUDIO</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimePresetPanel.qml" line="154"/>
+        <source>NO PRESETS FOR THIS MODEL FAMILY YET</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimePresetPanel.qml" line="155"/>
+        <source>SAVE A PRESET FROM THE PROMPT COMPOSER OR MANAGE PRESETS IN THE STUDIO TO SEE IT HERE.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8757,164 +8475,169 @@ just went live</source>
         <location filename="../qml/workspace/RealtimePromptComposer.qml" line="74"/>
         <location filename="../qml/workspace/RealtimePromptComposer.qml" line="84"/>
         <location filename="../qml/workspace/RealtimePromptComposer.qml" line="138"/>
-        <source>Reference image</source>
+        <source>REFERENCE IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimePromptComposer.qml" line="26"/>
-        <source>Describe how you want to edit the video…</source>
+        <source>DESCRIBE HOW YOU WANT TO EDIT THE VIDEO…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimePromptComposer.qml" line="40"/>
-        <source>Prompt composer</source>
+        <source>PROMPT COMPOSER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimePromptComposer.qml" line="96"/>
-        <source>The reference image dimensions are invalid or exceed 1024 pixels</source>
+        <source>THE REFERENCE IMAGE DIMENSIONS ARE INVALID OR EXCEED 1024 PIXELS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimePromptComposer.qml" line="108"/>
-        <source>The reference image could not be encoded</source>
+        <source>THE REFERENCE IMAGE COULD NOT BE ENCODED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimePromptComposer.qml" line="118"/>
-        <source>The reference image was rejected</source>
+        <source>THE REFERENCE IMAGE WAS REJECTED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimePromptComposer.qml" line="173"/>
-        <source>Prompt</source>
+        <source>PROMPT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimePromptComposer.qml" line="174"/>
-        <source>Enter submits the prompt. Shift and Enter adds a new line. Prompts are limited to %1 characters.</source>
+        <source>ENTER SUBMITS THE PROMPT. SHIFT AND ENTER ADDS A NEW LINE. PROMPTS ARE LIMITED TO %1 CHARACTERS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="217"/>
-        <source>Send</source>
+        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="206"/>
+        <source>%1 CHARACTERS REMAINING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="221"/>
-        <source>Send prompt</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="222"/>
-        <source>Send the current prompt to the realtime session</source>
+        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="218"/>
+        <source>SEND</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimePromptComposer.qml" line="222"/>
-        <source>Save the prompt for the next session</source>
+        <source>SEND PROMPT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="235"/>
-        <source>Replace reference</source>
+        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="223"/>
+        <source>SEND THE CURRENT PROMPT TO THE REALTIME SESSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="235"/>
-        <source>Image reference</source>
+        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="223"/>
+        <source>SAVE THE PROMPT FOR THE NEXT SESSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="238"/>
-        <source>Replace reference image</source>
+        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="236"/>
+        <source>REPLACE REFERENCE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="238"/>
-        <source>Choose reference image</source>
+        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="236"/>
+        <source>IMAGE REFERENCE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimePromptComposer.qml" line="239"/>
-        <source>Choose a PNG, JPEG, or WebP image no larger than 1024 pixels per side</source>
+        <source>REPLACE REFERENCE IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="264"/>
-        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="288"/>
-        <source>Remove</source>
+        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="239"/>
+        <source>CHOOSE REFERENCE IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="267"/>
-        <source>Remove reference image</source>
+        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="240"/>
+        <source>CHOOSE A PNG, JPEG, OR WEBP IMAGE NO LARGER THAN 1024 PIXELS PER SIDE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="279"/>
-        <source>Character: %1</source>
+        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="265"/>
+        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="289"/>
+        <source>REMOVE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="291"/>
-        <source>Remove active character</source>
+        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="268"/>
+        <source>REMOVE REFERENCE IMAGE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="280"/>
+        <source>CHARACTER: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimePromptComposer.qml" line="292"/>
-        <source>Clear the synchronized character used by the realtime session</source>
+        <source>REMOVE ACTIVE CHARACTER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="299"/>
-        <source>Enhance</source>
+        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="293"/>
+        <source>CLEAR THE SYNCHRONIZED CHARACTER USED BY THE REALTIME SESSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="299"/>
-        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="306"/>
-        <source>Enhance prompt</source>
+        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="300"/>
+        <source>ENHANCE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="300"/>
         <location filename="../qml/workspace/RealtimePromptComposer.qml" line="307"/>
-        <source>Let the model expand the submitted prompt</source>
+        <source>ENHANCE PROMPT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="313"/>
-        <source>Fast HD</source>
+        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="308"/>
+        <source>LET THE MODEL EXPAND THE SUBMITTED PROMPT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="321"/>
-        <source>Fast HD mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="322"/>
-        <source>Disconnect to change speed</source>
+        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="314"/>
+        <source>FAST HD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimePromptComposer.qml" line="322"/>
-        <source>Use the HD billing tier with lower latency and higher throughput</source>
+        <source>FAST HD MODE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="330"/>
-        <source>Choose a reference image</source>
+        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="323"/>
+        <source>DISCONNECT TO CHANGE SPEED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="332"/>
-        <source>Images (*.png *.jpg *.jpeg *.webp)</source>
+        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="323"/>
+        <source>USE THE HD BILLING TIER WITH LOWER LATENCY AND HIGHER THROUGHPUT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="347"/>
-        <source>The reference image could not be read</source>
+        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="331"/>
+        <source>CHOOSE A REFERENCE IMAGE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="333"/>
+        <source>IMAGES (*.PNG *.JPG *.JPEG *.WEBP)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RealtimePromptComposer.qml" line="348"/>
+        <source>THE REFERENCE IMAGE COULD NOT BE READ</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8922,58 +8645,58 @@ just went live</source>
     <name>RealtimeStage</name>
     <message>
         <location filename="../qml/workspace/RealtimeStage.qml" line="52"/>
-        <source>Realtime video stage</source>
+        <source>REALTIME VIDEO STAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimeStage.qml" line="74"/>
-        <source>Start a realtime session to see transformed video</source>
+        <source>START A REALTIME SESSION TO SEE TRANSFORMED VIDEO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimeStage.qml" line="112"/>
-        <source>Mirror</source>
+        <source>MIRROR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimeStage.qml" line="117"/>
-        <source>Toggle preview mirror</source>
+        <source>TOGGLE PREVIEW MIRROR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimeStage.qml" line="119"/>
-        <source>Preview mirror: on. The streamed output is never mirrored.</source>
+        <source>PREVIEW MIRROR: ON. THE STREAMED OUTPUT IS NEVER MIRRORED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimeStage.qml" line="120"/>
-        <source>Preview mirror: off. The streamed output is never mirrored.</source>
+        <source>PREVIEW MIRROR: OFF. THE STREAMED OUTPUT IS NEVER MIRRORED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimeStage.qml" line="162"/>
-        <source>Not enough credits</source>
+        <source>NOT ENOUGH CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimeStage.qml" line="187"/>
         <location filename="../qml/workspace/RealtimeStage.qml" line="189"/>
-        <source>Add credits</source>
+        <source>ADD CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimeStage.qml" line="190"/>
-        <source>Open billing to resolve the insufficient credit state</source>
+        <source>OPEN BILLING TO RESOLVE THE INSUFFICIENT CREDIT STATE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimeStage.qml" line="195"/>
-        <source>Dismiss</source>
+        <source>DISMISS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RealtimeStage.qml" line="197"/>
-        <source>Dismiss stage message</source>
+        <source>DISMISS STAGE MESSAGE</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8981,25 +8704,57 @@ just went live</source>
     <name>RealtimeWorkspace</name>
     <message>
         <location filename="../qml/workspace/RealtimeWorkspace.qml" line="108"/>
-        <source>Realtime model workspace</source>
+        <source>REALTIME MODEL WORKSPACE</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
-    <name>RestyleDocumentationPanel</name>
+    <name>RefundDialog</name>
     <message>
-        <location filename="../qml/workspace/RestyleDocumentationPanel.qml" line="84"/>
-        <source>Realtime</source>
+        <location filename="../qml/billing/RefundDialog.qml" line="17"/>
+        <source>A SENTENCE OR TWO ABOUT WHY YOU&apos;D LIKE A REFUND (10 TO 2000 CHARACTERS).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleDocumentationPanel.qml" line="85"/>
-        <source>Batch</source>
+        <location filename="../qml/billing/RefundDialog.qml" line="20"/>
+        <location filename="../qml/billing/RefundDialog.qml" line="71"/>
+        <source>REQUEST A REFUND</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleDocumentationPanel.qml" line="89"/>
-        <source>Lucy Restyle API surface</source>
+        <location filename="../qml/billing/RefundDialog.qml" line="82"/>
+        <source>REFUNDS OPEN A TICKET FOR THE OPERATIONS TEAM TO REVIEW. THE ORDER IS NOT REFUNDED IMMEDIATELY.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/RefundDialog.qml" line="97"/>
+        <source>A SENTENCE OR TWO ABOUT WHY YOU&apos;D LIKE A REFUND…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/RefundDialog.qml" line="134"/>
+        <source>CANCEL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/RefundDialog.qml" line="136"/>
+        <source>CANCEL THE REFUND REQUEST</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/RefundDialog.qml" line="144"/>
+        <source>REQUESTING…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/RefundDialog.qml" line="144"/>
+        <location filename="../qml/billing/RefundDialog.qml" line="146"/>
+        <source>REQUEST REFUND</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/billing/RefundDialog.qml" line="158"/>
+        <source>REFUND REQUEST SUBMITTED. WE&apos;LL REVIEW IT SHORTLY.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9007,7 +8762,7 @@ just went live</source>
     <name>RestyleModelPage</name>
     <message>
         <location filename="../qml/pages/RestyleModelPage.qml" line="14"/>
-        <source>Lucy video restyling workspace</source>
+        <source>LUCY VIDEO RESTYLING WORKSPACE</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9015,195 +8770,189 @@ just went live</source>
     <name>RestyleRegistry</name>
     <message>
         <location filename="../qml/workspace/RestyleRegistry.qml" line="6"/>
-        <source>Batch generation is unavailable until the Rust backend exposes a supported job contract.</source>
+        <source>BATCH GENERATION IS UNAVAILABLE UNTIL THE RUST BACKEND EXPOSES A SUPPORTED JOB CONTRACT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="24"/>
-        <source>Realtime</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="26"/>
+        <source>REALTIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="27"/>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="33"/>
-        <source>per 1s</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="29"/>
+        <source>PER 1S</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="30"/>
-        <source>Batch</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="35"/>
         <location filename="../qml/workspace/RestyleRegistry.qml" line="39"/>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="43"/>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="220"/>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="223"/>
-        <source>Lucy Restyle</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="216"/>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="219"/>
+        <source>LUCY RESTYLE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="36"/>
+        <source>RESTYLE VIDEO WITH TEXT PROMPTS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RestyleRegistry.qml" line="40"/>
-        <source>Restyle video with text prompts</source>
+        <source>LUCY RESTYLE IS A ZERO-LATENCY, AUTOREGRESSIVE VIDEO MODEL - GENERATING VIDEO INFINITELY AND IN REAL TIME. IT ALLOWS RESTYLING OF ANY VIDEO, INSTANTLY ADAPTS TO INPUT AND KEEPS TEMPORAL COHERENCE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="44"/>
-        <source>Lucy Restyle is a zero-latency, autoregressive video model - generating video infinitely and in real time. It allows restyling of any video, instantly adapts to input and keeps temporal coherence.</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="41"/>
+        <source>APPLY A NEW VISUAL STYLE TO ENTIRE VIDEOS - NOT JUST SHORT SCENES. LSD LONG-FORM SUPPORTS VIDEOS OF ANY LENGTH UP TO 30 MINUTES, MAKING IT EASY TO RESTYLE FULL VIDEOS FROM START TO FINISH IN A SINGLE WORKFLOW.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="45"/>
-        <source>Apply a new visual style to entire videos - not just short scenes. LSD Long-Form supports videos of any length up to 30 minutes, making it easy to restyle full videos from start to finish in a single workflow.</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="42"/>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="217"/>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="220"/>
+        <source>RESTYLE VIDEO IN REALTIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="46"/>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="221"/>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="224"/>
-        <source>Restyle video in realtime</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="43"/>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="217"/>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="220"/>
+        <source>LONG-FORM VIDEO RESTYLING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RestyleRegistry.qml" line="47"/>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="221"/>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="224"/>
-        <source>Long-Form Video Restyling</source>
+        <source>ANIME STYLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="51"/>
-        <source>Anime style</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="48"/>
+        <source>LIVE VIDEO RESTYLING - LUCY RESTYLE LIVE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="52"/>
-        <source>Live Video Restyling - Lucy Restyle Live</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="49"/>
+        <source>TRANSFORM VIDEO IN REALTIME WITH AI-POWERED STYLE TRANSFER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/RestyleRegistry.qml" line="53"/>
-        <source>Transform video in realtime with AI-powered style transfer</source>
+        <source>A PROMPT IS REQUIRED FOR THE SELECTED MODEL.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="57"/>
-        <source>A prompt is required for the selected model.</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="54"/>
+        <source>DESCRIBE THE STYLE (E.G. CYBERPUNK CITY)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="58"/>
-        <source>Describe the style (e.g. Cyberpunk city)</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="77"/>
+        <source>VIDEO MODELS ARE CHARGED PER SECOND OF GENERATED VIDEO. FINAL COST DEPENDS ON VIDEO DURATION AND SELECTED RESOLUTION.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="81"/>
-        <source>Video models are charged per second of generated video. Final cost depends on video duration and selected resolution.</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="111"/>
+        <source>DECLARE REALTIME SESSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="115"/>
-        <source>Declare realtime session</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="112"/>
+        <source>CREATES A BOUNDED REALTIME SESSION INTENT THROUGH THE CONFIGURED RUST PROXY.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="116"/>
-        <source>Creates a bounded realtime session intent through the configured Rust proxy.</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="120"/>
+        <source>REGISTRY MODEL IDENTIFIER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="124"/>
-        <source>Registry model identifier.</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="121"/>
+        <source>OPTIONAL SYNCHRONIZED CHARACTER IDENTIFIER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="125"/>
-        <source>Optional synchronized character identifier.</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="122"/>
+        <source>SPEED SELECTION: STANDARD; FAST/HD IS UNAVAILABLE FOR THIS MODEL.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="126"/>
-        <source>Speed selection: standard; fast/HD is unavailable for this model.</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="129"/>
+        <source>OPEN REALTIME SIGNALING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="134"/>
-        <source>Opens Decart SDK signaling by appending /v1/stream to the session-start realtime_base_url; LiveKit carries media.</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="130"/>
+        <source>OPENS DECART SDK SIGNALING BY APPENDING /v1/stream TO THE SESSION-START realtime_base_url; LIVEKIT CARRIES MEDIA.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="142"/>
-        <source>Single-use credential returned by session-start; never the user access token.</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="138"/>
+        <source>SINGLE-USE CREDENTIAL RETURNED BY SESSION-START; NEVER THE USER ACCESS TOKEN.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="143"/>
-        <source>Canonical registry model identifier selected for the session intent.</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="139"/>
+        <source>CANONICAL REGISTRY MODEL IDENTIFIER SELECTED FOR THE SESSION INTENT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="144"/>
-        <source>Integration user agent appended by the Decart SDK.</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="140"/>
+        <source>INTEGRATION USER AGENT APPENDED BY THE DECART SDK.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="145"/>
-        <source>Native 1280x704 WebRTC video stream at 30 frames per second.</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="141"/>
+        <source>NATIVE 1280X704 WEBRTC VIDEO STREAM AT 30 FRAMES PER SECOND.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="187"/>
-        <source>Realtime operations use session-start credentials, the Decart SDK stream route, and the billing tier bound to the session intent.</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="148"/>
+        <source>SUBMIT PROMPT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="133"/>
-        <source>Open realtime signaling</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="149"/>
+        <source>UPDATES THE LIVE EDIT PROMPT AFTER SIGNALING IS CONNECTED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="152"/>
-        <source>Submit prompt</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="157"/>
+        <source>STYLE TRANSFORMATION DESCRIPTION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="153"/>
-        <source>Updates the live edit prompt after signaling is connected.</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="158"/>
+        <source>REQUESTS SERVER-SIDE PROMPT ENHANCEMENT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="161"/>
-        <source>Style transformation description</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="165"/>
+        <source>END REALTIME SESSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="162"/>
-        <source>Requests server-side prompt enhancement.</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="166"/>
+        <source>PERFORMS IDEMPOTENT REALTIME SESSION CLEANUP THROUGH THE CONFIGURED RUST PROXY.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="169"/>
-        <source>End realtime session</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="174"/>
+        <source>REALTIME SESSION INTENT IDENTIFIER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="170"/>
-        <source>Performs idempotent realtime session cleanup through the configured Rust proxy.</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="175"/>
+        <source>OPTIONAL BOUNDED LOCAL DISCONNECT REASON.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="178"/>
-        <source>Realtime session intent identifier.</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="183"/>
+        <source>REALTIME OPERATIONS USE SESSION-START CREDENTIALS, THE DECART SDK STREAM ROUTE, AND THE BILLING TIER BOUND TO THE SESSION INTENT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="179"/>
-        <source>Optional bounded local disconnect reason.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/RestyleRegistry.qml" line="198"/>
-        <source>Submit batch generation</source>
+        <location filename="../qml/workspace/RestyleRegistry.qml" line="194"/>
+        <source>SUBMIT BATCH GENERATION</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9211,197 +8960,202 @@ just went live</source>
     <name>SavePresetDialog</name>
     <message>
         <location filename="../qml/studio/SavePresetDialog.qml" line="51"/>
-        <source>Lucy</source>
+        <source>LUCY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/SavePresetDialog.qml" line="53"/>
-        <source>Lucy Restyle</source>
+        <source>LUCY RESTYLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/SavePresetDialog.qml" line="55"/>
-        <source>Lucy Try-On</source>
+        <source>LUCY TRY-ON</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/SavePresetDialog.qml" line="103"/>
-        <source>Name is required</source>
+        <source>NAME IS REQUIRED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/SavePresetDialog.qml" line="105"/>
-        <source>Name must be %1 characters or fewer</source>
+        <source>NAME MUST BE %1 CHARACTERS OR FEWER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/SavePresetDialog.qml" line="112"/>
-        <source>Enter a prompt or choose an image</source>
+        <source>ENTER A PROMPT OR CHOOSE AN IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/SavePresetDialog.qml" line="114"/>
-        <source>Prompt must be %1 characters or fewer</source>
+        <source>PROMPT MUST BE %1 CHARACTERS OR FEWER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/SavePresetDialog.qml" line="123"/>
-        <source>Choose a model</source>
+        <source>CHOOSE A MODEL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/SavePresetDialog.qml" line="128"/>
-        <source>Choose an existing folder</source>
+        <source>CHOOSE AN EXISTING FOLDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/SavePresetDialog.qml" line="172"/>
-        <source>The preset could not be saved</source>
+        <source>THE PRESET COULD NOT BE SAVED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/SavePresetDialog.qml" line="191"/>
-        <source>Choose a PNG, JPEG, or WebP image</source>
+        <source>CHOOSE A PNG, JPEG, OR WEBP IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/SavePresetDialog.qml" line="271"/>
-        <source>Preset saved</source>
+        <source>PRESET SAVED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/SavePresetDialog.qml" line="298"/>
         <location filename="../qml/studio/SavePresetDialog.qml" line="373"/>
         <location filename="../qml/studio/SavePresetDialog.qml" line="398"/>
-        <source>Save as preset</source>
+        <source>SAVE AS PRESET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/SavePresetDialog.qml" line="374"/>
-        <source>Save the current prompt as a new local preset.</source>
+        <source>SAVE THE CURRENT PROMPT AS A NEW LOCAL PRESET.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/SavePresetDialog.qml" line="383"/>
-        <source>Save preset vertical scroll bar</source>
+        <source>SAVE PRESET VERTICAL SCROLL BAR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/SavePresetDialog.qml" line="411"/>
-        <source>Close</source>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="412"/>
+        <source>CLOSE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/SavePresetDialog.qml" line="418"/>
-        <source>Saved presets are private to this device. The current backend has no publish endpoint, and folders, versions, and notes are stored locally only.</source>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="419"/>
+        <source>SAVED PRESETS ARE PRIVATE TO THIS DEVICE. THE CURRENT BACKEND HAS NO PUBLISH ENDPOINT, AND FOLDERS, VERSIONS, AND NOTES ARE STORED LOCALLY ONLY.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/SavePresetDialog.qml" line="428"/>
-        <source>Name</source>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="430"/>
+        <source>NAME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/SavePresetDialog.qml" line="429"/>
-        <source>Preset name</source>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="431"/>
+        <source>PRESET NAME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/SavePresetDialog.qml" line="440"/>
-        <source>Prompt</source>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="442"/>
+        <source>PROMPT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/SavePresetDialog.qml" line="441"/>
-        <source>Describe the style or character</source>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="443"/>
+        <source>DESCRIBE THE STYLE OR EDIT THIS PRESET APPLIES...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/SavePresetDialog.qml" line="463"/>
-        <location filename="../qml/studio/SavePresetDialog.qml" line="474"/>
-        <source>Model</source>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="466"/>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="478"/>
+        <source>MODEL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/SavePresetDialog.qml" line="494"/>
-        <source>Folder</source>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="496"/>
+        <source>GENERAL, ANY MODEL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/SavePresetDialog.qml" line="495"/>
-        <source>No folder</source>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="508"/>
+        <source>FOLDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/SavePresetDialog.qml" line="511"/>
-        <source>Image (optional)</source>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="509"/>
+        <source>NO FOLDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/SavePresetDialog.qml" line="542"/>
-        <source>No image</source>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="525"/>
+        <source>IMAGE (OPTIONAL)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/SavePresetDialog.qml" line="568"/>
-        <source>Replace image</source>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="557"/>
+        <source>NO IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/SavePresetDialog.qml" line="568"/>
-        <source>Choose image</source>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="585"/>
+        <source>REPLACE IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/SavePresetDialog.qml" line="570"/>
-        <source>Replace preset image</source>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="585"/>
+        <source>CHOOSE IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/SavePresetDialog.qml" line="570"/>
-        <source>Choose preset image</source>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="587"/>
+        <source>REPLACE PRESET IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/SavePresetDialog.qml" line="571"/>
-        <source>Choose a local PNG, JPEG, or WebP image; the preview is bounded to %1 px</source>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="587"/>
+        <source>CHOOSE PRESET IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/SavePresetDialog.qml" line="576"/>
-        <source>Remove</source>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="588"/>
+        <source>CHOOSE A LOCAL PNG, JPEG, OR WEBP IMAGE; THE PREVIEW IS BOUNDED TO %1 PX</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/SavePresetDialog.qml" line="579"/>
-        <source>Remove preset image</source>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="593"/>
+        <source>REMOVE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/SavePresetDialog.qml" line="618"/>
-        <location filename="../qml/studio/SavePresetDialog.qml" line="620"/>
-        <source>Cancel</source>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="596"/>
+        <source>REMOVE PRESET IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/SavePresetDialog.qml" line="625"/>
-        <location filename="../qml/studio/SavePresetDialog.qml" line="628"/>
-        <source>Save preset</source>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="637"/>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="639"/>
+        <source>CANCEL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/SavePresetDialog.qml" line="638"/>
-        <source>Choose a preset image</source>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="644"/>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="647"/>
+        <source>SAVE PRESET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/studio/SavePresetDialog.qml" line="640"/>
-        <source>Images (*.png *.jpg *.jpeg *.webp)</source>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="657"/>
+        <source>CHOOSE A PRESET IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/studio/SavePresetDialog.qml" line="659"/>
-        <source>The image could not be read</source>
+        <source>IMAGES (*.PNG *.JPG *.JPEG *.WEBP)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/studio/SavePresetDialog.qml" line="678"/>
+        <source>THE IMAGE COULD NOT BE READ</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9410,12 +9164,12 @@ just went live</source>
     <message>
         <location filename="../qml/components/SearchField.qml" line="9"/>
         <location filename="../qml/components/SearchField.qml" line="10"/>
-        <source>Search</source>
+        <source>SEARCH</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/SearchField.qml" line="38"/>
-        <source>Clear search</source>
+        <source>CLEAR SEARCH</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9423,12 +9177,12 @@ just went live</source>
     <name>SegmentedControl</name>
     <message>
         <location filename="../qml/components/SegmentedControl.qml" line="47"/>
-        <source>Use the left and right arrow keys to change selection.</source>
+        <source>USE THE LEFT AND RIGHT ARROW KEYS TO CHANGE SELECTION.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/SegmentedControl.qml" line="209"/>
-        <source>%1 of %2</source>
+        <source>%1 OF %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9436,32 +9190,40 @@ just went live</source>
     <name>SessionController</name>
     <message>
         <location filename="../src/core/SessionController.cpp" line="227"/>
-        <source>The prompt was rejected</source>
+        <source>THE PROMPT WAS REJECTED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="242"/>
-        <source>The reference image was rejected</source>
+        <source>THE REFERENCE IMAGE WAS REJECTED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="253"/>
-        <source>Reconnecting in %1 seconds</source>
+        <source>RECONNECTING IN %1 SECONDS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="284"/>
-        <source>Media stalled</source>
+        <source>MEDIA STALLED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="294"/>
-        <source>The realtime media peer failed</source>
+        <source>THE REALTIME MEDIA PEER FAILED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="295"/>
-        <source>The realtime media peer failed: %1</source>
+        <source>THE REALTIME MEDIA PEER FAILED: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/SessionController.cpp" line="315"/>
+        <location filename="../src/core/SessionController.cpp" line="809"/>
+        <location filename="../src/core/SessionController.cpp" line="880"/>
+        <location filename="../src/core/SessionController.cpp" line="1136"/>
+        <source>REALTIME SERVICES ARE UNAVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -9474,19 +9236,19 @@ just went live</source>
         <location filename="../src/core/SessionController.cpp" line="1902"/>
         <location filename="../src/core/SessionController.cpp" line="2008"/>
         <location filename="../src/core/SessionController.h" line="255"/>
-        <source>Ready</source>
+        <source>READY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="360"/>
-        <source>Connecting</source>
+        <source>CONNECTING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="363"/>
         <location filename="../src/core/SessionController.cpp" line="1456"/>
         <location filename="../src/core/SessionController.cpp" line="1521"/>
-        <source>Connected</source>
+        <source>CONNECTED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -9494,184 +9256,176 @@ just went live</source>
         <location filename="../src/core/SessionController.cpp" line="1480"/>
         <location filename="../src/core/SessionController.cpp" line="1496"/>
         <location filename="../src/core/SessionController.cpp" line="1549"/>
-        <source>Generating</source>
+        <source>GENERATING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="369"/>
         <location filename="../src/core/SessionController.cpp" line="1317"/>
-        <source>Reconnecting</source>
+        <source>RECONNECTING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="372"/>
-        <source>Insufficient credits</source>
+        <source>INSUFFICIENT CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="375"/>
-        <source>Session error</source>
+        <source>SESSION ERROR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="378"/>
-        <source>Realtime generation is under maintenance</source>
+        <source>REALTIME GENERATION IS UNDER MAINTENANCE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="553"/>
-        <source>Prompts are limited to %1 characters</source>
+        <source>PROMPTS ARE LIMITED TO %1 CHARACTERS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="617"/>
-        <source>The reference image is too large</source>
+        <source>THE REFERENCE IMAGE IS TOO LARGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="618"/>
-        <source>The reference image must be bounded PNG, JPEG, or WebP base64 data</source>
+        <source>THE REFERENCE IMAGE MUST BE BOUNDED PNG, JPEG, OR WEBP BASE64 DATA</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="731"/>
-        <source>The selected realtime model, resolution, or speed is unavailable</source>
+        <source>THE SELECTED REALTIME MODEL, RESOLUTION, OR SPEED IS UNAVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="784"/>
-        <source>A valid model must be selected</source>
+        <source>A VALID MODEL MUST BE SELECTED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="793"/>
-        <source>The session tier must be standard or HD</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/SessionController.cpp" line="315"/>
-        <location filename="../src/core/SessionController.cpp" line="809"/>
-        <location filename="../src/core/SessionController.cpp" line="880"/>
-        <location filename="../src/core/SessionController.cpp" line="1136"/>
-        <source>Realtime services are unavailable</source>
+        <source>THE SESSION TIER MUST BE STANDARD OR HD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="853"/>
         <location filename="../src/core/SessionController.cpp" line="902"/>
-        <source>Creating realtime session</source>
+        <source>CREATING REALTIME SESSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="863"/>
-        <source>The session will start when the application resumes</source>
+        <source>THE SESSION WILL START WHEN THE APPLICATION RESUMES</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="907"/>
-        <source>The session intent could not be created</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/SessionController.cpp" line="991"/>
-        <source>The realtime session could not be created</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/SessionController.cpp" line="1034"/>
-        <source>The session intent returned an invalid response</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/SessionController.cpp" line="1103"/>
-        <source>The connection will resume with fresh realtime credentials</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/SessionController.cpp" line="1108"/>
-        <source>Connecting realtime signaling</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/SessionController.cpp" line="1132"/>
-        <location filename="../src/core/SessionController.cpp" line="1249"/>
-        <source>Reconnection is paused while the application is suspended</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/SessionController.cpp" line="1156"/>
-        <source>Refreshing realtime credentials</source>
+        <source>THE SESSION INTENT COULD NOT BE CREATED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="990"/>
         <location filename="../src/core/SessionController.cpp" line="1162"/>
-        <source>Realtime credentials could not be refreshed</source>
+        <source>REALTIME CREDENTIALS COULD NOT BE REFRESHED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/SessionController.cpp" line="991"/>
+        <source>THE REALTIME SESSION COULD NOT BE CREATED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/SessionController.cpp" line="1034"/>
+        <source>THE SESSION INTENT RETURNED AN INVALID RESPONSE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="1044"/>
-        <source>The realtime origin is not trusted</source>
+        <source>THE REALTIME ORIGIN IS NOT TRUSTED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/SessionController.cpp" line="1103"/>
+        <source>THE CONNECTION WILL RESUME WITH FRESH REALTIME CREDENTIALS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/SessionController.cpp" line="1108"/>
+        <source>CONNECTING REALTIME SIGNALING</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/SessionController.cpp" line="1132"/>
+        <location filename="../src/core/SessionController.cpp" line="1249"/>
+        <source>RECONNECTION IS PAUSED WHILE THE APPLICATION IS SUSPENDED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/SessionController.cpp" line="1156"/>
+        <source>REFRESHING REALTIME CREDENTIALS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="1258"/>
-        <source>Reconnection failed after %1 attempts</source>
+        <source>RECONNECTION FAILED AFTER %1 ATTEMPTS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="1274"/>
-        <source>Reconnecting, attempt %1 of %2</source>
+        <source>RECONNECTING, ATTEMPT %1 OF %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="1334"/>
-        <source>The realtime connection timed out</source>
+        <source>THE REALTIME CONNECTION TIMED OUT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="1399"/>
-        <source>Realtime signaling disconnected</source>
+        <source>REALTIME SIGNALING DISCONNECTED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="1429"/>
-        <source>The realtime media peer could not be started</source>
+        <source>THE REALTIME MEDIA PEER COULD NOT BE STARTED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="1506"/>
-        <source>Generation complete</source>
+        <source>GENERATION COMPLETE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="1518"/>
-        <source>Queued at position %1 of %2</source>
+        <source>QUEUED AT POSITION %1 OF %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="1556"/>
-        <source>No video was received within 35 seconds</source>
+        <source>NO VIDEO WAS RECEIVED WITHIN 35 SECONDS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="1569"/>
-        <source>The media connection failed</source>
+        <source>THE MEDIA CONNECTION FAILED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="1685"/>
-        <source>Realtime signaling failed</source>
+        <source>REALTIME SIGNALING FAILED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="1821"/>
-        <source>Session paused while the application is suspended</source>
+        <source>SESSION PAUSED WHILE THE APPLICATION IS SUSPENDED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/SessionController.cpp" line="1873"/>
-        <source>The session failed</source>
+        <source>THE SESSION FAILED</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9679,72 +9433,72 @@ just went live</source>
     <name>Settings</name>
     <message>
         <location filename="../src/core/Settings.cpp" line="451"/>
-        <source>The build product identifier is invalid.</source>
+        <source>THE BUILD PRODUCT IDENTIFIER IS INVALID.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/Settings.cpp" line="454"/>
-        <source>OMEGAMORPH_API_URL is not a valid API origin.</source>
+        <source>OMEGAMORPH_API_URL IS NOT A VALID API ORIGIN.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/Settings.cpp" line="457"/>
-        <source>The configured build API origin is invalid.</source>
+        <source>THE CONFIGURED BUILD API ORIGIN IS INVALID.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/Settings.cpp" line="459"/>
-        <source>No valid API origin is configured.</source>
+        <source>NO VALID API ORIGIN IS CONFIGURED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/Settings.cpp" line="552"/>
-        <source>Realtime media support is disabled in this build.</source>
+        <source>REALTIME MEDIA SUPPORT IS DISABLED IN THIS BUILD.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/Settings.cpp" line="554"/>
-        <source>OBS and MJPEG output are unavailable on this platform or in this build.</source>
+        <source>OBS AND MJPEG OUTPUT ARE UNAVAILABLE ON THIS PLATFORM OR IN THIS BUILD.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/Settings.cpp" line="556"/>
-        <source>Recording support is disabled in this build.</source>
+        <source>RECORDING SUPPORT IS DISABLED IN THIS BUILD.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/Settings.cpp" line="558"/>
-        <source>Global shortcuts are unavailable on this platform or in this build.</source>
+        <source>GLOBAL SHORTCUTS ARE UNAVAILABLE ON THIS PLATFORM OR IN THIS BUILD.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/Settings.cpp" line="560"/>
-        <source>Revealing files is unavailable on this platform.</source>
+        <source>REVEALING FILES IS UNAVAILABLE ON THIS PLATFORM.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/Settings.cpp" line="562"/>
-        <source>Native file pickers are unavailable on this platform.</source>
+        <source>NATIVE FILE PICKERS ARE UNAVAILABLE ON THIS PLATFORM.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/Settings.cpp" line="564"/>
-        <source>Deep link delivery is available only on desktop platforms.</source>
+        <source>DEEP LINK DELIVERY IS AVAILABLE ONLY ON DESKTOP PLATFORMS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/Settings.cpp" line="566"/>
-        <source>This capability is available only on mobile platforms.</source>
+        <source>THIS CAPABILITY IS AVAILABLE ONLY ON MOBILE PLATFORMS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/Settings.cpp" line="568"/>
-        <source>This capability requires a supported desktop realtime build.</source>
+        <source>THIS CAPABILITY REQUIRES A SUPPORTED DESKTOP REALTIME BUILD.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/Settings.cpp" line="569"/>
-        <source>The requested capability is unavailable.</source>
+        <source>THE REQUESTED CAPABILITY IS UNAVAILABLE.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9752,118 +9506,109 @@ just went live</source>
     <name>Sidebar</name>
     <message>
         <location filename="../qml/components/Sidebar.qml" line="47"/>
-        <source>Navigation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/Sidebar.qml" line="261"/>
-        <location filename="../qml/components/Sidebar.qml" line="262"/>
-        <source>Home</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/Sidebar.qml" line="114"/>
-        <source>Close navigation</source>
+        <source>NAVIGATION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/Sidebar.qml" line="70"/>
-        <location filename="../qml/components/Sidebar.qml" line="91"/>
-        <source>OmegaMorph</source>
+        <location filename="../qml/components/Sidebar.qml" line="128"/>
+        <source>OMEGAMORPH</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/Sidebar.qml" line="91"/>
+        <location filename="../qml/components/Sidebar.qml" line="116"/>
+        <location filename="../qml/components/Sidebar.qml" line="141"/>
         <source>OM</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/Sidebar.qml" line="114"/>
-        <source>Collapse navigation</source>
+        <location filename="../qml/components/Sidebar.qml" line="166"/>
+        <source>CLOSE NAVIGATION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/Sidebar.qml" line="215"/>
-        <source>Expand navigation</source>
+        <location filename="../qml/components/Sidebar.qml" line="166"/>
+        <source>COLLAPSE NAVIGATION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/Sidebar.qml" line="274"/>
-        <source>Preset Studio</source>
+        <location filename="../qml/components/Sidebar.qml" line="267"/>
+        <source>EXPAND NAVIGATION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/Sidebar.qml" line="275"/>
-        <source>Presets</source>
+        <location filename="../qml/components/Sidebar.qml" line="313"/>
+        <location filename="../qml/components/Sidebar.qml" line="314"/>
+        <source>HOME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/Sidebar.qml" line="294"/>
+        <location filename="../qml/components/Sidebar.qml" line="326"/>
+        <source>PRESET STUDIO</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Sidebar.qml" line="327"/>
+        <source>PRESETS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Sidebar.qml" line="358"/>
+        <location filename="../qml/components/Sidebar.qml" line="359"/>
+        <source>LUCY</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Sidebar.qml" line="371"/>
+        <source>VIRTUAL TRY-ON</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Sidebar.qml" line="384"/>
+        <location filename="../qml/components/Sidebar.qml" line="385"/>
+        <source>RESTYLE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Sidebar.qml" line="418"/>
+        <source>API KEYS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Sidebar.qml" line="419"/>
+        <source>KEYS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Sidebar.qml" line="430"/>
+        <location filename="../qml/components/Sidebar.qml" line="431"/>
+        <source>USAGE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Sidebar.qml" line="442"/>
+        <location filename="../qml/components/Sidebar.qml" line="443"/>
+        <source>BILLING</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Sidebar.qml" line="456"/>
+        <source>CONTACT US</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Sidebar.qml" line="457"/>
+        <source>CONTACT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/Sidebar.qml" line="346"/>
         <source>MODELS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/Sidebar.qml" line="305"/>
-        <location filename="../qml/components/Sidebar.qml" line="306"/>
-        <source>Lucy</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/Sidebar.qml" line="318"/>
-        <source>Virtual Try-On</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/Sidebar.qml" line="319"/>
+        <location filename="../qml/components/Sidebar.qml" line="372"/>
         <source>VTON</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/Sidebar.qml" line="331"/>
-        <location filename="../qml/components/Sidebar.qml" line="332"/>
-        <source>Restyle</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/Sidebar.qml" line="365"/>
-        <source>API Keys</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/Sidebar.qml" line="366"/>
-        <source>Keys</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/Sidebar.qml" line="377"/>
-        <location filename="../qml/components/Sidebar.qml" line="378"/>
-        <source>Usage</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/Sidebar.qml" line="389"/>
-        <location filename="../qml/components/Sidebar.qml" line="390"/>
-        <source>Billing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/Sidebar.qml" line="401"/>
-        <source>Documentation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/Sidebar.qml" line="402"/>
-        <source>Docs</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/Sidebar.qml" line="414"/>
-        <source>Contact us</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/Sidebar.qml" line="415"/>
-        <source>Contact</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9871,66 +9616,66 @@ just went live</source>
     <name>StageControls</name>
     <message>
         <location filename="../qml/components/StageControls.qml" line="29"/>
-        <source>Stage controls</source>
+        <source>STAGE CONTROLS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StageControls.qml" line="87"/>
         <location filename="../qml/components/StageControls.qml" line="90"/>
-        <source>Stop session</source>
+        <source>STOP SESSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StageControls.qml" line="91"/>
-        <source>Stop the realtime session and its recording</source>
+        <source>STOP THE REALTIME SESSION AND ITS RECORDING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StageControls.qml" line="127"/>
         <location filename="../qml/components/StageControls.qml" line="130"/>
-        <source>Exit fullscreen</source>
+        <source>EXIT FULLSCREEN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StageControls.qml" line="127"/>
         <location filename="../qml/components/StageControls.qml" line="130"/>
-        <source>Expand video</source>
+        <source>EXPAND VIDEO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StageControls.qml" line="152"/>
         <location filename="../qml/components/StageControls.qml" line="155"/>
-        <source>Download recording</source>
+        <source>DOWNLOAD RECORDING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StageControls.qml" line="156"/>
-        <source>Open the saved recording from the previous session</source>
+        <source>OPEN THE SAVED RECORDING FROM THE PREVIOUS SESSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StageControls.qml" line="180"/>
-        <source>Side by side</source>
+        <source>SPLIT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StageControls.qml" line="180"/>
-        <source>Split</source>
+        <source>SIDE BY SIDE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StageControls.qml" line="188"/>
-        <source>Use side-by-side input and output layout</source>
+        <source>USE SIDE-BY-SIDE INPUT AND OUTPUT LAYOUT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StageControls.qml" line="208"/>
-        <source>PiP</source>
+        <source>PIP</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StageControls.qml" line="216"/>
-        <source>Use picture-in-picture input layout</source>
+        <source>USE PICTURE-IN-PICTURE INPUT LAYOUT</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9938,97 +9683,97 @@ just went live</source>
     <name>StatusPill</name>
     <message>
         <location filename="../qml/components/StatusPill.qml" line="35"/>
-        <source>Idle</source>
+        <source>IDLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StatusPill.qml" line="36"/>
-        <source>Connecting</source>
+        <source>CONNECTING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StatusPill.qml" line="37"/>
-        <source>Connected</source>
+        <source>CONNECTED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StatusPill.qml" line="38"/>
-        <source>Live</source>
+        <source>LIVE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StatusPill.qml" line="39"/>
-        <source>Generating</source>
+        <source>GENERATING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StatusPill.qml" line="40"/>
-        <source>Cooldown</source>
+        <source>COOLDOWN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StatusPill.qml" line="41"/>
-        <source>Error</source>
+        <source>ERROR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StatusPill.qml" line="42"/>
-        <source>Poor connection</source>
+        <source>POOR CONNECTION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StatusPill.qml" line="44"/>
-        <source>Unstable connection</source>
+        <source>UNSTABLE CONNECTION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StatusPill.qml" line="45"/>
-        <source>Offline</source>
+        <source>OFFLINE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StatusPill.qml" line="46"/>
-        <source>Disconnected</source>
+        <source>DISCONNECTED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StatusPill.qml" line="47"/>
-        <source>Online</source>
+        <source>ONLINE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StatusPill.qml" line="48"/>
-        <source>Success</source>
+        <source>SUCCESS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StatusPill.qml" line="50"/>
-        <source>Complete</source>
+        <source>COMPLETE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StatusPill.qml" line="51"/>
-        <source>Submitted</source>
+        <source>SUBMITTED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StatusPill.qml" line="52"/>
-        <source>Pending</source>
+        <source>PENDING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StatusPill.qml" line="53"/>
-        <source>Warning</source>
+        <source>WARNING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StatusPill.qml" line="55"/>
-        <source>Information</source>
+        <source>INFORMATION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StatusPill.qml" line="57"/>
-        <source>Insufficient credits</source>
+        <source>INSUFFICIENT CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10036,17 +9781,17 @@ just went live</source>
     <name>StyledScrollBar</name>
     <message>
         <location filename="../qml/components/StyledScrollBar.qml" line="28"/>
-        <source>Vertical scroll bar</source>
+        <source>VERTICAL SCROLL BAR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StyledScrollBar.qml" line="28"/>
-        <source>Horizontal scroll bar</source>
+        <source>HORIZONTAL SCROLL BAR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/StyledScrollBar.qml" line="29"/>
-        <source>%1 percent</source>
+        <source>%1 PERCENT</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10054,12 +9799,12 @@ just went live</source>
     <name>Switch</name>
     <message>
         <location filename="../qml/components/Switch.qml" line="27"/>
-        <source>On</source>
+        <source>ON</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/Switch.qml" line="27"/>
-        <source>Off</source>
+        <source>OFF</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10067,22 +9812,22 @@ just went live</source>
     <name>ToastHost</name>
     <message>
         <location filename="../qml/components/ToastHost.qml" line="33"/>
-        <source>Notifications</source>
+        <source>NOTIFICATIONS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ToastHost.qml" line="240"/>
-        <source>Close notification</source>
+        <location filename="../qml/components/ToastHost.qml" line="260"/>
+        <source>CLOSE NOTIFICATION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ToastHost.qml" line="339"/>
-        <source>Dismiss all notifications</source>
+        <location filename="../qml/components/ToastHost.qml" line="365"/>
+        <source>DISMISS ALL NOTIFICATIONS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/ToastHost.qml" line="347"/>
-        <source>Dismiss all</source>
+        <location filename="../qml/components/ToastHost.qml" line="386"/>
+        <source>DISMISS ALL</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10090,151 +9835,133 @@ just went live</source>
     <name>TransactionHistory</name>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="25"/>
-        <source>Date unavailable</source>
+        <source>DATE UNAVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="35"/>
-        <source>Credit purchase</source>
+        <source>CREDIT PURCHASE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="38"/>
-        <source>Credit usage</source>
+        <source>CREDIT USAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="39"/>
-        <source>Credit refund</source>
+        <source>CREDIT REFUND</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="40"/>
-        <source>Sign-up bonus</source>
+        <source>SIGN-UP BONUS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="42"/>
-        <source>Credit activation</source>
+        <source>CREDIT ACTIVATION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="44"/>
-        <source>Balance adjustment</source>
+        <source>BALANCE ADJUSTMENT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="45"/>
-        <source>Referral credit</source>
+        <source>REFERRAL CREDIT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="65"/>
         <location filename="../qml/billing/TransactionHistory.qml" line="85"/>
-        <source>Transaction history</source>
+        <source>TRANSACTION HISTORY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="66"/>
-        <source>Credit ledger entries returned by the billing service</source>
+        <source>CREDIT LEDGER ENTRIES RETURNED BY THE BILLING SERVICE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="95"/>
-        <source>Latest %1 completed credit ledger entries. Pending orders appear separately above.</source>
+        <source>LATEST %1 COMPLETED CREDIT LEDGER ENTRIES. PENDING ORDERS APPEAR SEPARATELY ABOVE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="106"/>
-        <source>Refresh</source>
+        <source>REFRESH</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="118"/>
-        <source>Loading transaction history</source>
+        <source>LOADING TRANSACTION HISTORY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="125"/>
-        <source>Transaction history could not be loaded</source>
+        <source>TRANSACTION HISTORY COULD NOT BE LOADED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="135"/>
-        <source>No transactions yet</source>
+        <source>NO TRANSACTIONS FOUND</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="136"/>
-        <source>Completed purchases, credit usage, bonuses, and other server-recorded balance changes will appear here. No invoice or receipt is fabricated for ledger entries.</source>
+        <source>COMPLETED PURCHASES, CREDIT USAGE, BONUSES, AND OTHER SERVER-RECORDED BALANCE CHANGES WILL APPEAR HERE. NO INVOICE OR RECEIPT IS FABRICATED FOR LEDGER ENTRIES.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="149"/>
-        <source>Date</source>
+        <source>DATE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="157"/>
-        <source>Details</source>
+        <source>DETAILS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="165"/>
-        <source>Reference</source>
+        <source>REFERENCE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="173"/>
-        <source>Credits</source>
+        <source>CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="182"/>
-        <source>Balance</source>
+        <source>BALANCE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="207"/>
-        <source>%1. %2 credits. Balance after: %3</source>
+        <source>%1. %2 CREDITS. BALANCE AFTER: %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="210"/>
-        <source>not recorded</source>
+        <source>NOT RECORDED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="286"/>
-        <source>Balance %1</source>
+        <source>BALANCE %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="287"/>
-        <source>Balance not recorded</source>
+        <source>BALANCE NOT RECORDED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/billing/TransactionHistory.qml" line="308"/>
-        <source>Transaction reference %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>TryOnDocumentationPanel</name>
-    <message>
-        <location filename="../qml/workspace/TryOnDocumentationPanel.qml" line="84"/>
-        <source>Realtime</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/TryOnDocumentationPanel.qml" line="85"/>
-        <source>Batch</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/TryOnDocumentationPanel.qml" line="89"/>
-        <source>Virtual Try-On API surface</source>
+        <source>TRANSACTION REFERENCE %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10242,7 +9969,7 @@ just went live</source>
     <name>TryOnModelPage</name>
     <message>
         <location filename="../qml/pages/TryOnModelPage.qml" line="14"/>
-        <source>Lucy virtual try-on workspace</source>
+        <source>LUCY VIRTUAL TRY-ON WORKSPACE</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10250,41 +9977,41 @@ just went live</source>
     <name>TryOnRegistry</name>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="6"/>
-        <source>Batch generation is unavailable until the Rust backend exposes a supported job contract.</source>
+        <source>BATCH GENERATION IS UNAVAILABLE UNTIL THE RUST BACKEND EXPOSES A SUPPORTED JOB CONTRACT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="9"/>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="11"/>
-        <source>Latest virtual try-on</source>
+        <source>LATEST VIRTUAL TRY-ON</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="10"/>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="12"/>
-        <source>Previous-generation virtual try-on</source>
+        <source>PREVIOUS-GENERATION VIRTUAL TRY-ON</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="17"/>
-        <source>Realtime</source>
+        <source>REALTIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="20"/>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="26"/>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="32"/>
-        <source>per 1s</source>
+        <source>PER 1S</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="23"/>
-        <source>Lucy Virtual Try-On 3.6 (Realtime) · Fast mode, Lucy Virtual Try-On 3.5 (Realtime) · Fast mode</source>
+        <source>REALTIME · FAST MODE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="29"/>
-        <source>Batch</source>
+        <source>BATCH</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10292,197 +10019,197 @@ just went live</source>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="42"/>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="256"/>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="284"/>
-        <source>Lucy Virtual Try-On</source>
+        <source>LUCY VIRTUAL TRY-ON</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="39"/>
-        <source>Dress subjects with a prompt or a garment reference image</source>
+        <source>DRESS SUBJECTS WITH A PROMPT OR A GARMENT REFERENCE IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="43"/>
-        <source>Swap outfits, accessories, and garments on a live video stream. Upload a reference image of the garment, describe it with a prompt, or do both — Lucy Virtual Try-On dresses the subject as they move, holding the fit, drape, and body shape stable frame to frame with zero perceptible latency.</source>
+        <source>SWAP OUTFITS, ACCESSORIES, AND GARMENTS ON A LIVE VIDEO STREAM. UPLOAD A REFERENCE IMAGE OF THE GARMENT, DESCRIBE IT WITH A PROMPT, OR DO BOTH — LUCY VIRTUAL TRY-ON DRESSES THE SUBJECT AS THEY MOVE, HOLDING THE FIT, DRAPE, AND BODY SHAPE STABLE FRAME TO FRAME WITH ZERO PERCEPTIBLE LATENCY.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="44"/>
-        <source>Apply garments to a full-length video in one shot. Upload a video of a person along with a reference image of the outfit — or describe it with a prompt — and Lucy Virtual Try-On dresses the subject realistically, preserving motion, body shape, and the surrounding scene from the original clip.</source>
+        <source>APPLY GARMENTS TO A FULL-LENGTH VIDEO IN ONE SHOT. UPLOAD A VIDEO OF A PERSON ALONG WITH A REFERENCE IMAGE OF THE OUTFIT — OR DESCRIBE IT WITH A PROMPT — AND LUCY VIRTUAL TRY-ON DRESSES THE SUBJECT REALISTICALLY, PRESERVING MOTION, BODY SHAPE, AND THE SURROUNDING SCENE FROM THE ORIGINAL CLIP.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="45"/>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="257"/>
-        <source>Dress subjects live with a prompt or a garment reference image</source>
+        <source>DRESS SUBJECTS LIVE WITH A PROMPT OR A GARMENT REFERENCE IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="46"/>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="285"/>
-        <source>Dress subjects in long-form video using a prompt or a garment reference image</source>
+        <source>DRESS SUBJECTS IN LONG-FORM VIDEO USING A PROMPT OR A GARMENT REFERENCE IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="53"/>
-        <source>A prompt or garment reference image is required.</source>
+        <source>A PROMPT OR GARMENT REFERENCE IMAGE IS REQUIRED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="54"/>
-        <source>Garment reference</source>
+        <source>GARMENT REFERENCE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="55"/>
-        <source>Describe the clothing or accessory to try on…</source>
+        <source>DESCRIBE THE CLOTHING OR ACCESSORY TO TRY ON…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="90"/>
-        <source>Video models are charged per second of generated video. Final cost depends on video duration and selected resolution.</source>
+        <source>VIDEO MODELS ARE CHARGED PER SECOND OF GENERATED VIDEO. FINAL COST DEPENDS ON VIDEO DURATION AND SELECTED RESOLUTION.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="91"/>
-        <source>Fast mode gives realtime sessions lower latency and higher throughput; output quality is unchanged.</source>
+        <source>FAST MODE GIVES REALTIME SESSIONS LOWER LATENCY AND HIGHER THROUGHPUT; OUTPUT QUALITY IS UNCHANGED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="125"/>
-        <source>Declare realtime session</source>
+        <source>DECLARE REALTIME SESSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="126"/>
-        <source>Creates a bounded realtime session intent through the configured Rust proxy.</source>
+        <source>CREATES A BOUNDED REALTIME SESSION INTENT THROUGH THE CONFIGURED RUST PROXY.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="134"/>
-        <source>Registry model identifier.</source>
+        <source>REGISTRY MODEL IDENTIFIER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="135"/>
-        <source>Optional synchronized character identifier.</source>
+        <source>OPTIONAL SYNCHRONIZED CHARACTER IDENTIFIER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="136"/>
-        <source>Speed selection: standard or HD; HD represents fast mode.</source>
+        <source>SPEED SELECTION: STANDARD OR HD; HD REPRESENTS FAST MODE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="143"/>
-        <source>Open realtime signaling</source>
+        <source>OPEN REALTIME SIGNALING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="144"/>
-        <source>Opens Decart SDK signaling by appending /v1/stream to the session-start realtime_base_url; LiveKit carries media.</source>
+        <source>OPENS DECART SDK SIGNALING BY APPENDING /v1/stream TO THE SESSION-START realtime_base_url; LIVEKIT CARRIES MEDIA.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="152"/>
-        <source>Single-use credential returned by session-start; never the user access token.</source>
+        <source>SINGLE-USE CREDENTIAL RETURNED BY SESSION-START; NEVER THE USER ACCESS TOKEN.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="153"/>
-        <source>Canonical registry model identifier selected for the session intent.</source>
+        <source>CANONICAL REGISTRY MODEL IDENTIFIER SELECTED FOR THE SESSION INTENT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="154"/>
-        <source>Integration user agent appended by the Decart SDK.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/workspace/TryOnRegistry.qml" line="215"/>
-        <source>Realtime operations use session-start credentials, the Decart SDK stream route, and the billing tier bound to the session intent.</source>
+        <source>INTEGRATION USER AGENT APPENDED BY THE DECART SDK.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="155"/>
-        <source>Native 1280x720 WebRTC video stream at 30 frames per second.</source>
+        <source>NATIVE 1280X720 WEBRTC VIDEO STREAM AT 30 FRAMES PER SECOND.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="162"/>
-        <source>Submit prompt</source>
+        <source>SUBMIT PROMPT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="163"/>
-        <source>Updates the live edit prompt after signaling is connected.</source>
+        <source>UPDATES THE LIVE EDIT PROMPT AFTER SIGNALING IS CONNECTED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="171"/>
-        <source>Describe the clothing or accessory to try on.</source>
+        <source>DESCRIBE THE CLOTHING OR ACCESSORY TO TRY ON.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="172"/>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="189"/>
-        <source>Requests server-side prompt enhancement.</source>
+        <source>REQUESTS SERVER-SIDE PROMPT ENHANCEMENT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="179"/>
-        <source>Set reference image</source>
+        <source>SET REFERENCE IMAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="180"/>
-        <source>Sets or clears the live editing reference image.</source>
+        <source>SETS OR CLEARS THE LIVE EDITING REFERENCE IMAGE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="188"/>
-        <source>Raw base64 JPEG, PNG, or WebP garment reference; null clears the image.</source>
+        <source>RAW BASE64 JPEG, PNG, OR WEBP GARMENT REFERENCE; NULL CLEARS THE IMAGE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="190"/>
-        <source>Optional prompt applied with the reference image.</source>
+        <source>OPTIONAL PROMPT APPLIED WITH THE REFERENCE IMAGE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="197"/>
-        <source>End realtime session</source>
+        <source>END REALTIME SESSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="198"/>
-        <source>Performs idempotent realtime session cleanup through the configured Rust proxy.</source>
+        <source>PERFORMS IDEMPOTENT REALTIME SESSION CLEANUP THROUGH THE CONFIGURED RUST PROXY.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="206"/>
-        <source>Realtime session intent identifier.</source>
+        <source>REALTIME SESSION INTENT IDENTIFIER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="207"/>
-        <source>Optional bounded local disconnect reason.</source>
+        <source>OPTIONAL BOUNDED LOCAL DISCONNECT REASON.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/workspace/TryOnRegistry.qml" line="215"/>
+        <source>REALTIME OPERATIONS USE SESSION-START CREDENTIALS, THE DECART SDK STREAM ROUTE, AND THE BILLING TIER BOUND TO THE SESSION INTENT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="226"/>
-        <source>Submit batch generation</source>
+        <source>SUBMIT BATCH GENERATION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="258"/>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="286"/>
-        <source>Virtual Try-On %1</source>
+        <source>VIRTUAL TRY-ON %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="259"/>
         <location filename="../qml/workspace/TryOnRegistry.qml" line="287"/>
-        <source>Lucy Virtual Try-On %1</source>
+        <source>LUCY VIRTUAL TRY-ON %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10490,53 +10217,53 @@ just went live</source>
     <name>UpdateDialog</name>
     <message>
         <location filename="../qml/components/UpdateDialog.qml" line="31"/>
-        <source>No update download address is available.</source>
+        <source>NO UPDATE DOWNLOAD ADDRESS IS AVAILABLE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/UpdateDialog.qml" line="38"/>
-        <source>The system browser could not open the update download.</source>
+        <source>THE SYSTEM BROWSER COULD NOT OPEN THE UPDATE DOWNLOAD.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/UpdateDialog.qml" line="47"/>
-        <source>Update available</source>
+        <source>UPDATE AVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/UpdateDialog.qml" line="47"/>
-        <source>Software update</source>
+        <source>SOFTWARE UPDATE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/UpdateDialog.qml" line="51"/>
-        <source>OmegaMorph %1 is the current version on this device.</source>
+        <source>OMEGAMORPH %1 IS THE CURRENT VERSION ON THIS DEVICE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/UpdateDialog.qml" line="53"/>
-        <source>unspecified</source>
+        <source>UNSPECIFIED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/UpdateDialog.qml" line="55"/>
-        <source>Version %1 is available, but the update service did not supply a download address. Try again later.</source>
+        <source>VERSION %1 IS AVAILABLE, BUT THE UPDATE SERVICE DID NOT SUPPLY A DOWNLOAD ADDRESS. TRY AGAIN LATER.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/UpdateDialog.qml" line="57"/>
-        <source>Version %1 is available. You are using version %2. The native browser service validates the download address before opening it.</source>
+        <source>VERSION %1 IS AVAILABLE. YOU ARE USING VERSION %2. THE NATIVE BROWSER SERVICE VALIDATES THE DOWNLOAD ADDRESS BEFORE OPENING IT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/UpdateDialog.qml" line="63"/>
-        <source>Download update</source>
+        <source>DOWNLOAD UPDATE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/UpdateDialog.qml" line="63"/>
         <location filename="../qml/components/UpdateDialog.qml" line="64"/>
-        <source>Not now</source>
+        <source>NOT NOW</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10544,64 +10271,64 @@ just went live</source>
     <name>UsageChart</name>
     <message>
         <location filename="../qml/usage/UsageChart.qml" line="20"/>
-        <source>%1 credits across %2 periods</source>
+        <source>%1 CREDITS ACROSS %2 PERIODS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/usage/UsageChart.qml" line="35"/>
-        <source>Credit spend grouped by %1</source>
+        <source>CREDIT SPEND GROUPED BY %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/usage/UsageChart.qml" line="69"/>
-        <source>week</source>
+        <source>WEEK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/usage/UsageChart.qml" line="71"/>
-        <source>month</source>
+        <source>MONTH</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/usage/UsageChart.qml" line="72"/>
-        <source>day</source>
+        <source>DAY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/usage/UsageChart.qml" line="93"/>
-        <source>Week of %1</source>
+        <source>WEEK OF %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/usage/UsageChart.qml" line="95"/>
-        <source>Month %1</source>
+        <source>MONTH %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/usage/UsageChart.qml" line="96"/>
-        <source>Day %1</source>
+        <source>DAY %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/usage/UsageChart.qml" line="116"/>
-        <source>Series %1</source>
+        <source>SERIES %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/usage/UsageChart.qml" line="163"/>
-        <source>Total: %1 credits</source>
+        <source>TOTAL: %1 CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/usage/UsageChart.qml" line="168"/>
         <location filename="../qml/usage/UsageChart.qml" line="397"/>
-        <source>%1: %2 credits</source>
+        <source>%1: %2 CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/usage/UsageChart.qml" line="176"/>
         <location filename="../qml/usage/UsageChart.qml" line="184"/>
-        <source>%1 credits</source>
+        <source>%1 CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10611,17 +10338,32 @@ just went live</source>
     </message>
     <message>
         <location filename="../qml/usage/UsageChart.qml" line="185"/>
-        <source>%1 credits; %2</source>
+        <source>%1 CREDITS; %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/usage/UsageChart.qml" line="190"/>
+        <source>NO CREDIT SPENDING PERIODS ARE AVAILABLE.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/usage/UsageChart.qml" line="196"/>
+        <source>TOTAL %1 CREDITS IN %2 PERIODS. %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/usage/UsageChart.qml" line="217"/>
+        <source>SPEND BY PERIOD</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/usage/UsageChart.qml" line="244"/>
+        <source>MODEL LEGEND</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/usage/UsageChart.qml" line="185"/>
         <source>, </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/usage/UsageChart.qml" line="190"/>
-        <source>No credit spending periods are available.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10631,22 +10373,7 @@ just went live</source>
     </message>
     <message>
         <location filename="../qml/usage/UsageChart.qml" line="196"/>
-        <source>Total %1 credits in %2 periods. %3</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/usage/UsageChart.qml" line="196"/>
         <source>; </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/usage/UsageChart.qml" line="217"/>
-        <source>Spend by period</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/usage/UsageChart.qml" line="244"/>
-        <source>Model legend</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10654,219 +10381,219 @@ just went live</source>
     <name>UsagePage</name>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="34"/>
-        <source>Day</source>
+        <source>DAY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="35"/>
-        <source>Week</source>
+        <source>WEEK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="36"/>
-        <source>Month</source>
+        <source>MONTH</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="47"/>
         <location filename="../qml/pages/UsagePage.qml" line="182"/>
-        <source>Usage</source>
+        <source>USAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="48"/>
-        <source>Credit spending calculated from the latest server ledger entries</source>
+        <source>CREDIT SPENDING CALCULATED FROM THE LATEST SERVER LEDGER ENTRIES</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="61"/>
-        <source>All models</source>
+        <source>ALL MODELS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="72"/>
-        <source>All API keys</source>
+        <source>ALL API KEYS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="99"/>
-        <source>Some spend entries have no verifiable model attribution. Selecting a model excludes unattributed spend.</source>
+        <source>SOME SPEND ENTRIES HAVE NO VERIFIABLE MODEL ATTRIBUTION. SELECTING A MODEL EXCLUDES UNATTRIBUTED SPEND.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="109"/>
-        <source>Some spend entries have no verifiable API key attribution. Selecting a key excludes unattributed spend.</source>
+        <source>SOME SPEND ENTRIES HAVE NO VERIFIABLE API KEY ATTRIBUTION. SELECTING A KEY EXCLUDES UNATTRIBUTED SPEND.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="115"/>
-        <source>The server returned no recent credit-ledger entries. Usage appears here after account activity.</source>
+        <source>THE SERVER RETURNED NO RECENT CREDIT-LEDGER ENTRIES. USAGE APPEARS HERE AFTER ACCOUNT ACTIVITY.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="117"/>
-        <source>No credit spending matches the selected model and API key filters in the available recent ledger entries (up to 50).</source>
+        <source>NO CREDIT SPENDING MATCHES THE SELECTED MODEL AND API KEY FILTERS IN THE AVAILABLE RECENT LEDGER ENTRIES (UP TO 50).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="118"/>
-        <source>The available recent ledger entries (up to 50) contain no credit spending. Purchases, bonuses, and refunds are not counted as spend.</source>
+        <source>THE AVAILABLE RECENT LEDGER ENTRIES (UP TO 50) CONTAIN NO CREDIT SPENDING. PURCHASES, BONUSES, AND REFUNDS ARE NOT COUNTED AS SPEND.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="155"/>
-        <source>Usage vertical scroll bar</source>
+        <source>USAGE VERTICAL SCROLL BAR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="195"/>
-        <source>Credit spending from your recent server ledger.</source>
+        <source>MONITOR YOUR API USAGE AND SPENDING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="209"/>
-        <source>Refreshing…</source>
+        <source>REFRESHING…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="209"/>
-        <source>Refresh</source>
+        <source>REFRESH</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="212"/>
-        <source>Refresh usage ledger</source>
+        <source>REFRESH USAGE LEDGER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="213"/>
-        <source>Fetch the latest credit-ledger entries from the server</source>
+        <source>FETCH THE LATEST CREDIT-LEDGER ENTRIES FROM THE SERVER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="228"/>
-        <source>Loading recent usage…</source>
+        <source>LOADING RECENT USAGE…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/UsagePage.qml" line="497"/>
-        <source>Unable to load usage</source>
+        <location filename="../qml/pages/UsagePage.qml" line="239"/>
+        <source>TOTAL SPEND: %1 CREDITS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/UsagePage.qml" line="240"/>
+        <source>CALCULATED FROM NEGATIVE DELTAS IN THE VISIBLE SERVER-LEDGER SELECTION</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/UsagePage.qml" line="249"/>
+        <source>TOTAL SPEND</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/UsagePage.qml" line="278"/>
+        <source>CREDITS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/UsagePage.qml" line="289"/>
+        <source>NEGATIVE SERVER-LEDGER DELTAS IN THE CURRENT SELECTION</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/UsagePage.qml" line="299"/>
+        <source>SPEND ENTRIES: %1 · GROUPED BY %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/UsagePage.qml" line="315"/>
+        <source>USAGE GROUPING AND ATTRIBUTION FILTERS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/UsagePage.qml" line="325"/>
+        <source>VIEW OPTIONS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/UsagePage.qml" line="351"/>
+        <source>GROUP BY</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/UsagePage.qml" line="366"/>
+        <source>GROUP USAGE BY DAY, WEEK, OR MONTH</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/UsagePage.qml" line="378"/>
+        <source>MODEL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/UsagePage.qml" line="384"/>
+        <source>FILTER USAGE BY MODEL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/UsagePage.qml" line="394"/>
+        <source>API KEY</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/UsagePage.qml" line="400"/>
+        <source>FILTER USAGE BY API KEY</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/UsagePage.qml" line="419"/>
+        <source>REFRESHING USAGE…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/UsagePage.qml" line="433"/>
+        <source>USAGE REFRESH FAILED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="458"/>
         <location filename="../qml/pages/UsagePage.qml" line="499"/>
-        <source>Try again</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/UsagePage.qml" line="239"/>
-        <source>Total spend: %1 credits</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/UsagePage.qml" line="240"/>
-        <source>Calculated from negative deltas in the visible server-ledger selection</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/UsagePage.qml" line="249"/>
-        <source>Total spend</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/UsagePage.qml" line="278"/>
-        <source>credits</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/UsagePage.qml" line="289"/>
-        <source>Negative server-ledger deltas in the current selection</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/UsagePage.qml" line="299"/>
-        <source>Spend entries: %1 · Grouped by %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/UsagePage.qml" line="315"/>
-        <source>Usage grouping and attribution filters</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/UsagePage.qml" line="325"/>
-        <source>View options</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/UsagePage.qml" line="351"/>
-        <source>Group by</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/UsagePage.qml" line="366"/>
-        <source>Group usage by day, week, or month</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/UsagePage.qml" line="378"/>
-        <source>Model</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/UsagePage.qml" line="384"/>
-        <source>Filter usage by model</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/UsagePage.qml" line="394"/>
-        <source>API key</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/UsagePage.qml" line="400"/>
-        <source>Filter usage by API key</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/UsagePage.qml" line="419"/>
-        <source>Refreshing usage…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/UsagePage.qml" line="433"/>
-        <source>Usage refresh failed</source>
+        <source>TRY AGAIN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="461"/>
-        <source>Retry loading usage</source>
+        <source>RETRY LOADING USAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="471"/>
-        <source>Credit spend over time</source>
+        <source>CREDIT SPEND OVER TIME</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/UsagePage.qml" line="497"/>
+        <source>UNABLE TO LOAD USAGE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="509"/>
-        <source>No credit spending to show</source>
+        <source>NO CREDIT SPENDING TO SHOW</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="511"/>
-        <source>Refresh ledger</source>
+        <source>REFRESH LEDGER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="529"/>
-        <source>Limited to the latest 50 credit-ledger entries. Older activity is excluded, so totals are not lifetime totals.</source>
+        <source>LIMITED TO THE LATEST 50 CREDIT-LEDGER ENTRIES. OLDER ACTIVITY IS EXCLUDED, SO TOTALS ARE NOT LIFETIME TOTALS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/UsagePage.qml" line="543"/>
-        <source>Model and API key filters use only verifiable attribution carried by those entries; missing attribution is never inferred.</source>
+        <source>MODEL AND API KEY FILTERS USE ONLY VERIFIABLE ATTRIBUTION CARRIED BY THOSE ENTRIES; MISSING ATTRIBUTION IS NEVER INFERRED.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10874,27 +10601,27 @@ just went live</source>
     <name>VariationThumbnail</name>
     <message>
         <location filename="../qml/home/VariationThumbnail.qml" line="35"/>
-        <source>Variation %1</source>
+        <source>VARIATION %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/home/VariationThumbnail.qml" line="36"/>
-        <source>Selected variation</source>
+        <source>SELECTED VARIATION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/home/VariationThumbnail.qml" line="36"/>
-        <source>Show this variation</source>
+        <source>SHOW THIS VARIATION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/home/VariationThumbnail.qml" line="84"/>
-        <source>Clear variation</source>
+        <source>CLEAR VARIATION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/home/VariationThumbnail.qml" line="85"/>
-        <source>Return to the base clip</source>
+        <source>RETURN TO THE BASE CLIP</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10902,104 +10629,160 @@ just went live</source>
     <name>VideoSurface</name>
     <message>
         <location filename="../qml/components/VideoSurface.qml" line="35"/>
-        <source>No output yet</source>
+        <source>NO OUTPUT YET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/VideoSurface.qml" line="39"/>
-        <source>Select video input</source>
+        <source>SELECT VIDEO INPUT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/VideoSurface.qml" line="41"/>
-        <source>Camera permission was denied</source>
+        <source>CAMERA PERMISSION WAS DENIED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/VideoSurface.qml" line="43"/>
-        <source>Camera is off</source>
+        <source>CAMERA IS OFF</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/VideoSurface.qml" line="44"/>
-        <source>Preparing video</source>
+        <source>PREPARING VIDEO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/VideoSurface.qml" line="53"/>
-        <source>Output video</source>
+        <source>OUTPUT VIDEO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/VideoSurface.qml" line="53"/>
-        <source>Input video</source>
+        <source>INPUT VIDEO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/components/VideoSurface.qml" line="53"/>
-        <source>Video available</source>
+        <source>VIDEO AVAILABLE</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>WatermarkDialog</name>
     <message>
-        <location filename="../qml/components/WatermarkDialog.qml" line="49"/>
-        <source>Watermark turns on June 8, 2026</source>
+        <location filename="../qml/components/WatermarkDialog.qml" line="74"/>
+        <source>WATERMARK TURNS ON JUNE 8, 2026</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/WatermarkDialog.qml" line="49"/>
-        <source>Your realtime output carries a watermark</source>
+        <location filename="../qml/components/WatermarkDialog.qml" line="75"/>
+        <source>WATERMARK REMOVAL REQUEST UNDER REVIEW.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/WatermarkDialog.qml" line="50"/>
-        <source>Starting June 8, 2026, OmegaMorph&apos;s &quot;AI generated&quot; watermark applies to new realtime sessions. You can apply for removal now to skip it.</source>
+        <location filename="../qml/components/WatermarkDialog.qml" line="76"/>
+        <source>YOUR WATERMARK REMOVAL REQUEST WAS DECLINED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/WatermarkDialog.qml" line="50"/>
-        <source>Realtime output from your account is marked with an &quot;AI generated&quot; label in the corners. You can apply to have it removed.</source>
+        <location filename="../qml/components/WatermarkDialog.qml" line="77"/>
+        <source>YOUR WATERMARK REMOVAL WAS REVOKED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/WatermarkDialog.qml" line="258"/>
-        <source>Watermark example</source>
+        <location filename="../qml/components/WatermarkDialog.qml" line="78"/>
+        <source>YOUR REALTIME OUTPUT CARRIES A WATERMARK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/WatermarkDialog.qml" line="259"/>
-        <source>Example realtime output with an AI generated label in the corner.</source>
+        <location filename="../qml/components/WatermarkDialog.qml" line="80"/>
+        <source>STARTING JUNE 8, 2026, OMEGAMORPH&apos;S &quot;AI GENERATED&quot; WATERMARK APPLIES TO NEW REALTIME SESSIONS. YOU CAN APPLY FOR REMOVAL NOW TO SKIP IT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/WatermarkDialog.qml" line="293"/>
-        <source>AI generated</source>
+        <location filename="../qml/components/WatermarkDialog.qml" line="81"/>
+        <source>WE&apos;LL LET YOU KNOW ONCE IT&apos;S REVIEWED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/WatermarkDialog.qml" line="329"/>
-        <location filename="../qml/components/WatermarkDialog.qml" line="353"/>
-        <source>Got it</source>
+        <location filename="../qml/components/WatermarkDialog.qml" line="82"/>
+        <source>YOU CAN RESUBMIT WITH MORE DETAILS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/WatermarkDialog.qml" line="329"/>
-        <location filename="../qml/components/WatermarkDialog.qml" line="353"/>
-        <source>Continue with watermark</source>
+        <location filename="../qml/components/WatermarkDialog.qml" line="83"/>
+        <source>REAPPLY FOR REMOVAL IN A COUPLE OF CLICKS.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/WatermarkDialog.qml" line="375"/>
-        <location filename="../qml/components/WatermarkDialog.qml" line="399"/>
-        <source>Apply now</source>
+        <location filename="../qml/components/WatermarkDialog.qml" line="84"/>
+        <source>REALTIME OUTPUT FROM YOUR ACCOUNT IS MARKED WITH AN &quot;AI GENERATED&quot; LABEL IN THE CORNERS. YOU CAN APPLY TO HAVE IT REMOVED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/WatermarkDialog.qml" line="375"/>
-        <location filename="../qml/components/WatermarkDialog.qml" line="399"/>
-        <source>Apply to remove</source>
+        <location filename="../qml/components/WatermarkDialog.qml" line="86"/>
+        <source>GOT IT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/WatermarkDialog.qml" line="86"/>
+        <source>CONTINUE WITH WATERMARK</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/WatermarkDialog.qml" line="88"/>
+        <source>VIEW STATUS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/WatermarkDialog.qml" line="89"/>
+        <source>RESUBMIT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/WatermarkDialog.qml" line="90"/>
+        <source>REAPPLY</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/WatermarkDialog.qml" line="91"/>
+        <source>APPLY NOW</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/WatermarkDialog.qml" line="92"/>
+        <source>APPLY TO REMOVE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/WatermarkDialog.qml" line="94"/>
+        <source>APPLY NOW TO KEEP YOUR OUTPUT WATERMARK-FREE.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/WatermarkDialog.qml" line="96"/>
+        <source>APPLY FOR REMOVAL IN A COUPLE OF CLICKS.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/WatermarkDialog.qml" line="97"/>
+        <source>OPENS THE CONTACT FORM SO OUR TEAM CAN REVIEW THIS REQUEST.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/WatermarkDialog.qml" line="312"/>
+        <source>WATERMARK EXAMPLE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/WatermarkDialog.qml" line="313"/>
+        <source>EXAMPLE REALTIME OUTPUT WITH AN AI GENERATED LABEL IN THE CORNER.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/WatermarkDialog.qml" line="347"/>
+        <source>AI GENERATED</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -11007,147 +10790,147 @@ just went live</source>
     <name>main</name>
     <message>
         <location filename="../qml/main.qml" line="24"/>
-        <source>OmegaMorph</source>
+        <source>OMEGAMORPH</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="143"/>
-        <source>Sign out on all devices?</source>
+        <location filename="../qml/main.qml" line="139"/>
+        <source>SIGN OUT ON ALL DEVICES?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="144"/>
-        <source>This ends every active session for your account, including this one. You will need your password to sign in again.</source>
+        <location filename="../qml/main.qml" line="140"/>
+        <source>THIS ENDS EVERY ACTIVE SESSION FOR YOUR ACCOUNT, INCLUDING THIS ONE. YOU WILL NEED YOUR PASSWORD TO SIGN IN AGAIN.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="145"/>
-        <source>Sign out everywhere</source>
+        <location filename="../qml/main.qml" line="141"/>
+        <source>SIGN OUT EVERYWHERE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="146"/>
-        <source>Keep sessions</source>
+        <location filename="../qml/main.qml" line="142"/>
+        <source>KEEP SESSIONS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="257"/>
-        <source>Creating payment order</source>
+        <location filename="../qml/main.qml" line="241"/>
+        <source>CREATING PAYMENT ORDER</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="258"/>
-        <source>Payment pending</source>
+        <location filename="../qml/main.qml" line="242"/>
+        <source>PAYMENT PENDING</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="259"/>
-        <source>Payment return received</source>
+        <location filename="../qml/main.qml" line="243"/>
+        <source>PAYMENT RETURN RECEIVED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="260"/>
-        <source>Verifying payment</source>
+        <location filename="../qml/main.qml" line="244"/>
+        <source>VERIFYING PAYMENT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="261"/>
-        <source>Payment received</source>
+        <location filename="../qml/main.qml" line="245"/>
+        <source>PAYMENT RECEIVED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="262"/>
-        <source>Adding credits</source>
+        <location filename="../qml/main.qml" line="246"/>
+        <source>ADDING CREDITS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="263"/>
-        <source>Payment complete</source>
+        <location filename="../qml/main.qml" line="247"/>
+        <source>PAYMENT COMPLETE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="264"/>
-        <source>Cancelling payment</source>
+        <location filename="../qml/main.qml" line="248"/>
+        <source>CANCELLING PAYMENT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="265"/>
-        <source>Payment cancelled</source>
+        <location filename="../qml/main.qml" line="249"/>
+        <source>PAYMENT CANCELLED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="266"/>
-        <source>Payment failed</source>
+        <location filename="../qml/main.qml" line="250"/>
+        <source>PAYMENT FAILED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="267"/>
-        <source>Payment expired</source>
+        <location filename="../qml/main.qml" line="251"/>
+        <source>PAYMENT EXPIRED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="268"/>
-        <source>Payment refunded</source>
+        <location filename="../qml/main.qml" line="252"/>
+        <source>PAYMENT REFUNDED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="270"/>
-        <source>Payment in progress</source>
+        <location filename="../qml/main.qml" line="254"/>
+        <source>PAYMENT IN PROGRESS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="342"/>
-        <source>Order %1</source>
+        <location filename="../qml/main.qml" line="326"/>
+        <source>ORDER %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="365"/>
-        <source>Resume</source>
+        <location filename="../qml/main.qml" line="349"/>
+        <source>RESUME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="366"/>
-        <source>Resume payment</source>
+        <location filename="../qml/main.qml" line="350"/>
+        <source>RESUME PAYMENT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="367"/>
-        <source>Open billing to finish this payment</source>
+        <location filename="../qml/main.qml" line="351"/>
+        <source>OPEN BILLING TO FINISH THIS PAYMENT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="416"/>
-        <source>This screen could not be loaded.</source>
+        <location filename="../qml/main.qml" line="400"/>
+        <source>THIS SCREEN COULD NOT BE LOADED.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="416"/>
-        <source>Loading…</source>
+        <location filename="../qml/main.qml" line="400"/>
+        <source>LOADING…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="417"/>
-        <source>This page is not available.</source>
+        <location filename="../qml/main.qml" line="401"/>
+        <source>THIS PAGE IS NOT AVAILABLE.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="428"/>
-        <source>Try again</source>
+        <location filename="../qml/main.qml" line="412"/>
+        <source>TRY AGAIN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="430"/>
-        <source>Retry loading this screen</source>
+        <location filename="../qml/main.qml" line="414"/>
+        <source>RETRY LOADING THIS SCREEN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="437"/>
-        <source>Go to Home</source>
+        <location filename="../qml/main.qml" line="421"/>
+        <source>GO TO HOME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/main.qml" line="439"/>
-        <source>Return to the home screen</source>
+        <location filename="../qml/main.qml" line="423"/>
+        <source>RETURN TO THE HOME SCREEN</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

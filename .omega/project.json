@@ -3,10 +3,18 @@
   "agents": [
     "crush"
   ],
-  "generated_at": "2026-12-09T17:21:22Z",
+  "generated_at": "2026-12-19T07:59:42Z",
   "generated_by": "omega-auto-services",
   "settings": {
-    "memory_enabled": false,
-    "bridge_url": "http://127.0.0.1:0/v1"
+    "families": [
+      "AGENTROUTER",
+      "COARENA",
+      "HMS",
+      "NVIDIA",
+      "TOKENHARBOR"
+    ],
+    "models_policy": "free_only",
+    "memory_enabled": true,
+    "bridge_url": "http://127.0.0.1:8091/v1"
   }
 }

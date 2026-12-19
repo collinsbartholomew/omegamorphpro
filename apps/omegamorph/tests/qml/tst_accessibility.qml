@@ -93,6 +93,19 @@ TestCase {
         return null
     }
 
+    // Locates the toast ListView by type: the host's visual child order is an
+    // implementation detail, but the toast list is the only ListView inside it.
+    function toastStackOf(host) {
+        if (host === null || host === undefined)
+            return null
+        for (let index = 0; index < host.children.length; ++index) {
+            const candidate = host.children[index]
+            if (String(candidate).indexOf("ListView") >= 0)
+                return candidate
+        }
+        return null
+    }
+
     function findSidebar(item) {
         if (item === null || item === undefined)
             return null
@@ -212,7 +225,7 @@ TestCase {
         button.busy = true
         compare(button.enabled, false)
         compare(button.Accessible.focusable, false)
-        compare(button.Accessible.description, "Busy")
+        compare(button.Accessible.description, "BUSY")
         compare(clicksAfterReturn + "," + clicksAfterEnter, "2,3",
                 "Return and keypad Enter must each activate a focused button")
     }
@@ -229,7 +242,7 @@ TestCase {
         compare(toggle.activeFocusOnTab, true)
         compare(toggle.Accessible.role, Accessible.Switch)
         compare(toggle.Accessible.name, "Fast HD")
-        compare(toggle.Accessible.description, "Off")
+        compare(toggle.Accessible.description, "OFF")
         compare(toggle.Accessible.checked, false)
 
         pressKey(toggle, Qt.Key_Space)
@@ -237,7 +250,7 @@ TestCase {
         compare(toggledSpy.signalArguments[0][0], true)
 
         toggle.checked = true
-        compare(toggle.Accessible.description, "On")
+        compare(toggle.Accessible.description, "ON")
         compare(toggle.Accessible.checked, true)
         keyClick(Qt.Key_Return)
         compare(toggledSpy.count, 2)
@@ -308,8 +321,8 @@ TestCase {
 
         compare(slider.focusPolicy, Qt.StrongFocus)
         compare(slider.Accessible.name, "Compare preset images")
-        verify(slider.Accessible.description.indexOf("left and right arrow keys") >= 0)
-        verify(slider.Accessible.description.indexOf("5 percent") >= 0)
+        verify(slider.Accessible.description.indexOf("LEFT AND RIGHT ARROW KEYS") >= 0)
+        verify(slider.Accessible.description.indexOf("5 PERCENT") >= 0)
 
         focusItem(slider)
         keyClick(Qt.Key_Right)
@@ -335,7 +348,7 @@ TestCase {
             allowToggleEnhance: false,
             showFastHd: false
         })
-        const editor = findByAccessibleName(composer, "Prompt")
+        const editor = findByAccessibleName(composer, "PROMPT")
         verify(editor !== null)
         const submittedSpy = createTemporaryObject(spyComp, root, {
             target: composer,
@@ -343,8 +356,8 @@ TestCase {
         })
 
         compare(composer.Accessible.role, Accessible.Grouping)
-        compare(composer.Accessible.name, "Prompt composer")
-        verify(editor.Accessible.description.indexOf("Shift and Enter adds a new line") >= 0)
+        compare(composer.Accessible.name, "PROMPT COMPOSER")
+        verify(editor.Accessible.description.indexOf("SHIFT AND ENTER ADDS A NEW LINE") >= 0)
 
         composer.setPrompt("  neon city  ")
         pressKey(editor, Qt.Key_Return)
@@ -381,11 +394,11 @@ TestCase {
         })
         waitForRendering(grid)
 
-        const list = findByAccessibleName(grid, "Presets")
-        const alpha = findByAccessibleName(grid, "Open Alpha")
-        const bravo = findByAccessibleName(grid, "Open Bravo")
-        const echo = findByAccessibleName(grid, "Open Echo")
-        const foxtrot = findByAccessibleName(grid, "Open Foxtrot")
+        const list = findByAccessibleName(grid, "PRESETS")
+        const alpha = findByAccessibleName(grid, "OPEN Alpha")
+        const bravo = findByAccessibleName(grid, "OPEN Bravo")
+        const echo = findByAccessibleName(grid, "OPEN Echo")
+        const foxtrot = findByAccessibleName(grid, "OPEN Foxtrot")
         verify(list !== null && alpha !== null && bravo !== null && echo !== null && foxtrot !== null)
         compare(list.Accessible.role, Accessible.List)
         compare(grid.columnCount, 3)
@@ -419,7 +432,7 @@ TestCase {
         popup.enter = null
         popup.exit = null
 
-        compare(menu.Accessible.name, "Account menu for User")
+        compare(menu.Accessible.name, "ACCOUNT MENU FOR USER")
         verify(menu.Accessible.description.length > 0)
 
         pressKey(menu, Qt.Key_Down)
@@ -439,16 +452,16 @@ TestCase {
     function test_confirm_dialog_focus_cycle_escape_and_focus_return() {
         const invoker = createTemporaryObject(buttonComp, root, { text: "Open confirmation" })
         const dialog = createTemporaryObject(confirmDialogComp, root, {
-            title: "Delete preset",
+            heading: "Delete preset",
             message: "This action cannot be undone.",
             focusReturnItem: invoker
         })
         dialog.enter = null
         dialog.exit = null
 
-        const cancel = findByAccessibleName(dialog.contentItem, "Cancel")
-        const confirm = findByAccessibleName(dialog.contentItem, "Confirm")
-        const close = findByAccessibleName(dialog.contentItem, "Close")
+        const cancel = findByAccessibleName(dialog.contentItem, "CANCEL")
+        const confirm = findByAccessibleName(dialog.contentItem, "CONFIRM")
+        const close = findByAccessibleName(dialog.contentItem, "CLOSE")
         verify(cancel !== null && confirm !== null && close !== null)
         compare(dialog.contentItem.Accessible.role, Accessible.Dialog)
         compare(dialog.contentItem.Accessible.name, "Delete preset")
@@ -481,7 +494,7 @@ TestCase {
             height: 844
         })
         compare(drawer.Accessible.role, Accessible.Dialog)
-        compare(drawer.Accessible.name, "Navigation")
+        compare(drawer.Accessible.name, "NAVIGATION")
         compare(drawer.Accessible.ignored, true)
 
         App.mobileSidebarOpen = true
@@ -508,11 +521,11 @@ TestCase {
         compare(overlay.visible, true)
         compare(overlay.enabled, true)
         compare(overlay.Accessible.role, Accessible.Dialog)
-        compare(overlay.Accessible.name, "Maintenance in progress")
+        compare(overlay.Accessible.name, "MAINTENANCE IN PROGRESS")
         compare(overlay.Accessible.ignored, false)
         verify(overlay.Accessible.description.indexOf("Scheduled maintenance") >= 0)
 
-        const quit = findByAccessibleName(overlay, "Quit OmegaMorph")
+        const quit = findByAccessibleName(overlay, "QUIT OMEGAMORPH")
         verify(quit !== null)
         tryVerify(function() { return quit.activeFocus }, 1000)
         keyClick(Qt.Key_Escape)
@@ -551,7 +564,7 @@ TestCase {
         verifyContained(panel, drawer, "safe-area drawer panel")
         verifyContained(scrim, drawer, "drawer scrim")
 
-        const closeArea = findByAccessibleName(scrim, "Close navigation")
+        const closeArea = findByAccessibleName(scrim, "CLOSE NAVIGATION")
         verify(closeArea !== null)
         verifyTouchTarget(closeArea, "drawer close scrim")
         const sidebar = findSidebar(drawer)
@@ -575,8 +588,8 @@ TestCase {
         App.maintenanceUntil = "2026-12-01T00:00:00Z"
         focusItem(invoker)
         App.maintenanceMode = true
-        const quit = findByAccessibleName(overlay, "Quit OmegaMorph")
-        const scrollBar = findByAccessibleName(overlay, "Maintenance message scroll bar")
+        const quit = findByAccessibleName(overlay, "QUIT OMEGAMORPH")
+        const scrollBar = findByAccessibleName(overlay, "MAINTENANCE MESSAGE SCROLL BAR")
         verify(quit !== null && scrollBar !== null)
         tryVerify(function() { return quit.activeFocus }, 1500)
         waitForRendering(overlay)
@@ -696,17 +709,17 @@ TestCase {
         verify(host !== null)
         const invoker = createTemporaryObject(buttonComp, host.contentItem, { text: "Open confirmation" })
         const dialog = createTemporaryObject(confirmDialogComp, host.contentItem, {
-            title: "Scrollable confirmation",
+            heading: "Scrollable confirmation",
             message: longMessage(),
             focusReturnItem: invoker
         })
         verify(dialog !== null)
         dialog.enter = null
         dialog.exit = null
-        const cancel = findByAccessibleName(dialog.contentItem, "Cancel")
-        const confirm = findByAccessibleName(dialog.contentItem, "Confirm")
-        const close = findByAccessibleName(dialog.contentItem, "Close")
-        const scrollBar = findByAccessibleName(dialog.contentItem, "Vertical scroll bar")
+        const cancel = findByAccessibleName(dialog.contentItem, "CANCEL")
+        const confirm = findByAccessibleName(dialog.contentItem, "CONFIRM")
+        const close = findByAccessibleName(dialog.contentItem, "CLOSE")
+        const scrollBar = findByAccessibleName(dialog.contentItem, "VERTICAL SCROLL BAR")
         verify(cancel !== null && confirm !== null && close !== null && scrollBar !== null)
         focusItem(invoker)
         dialog.open()
@@ -736,54 +749,6 @@ TestCase {
         host.destroy()
     }
 
-    function test_documentation_dialog_scroller_keyboard_cycle_and_focus_return() {
-        const host = createTemporaryObject(dialogHostComp, null, {
-            minimumWidth: 0, minimumHeight: 0, width: 360, height: 260
-        })
-        verify(host !== null)
-        const invoker = createTemporaryObject(buttonComp, host.contentItem, { text: "Open guide" })
-        const dialogComp = Qt.createComponent("../../qml/components/DocumentationDialog.qml")
-        compare(dialogComp.status, Component.Ready, String(dialogComp.errorString()))
-        const dialog = createTemporaryObject(dialogComp, host.contentItem, { focusReturnItem: invoker })
-        verify(dialog !== null)
-        dialog.enter = null
-        dialog.exit = null
-        const closeButton = findByAccessibleName(dialog.contentItem, "Close API quickstart")
-        const scrollBar = findByAccessibleName(dialog.contentItem, "API quickstart scroll bar")
-        const openApiButton = findByAccessibleName(dialog.contentItem, "Open API workspace")
-        verify(closeButton !== null && scrollBar !== null && openApiButton !== null)
-        const surface = accessibleDialogSurface(dialog)
-        verify(surface !== null)
-        compare(surface.Accessible.name, "Native API quickstart")
-        verify(String(surface.Accessible.description).length > 0)
-
-        focusItem(invoker)
-        dialog.open()
-        tryVerify(function() { return dialog.opened && closeButton.activeFocus }, 1500)
-        waitForRendering(host.contentItem)
-        tryVerify(function() { return scrollBar.activeFocusOnTab && scrollBar.size > 0 && scrollBar.size < 1 }, 1500)
-        compare(scrollBar.Accessible.role, Accessible.ScrollBar)
-        compare(scrollBar.Accessible.focusable, true)
-        verifyTouchTarget(scrollBar, "documentation vertical scroll bar")
-
-        keyClick(Qt.Key_Tab)
-        compare(scrollBar.activeFocus, true, "Tab must include the overflowing dialog scroll bar")
-        keyClick(Qt.Key_End)
-        compare(scrollBar.position, 1 - scrollBar.size)
-        compare(dialog.contentItem.contentY, dialog.contentItem.contentHeight - dialog.contentItem.height)
-        keyClick(Qt.Key_Home)
-        compare(scrollBar.position, 0)
-        keyClick(Qt.Key_PageDown)
-        verify(scrollBar.position > 0)
-        keyClick(Qt.Key_Tab)
-        compare(openApiButton.activeFocus, true)
-        verify(dialog.contentItem.contentY >= 0)
-
-        keyClick(Qt.Key_Escape)
-        tryVerify(function() { return !dialog.opened && invoker.activeFocus }, 1500)
-        host.destroy()
-    }
-
     function test_preview_comparison_text_scrollers_keyboard_and_metadata() {
         const host = createTemporaryObject(dialogHostComp, null, {
             minimumWidth: 0, minimumHeight: 0, width: 420, height: 300
@@ -808,7 +773,7 @@ TestCase {
         verify(before !== null && after !== null)
         const surface = accessibleDialogSurface(dialog)
         verify(surface !== null)
-        compare(surface.Accessible.name, "Compare preview")
+        compare(surface.Accessible.name, "COMPARE PREVIEW")
         compare(surface.Accessible.focusable, true)
 
         focusItem(invoker)
@@ -816,7 +781,7 @@ TestCase {
         tryVerify(function() { return dialog.opened }, 1500)
         waitForRendering(host.contentItem)
         tryVerify(function() { return before.activeFocusOnTab && after.activeFocusOnTab }, 1500)
-        verify(before.Accessible.description.indexOf("arrow keys") >= 0)
+        verify(before.Accessible.description.indexOf("ARROW KEYS") >= 0)
         compare(before.Accessible.focusable, true)
         focusItem(before)
         keyClick(Qt.Key_End)
@@ -846,7 +811,7 @@ TestCase {
         waitForRendering(host.contentItem)
         const invoker = createTemporaryObject(buttonComp, host.contentItem, { text: "Open confirmation" })
         const dialog = createTemporaryObject(confirmDialogComp, host.contentItem, {
-            title: "Keyboard confirmation",
+            heading: "Keyboard confirmation",
             message: "Keyboard activation must act on whichever confirmation action holds focus.",
             confirmText: "Apply",
             cancelText: "Dismiss",
@@ -861,7 +826,7 @@ TestCase {
         dialog.exit = null
         const dismiss = findByAccessibleName(dialog.contentItem, "Dismiss")
         const apply = findByAccessibleName(dialog.contentItem, "Apply")
-        const close = findByAccessibleName(dialog.contentItem, "Close")
+        const close = findByAccessibleName(dialog.contentItem, "CLOSE")
         verify(dismiss !== null && apply !== null && close !== null)
         const cancelledSpy = createTemporaryObject(spyComp, root, {
             target: dialog, signalName: "cancelled"
@@ -910,7 +875,7 @@ TestCase {
         waitForRendering(host.contentItem)
         const invoker = createTemporaryObject(buttonComp, host.contentItem, { text: "Submit" })
         const dialog = createTemporaryObject(confirmDialogComp, host.contentItem, {
-            title: "Busy confirmation",
+            heading: "Busy confirmation",
             message: "Escape must not dismiss in-flight work.",
             busy: true,
             focusReturnItem: invoker
@@ -1032,7 +997,7 @@ TestCase {
             verify(panel !== null)
             waitForRendering(panel)
 
-            const saveTrigger = findByAccessibleName(panel, "Save as preset")
+            const saveTrigger = findByAccessibleName(panel, "SAVE AS PRESET")
             verify(saveTrigger !== null)
             compare(saveTrigger.Accessible.role, Accessible.Button)
             verifyTouchTarget(saveTrigger, "realtime save-preset trigger")
@@ -1092,14 +1057,14 @@ TestCase {
             const surface = accessibleDialogSurface(dialog)
             verify(surface !== null, "the shell save-preset dialog has no accessible dialog surface")
             compare(surface.Accessible.role, Accessible.Dialog)
-            compare(surface.Accessible.name, "Save as preset")
+            compare(surface.Accessible.name, "SAVE AS PRESET")
             verify(String(surface.Accessible.description).trim().length > 0,
                    "the shell save-preset dialog needs an accessible description")
             compare(surface.Accessible.focusable, true)
 
-            const nameField = findByAccessibleName(dialog.contentItem, "Name")
-            const cancelButton = findByAccessibleName(dialog.contentItem, "Cancel")
-            const saveButton = findByAccessibleName(dialog.contentItem, "Save preset")
+            const nameField = findByAccessibleName(dialog.contentItem, "NAME")
+            const cancelButton = findByAccessibleName(dialog.contentItem, "CANCEL")
+            const saveButton = findByAccessibleName(dialog.contentItem, "SAVE PRESET")
             verify(nameField !== null && cancelButton !== null && saveButton !== null)
             verifyTouchTarget(nameField, "preset name field")
             verifyTouchTarget(cancelButton, "preset dialog cancel")
@@ -1171,19 +1136,19 @@ TestCase {
             signalName: "layoutRequested"
         })
 
-        const stopButton = findByAccessibleName(controls, "Stop session")
+        const stopButton = findByAccessibleName(controls, "STOP SESSION")
         verify(stopButton !== null, "stage stop button missing")
         compare(stopButton.Accessible.role, Accessible.Button)
         compare(stopButton.Accessible.description.length > 0, true,
                "stage stop button must carry a description")
 
-        const splitButton = findByAccessibleName(controls, "Use side-by-side input and output layout")
+        const splitButton = findByAccessibleName(controls, "USE SIDE-BY-SIDE INPUT AND OUTPUT LAYOUT")
         verify(splitButton !== null, "side-by-side layout button missing")
         compare(splitButton.Accessible.role, Accessible.Button)
         compare(splitButton.Accessible.checkable, true)
         compare(splitButton.Accessible.checked, false)
 
-        const pipButton = findByAccessibleName(controls, "Use picture-in-picture input layout")
+        const pipButton = findByAccessibleName(controls, "USE PICTURE-IN-PICTURE INPUT LAYOUT")
         verify(pipButton !== null, "picture-in-picture layout button missing")
         compare(pipButton.Accessible.role, Accessible.Button)
         compare(pipButton.Accessible.checked, true)
@@ -1203,12 +1168,12 @@ TestCase {
             presetName: "Alpha",
             showActions: true
         })
-        const actionsButton = findByAccessibleName(tile, "Actions for Alpha")
+        const actionsButton = findByAccessibleName(tile, "ACTIONS FOR Alpha")
         verify(actionsButton !== null, "preset tile actions button missing")
         compare(actionsButton.Accessible.role, Accessible.Button)
         compare(actionsButton.Accessible.expandable, true)
         compare(tile.Accessible.role, Accessible.Button)
-        compare(tile.Accessible.name, "Open Alpha")
+        compare(tile.Accessible.name, "OPEN Alpha")
 
         let actionsMenu = null;
         for (let index = 0; index < actionsButton.data.length; ++index) {
@@ -1250,31 +1215,31 @@ TestCase {
             signalName: "createRequested"
         })
 
-        const allTab = findByAccessibleName(grid, "All presets")
+        const allTab = findByAccessibleName(grid, "ALL PRESETS")
         verify(allTab !== null, "all-presets tab missing")
         compare(allTab.Accessible.role, Accessible.Button)
         compare(allTab.Accessible.checkable, true)
         compare(allTab.Accessible.checked, true)
 
-        const builtinTab = findByAccessibleName(grid, "Built-in")
+        const builtinTab = findByAccessibleName(grid, "BUILT-IN")
         verify(builtinTab !== null, "built-in tab missing")
         compare(builtinTab.Accessible.role, Accessible.Button)
         pressKey(builtinTab, Qt.Key_Return)
         compare(grid.activeTab, "builtin")
 
         grid.activeTab = "all"
-        const createButton = findByAccessibleName(grid, "Create a preset")
+        const createButton = findByAccessibleName(grid, "CREATE A PRESET")
         verify(createButton !== null, "create-a-preset action missing")
         compare(createButton.Accessible.role, Accessible.Button)
         compare(createButton.Accessible.name.length > 0, true)
         pressKey(createButton, Qt.Key_Return)
         compare(createSpy.count, 1)
 
-        const clearButton = findByAccessibleName(grid, "Clear search")
+        const clearButton = findByAccessibleName(grid, "CLEAR SEARCH")
         verify(clearButton !== null, "clear-search button missing")
         compare(clearButton.Accessible.role, Accessible.Button)
 
-        const modelCombo = findByAccessibleName(grid, "Filter presets by model")
+        const modelCombo = findByAccessibleName(grid, "FILTER PRESETS BY MODEL")
         verify(modelCombo !== null, "model filter combo missing")
         compare(modelCombo.Accessible.role, Accessible.ComboBox)
     }
@@ -1291,7 +1256,8 @@ TestCase {
             signalName: "actionInvoked"
         })
         compare(host.count, 1)
-        const stack = host.children[0]
+        const stack = toastStackOf(host)
+        verify(stack !== null, "toast stack list missing")
         waitForRendering(host)
         tryVerify(function() { return stack.contentItem.children.length > 0 }, 2000,
                   "toast delegate must be instantiated")
@@ -1299,19 +1265,39 @@ TestCase {
         const actionButton = findByAccessibleName(delegate, "Undo")
         verify(actionButton !== null, "toast action button missing")
         compare(actionButton.Accessible.role, Accessible.Button)
-        pressKey(actionButton, Qt.Key_Return)
-        compare(actionSpy.count, 1)
-        compare(callbackRan, 1)
 
         const card = findByAccessibleRole(delegate, Accessible.AlertMessage)
         verify(card !== null && card !== undefined, "error toasts must announce as alert messages")
         compare(card.Accessible.name.indexOf("Deleted") >= 0, true,
                "the toast must announce its message text")
 
-        const closeButton = findByAccessibleName(delegate, "Close notification")
+        const closeButton = findByAccessibleName(delegate, "CLOSE NOTIFICATION")
         verify(closeButton !== null, "toast close button missing")
         compare(closeButton.Accessible.role, Accessible.Button)
-        pressKey(closeButton, Qt.Key_Return)
+
+        // Invoking the action dismisses its toast, which destroys the delegate,
+        // so the role assertions above run while this toast is still alive and
+        // the close-key dismissal is exercised on a freshly shown toast.
+        pressKey(actionButton, Qt.Key_Return)
+        compare(actionSpy.count, 1)
+        compare(callbackRan, 1)
+        // Toast delegates are destroyed without animation when the model row is
+        // removed, but the ListView processes that on a later event-loop turn.
+        // Under full-suite load the stale delegate can still be contentItem[0]
+        // when the next toast is shown, and a Return on it dismisses an
+        // already-removed id (a no-op). Wait for the list to empty so the next
+        // delegate grab is guaranteed to be the live one.
+        tryVerify(function() { return stack.contentItem.children.length === 0 }, 2000,
+                  "the dismissed toast delegate must leave the list")
+
+        host.show("Deleted", "error", "Preset removed", "Undo", function() {})
+        tryVerify(function() { return stack.contentItem.children.length > 0 }, 2000,
+                  "a second toast must be shown with a live delegate")
+        const dismissDelegate = stack.contentItem.children[0]
+        const dismissCloseButton = findByAccessibleName(dismissDelegate, "CLOSE NOTIFICATION")
+        verify(dismissCloseButton !== null, "toast close button missing")
+        compare(dismissCloseButton.Accessible.role, Accessible.Button)
+        pressKey(dismissCloseButton, Qt.Key_Return)
         tryVerify(function() { return host.count === 0 }, 1000, "Return must dismiss a toast")
     }
 
@@ -1331,7 +1317,7 @@ TestCase {
         const thumbComp = Qt.createComponent("../../qml/home/VariationThumbnail.qml")
         compare(thumbComp.status, Component.Ready, String(thumbComp.errorString()))
         const thumb = createTemporaryObject(thumbComp, root, { variationNumber: 3 })
-        const thumbButton = findByAccessibleName(thumb, "Variation 3")
+        const thumbButton = findByAccessibleName(thumb, "VARIATION 3")
         verify(thumbButton !== null, "variation thumbnail missing")
         compare(thumbButton.Accessible.role, Accessible.Button)
         const thumbSpy = createTemporaryObject(spyComp, root, {
@@ -1356,12 +1342,12 @@ TestCase {
             dialog.open()
             tryVerify(function() { return dialog.opened }, 1500)
 
-            const continueButton = findByAccessibleName(dialog.contentItem, "Continue with watermark")
+            const continueButton = findByAccessibleName(dialog.contentItem, "CONTINUE WITH WATERMARK")
             verify(continueButton !== null, "watermark continue button missing")
             compare(continueButton.Accessible.role, Accessible.Button)
             compare(continueButton.Accessible.name.length > 0, true)
 
-            const applyButton = findByAccessibleName(dialog.contentItem, "Apply to remove")
+            const applyButton = findByAccessibleName(dialog.contentItem, "APPLY TO REMOVE")
             verify(applyButton !== null, "watermark apply button missing")
             compare(applyButton.Accessible.role, Accessible.Button)
 
@@ -1380,7 +1366,7 @@ TestCase {
         const dialog = createTemporaryObject(idleComp, root, {})
         dialog.open()
         tryVerify(function() { return dialog.opened }, 1500)
-        const stayButton = findByAccessibleName(dialog.contentItem, "Yes, I'm here")
+        const stayButton = findByAccessibleName(dialog.contentItem, "YES, I'M HERE")
         verify(stayButton !== null, "idle stay-active button missing")
         compare(stayButton.Accessible.role, Accessible.Button)
         compare(stayButton.Accessible.description.length > 0, true,
@@ -1396,7 +1382,7 @@ TestCase {
     function test_prompt_composer_checkbox_roles_and_state_announcement() {
         const composer = createTemporaryObject(composerComp, root, { width: 640 })
         Session.enhancePrompt = false
-        const enhance = findByAccessibleName(composer, "Enhance prompt")
+        const enhance = findByAccessibleName(composer, "ENHANCE PROMPT")
         verify(enhance !== null, "enhance checkbox missing")
         compare(enhance.Accessible.role, Accessible.CheckBox)
         compare(enhance.Accessible.checkable, true)
@@ -1406,7 +1392,7 @@ TestCase {
         compare(enhance.Accessible.checked, true)
         compare(Session.enhancePrompt, true)
 
-        const fastHd = findByAccessibleName(composer, "Fast HD mode")
+        const fastHd = findByAccessibleName(composer, "FAST HD MODE")
         verify(fastHd !== null, "fast HD checkbox missing")
         compare(fastHd.Accessible.role, Accessible.CheckBox)
         compare(fastHd.Accessible.checkable, true)
@@ -1432,7 +1418,7 @@ TestCase {
         for (let index = 0; index < popup.count; ++index) {
             const entry = popup.itemAt(index)
             if (entry !== null && entry !== undefined && entry.Accessible !== undefined
-                    && entry.Accessible !== null && entry.Accessible.name === "Personal")
+                    && entry.Accessible !== null && entry.Accessible.name === "PERSONAL")
                 personal = entry
         }
         verify(personal !== null, "personal account menu item missing")
@@ -1452,7 +1438,7 @@ TestCase {
         for (let index = 0; index < popup.count; ++index) {
             const entry = popup.itemAt(index)
             if (entry !== null && entry !== undefined && entry.Accessible !== undefined
-                    && entry.Accessible !== null && entry.Accessible.name === "API Keys")
+                    && entry.Accessible !== null && entry.Accessible.name === "API KEYS")
                 apiKeys = entry
         }
         verify(apiKeys !== null, "api keys menu item missing")
@@ -1464,13 +1450,13 @@ TestCase {
         App.currentRoute = "/models/lucy"
         App.mobileSidebarOpen = false
 
-        const toggle = findByAccessibleName(header, "Toggle Sidebar")
+        const toggle = findByAccessibleName(header, "TOGGLE SIDEBAR")
         verify(toggle !== null, "mobile sidebar toggle missing")
         compare(toggle.Accessible.role, Accessible.Button, "sidebar toggle role")
         compare(toggle.Accessible.expandable, true, "sidebar toggle expandable")
         compare(toggle.Accessible.expanded, false, "sidebar toggle expanded")
 
-        const breadcrumb = findByAccessibleName(header, "Models")
+        const breadcrumb = findByAccessibleName(header, "MODELS")
         verify(breadcrumb !== null, "breadcrumb link missing")
         compare(breadcrumb.Accessible.role, Accessible.Button, "breadcrumb role")
 

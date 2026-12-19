@@ -726,19 +726,19 @@ void ApiFailureIntegrationTest::httpFailures_data()
                             << expectedRetryAfter;
     };
 
-    add("401", 401, "unauthorized", "unauthorized", QStringLiteral("Authentication failed"));
-    add("402", 402, "insufficient_credits", "insufficient_credits", QStringLiteral("Insufficient credits"));
-    add("403", 403, "forbidden", "forbidden", QStringLiteral("This action is not allowed"));
-    add("409", 409, "conflict", "conflict", QString::fromUtf8("Conflict — please try again"));
+    add("401", 401, "unauthorized", "unauthorized", QStringLiteral("AUTHENTICATION FAILED"));
+    add("402", 402, "insufficient_credits", "insufficient_credits", QStringLiteral("INSUFFICIENT CREDITS"));
+    add("403", 403, "forbidden", "forbidden", QStringLiteral("THIS ACTION IS NOT ALLOWED"));
+    add("409", 409, "conflict", "conflict", QString::fromUtf8("CONFLICT — PLEASE TRY AGAIN"));
     add("429 delta seconds", 429, "rate_limited", "rate_limited",
-        QString::fromUtf8("Too many attempts — please wait"), QByteArrayLiteral(" 12 "), 12);
+        QString::fromUtf8("TOO MANY ATTEMPTS — PLEASE WAIT"), QByteArrayLiteral(" 12 "), 12);
     add("429 clamped", 429, "rate_limited", "rate_limited",
-        QString::fromUtf8("Too many attempts — please wait"), QByteArrayLiteral("999999999999999999999"),
+        QString::fromUtf8("TOO MANY ATTEMPTS — PLEASE WAIT"), QByteArrayLiteral("999999999999999999999"),
         86400);
     add("429 invalid", 429, "rate_limited", "rate_limited",
-        QString::fromUtf8("Too many attempts — please wait"), QByteArrayLiteral("soon"), 0);
-    add("500", 500, "internal", "internal", QString::fromUtf8("Server error — please try again later"));
-    add("503", 503, "service_unavailable", "service_unavailable", QString::fromUtf8("Server error — please try again later"));
+        QString::fromUtf8("TOO MANY ATTEMPTS — PLEASE WAIT"), QByteArrayLiteral("soon"), 0);
+    add("500", 500, "internal", "internal", QString::fromUtf8("SERVER ERROR — PLEASE TRY AGAIN LATER"));
+    add("503", 503, "service_unavailable", "service_unavailable", QString::fromUtf8("SERVER ERROR — PLEASE TRY AGAIN LATER"));
 }
 
 void ApiFailureIntegrationTest::httpFailures()

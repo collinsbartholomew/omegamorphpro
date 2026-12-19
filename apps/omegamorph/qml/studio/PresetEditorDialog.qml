@@ -60,15 +60,15 @@ Dialog {
         return result
     }
     readonly property var visibilityChoices: [
-        { value: "private", label: qsTr("Private"), enabled: true },
-        { value: "shared", label: qsTr("Shared"), enabled: false }
+        { value: "private", label: qsTr("PRIVATE"), enabled: true },
+        { value: "shared", label: qsTr("SHARED"), enabled: false }
     ]
-    readonly property string titleText: root.mode === "edit" ? qsTr("Edit preset")
-                                       : root.mode === "save-as" ? qsTr("Save preset as new")
-                                       : qsTr("Create preset")
-    readonly property string saveText: root.mode === "edit" ? qsTr("Save changes")
-                                      : root.mode === "save-as" ? qsTr("Save as new preset")
-                                      : qsTr("Create preset")
+    readonly property string titleText: root.mode === "edit" ? qsTr("EDIT PRESET")
+                                       : root.mode === "save-as" ? qsTr("SAVE PRESET AS NEW")
+                                       : qsTr("CREATE PRESET")
+    readonly property string saveText: root.mode === "edit" ? qsTr("SAVE CHANGES")
+                                      : root.mode === "save-as" ? qsTr("SAVE AS NEW PRESET")
+                                      : qsTr("CREATE PRESET")
 
     signal saved(string presetId)
     signal cancelled()
@@ -78,11 +78,11 @@ Dialog {
 
     function modelLabel(family) {
         if (family === "lucy")
-            return qsTr("Lucy")
+            return qsTr("LUCY")
         if (family === "lucy-restyle")
-            return qsTr("Lucy Restyle")
+            return qsTr("LUCY RESTYLE")
         if (family === "lucy-vton")
-            return qsTr("Lucy Try-On")
+            return qsTr("LUCY TRY-ON")
         return family
     }
 
@@ -121,18 +121,18 @@ Dialog {
     function nameError() {
         const value = root.nameValue.trim()
         if (value.length === 0)
-            return qsTr("Name is required")
+            return qsTr("NAME IS REQUIRED")
         if (value.length > root.maxNameLength)
-            return qsTr("Name must be %1 characters or fewer").arg(root.maxNameLength)
+            return qsTr("NAME MUST BE %1 CHARACTERS OR FEWER").arg(root.maxNameLength)
         return ""
     }
 
     function promptError() {
         const value = root.promptValue.trim()
         if (value.length === 0 && root.imageValue.toString().length === 0)
-            return qsTr("Enter a prompt or choose an image")
+            return qsTr("ENTER A PROMPT OR CHOOSE AN IMAGE")
         if (value.length > root.maxPromptLength)
-            return qsTr("Prompt must be %1 characters or fewer").arg(root.maxPromptLength)
+            return qsTr("PROMPT MUST BE %1 CHARACTERS OR FEWER").arg(root.maxPromptLength)
         return ""
     }
 
@@ -141,21 +141,21 @@ Dialog {
             if (String(root.modelFamilies[index]) === root.modelValue)
                 return ""
         }
-        return qsTr("Choose a model")
+        return qsTr("CHOOSE A MODEL")
     }
 
     function folderFieldError() {
         if (root.folderNameValue.length > 0 && root.folderIdForName(root.folderNameValue).length === 0)
-            return qsTr("Choose an existing folder")
+            return qsTr("CHOOSE AN EXISTING FOLDER")
         return ""
     }
 
     function visibilityError() {
-        return root.visibilityValue === "private" || root.visibilityValue === "shared" ? "" : qsTr("Choose a visibility")
+        return root.visibilityValue === "private" || root.visibilityValue === "shared" ? "" : qsTr("CHOOSE A VISIBILITY")
     }
 
     function noteError() {
-        return root.noteValue.length > root.maxNoteLength ? qsTr("Note must be %1 characters or fewer").arg(root.maxNoteLength) : ""
+        return root.noteValue.length > root.maxNoteLength ? qsTr("NOTE MUST BE %1 CHARACTERS OR FEWER").arg(root.maxNoteLength) : ""
     }
 
     function validForm() {
@@ -209,7 +209,7 @@ Dialog {
     function modelErrorText() {
         if (root.presetModel !== null && root.presetModel !== undefined && root.presetModel.lastError !== undefined && String(root.presetModel.lastError).length > 0)
             return String(root.presetModel.lastError)
-        return qsTr("The preset could not be saved")
+        return qsTr("THE PRESET COULD NOT BE SAVED")
     }
 
     function fieldsMap() {
@@ -310,7 +310,7 @@ Dialog {
         const remote = lower.startsWith("https://")
         const localOk = lower.endsWith(".png") || lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".webp")
         if (!remote && !localOk) {
-            root.imageError = qsTr("Choose a PNG, JPEG, or WebP image")
+            root.imageError = qsTr("CHOOSE A PNG, JPEG, OR WEBP IMAGE")
             return
         }
         root.imageError = ""
@@ -331,19 +331,19 @@ Dialog {
         const name = root.newFolderName.trim()
         root.folderError = ""
         if (name.length === 0) {
-            root.folderError = qsTr("Folder name is required")
+            root.folderError = qsTr("FOLDER NAME IS REQUIRED")
             newFolderField.forceActiveFocus()
             return
         }
         if (name.length > root.maxFolderNameLength) {
-            root.folderError = qsTr("Folder name must be %1 characters or fewer").arg(root.maxFolderNameLength)
+            root.folderError = qsTr("FOLDER NAME MUST BE %1 CHARACTERS OR FEWER").arg(root.maxFolderNameLength)
             newFolderField.forceActiveFocus()
             newFolderField.selectAll()
             return
         }
         const id = root.presetModel.createFolder(name)
         if (id === undefined || id === null || String(id).length === 0) {
-            root.folderError = root.modelErrorText().length > 0 && root.modelErrorText() !== qsTr("The preset could not be saved") ? root.modelErrorText() : qsTr("A folder with this name already exists")
+            root.folderError = root.modelErrorText().length > 0 && root.modelErrorText() !== qsTr("THE PRESET COULD NOT BE SAVED") ? root.modelErrorText() : qsTr("A FOLDER WITH THIS NAME ALREADY EXISTS")
             newFolderField.forceActiveFocus()
             newFolderField.selectAll()
             return
@@ -389,7 +389,7 @@ Dialog {
         }
         root.busySaving = false
         root.preset = root.presetModel.presetById(id)
-        App.notify(qsTr("Preset saved"), "success")
+        App.notify(qsTr("PRESET SAVED"), "success")
         root.saved(id)
         root.close()
     }
@@ -399,7 +399,7 @@ Dialog {
             return
         const requested = root.presetModel.requestServerSync(root.presetId)
         root.preset = root.presetModel.presetById(root.presetId)
-        App.notify(requested ? qsTr("Server sync requested for this preset") : qsTr("No server changes to sync"), "info")
+        App.notify(requested ? qsTr("SERVER SYNC REQUESTED FOR THIS PRESET") : qsTr("NO SERVER CHANGES TO SYNC"), "info")
     }
 
     function cancel() {
@@ -527,7 +527,7 @@ Dialog {
 
         Accessible.role: Accessible.Dialog
         Accessible.name: root.titleText
-        Accessible.description: root.isBuiltIn ? qsTr("Built-in presets are read-only.") : qsTr("Edit the preset name, prompt, model, folder, visibility, note, and image.")
+        Accessible.description: root.isBuiltIn ? qsTr("BUILT-IN PRESETS ARE READ-ONLY.") : qsTr("EDIT THE PRESET NAME, PROMPT, MODEL, FOLDER, VISIBILITY, NOTE, AND IMAGE.")
         Accessible.focusable: true
         implicitHeight: Math.min(formColumn.implicitHeight, Math.max(1, root.maximumDialogHeight - root.topPadding - root.bottomPadding))
         contentWidth: width
@@ -536,7 +536,7 @@ Dialog {
         boundsBehavior: Flickable.StopAtBounds
         interactive: contentHeight > height
         ScrollBar.vertical: StyledScrollBar {
-            accessibleName: qsTr("Preset editor vertical scroll bar")
+            accessibleName: qsTr("PRESET EDITOR VERTICAL SCROLL BAR")
         }
 
         ColumnLayout {
@@ -557,6 +557,7 @@ Dialog {
                     wrapMode: Text.WordWrap
                     Accessible.role: Accessible.Heading
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
 
                 IconButton {
@@ -564,7 +565,7 @@ Dialog {
 
                     iconText: "×"
                     enabled: !root.busySaving
-                    accessibleName: qsTr("Close")
+                    accessibleName: qsTr("CLOSE")
                     onClicked: root.cancel()
                 }
             }
@@ -572,18 +573,19 @@ Dialog {
             Text {
                 Layout.fillWidth: true
                 visible: root.readOnly
-                text: qsTr("Built-in presets are read-only. Use \"Save as new preset\" to create your own copy.")
+                text: qsTr("BUILT-IN PRESETS ARE READ-ONLY. USE \"SAVE AS NEW PRESET\" TO CREATE YOUR OWN COPY.")
                 color: Colors.warning
                 font: Theme.fontBody
                 wrapMode: Text.WordWrap
+                textFormat: Text.PlainText
             }
 
             FormField {
                 id: nameField
 
                 Layout.fillWidth: true
-                label: qsTr("Name")
-                placeholder: qsTr("Preset name")
+                label: qsTr("NAME")
+                placeholder: qsTr("PRESET NAME")
                 value: root.nameValue
                 errorText: root.validationAttempted ? root.nameError() : ""
                 enabled: !root.readOnly
@@ -595,8 +597,8 @@ Dialog {
                 id: promptField
 
                 Layout.fillWidth: true
-                label: qsTr("Prompt")
-                placeholder: qsTr("Describe the style or character")
+                label: qsTr("PROMPT")
+                placeholder: qsTr("DESCRIBE THE STYLE OR EDIT THIS PRESET APPLIES...")
                 value: root.promptValue
                 multiline: true
                 controlHeight: 120
@@ -612,6 +614,7 @@ Dialog {
                 color: root.promptValue.length >= root.maxPromptLength ? Colors.destructive : Colors.mutedForeground
                 font: Theme.fontMonoSmall
                 Accessible.ignored: true
+                textFormat: Text.PlainText
             }
 
             ColumnLayout {
@@ -619,9 +622,10 @@ Dialog {
                 spacing: Metrics.spacingSm
 
                 Text {
-                    text: qsTr("Model")
+                    text: qsTr("MODEL")
                     color: Colors.foreground
                     font: Theme.fontBody
+                    textFormat: Text.PlainText
                 }
 
                 SegmentedControl {
@@ -631,7 +635,7 @@ Dialog {
                     currentValue: root.modelValue
                     variant: "pills"
                     enabled: !root.readOnly
-                    accessibleName: qsTr("Model")
+                    accessibleName: qsTr("MODEL")
                     Accessible.description: root.validationAttempted ? root.modelError() : ""
                     onActivated: function(value) { root.modelValue = String(value) }
                 }
@@ -644,6 +648,7 @@ Dialog {
                     wrapMode: Text.WordWrap
                     Accessible.role: Accessible.AlertMessage
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -651,8 +656,8 @@ Dialog {
                 id: folderField
 
                 Layout.fillWidth: true
-                label: qsTr("Folder")
-                placeholder: qsTr("No folder")
+                label: qsTr("FOLDER")
+                placeholder: qsTr("NO FOLDER")
                 selection: true
                 options: root.folderNames()
                 value: root.folderNameValue
@@ -674,9 +679,9 @@ Dialog {
 
                     Layout.fillWidth: true
                     text: root.newFolderName
-                    placeholderText: qsTr("New folder name")
-                    accessibleName: qsTr("New folder name")
-                    accessibleDescription: root.folderError.length > 0 ? root.folderError : qsTr("Enter a folder name, then press Enter or activate Create folder")
+                    placeholderText: qsTr("NEW FOLDER NAME")
+                    accessibleName: qsTr("NEW FOLDER NAME")
+                    accessibleDescription: root.folderError.length > 0 ? root.folderError : qsTr("ENTER A FOLDER NAME, THEN PRESS ENTER OR ACTIVATE CREATE FOLDER")
                     enabled: !root.readOnly
                     onTextEdited: {
                         root.newFolderName = text
@@ -686,10 +691,10 @@ Dialog {
                 }
 
                 SecondaryButton {
-                    text: qsTr("Add folder")
+                    text: qsTr("ADD FOLDER")
                     compact: true
                     enabled: !root.readOnly && root.newFolderName.trim().length > 0
-                    accessibleName: qsTr("Create folder")
+                    accessibleName: qsTr("CREATE FOLDER")
                     accessibleDescription: root.folderError
                     onClicked: root.createNewFolder()
                 }
@@ -704,14 +709,16 @@ Dialog {
                 wrapMode: Text.WordWrap
                 Accessible.role: Accessible.AlertMessage
                 Accessible.name: text
+                textFormat: Text.PlainText
             }
 
             Text {
                 Layout.fillWidth: true
-                text: qsTr("Folders are stored locally on this device; the character API has no folder support.")
+                text: qsTr("FOLDERS ARE STORED LOCALLY ON THIS DEVICE; THE CHARACTER API HAS NO FOLDER SUPPORT.")
                 color: Colors.mutedForeground
                 font: Theme.fontSmall
                 wrapMode: Text.WordWrap
+                textFormat: Text.PlainText
             }
 
             ColumnLayout {
@@ -719,9 +726,10 @@ Dialog {
                 spacing: Metrics.spacingSm
 
                 Text {
-                    text: qsTr("Visibility")
+                    text: qsTr("VISIBILITY")
                     color: Colors.foreground
                     font: Theme.fontBody
+                    textFormat: Text.PlainText
                 }
 
                 SegmentedControl {
@@ -731,17 +739,18 @@ Dialog {
                     currentValue: root.visibilityValue
                     variant: "pills"
                     enabled: !root.readOnly
-                    accessibleName: qsTr("Visibility")
-                    Accessible.description: root.validationAttempted ? root.visibilityError() : qsTr("Shared presets are stored locally only and cannot be published")
+                    accessibleName: qsTr("VISIBILITY")
+                    Accessible.description: root.validationAttempted ? root.visibilityError() : qsTr("SHARED PRESETS ARE STORED LOCALLY ONLY AND CANNOT BE PUBLISHED")
                     onActivated: function(value) { root.visibilityValue = String(value) }
                 }
 
                 Text {
                     Layout.fillWidth: true
-                    text: qsTr("Shared presets are not supported by the current backend; they are stored locally only and cannot be published.")
+                    text: qsTr("SHARED PRESETS ARE NOT SUPPORTED BY THE CURRENT BACKEND; THEY ARE STORED LOCALLY ONLY AND CANNOT BE PUBLISHED.")
                     color: Colors.mutedForeground
                     font: Theme.fontSmall
                     wrapMode: Text.WordWrap
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -749,8 +758,8 @@ Dialog {
                 id: noteField
 
                 Layout.fillWidth: true
-                label: qsTr("Note (optional, local only)")
-                placeholder: qsTr("Private note for this preset")
+                label: qsTr("NOTE (OPTIONAL, LOCAL ONLY)")
+                placeholder: qsTr("PRIVATE NOTE FOR THIS PRESET")
                 value: root.noteValue
                 errorText: root.validationAttempted ? root.noteError() : ""
                 enabled: !root.readOnly
@@ -766,16 +775,17 @@ Dialog {
 
                     checked: root.enhanceValue
                     enabled: !root.readOnly
-                    accessibleName: qsTr("Enhance prompt")
+                    accessibleName: qsTr("ENHANCE PROMPT")
                     onToggled: function(checked) { root.enhanceValue = checked }
                 }
 
                 Text {
                     Layout.fillWidth: true
-                    text: qsTr("Let the model expand the prompt when the preset is used")
+                    text: qsTr("LET THE MODEL EXPAND THE PROMPT WHEN THE PRESET IS USED")
                     color: Colors.mutedForeground
                     font: Theme.fontBody
                     wrapMode: Text.WordWrap
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -784,9 +794,10 @@ Dialog {
                 spacing: Metrics.spacingSm
 
                 Text {
-                    text: qsTr("Image")
+                    text: qsTr("IMAGE")
                     color: Colors.foreground
                     font: Theme.fontBody
+                    textFormat: Text.PlainText
                 }
 
                 RowLayout {
@@ -826,10 +837,11 @@ Dialog {
                             }
 
                             Text {
-                                text: qsTr("No image")
+                                text: qsTr("NO IMAGE")
                                 color: Colors.mutedForeground
                                 font: Theme.fontSmall
                                 Accessible.ignored: true
+                                textFormat: Text.PlainText
                             }
                         }
                     }
@@ -845,6 +857,7 @@ Dialog {
                             color: Colors.mutedForeground
                             font: Theme.fontSmall
                             elide: Text.ElideMiddle
+                            textFormat: Text.PlainText
                         }
 
                         RowLayout {
@@ -853,20 +866,20 @@ Dialog {
                             SecondaryButton {
                                 id: pickImageButton
 
-                                text: root.imageValue.toString().length > 0 ? qsTr("Replace image") : qsTr("Choose image")
+                                text: root.imageValue.toString().length > 0 ? qsTr("REPLACE IMAGE") : qsTr("CHOOSE IMAGE")
                                 compact: true
                                 enabled: !root.readOnly
-                                accessibleName: root.imageValue.toString().length > 0 ? qsTr("Replace preset image") : qsTr("Choose preset image")
-                                accessibleDescription: root.imageError.length > 0 ? root.imageError : qsTr("Choose a local PNG, JPEG, or WebP image; the preview is bounded to %1 px").arg(root.maxImageDimension)
+                                accessibleName: root.imageValue.toString().length > 0 ? qsTr("REPLACE PRESET IMAGE") : qsTr("CHOOSE PRESET IMAGE")
+                                accessibleDescription: root.imageError.length > 0 ? root.imageError : qsTr("CHOOSE A LOCAL PNG, JPEG, OR WEBP IMAGE; THE PREVIEW IS BOUNDED TO %1 PX").arg(root.maxImageDimension)
                                 onClicked: imageDialog.open()
                             }
 
                             GhostButton {
-                                text: qsTr("Remove")
+                                text: qsTr("REMOVE")
                                 compact: true
                                 visible: root.imageValue.toString().length > 0
                                 enabled: !root.readOnly
-                                accessibleName: qsTr("Remove preset image")
+                                accessibleName: qsTr("REMOVE PRESET IMAGE")
                                 onClicked: root.clearImage()
                             }
                         }
@@ -880,14 +893,16 @@ Dialog {
                             wrapMode: Text.WordWrap
                             Accessible.role: Accessible.AlertMessage
                             Accessible.name: text
+                            textFormat: Text.PlainText
                         }
 
                         Text {
                             Layout.fillWidth: true
-                            text: qsTr("Local images stay on this device and are sent to realtime sessions directly; only remote image URLs can be attached to a server character.")
+                            text: qsTr("LOCAL IMAGES STAY ON THIS DEVICE AND ARE SENT TO REALTIME SESSIONS DIRECTLY; ONLY REMOTE IMAGE URLS CAN BE ATTACHED TO A SERVER CHARACTER.")
                             color: Colors.mutedForeground
                             font: Theme.fontSmall
                             wrapMode: Text.WordWrap
+                            textFormat: Text.PlainText
                         }
                     }
                 }
@@ -909,10 +924,11 @@ Dialog {
 
                     Text {
                         Layout.fillWidth: true
-                        text: root.serverId.length > 0 ? qsTr("Linked to a server character.") : qsTr("Local only; not uploaded as a server character.")
+                        text: root.serverId.length > 0 ? qsTr("LINKED TO A SERVER CHARACTER.") : qsTr("LOCAL ONLY; NOT UPLOADED AS A SERVER CHARACTER.")
                         color: Colors.mutedForeground
                         font: Theme.fontSmall
                         wrapMode: Text.WordWrap
+                        textFormat: Text.PlainText
                     }
                 }
 
@@ -921,22 +937,23 @@ Dialog {
                     spacing: Metrics.spacingMd
 
                     SecondaryButton {
-                        text: qsTr("Sync with server")
+                        text: qsTr("SYNC WITH SERVER")
                         compact: true
                         enabled: root.serverSyncPossible && root.serverSyncNeeded && !root.readOnly
-                        accessibleName: qsTr("Sync preset with server character")
-                        accessibleDescription: root.serverSyncPossible ? qsTr("Create or update the matching server character through the characters API") : qsTr("Sign in to sync presets with server characters")
+                        accessibleName: qsTr("SYNC PRESET WITH SERVER CHARACTER")
+                        accessibleDescription: root.serverSyncPossible ? qsTr("CREATE OR UPDATE THE MATCHING SERVER CHARACTER THROUGH THE CHARACTERS API") : qsTr("SIGN IN TO SYNC PRESETS WITH SERVER CHARACTERS")
                         onClicked: root.syncWithServer()
                     }
 
                     Text {
                         Layout.fillWidth: true
                         text: root.serverSyncPossible
-                              ? qsTr("Server sync uses the character endpoints and covers name, prompt, favorite, and remote image URL only; folders, versions, notes, and visibility stay local.")
-                              : qsTr("Sign in to sync this preset as a server character.")
+                              ? qsTr("SERVER SYNC USES THE CHARACTER ENDPOINTS AND COVERS NAME, PROMPT, FAVORITE, AND REMOTE IMAGE URL ONLY; FOLDERS, VERSIONS, NOTES, AND VISIBILITY STAY LOCAL.")
+                              : qsTr("SIGN IN TO SYNC THIS PRESET AS A SERVER CHARACTER.")
                         color: Colors.mutedForeground
                         font: Theme.fontSmall
                         wrapMode: Text.WordWrap
+                        textFormat: Text.PlainText
                     }
                 }
 
@@ -947,15 +964,16 @@ Dialog {
                     Switch {
                         checked: false
                         enabled: false
-                        accessibleName: qsTr("Publish preset (unavailable: the current backend has no publish endpoint)")
+                        accessibleName: qsTr("PUBLISH PRESET (UNAVAILABLE: THE CURRENT BACKEND HAS NO PUBLISH ENDPOINT)")
                     }
 
                     Text {
                         Layout.fillWidth: true
-                        text: qsTr("Publishing to a shared gallery is not supported by the current backend and stays disabled.")
+                        text: qsTr("PUBLISHING TO A SHARED GALLERY IS NOT SUPPORTED BY THE CURRENT BACKEND AND STAYS DISABLED.")
                         color: Colors.mutedForeground
                         font: Theme.fontSmall
                         wrapMode: Text.WordWrap
+                        textFormat: Text.PlainText
                     }
                 }
             }
@@ -969,6 +987,7 @@ Dialog {
                 wrapMode: Text.WordWrap
                 Accessible.role: Accessible.AlertMessage
                 Accessible.name: text
+                textFormat: Text.PlainText
             }
 
             RowLayout {
@@ -976,28 +995,28 @@ Dialog {
                 spacing: Metrics.spacingSm
 
                 GhostButton {
-                    text: qsTr("Delete")
+                    text: qsTr("DELETE")
                     compact: true
                     visible: root.mode === "edit" && !root.isBuiltIn
                     foregroundColor: Colors.destructive
                     hoveredForegroundColor: Colors.destructive
-                    accessibleName: qsTr("Delete this preset")
+                    accessibleName: qsTr("DELETE THIS PRESET")
                     onClicked: root.deleteRequested(root.presetId)
                 }
 
                 SecondaryButton {
-                    text: qsTr("Version history")
+                    text: qsTr("VERSION HISTORY")
                     compact: true
                     visible: root.mode === "edit"
-                    accessibleName: qsTr("Open version history")
+                    accessibleName: qsTr("OPEN VERSION HISTORY")
                     onClicked: root.versionHistoryRequested(root.presetId)
                 }
 
                 SecondaryButton {
-                    text: qsTr("Compare")
+                    text: qsTr("COMPARE")
                     compact: true
                     visible: root.mode === "edit"
-                    accessibleName: qsTr("Compare stored and selected image")
+                    accessibleName: qsTr("COMPARE STORED AND SELECTED IMAGE")
                     onClicked: root.compareRequested(root.presetId)
                 }
 
@@ -1006,9 +1025,9 @@ Dialog {
                 }
 
                 SecondaryButton {
-                    text: qsTr("Cancel")
+                    text: qsTr("CANCEL")
                     enabled: !root.busySaving
-                    accessibleName: qsTr("Cancel")
+                    accessibleName: qsTr("CANCEL")
                     onClicked: root.cancel()
                 }
 
@@ -1026,9 +1045,9 @@ Dialog {
     FileDialog {
         id: imageDialog
 
-        title: qsTr("Choose a preset image")
+        title: qsTr("CHOOSE A PRESET IMAGE")
         fileMode: FileDialog.OpenFile
-        nameFilters: [qsTr("Images (*.png *.jpg *.jpeg *.webp)")]
+        nameFilters: [qsTr("IMAGES (*.PNG *.JPG *.JPEG *.WEBP)")]
         onAccepted: root.chooseImage(selectedFile)
     }
 
@@ -1047,16 +1066,16 @@ Dialog {
                 root.imageName = root.imageFileName(source.toString())
             } else if (status === Image.Error && root.imagePending) {
                 root.imagePending = false
-                root.imageError = qsTr("The image could not be read")
+                root.imageError = qsTr("THE IMAGE COULD NOT BE READ")
             }
         }
     }
 
     function syncStateLabel() {
         if (root.syncState === "synced" || root.syncState === "cached")
-            return qsTr("Synced")
+            return qsTr("SYNCED")
         if (root.syncState === "local_changes")
-            return qsTr("Local changes")
-        return qsTr("Local only")
+            return qsTr("LOCAL CHANGES")
+        return qsTr("LOCAL ONLY")
     }
 }

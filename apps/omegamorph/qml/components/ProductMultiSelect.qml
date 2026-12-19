@@ -56,6 +56,7 @@ FocusScope {
             font: Theme.fontBody
             wrapMode: Text.WordWrap
             Accessible.ignored: true
+            textFormat: Text.PlainText
         }
 
         GridLayout {
@@ -103,6 +104,7 @@ FocusScope {
                             text: "✓"
                             color: Colors.textOnAccent
                             font: Theme.fontSmall
+                            textFormat: Text.PlainText
                         }
                     }
 
@@ -113,6 +115,7 @@ FocusScope {
                         font: Theme.fontBody
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
+                        textFormat: Text.PlainText
                     }
 
                     background: Item {}
@@ -129,6 +132,7 @@ FocusScope {
             wrapMode: Text.WordWrap
             Accessible.role: Accessible.AlertMessage
             Accessible.name: root.errorText
+            textFormat: Text.PlainText
         }
     }
 }

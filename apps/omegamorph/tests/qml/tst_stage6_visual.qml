@@ -451,9 +451,10 @@ TestCase {
         if (data.id === "home") {
             compare(page.windowSideBySide, App.windowWidth >= Metrics.tabletBreakpoint, tag)
             compare(page.windowNarrow, App.windowWidth < Metrics.mobileBreakpoint, tag)
-            compare(page.modelColumns, data.ff.id === "desktop" ? 3 : 1, tag + ": responsive model cards")
+            const expectedModelColumns = App.windowWidth < Metrics.mobileBreakpoint ? 1
+                : App.windowWidth < Metrics.tabletBreakpoint ? 2 : 3
+            compare(page.modelColumns, expectedModelColumns, tag + ": responsive model cards")
             verifyHorizontalFits(page.tryNowButton, page.flickable, tag + ": primary CTA")
-            verifyHorizontalFits(page.apiGuideButton, page.flickable, tag + ": secondary CTA")
             compare(page.modelCardRepeater.count, 3, tag)
             for (let index = 0; index < page.modelCardRepeater.count; ++index)
                 verifyHorizontalFits(page.modelCardRepeater.itemAt(index), page.flickable,
@@ -658,7 +659,6 @@ TestCase {
                 compare(page.windowSideBySide, App.windowWidth >= Metrics.tabletBreakpoint, routeTag)
                 compare(page.windowNarrow, App.windowWidth < Metrics.mobileBreakpoint, routeTag)
                 verifyHorizontalFits(page.tryNowButton, page.flickable, routeTag + ": primary CTA")
-                verifyHorizontalFits(page.apiGuideButton, page.flickable, routeTag + ": secondary CTA")
             }
         }
         win.destroy()
@@ -836,7 +836,7 @@ TestCase {
 
         if (data.id === "confirm") {
             compare(dialog.compactActions, dialog.width < 480, data.tag)
-            const names = ["Cancel", "Confirm", "Close"]
+            const names = ["CANCEL", "CONFIRM", "CLOSE"]
             for (let index = 0; index < names.length; ++index) {
                 const button = findByAccessibleName(dialog.contentItem, names[index])
                 verify(button !== null, data.tag + ": missing " + names[index])
@@ -846,7 +846,7 @@ TestCase {
             }
         } else if (data.id === "contact") {
             compare(dialog.compact, dialog.width < 560, data.tag)
-            const send = findByAccessibleName(dialog.contentItem, "Send message")
+            const send = findByAccessibleName(dialog.contentItem, "SEND MESSAGE")
             verify(send !== null, data.tag + ": contact form has no submit action")
             if (send !== null)
                 verify(send.width >= minimumTargetFor(data.ff.id)
@@ -854,7 +854,7 @@ TestCase {
                        data.tag + ": contact submit target below form-factor minimum")
         } else if (data.id === "preset-editor") {
             compare(dialog.compact, dialog.dialogAvailableWidth < Metrics.breakpointSm, data.tag)
-            const save = findByAccessibleName(dialog.contentItem, "Create preset")
+            const save = findByAccessibleName(dialog.contentItem, "CREATE PRESET")
             verify(save !== null, data.tag + ": preset editor has no create action")
             if (save !== null)
                 verify(save.width >= minimumTargetFor(data.ff.id)
@@ -932,7 +932,7 @@ TestCase {
         verify(occupiedWidth <= grid.width + 1,
                context + ": grid overflow: " + occupiedWidth + " > " + grid.width)
 
-        const view = findByAccessibleName(grid, "Presets")
+        const view = findByAccessibleName(grid, "PRESETS")
         verify(view !== null, context + ": grid view missing")
         compare(view.clip, true, context + ": grid viewport must clip delegates")
         for (let index = 0; index < view.count; ++index) {
@@ -1000,7 +1000,7 @@ TestCase {
         const primaryMinimum = data.ff.id === "mobile" ? Metrics.minimumTouchTarget
                                 : data.ff.id === "desktop" ? Metrics.desktopTargetMin
                                                            : Metrics.minimumTargetSize
-        const ctaItems = [page.tryNowButton, page.apiGuideButton]
+        const ctaItems = [page.tryNowButton]
         for (let index = 0; index < ctaItems.length; ++index) {
             const item = ctaItems[index]
             verify(item.width >= primaryMinimum && item.height >= primaryMinimum,
@@ -1026,7 +1026,7 @@ TestCase {
         // form-factor minimum as the shell controls.
         App.currentRoute = "/models/lucy"
         verify(activateRoute(win, "/models/lucy"), tag + ": workspace route did not load")
-        const startRealtime = findByAccessibleName(win.pageItem, "Start realtime")
+        const startRealtime = findByAccessibleName(win.pageItem, "START REALTIME")
         verify(startRealtime !== null, tag + ": Start realtime control missing")
         if (startRealtime !== null) {
             verify(startRealtime.width >= primaryMinimum && startRealtime.height >= primaryMinimum,

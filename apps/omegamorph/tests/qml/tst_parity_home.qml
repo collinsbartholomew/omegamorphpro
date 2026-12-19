@@ -253,23 +253,17 @@ TestCase {
 
         compare(page.objectName, "homePage", "route identity")
         compare(page.Accessible.role, Accessible.Grouping)
-        compare(page.Accessible.name, "Home")
+        compare(page.Accessible.name, "HOME")
         verify(page.Accessible.description.length > 0, "page description")
 
         const tryNow = page.tryNowButton
-        const apiGuide = page.apiGuideButton
-        verify(tryNow !== null && apiGuide !== null, "primary CTAs missing")
+        verify(tryNow !== null, "primary CTA missing")
         compare(tryNow.objectName, "tryNowButton")
-        compare(apiGuide.objectName, "apiGuideButton")
-        compare(tryNow.text, "Try Now →")
-        compare(tryNow.Accessible.name, "Try Lucy now")
+        compare(tryNow.text, "TRY NOW →")
+        compare(tryNow.Accessible.name, "TRY LUCY NOW")
         verify(tryNow.Accessible.description.length > 0)
-        compare(apiGuide.text, "API quickstart guide")
-        compare(apiGuide.Accessible.name, "Open API quickstart guide")
-        verify(apiGuide.Accessible.description.length > 0)
         verify(tryNow.height >= Metrics.buttonHeight, "primary CTA height")
         verify(tryNow.focusPolicy !== Qt.NoFocus, "primary CTA keyboard reachability")
-        verify(apiGuide.focusPolicy !== Qt.NoFocus, "secondary CTA keyboard reachability")
 
         page.focusPage()
         verify(page.flickable !== null, "page scroller missing")
@@ -293,7 +287,7 @@ TestCase {
 
         const footer = page.footer
         verify(footer !== null, "home footer missing")
-        for (const name of ["footerDocumentationButton", "footerContactButton", "footerAccessKeysButton"]) {
+        for (const name of ["footerContactButton", "footerAccessKeysButton"]) {
             const button = root.findByObjectName(footer, name)
             verify(button !== null, name + " missing")
             if (button !== null) {
@@ -314,11 +308,6 @@ TestCase {
         App.navigatedRoutes = []
         root.click(page.tryNowButton)
         verify(App.navigatedRoutes.indexOf("/models/lucy") >= 0, "Try Now opens the Lucy workspace")
-
-        App.navigatedRoutes = []
-        root.click(page.apiGuideButton)
-        verify(App.navigatedRoutes.indexOf("/models/lucy?tab=api") >= 0,
-               "API quickstart opens the local Lucy API guide")
 
         App.openedDialogs = []
         page.footer.contactRequested()
@@ -376,7 +365,7 @@ TestCase {
 
         compare(card.Accessible.role, Accessible.Button)
         compare(card.Accessible.name, "Lucy. Live video editing")
-        compare(card.Accessible.description, "Open the Lucy workspace")
+        compare(card.Accessible.description, "OPEN THE Lucy WORKSPACE")
 
         const badges = root.itemsOfType(card, "Badge_QMLTYPE")
         compare(badges.length, 2, "one badge per registry surface")
@@ -387,7 +376,7 @@ TestCase {
         }
 
         const labels = root.textsOf(card)
-        verify(labels.indexOf("Open workspace →") >= 0,
+        verify(labels.indexOf("OPEN WORKSPACE →") >= 0,
                "model card exposes its CTA affordance: " + labels.join("|"))
 
         compare(card.previewActive, false, "an idle card shows the poster only")
@@ -558,7 +547,7 @@ TestCase {
         const pill = root.findByObjectName(showcase, "heroMediaErrorPill")
         verify(pill !== null, "hero media error pill missing")
         compare(pill.visible, true, "the pill is visible when media is unavailable")
-        verify(root.textsOf(pill).indexOf("Preview unavailable") >= 0, "the pill names the failure")
+        verify(root.textsOf(pill).indexOf("PREVIEW UNAVAILABLE") >= 0, "the pill names the failure")
     }
 
     function test_hero_transport_accessible_names() {
@@ -570,25 +559,25 @@ TestCase {
         waitForRendering(showcase)
 
         compare(showcase.Accessible.role, Accessible.Grouping)
-        compare(showcase.Accessible.name, "Live video use cases")
+        compare(showcase.Accessible.name, "LIVE VIDEO USE CASES")
 
         const playButton = root.findByObjectName(showcase, "showcasePlaybackButton")
         verify(playButton !== null, "playback control missing")
-        compare(playButton.Accessible.name, "Pause showcase")
-        verify(playButton.Accessible.description.indexOf("Toggle showcase playback") >= 0,
+        compare(playButton.Accessible.name, "PAUSE SHOWCASE")
+        verify(playButton.Accessible.description.indexOf("TOGGLE SHOWCASE PLAYBACK") >= 0,
                "playback description")
         compare(playButton.Accessible.role, Accessible.Button)
         verify(playButton.height >= Metrics.desktopTargetMin, "playback target size")
         verify(playButton.width >= Metrics.desktopTargetMin, "playback target size")
 
         showcase.cycleComplete = true
-        verify(playButton.Accessible.description.indexOf("Restart the complete use-case cycle") >= 0,
+        verify(playButton.Accessible.description.indexOf("RESTART THE COMPLETE USE-CASE CYCLE") >= 0,
                "a completed cycle describes the restart action")
         showcase.cycleComplete = false
         showcase.playing = false
-        compare(playButton.Accessible.name, "Play showcase", "the paused state announces play")
+        compare(playButton.Accessible.name, "PLAY SHOWCASE", "the paused state announces play")
 
-        const tabList = root.findByAccessibleName(showcase, "Use cases")
+        const tabList = root.findByAccessibleName(showcase, "USE CASES")
         verify(tabList !== null, "use case tab list missing")
         compare(tabList.Accessible.role, Accessible.PageTabList)
 
@@ -597,7 +586,7 @@ TestCase {
         for (let index = 0; index < tabs.length; ++index) {
             compare(tabs[index].Accessible.name, showcase.useCases[index].label,
                     "tab " + index + " accessible name")
-            compare(tabs[index].Accessible.description, "Use case " + (index + 1) + " of 6",
+            compare(tabs[index].Accessible.description, "USE CASE " + (index + 1) + " OF 6",
                     "tab " + index + " accessible description")
             compare(tabs[index].Accessible.selected, showcase.currentUseCase === index,
                     "tab " + index + " selection state")
@@ -611,22 +600,22 @@ TestCase {
             verify(String(thumbnails[index].thumbnailSource).length > 0,
                    "thumbnail " + index + " source")
         }
-        const clearButton = root.findByAccessibleName(showcase, "Clear variation")
+        const clearButton = root.findByAccessibleName(showcase, "CLEAR VARIATION")
         verify(clearButton !== null, "clear affordance exists")
         compare(clearButton.visible, false, "the clear affordance hides for unselected thumbnails")
 
         root.pinShowcase(showcase, 0, 0, false)
-        const frame = root.findByAccessibleName(showcase, "Virtual try-on, paused, base clip")
+        const frame = root.findByAccessibleName(showcase, "VIRTUAL TRY-ON, PAUSED, BASE CLIP")
         verify(frame !== null, "the media frame announces its use case and clip state")
 
         root.pinShowcase(showcase, 1, 0, true)
         showcase.selectVariation(2)
-        const variationFrame = root.findByAccessibleName(showcase, "Space edit, playing, variation 2 of 4")
+        const variationFrame = root.findByAccessibleName(showcase, "SPACE EDIT, PLAYING, VARIATION 2 OF 4")
         verify(variationFrame !== null, "the media frame announces the selected variation")
 
         root.pinShowcase(showcase, 1, 0, true)
         showcase.failedSources = [String(showcase.clipFor(showcase.activeUseCase, 0).source)]
-        const failedFrame = root.findByAccessibleName(showcase, "Space edit, playing, preview unavailable")
+        const failedFrame = root.findByAccessibleName(showcase, "SPACE EDIT, PLAYING, PREVIEW UNAVAILABLE")
         verify(failedFrame !== null, "the media frame announces an unavailable preview")
     }
 
@@ -664,7 +653,7 @@ TestCase {
 
         root.resetShowcase(showcase, false)
         const thumbnails = root.itemsOfType(showcase, "VariationThumbnail_QMLTYPE")
-        const firstThumb = root.findByAccessibleName(thumbnails[0], "Variation 1")
+        const firstThumb = root.findByAccessibleName(thumbnails[0], "VARIATION 1")
         verify(firstThumb !== null, "first variation thumbnail missing")
         compare(firstThumb.focusPolicy, Qt.StrongFocus, "thumbnails are keyboard reachable")
         root.pressKeyOn(firstThumb, Qt.Key_Space)
@@ -719,11 +708,11 @@ TestCase {
         compare(thumbnail.variationNumber, 1)
         verify(thumbnail.width >= Metrics.minimumTouchTarget, "thumbnail touch target")
         verify(thumbnail.height >= Metrics.minimumTouchTarget, "thumbnail touch target")
-        const chip = root.findByAccessibleName(thumbnail, "Variation 1")
+        const chip = root.findByAccessibleName(thumbnail, "VARIATION 1")
         verify(chip !== null, "thumbnail is a control")
-        compare(chip.Accessible.description, "Show this variation")
+        compare(chip.Accessible.description, "SHOW THIS VARIATION")
         compare(chip.focusPolicy, Qt.StrongFocus)
-        const clear = root.findByAccessibleName(thumbnail, "Clear variation")
+        const clear = root.findByAccessibleName(thumbnail, "CLEAR VARIATION")
         verify(clear !== null, "clear affordance exists")
         compare(clear.visible, false, "the clear affordance hides for unselected thumbnails")
 
@@ -739,7 +728,7 @@ TestCase {
         compare(selectionSpy.count, 1, "clicking a thumbnail requests its variation")
 
         thumbnail.selected = true
-        compare(chip.Accessible.description, "Selected variation")
+        compare(chip.Accessible.description, "SELECTED VARIATION")
         compare(clear.visible, true, "the clear affordance shows for the selected thumbnail")
         root.click(clear)
         compare(clearedSpy.count, 1, "clear returns to the base clip")
@@ -753,7 +742,7 @@ TestCase {
             return
         waitForRendering(footer)
 
-        compare(footer.Accessible.name, "Footer")
+        compare(footer.Accessible.name, "FOOTER")
         compare(footer.compact, false)
         const rectangles = root.itemsOfType(footer, "QQuickRectangle")
         let hasHairline = false
@@ -764,10 +753,6 @@ TestCase {
         }
         verify(hasHairline, "the footer carries the reference hairline separator")
 
-        const documentationSpy = createTemporaryObject(spyComp, root, {
-            target: footer,
-            signalName: "documentationRequested"
-        })
         const contactSpy = createTemporaryObject(spyComp, root, {
             target: footer,
             signalName: "contactRequested"
@@ -776,16 +761,14 @@ TestCase {
             target: footer,
             signalName: "accessKeysRequested"
         })
-        const compactButtons = ["footerDocumentationButton", "footerContactButton", "footerAccessKeysButton"]
+        const compactButtons = ["footerContactButton", "footerAccessKeysButton"]
         for (let index = 0; index < compactButtons.length; ++index) {
             const button = root.findByObjectName(footer, compactButtons[index])
             verify(button !== null, compactButtons[index] + " missing")
             compare(button.focusPolicy, Qt.StrongFocus, compactButtons[index] + " keyboard reachability")
         }
-        root.click(root.findByObjectName(footer, "footerDocumentationButton"))
         root.click(root.findByObjectName(footer, "footerContactButton"))
         root.click(root.findByObjectName(footer, "footerAccessKeysButton"))
-        compare(documentationSpy.count, 1)
         compare(contactSpy.count, 1)
         compare(keysSpy.count, 1)
 
@@ -835,7 +818,6 @@ TestCase {
         compare(page.windowCompact, true)
         compare(page.modelColumns, 1, "one model card per row on mobile")
         verify(page.tryNowButton.height >= Metrics.minimumTouchTarget, "mobile CTA touch target")
-        verify(page.apiGuideButton.height >= Metrics.minimumTouchTarget, "mobile CTA touch target")
         verify(page.footer.compact, "the footer stacks on mobile")
         for (let index = 0; index < page.modelCardRepeater.count; ++index) {
             const card = page.modelCardRepeater.itemAt(index)

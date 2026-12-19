@@ -15,8 +15,8 @@ Rectangle {
     z: Theme.zSheet
     color: Colors.overlayScrim
     Accessible.role: Accessible.Dialog
-    Accessible.name: qsTr("Keyboard shortcuts")
-    Accessible.description: qsTr("List of keyboard shortcuts. Press Escape to close.")
+    Accessible.name: qsTr("KEYBOARD SHORTCUTS")
+    Accessible.description: qsTr("LIST OF KEYBOARD SHORTCUTS. PRESS ESCAPE TO CLOSE.")
 
     function toggle() {
         open = !open
@@ -132,7 +132,7 @@ Rectangle {
                         }
                         Text {
                             width: parent.width
-                            text: qsTr("Shortcuts")
+                            text: qsTr("SHORTCUTS")
                             color: Colors.textPrimary
                             font.family: Theme.fontHeadline.family
                             font.pixelSize: Theme.fontHeadline.pixelSize
@@ -141,7 +141,7 @@ Rectangle {
                         }
                         Text {
                             width: parent.width
-                            text: qsTr("Move through the studio without breaking focus.")
+                            text: qsTr("MOVE THROUGH THE STUDIO WITHOUT BREAKING FOCUS.")
                             color: Colors.textSecondary
                             font.family: Theme.fontUi.family
                             font.pixelSize: Theme.fontUi.pixelSize
@@ -154,7 +154,7 @@ Rectangle {
                         name: "x"
                         iconSize: 16
                         emphasis: true
-                        accessibleName: qsTr("Close shortcuts")
+                        accessibleName: qsTr("CLOSE SHORTCUTS")
                         Layout.alignment: Qt.AlignTop
                         Layout.topMargin: 16
                         onClicked: root.open = false
@@ -191,14 +191,14 @@ Rectangle {
 
                     Repeater {
                         model: [
-                            { keys: "Space", desc: qsTr("Start or stop the current swap") },
-                            { keys: "F12", desc: qsTr("Start or stop recording") },
-                            { keys: "Esc", desc: qsTr("Close the topmost panel or dialog") },
-                            { keys: "Ctrl+E", desc: qsTr("Show or hide prompt controls") },
-                            { keys: "Ctrl+P", desc: qsTr("Open the clean preview window") },
-                            { keys: "Ctrl+Shift+P", desc: qsTr("Pop out the live stage") },
-                            { keys: "?", desc: qsTr("Open this shortcut reference") },
-                            { keys: "Ctrl+Shift+C", desc: qsTr("Toggle preview clean mode") }
+                            { keys: "SPACE", desc: qsTr("START OR STOP THE CURRENT SWAP") },
+                            { keys: "F12", desc: qsTr("START OR STOP RECORDING") },
+                            { keys: "ESC", desc: qsTr("CLOSE THE TOPMOST PANEL OR DIALOG") },
+                            { keys: "CTRL+E", desc: qsTr("SHOW OR HIDE PROMPT CONTROLS") },
+                            { keys: "CTRL+P", desc: qsTr("OPEN THE CLEAN PREVIEW WINDOW") },
+                            { keys: "CTRL+SHIFT+P", desc: qsTr("POP OUT THE LIVE STAGE") },
+                            { keys: "?", desc: qsTr("OPEN THIS SHORTCUT REFERENCE") },
+                            { keys: "CTRL+SHIFT+C", desc: qsTr("TOGGLE PREVIEW CLEAN MODE") }
                         ]
 
                         delegate: Rectangle {
@@ -267,7 +267,7 @@ Rectangle {
                     }
                     Text {
                         Layout.fillWidth: true
-                        text: qsTr("F11 toggles fullscreen in the preview window.")
+                        text: qsTr("F11 TOGGLES FULLSCREEN IN THE PREVIEW WINDOW.")
                         color: Colors.textMuted
                         font.family: Theme.fontUi.family
                         font.pixelSize: Theme.fontSmall.pixelSize

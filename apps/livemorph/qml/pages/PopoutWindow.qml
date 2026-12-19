@@ -7,7 +7,7 @@ import LiveMorph
 ApplicationWindow {
     id: root
     font: Theme.fontUi
-    title: qsTr("%1 Output").arg(Constants.appName)
+    title: qsTr("%1 OUTPUT").arg(Constants.appName)
     width: 480
     height: 300
     minimumWidth: 480
@@ -42,8 +42,11 @@ ApplicationWindow {
     }
 
     onClosing: {
+        // Hide the reusable window instead of destroying it: the existing
+        // onVisibleChanged handler already unbinds the video sink, and keeping
+        // the window alive avoids recreating the whole window tree on reopen.
         root.unbindSink()
-        root.destroy();
+        root.close();
     }
 
     // Frameless window: keyboard path to close.
@@ -104,6 +107,7 @@ ApplicationWindow {
                 }
                 Image {
                     anchors.centerIn: parent
+                    asynchronous: true
                     source: "qrc:/assets/livemorph-icon.png"
                     width: 22
                     sourceSize: Qt.size(44, 44)
@@ -115,7 +119,7 @@ ApplicationWindow {
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Waiting for output")
+                text: qsTr("WAITING FOR OUTPUT")
                 color: Colors.textMuted
                 font.pixelSize: Theme.fontLabel.pixelSize
                 opacity: 0.45
@@ -123,7 +127,7 @@ ApplicationWindow {
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Start a morph to begin")
+                text: qsTr("START A MORPH TO BEGIN")
                 color: Colors.textMuted
                 font.family: Theme.fontMono.family
                 font.pixelSize: Theme.fontMicro.pixelSize
@@ -206,7 +210,7 @@ ApplicationWindow {
 
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: qsTr("Close")
+                Accessible.name: qsTr("CLOSE")
                 Accessible.focusable: true
                 Keys.onReturnPressed: function(event) { root.close(); event.accepted = true }
                 Keys.onSpacePressed: function(event) { root.close(); event.accepted = true }

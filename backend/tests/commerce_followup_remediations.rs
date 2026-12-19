@@ -206,7 +206,7 @@ async fn refund_required_orders_recover_without_credits_or_entitlements() {
     let admin = fixture
         .user(ProductId::Secondary, "refund-required-admin", 0.0, 0.0)
         .await;
-    let mut duplicate = order(
+    let duplicate = order(
         "duplicate-starter",
         &target.id,
         ProductId::Secondary,
@@ -286,7 +286,7 @@ async fn refund_required_orders_recover_without_credits_or_entitlements() {
     assert_eq!(persisted.get_bool("credit_applied").unwrap(), false);
     assert_eq!(persisted.get_bool("entitlement_revoked").unwrap(), false);
 
-    let mut stale = order(
+    let stale = order(
         "stale-upgrade",
         &target.id,
         ProductId::Secondary,
@@ -308,7 +308,7 @@ async fn refund_required_orders_recover_without_credits_or_entitlements() {
         )
         .await
         .expect("mark stale no-credit refund");
-    let mut required = order(
+    let required = order(
         "sweeper-required",
         &target.id,
         ProductId::Secondary,
@@ -813,7 +813,7 @@ async fn ambiguous_legacy_wallet_markers_fail_closed_per_product() {
         "paid",
         "manual",
     );
-    let mut primary = order(
+    let primary = order(
         "legacy-shared",
         &primary_user.id,
         ProductId::LiveMorph,
@@ -2003,7 +2003,7 @@ async fn order_status_and_sweeper_recover_upgrade_renewal_and_starter_entitlemen
         30,
     )
     .await;
-    let mut renewal = order(
+    let renewal = order(
         "renewal-recovery-order",
         &renewal_user.id,
         ProductId::Secondary,
@@ -2013,7 +2013,7 @@ async fn order_status_and_sweeper_recover_upgrade_renewal_and_starter_entitlemen
     );
     fixture.insert_order(&renewal).await;
 
-    let mut starter = order(
+    let starter = order(
         "starter-recovery-order",
         &starter_user.id,
         ProductId::Secondary,
@@ -2138,7 +2138,7 @@ async fn credit_free_legacy_refunds_never_reverse_unrelated_wallet_funds() {
         .await
         .expect("seed unrelated wallet");
 
-    let mut endpoint_order = order(
+    let endpoint_order = order(
         "legacy-endpoint-required",
         &target.id,
         ProductId::Secondary,
@@ -2175,7 +2175,7 @@ async fn credit_free_legacy_refunds_never_reverse_unrelated_wallet_funds() {
     .await;
     assert_eq!(response.status(), StatusCode::OK);
 
-    let mut sweeper_order = order(
+    let sweeper_order = order(
         "legacy-sweeper-required",
         &target.id,
         ProductId::Secondary,

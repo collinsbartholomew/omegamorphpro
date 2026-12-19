@@ -5,9 +5,11 @@ singleton Metrics 1.0 ../../../../qml/theme/Metrics.qml
 singleton App 1.0 ../../../qml/imports/OmegaMorph/stubs/App.qml
 singleton Config 1.0 ../../../qml/imports/OmegaMorph/stubs/Config.qml
 singleton Platform 1.0 ../../../qml/imports/OmegaMorph/stubs/Platform.qml
+singleton Billing 1.0 ../../../qml/imports/OmegaMorph/stubs/Billing.qml
 singleton Session 1.0 Session.qml
 singleton Media 1.0 Media.qml
 ConnectionPill 1.0 ../../../../qml/components/ConnectionPill.qml
+CreditBalance 1.0 ../../../../qml/components/CreditBalance.qml
 PrimaryButton 1.0 ../../../../qml/components/PrimaryButton.qml
 SecondaryButton 1.0 ../../../../qml/components/SecondaryButton.qml
 GhostButton 1.0 ../../../../qml/components/GhostButton.qml

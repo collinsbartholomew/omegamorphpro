@@ -31,14 +31,14 @@ Rectangle {
     // Translated status label (never show the raw enum string to the user).
     readonly property string statusLabel: {
         switch (root.status) {
-        case "idle": return qsTr("Idle")
-        case "connecting": return qsTr("Connecting")
-        case "connected": return qsTr("Connected")
-        case "live": return qsTr("Live")
-        case "generating": return qsTr("Generating")
-        case "cooldown": return qsTr("Cooldown")
-        case "error": return qsTr("Error")
-        case "insufficient_credits": return qsTr("Insufficient credits")
+        case "idle": return qsTr("IDLE")
+        case "connecting": return qsTr("CONNECTING")
+        case "connected": return qsTr("CONNECTED")
+        case "live": return qsTr("LIVE")
+        case "generating": return qsTr("GENERATING")
+        case "cooldown": return qsTr("COOLDOWN")
+        case "error": return qsTr("ERROR")
+        case "insufficient_credits": return qsTr("INSUFFICIENT CREDITS")
         default: return root.status
         }
     }
@@ -104,7 +104,7 @@ Rectangle {
         anchors.bottom: parent.top
         anchors.bottomMargin: 6
         anchors.horizontalCenter: parent.horizontalCenter
-        text: qsTr("Session: %1").arg(root.statusLabel)
+        text: qsTr("SESSION: %1").arg(root.statusLabel)
         shown: ma.containsMouse
     }
 }

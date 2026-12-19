@@ -10,7 +10,7 @@ Item {
     readonly property bool maintenanceActive: App.maintenanceMode
     readonly property string messageText: String(App.maintenanceMessage).trim().length > 0
             ? String(App.maintenanceMessage).trim()
-            : qsTr("OmegaMorph is temporarily unavailable. Please try again later.")
+            : qsTr("OMEGAMORPH IS TEMPORARILY UNAVAILABLE. PLEASE TRY AGAIN LATER.")
     readonly property string untilText: String(App.maintenanceUntil).trim()
     property Item previousFocusItem: null
     property var initialFocusTimer: Timer {
@@ -63,9 +63,9 @@ Item {
     z: Theme.zLock
     focus: root.maintenanceActive
     Accessible.role: Accessible.Dialog
-    Accessible.name: qsTr("Maintenance in progress")
+    Accessible.name: qsTr("MAINTENANCE IN PROGRESS")
     Accessible.description: root.untilText.length > 0
-            ? qsTr("%1 Expected availability: %2").arg(root.messageText, root.untilText)
+            ? qsTr("%1 EXPECTED AVAILABILITY: %2").arg(root.messageText, root.untilText)
             : root.messageText
     Accessible.focusable: root.maintenanceActive
     Accessible.ignored: !root.maintenanceActive
@@ -127,7 +127,7 @@ Item {
             id: maintenanceScrollBar
 
             thin: true
-            accessibleName: qsTr("Maintenance message scroll bar")
+            accessibleName: qsTr("MAINTENANCE MESSAGE SCROLL BAR")
             KeyNavigation.tab: quitButton
             KeyNavigation.backtab: quitButton
         }
@@ -142,7 +142,7 @@ Item {
 
             Text {
                 Layout.fillWidth: true
-                text: qsTr("Maintenance in progress")
+                text: qsTr("MAINTENANCE IN PROGRESS")
                 color: Colors.foreground
                 font: Theme.fontHeadline
                 horizontalAlignment: Text.AlignHCenter
@@ -167,7 +167,7 @@ Item {
             Text {
                 Layout.fillWidth: true
                 visible: root.untilText.length > 0
-                text: qsTr("Expected availability: %1").arg(root.untilText)
+                text: qsTr("EXPECTED AVAILABILITY: %1").arg(root.untilText)
                 color: Colors.mutedForeground
                 font: Theme.fontBody
                 horizontalAlignment: Text.AlignHCenter
@@ -182,7 +182,7 @@ Item {
                 objectName: "maintenanceQuitButton"
                 Layout.fillWidth: true
                 Layout.minimumHeight: Metrics.minimumTouchTarget
-                text: qsTr("Quit OmegaMorph")
+                text: qsTr("QUIT OMEGAMORPH")
                 KeyNavigation.tab: maintenanceScrollBar.activeFocusOnTab ? maintenanceScrollBar : quitButton
                 KeyNavigation.backtab: maintenanceScrollBar.activeFocusOnTab ? maintenanceScrollBar : quitButton
                 onClicked: App.quitApp()

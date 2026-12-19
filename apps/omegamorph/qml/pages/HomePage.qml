@@ -16,7 +16,7 @@ Item {
                                                                                 : root.windowNarrow ? Metrics.pagePaddingMobile
                                                                                                     : Metrics.pagePadding
     readonly property real availableWidth: Math.max(0, root.width - 2 * root.pagePadding - (root.windowNarrow ? Metrics.scrollBarSize + Metrics.spacingSm : 0))
-    readonly property int modelColumns: root.windowSideBySide ? 3 : root.availableWidth >= Metrics.breakpointSm ? 2 : 1
+    readonly property int modelColumns: root.windowNarrow ? 1 : root.windowSideBySide ? 3 : 2
     // Capability badges come from the model registries, so a card never
     // advertises a surface the workspace does not actually open.
     readonly property var registries: ({
@@ -28,8 +28,8 @@ Item {
         {
             id: "lucy",
             family: "lucy",
-            title: qsTr("Lucy"),
-            description: qsTr("Live video editing"),
+            title: qsTr("LUCY"),
+            description: qsTr("LIVE VIDEO EDITING"),
             route: "/models/lucy",
             video: "qrc:/homepage/models/lucy-edit.webm",
             poster: "qrc:/homepage/models/lucy-edit.webp",
@@ -39,8 +39,8 @@ Item {
         {
             id: "virtual-try-on",
             family: "lucy-vton",
-            title: qsTr("Virtual Try-On"),
-            description: qsTr("Garment swap"),
+            title: qsTr("VIRTUAL TRY-ON"),
+            description: qsTr("GARMENT SWAP"),
             route: "/models/lucy-vton",
             video: "qrc:/homepage/models/lucy-vton.webm",
             poster: "qrc:/homepage/models/lucy-vton.webp",
@@ -50,8 +50,8 @@ Item {
         {
             id: "restyle",
             family: "lucy-restyle",
-            title: qsTr("Restyle"),
-            description: qsTr("Video restyling"),
+            title: qsTr("RESTYLE"),
+            description: qsTr("VIDEO RESTYLING"),
             route: "/models/lucy-restyle",
             video: "qrc:/homepage/models/lucy-restyle.webm",
             poster: "qrc:/homepage/models/lucy-restyle.webp",
@@ -62,7 +62,6 @@ Item {
     property alias showcase: heroShowcase
     property alias flickable: pageFlickable
     property alias tryNowButton: primaryCta
-    property alias apiGuideButton: secondaryCta
     property alias footer: homeFooter
     property alias modelCardRepeater: modelCardRepeater
 
@@ -84,16 +83,12 @@ Item {
     clip: true
 
     Accessible.role: Accessible.Grouping
-    Accessible.name: qsTr("Home")
-    Accessible.description: qsTr("Explore live video editing, virtual try-on, and video restyling workspaces")
+    Accessible.name: qsTr("HOME")
+    Accessible.description: qsTr("EXPLORE LIVE VIDEO EDITING, VIRTUAL TRY-ON, AND VIDEO RESTYLING WORKSPACES")
     Accessible.focusable: false
 
     function focusPage() {
         pageHeading.forceActiveFocus(Qt.OtherFocusReason)
-    }
-
-    function openApiGuide() {
-        App.navigateTo("/models/lucy?tab=api")
     }
 
     function scrollToTop() {
@@ -107,10 +102,10 @@ Item {
         const badges = []
         const realtime = registry.realtimeVersions
         if (realtime !== undefined && realtime !== null && realtime.length > 0)
-            badges.push(qsTr("Realtime"))
+            badges.push(qsTr("REALTIME"))
         const batch = registry.batchVersions
         if (batch !== undefined && batch !== null && batch.length > 0)
-            badges.push(qsTr("Batch"))
+            badges.push(qsTr("BATCH"))
         return badges
     }
 
@@ -126,7 +121,7 @@ Item {
         clip: true
 
         ScrollBar.vertical: StyledScrollBar {
-            accessibleName: qsTr("Home page scroll bar")
+            accessibleName: qsTr("HOME PAGE SCROLL BAR")
         }
 
         Item {
@@ -169,7 +164,7 @@ Item {
 
                                 Layout.fillWidth: true
                                 activeFocusOnTab: false
-                                text: qsTr("Every industry\nthat runs on video\njust went live")
+                                text: qsTr("EVERY INDUSTRY\nTHAT RUNS ON VIDEO\nJUST WENT LIVE")
                                 color: Colors.foreground
                                 font: root.windowCompact ? Theme.fontDisplay : Theme.fontHeroCompact
                                 lineHeightMode: Text.FixedHeight
@@ -186,7 +181,7 @@ Item {
                             Text {
                                 Layout.fillWidth: true
                                 Layout.maximumWidth: Metrics.contentWidthNarrow
-                                text: qsTr("Lucy gives enterprises, brands, creators, and viewers a live canvas - the fastest, most seamless editing experience ever built.")
+                                text: qsTr("LUCY GIVES ENTERPRISES, BRANDS, CREATORS, AND VIEWERS A LIVE CANVAS - THE FASTEST, MOST SEAMLESS EDITING EXPERIENCE EVER BUILT.")
                                 color: Colors.mutedForeground
                                 font.family: Theme.fontBody.family
                                 font.pixelSize: Theme.fontBody.pixelSize
@@ -209,24 +204,10 @@ Item {
                                 objectName: "tryNowButton"
                                 Layout.maximumWidth: root.availableWidth
                                 Layout.preferredHeight: root.windowNarrow ? Metrics.minimumTouchTarget : implicitHeight
-                                text: qsTr("Try Now →")
-                                accessibleName: qsTr("Try Lucy now")
-                                accessibleDescription: qsTr("Open the Lucy live video editor")
+                                text: qsTr("TRY NOW →")
+                                accessibleName: qsTr("TRY LUCY NOW")
+                                accessibleDescription: qsTr("OPEN THE LUCY LIVE VIDEO EDITOR")
                                 onClicked: App.navigateTo("/models/lucy")
-                            }
-
-                            SecondaryButton {
-                                id: secondaryCta
-
-                                objectName: "apiGuideButton"
-                                Layout.maximumWidth: root.availableWidth
-                                Layout.preferredHeight: root.windowNarrow ? Metrics.minimumTouchTarget : implicitHeight
-                                text: qsTr("API quickstart guide")
-                                normalBackground: Colors.background
-                                hoveredBackground: Colors.secondary
-                                accessibleName: qsTr("Open API quickstart guide")
-                                accessibleDescription: qsTr("Open the local Lucy API guide")
-                                onClicked: root.openApiGuide()
                             }
                         }
                     }
@@ -268,7 +249,7 @@ Item {
                             iconSource: modelData.icon
                             hoverIconSource: modelData.hoverIcon
                             reducedMotion: root.reducedMotion
-                            Accessible.description: qsTr("Open the %1 workspace: %2").arg(modelData.title).arg(modelData.description)
+                            Accessible.description: qsTr("OPEN THE %1 WORKSPACE: %2").arg(modelData.title).arg(modelData.description)
                             onClicked: App.navigateTo(modelData.route)
                         }
                     }
@@ -283,7 +264,6 @@ Item {
                     id: homeFooter
 
                     Layout.fillWidth: true
-                    onDocumentationRequested: root.openApiGuide()
                     onContactRequested: App.openDialog("contact")
                     onAccessKeysRequested: App.openAccessKeys()
                 }

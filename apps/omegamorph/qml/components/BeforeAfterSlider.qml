@@ -7,9 +7,9 @@ Slider {
 
     property url beforeSource: ""
     property url afterSource: ""
-    property string beforeLabel: qsTr("Sample")
-    property string afterLabel: qsTr("Preview")
-    property string comparisonLabel: qsTr("Compare the sample image with the preview")
+    property string beforeLabel: qsTr("SAMPLE")
+    property string afterLabel: qsTr("PREVIEW")
+    property string comparisonLabel: qsTr("COMPARE THE SAMPLE IMAGE WITH THE PREVIEW")
     property real keyboardStep: 5
 
     readonly property bool hasBefore: root.beforeSource.toString().length > 0
@@ -36,7 +36,7 @@ Slider {
     focusPolicy: Qt.StrongFocus
     Accessible.role: Accessible.Slider
     Accessible.name: root.comparisonLabel
-    Accessible.description: qsTr("Drag to compare. Use the left and right arrow keys to move by %1 percent, Home for the sample, and End for the preview.").arg(root.keyboardStep)
+    Accessible.description: qsTr("DRAG TO COMPARE. USE THE LEFT AND RIGHT ARROW KEYS TO MOVE BY %1 PERCENT, HOME FOR THE SAMPLE, AND END FOR THE PREVIEW.").arg(root.keyboardStep)
     onValueChanged: root.comparisonChanged(root.value)
     Keys.onPressed: function(event) {
         if (!root.enabled) {
@@ -119,7 +119,7 @@ Slider {
                 anchors.centerIn: parent
                 visible: !root.hasAfter || afterImage.status === Image.Error
                 width: Math.max(0, parent.width - Metrics.spacing2xl)
-                text: root.hasAfter ? qsTr("Preview image unavailable") : qsTr("No preview image")
+                text: root.hasAfter ? qsTr("PREVIEW IMAGE UNAVAILABLE") : qsTr("NO PREVIEW IMAGE")
                 color: Colors.mutedForeground
                 font: Theme.fontBody
                 horizontalAlignment: Text.AlignHCenter
@@ -225,6 +225,7 @@ Slider {
                 color: Colors.mutedForeground
                 font: Theme.fontBody
                 Accessible.ignored: true
+                textFormat: Text.PlainText
             }
         }
     }

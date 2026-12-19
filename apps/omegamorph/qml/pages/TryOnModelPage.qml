@@ -11,7 +11,7 @@ Item {
 
     Accessible.role: Accessible.Grouping
     Accessible.name: workspace.title
-    Accessible.description: workspace.description.length > 0 ? workspace.description : qsTr("Lucy virtual try-on workspace")
+    Accessible.description: workspace.description.length > 0 ? workspace.description : qsTr("LUCY VIRTUAL TRY-ON WORKSPACE")
     Accessible.focusable: true
 
     function focusPage() {
@@ -28,10 +28,6 @@ Item {
         anchors.fill: parent
         modelFamily: "lucy-vton"
         registry: root.registry
-        apiAboutComponent: Component {
-            TryOnDocumentationPanel {
-            }
-        }
     }
 
     Connections {

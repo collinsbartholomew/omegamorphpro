@@ -42,9 +42,6 @@ Dialog {
     readonly property real dialogAvailableHeight: Overlay.overlay ? Overlay.overlay.height : (parent ? parent.height : Metrics.windowHeight)
     readonly property bool compact: root.dialogAvailableWidth < Metrics.breakpointSm
 
-    signal termsRequested
-    signal acceptableUseRequested
-
     modal: true
     closePolicy: Popup.NoAutoClose
     anchors.centerIn: Overlay.overlay ? Overlay.overlay : parent
@@ -120,6 +117,16 @@ Dialog {
         border.width: Metrics.borderWidth
         radius: Metrics.radiusBase
         clip: true
+
+        // Hex-tech corner frame (signature motif from the original panels).
+        CornerTicks {
+            anchors.fill: parent
+            inset: Metrics.spacingMd
+            tickSize: 10
+            thickness: 1
+            color: Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.4)
+            Accessible.ignored: true
+        }
     }
 
     contentItem: Item {
@@ -130,8 +137,8 @@ Dialog {
             event.accepted = true;
         }
         Accessible.role: Accessible.Dialog
-        Accessible.name: qsTr("Deepfake disclosure notice")
-        Accessible.description: qsTr("Acknowledgement is required before continuing.")
+        Accessible.name: qsTr("DEEPFAKE DISCLOSURE NOTICE")
+        Accessible.description: qsTr("ACKNOWLEDGEMENT IS REQUIRED BEFORE CONTINUING.")
         Accessible.focusable: true
         implicitHeight: Math.min(dialogColumn.implicitHeight, Math.max(1, root.dialogAvailableHeight - Metrics.spacing2xl - root.topPadding - root.bottomPadding))
         clip: true
@@ -178,22 +185,24 @@ Dialog {
 
                         Text {
                             Layout.fillWidth: true
-                            text: qsTr("Deepfake disclosure notice")
+                            text: qsTr("DEEPFAKE DISCLOSURE NOTICE")
                             color: Colors.foreground
                             font: Theme.fontTitle
                             lineHeight: Theme.leadingNormal
                             wrapMode: Text.WrapAnywhere
                             Accessible.role: Accessible.Heading
                             Accessible.name: text
+                            textFormat: Text.PlainText
                         }
 
                         Text {
                             Layout.fillWidth: true
-                            text: qsTr("Starting 2 August 2026, applicable law may require disclosure when AI-generated or manipulated image, audio or video content constitutes a deepfake.")
+                            text: qsTr("STARTING 2 AUGUST 2026, APPLICABLE LAW MAY REQUIRE DISCLOSURE WHEN AI-GENERATED OR MANIPULATED IMAGE, AUDIO OR VIDEO CONTENT CONSTITUTES A DEEPFAKE.")
                             color: Colors.mutedForeground
                             font: Theme.fontBody
                             lineHeight: Theme.leadingNormal
                             wrapMode: Text.WordWrap
+                            textFormat: Text.PlainText
                         }
                     }
 
@@ -203,20 +212,22 @@ Dialog {
 
                         Text {
                             Layout.fillWidth: true
-                            text: qsTr("Deepfake content generally means realistic AI-generated or manipulated content that resembles an existing person, object, place, organization or event and could appear authentic or truthful.")
+                            text: qsTr("DEEPFAKE CONTENT GENERALLY MEANS REALISTIC AI-GENERATED OR MANIPULATED CONTENT THAT RESEMBLES AN EXISTING PERSON, OBJECT, PLACE, ORGANIZATION OR EVENT AND COULD APPEAR AUTHENTIC OR TRUTHFUL.")
                             color: Colors.mutedForeground
                             font: Theme.fontBody
                             lineHeight: Theme.leadingNormal
                             wrapMode: Text.WordWrap
+                            textFormat: Text.PlainText
                         }
 
                         Text {
                             Layout.fillWidth: true
-                            text: qsTr("You are responsible for determining and applying any disclosure required for your content. Do not remove, hide or interfere with any AI label, watermark or machine-readable marker applied by OmegaMorph.")
+                            text: qsTr("YOU ARE RESPONSIBLE FOR DETERMINING AND APPLYING ANY DISCLOSURE REQUIRED FOR YOUR CONTENT. DO NOT REMOVE, HIDE OR INTERFERE WITH ANY AI LABEL, WATERMARK OR MACHINE-READABLE MARKER APPLIED BY OMEGAMORPH.")
                             color: Colors.mutedForeground
                             font: Theme.fontBody
                             lineHeight: Theme.leadingNormal
                             wrapMode: Text.WordWrap
+                            textFormat: Text.PlainText
                         }
 
                         RowLayout {
@@ -237,9 +248,9 @@ Dialog {
                                     if (activeFocus)
                                         flick.ensureVisible(acknowledgement);
                                 }
-                                Accessible.name: qsTr("I acknowledge this notice and agree to the updated Terms of Service and Acceptable Use Policy.")
-                                KeyNavigation.tab: termsLink
-                                KeyNavigation.backtab: acceptButton.enabled ? acceptButton : policyLink
+                                Accessible.name: qsTr("I ACKNOWLEDGE THIS NOTICE.")
+                                KeyNavigation.tab: acceptButton
+                                KeyNavigation.backtab: acceptButton
 
                                 indicator: Rectangle {
                                     anchors.centerIn: parent
@@ -259,6 +270,7 @@ Dialog {
                                         font.pixelSize: Theme.fontSizeBody
                                         font.weight: Theme.fontWeightMedium
                                         Accessible.ignored: true
+                                        textFormat: Text.PlainText
                                     }
                                 }
 
@@ -276,122 +288,13 @@ Dialog {
                                 Text {
                                     width: Math.min(implicitWidth, parent.width)
                                     height: Math.max(Metrics.badgeHeight, implicitHeight)
-                                    text: qsTr("I acknowledge this notice ")
+                                    text: qsTr("I ACKNOWLEDGE THIS NOTICE")
                                     color: Colors.foreground
                                     Accessible.ignored: true
                                     font: Theme.fontBody
                                     verticalAlignment: Text.AlignVCenter
                                     wrapMode: Text.WordWrap
-                                }
-
-                                Text {
-                                    width: Math.min(implicitWidth, parent.width)
-                                    height: Math.max(Metrics.badgeHeight, implicitHeight)
-                                    text: qsTr("and agree to the updated ")
-                                    color: Colors.foreground
-                                    Accessible.ignored: true
-                                    font: Theme.fontBody
-                                    verticalAlignment: Text.AlignVCenter
-                                    wrapMode: Text.WordWrap
-                                }
-
-                                AbstractButton {
-                                    id: termsLink
-
-                                    implicitWidth: Math.min(termsText.implicitWidth, parent.width)
-                                    implicitHeight: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
-                                    width: Math.min(implicitWidth, parent.width)
-                                    height: implicitHeight
-                                    padding: 0
-                                    activeFocusOnTab: true
-                                    onActiveFocusChanged: {
-                                        if (activeFocus)
-                                            flick.ensureVisible(termsLink);
-                                    }
-                                    Accessible.role: Accessible.Link
-                                    Accessible.name: qsTr("Terms of Service")
-                                    KeyNavigation.tab: policyLink
-                                    KeyNavigation.backtab: acknowledgement
-                                    Keys.onReturnPressed: function(event) {
-                                        if (!event.isAutoRepeat && termsLink.enabled)
-                                            termsLink.clicked();
-                                        event.accepted = termsLink.enabled;
-                                    }
-                                    Keys.onEnterPressed: function(event) {
-                                        if (!event.isAutoRepeat && termsLink.enabled)
-                                            termsLink.clicked();
-                                        event.accepted = termsLink.enabled;
-                                    }
-                                    onClicked: root.termsRequested()
-
-                                    background: Rectangle {
-                                        color: Colors.transparent
-                                        border.color: Colors.accent
-                                        border.width: termsLink.activeFocus ? Metrics.borderWidth : 0
-                                        radius: Metrics.radiusXs
-                                    }
-
-                                    contentItem: Text {
-                                        id: termsText
-                                        text: qsTr("Terms of Service")
-                                        color: Colors.foreground
-                                        font.family: Theme.fontBody.family
-                                        font.pixelSize: Theme.fontBody.pixelSize
-                                        font.weight: Theme.fontBody.weight
-                                        font.underline: true
-                                        verticalAlignment: Text.AlignVCenter
-                                        elide: Text.ElideRight
-                                    }
-                                }
-
-                                Text {
-                                    width: Math.min(implicitWidth, parent.width)
-                                    height: Math.max(Metrics.badgeHeight, implicitHeight)
-                                    text: qsTr(" and ")
-                                    color: Colors.foreground
-                                    Accessible.ignored: true
-                                    font: Theme.fontBody
-                                    verticalAlignment: Text.AlignVCenter
-                                    wrapMode: Text.WordWrap
-                                }
-
-                                AbstractButton {
-                                    id: policyLink
-
-                                    implicitWidth: Math.min(policyText.implicitWidth, parent.width)
-                                    implicitHeight: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
-                                    width: Math.min(implicitWidth, parent.width)
-                                    height: implicitHeight
-                                    padding: 0
-                                    activeFocusOnTab: true
-                                    onActiveFocusChanged: {
-                                        if (activeFocus)
-                                            flick.ensureVisible(policyLink);
-                                    }
-                                    Accessible.role: Accessible.Link
-                                    Accessible.name: qsTr("Acceptable Use Policy")
-                                    KeyNavigation.tab: acceptButton.enabled ? acceptButton : acknowledgement
-                                    KeyNavigation.backtab: termsLink
-                                    onClicked: root.acceptableUseRequested()
-
-                                    background: Rectangle {
-                                        color: Colors.transparent
-                                        border.color: Colors.accent
-                                        border.width: policyLink.activeFocus ? Metrics.borderWidth : 0
-                                        radius: Metrics.radiusXs
-                                    }
-
-                                    contentItem: Text {
-                                        id: policyText
-                                        text: qsTr("Acceptable Use Policy")
-                                        color: Colors.foreground
-                                        font.family: Theme.fontBody.family
-                                        font.pixelSize: Theme.fontBody.pixelSize
-                                        font.weight: Theme.fontBody.weight
-                                        font.underline: true
-                                        verticalAlignment: Text.AlignVCenter
-                                        elide: Text.ElideRight
-                                    }
+                                    textFormat: Text.PlainText
                                 }
 
                                 Text {
@@ -403,6 +306,7 @@ Dialog {
                                     font: Theme.fontBody
                                     verticalAlignment: Text.AlignVCenter
                                     wrapMode: Text.WordWrap
+                                    textFormat: Text.PlainText
                                 }
                             }
                         }
@@ -424,9 +328,9 @@ Dialog {
                     opacity: enabled ? 1 : Theme.disabledOpacity
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
-                    Accessible.name: qsTr("Accept and continue")
+                    Accessible.name: qsTr("ACCEPT AND CONTINUE")
                     KeyNavigation.tab: acknowledgement
-                    KeyNavigation.backtab: policyLink
+                    KeyNavigation.backtab: acknowledgement
                     Keys.onReturnPressed: function(event) {
                         if (!event.isAutoRepeat && acceptButton.enabled) {
                             root.acknowledge();
@@ -454,7 +358,7 @@ Dialog {
 
                     contentItem: Text {
                         id: acceptText
-                        text: qsTr("Accept and continue")
+                        text: qsTr("ACCEPT AND CONTINUE")
                         color: Colors.textOnAccent
                         font.family: Theme.fontBody.family
                         font.pixelSize: Theme.fontBody.pixelSize
@@ -462,6 +366,7 @@ Dialog {
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
+                        textFormat: Text.PlainText
                     }
                 }
             }

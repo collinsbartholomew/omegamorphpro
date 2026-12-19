@@ -137,6 +137,7 @@ AbstractButton {
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
             Accessible.ignored: true
+            textFormat: Text.PlainText
         }
     }
 }

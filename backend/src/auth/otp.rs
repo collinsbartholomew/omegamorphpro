@@ -34,8 +34,15 @@ pub fn generate_otp(len: u8) -> String {
 }
 
 pub fn hash_otp(code: &str) -> String {
-    // HMAC-SHA256 keyed with the server pepper — a DB leak alone does not
-    // expose the 10^8 code space.
+    // HMAC-SHA256 keyed with the server pepper and domain-separated from every
+    // other credential class, so an OTP hash can never be replayed as another
+    // token type.
+    crate::routes::auth::hash_token_purpose(crate::routes::auth::CRED_OTP, code)
+}
+
+/// Legacy pre-domain-separation OTP hash, accepted for backwards compatibility
+/// with rows written before the purpose tag existed.
+fn legacy_hash_otp(code: &str) -> String {
     let mut mac = <Hmac<Sha256> as KeyInit>::new_from_slice(otp_pepper())
         .expect("HMAC accepts any key length");
     mac.update(code.as_bytes());
@@ -44,13 +51,15 @@ pub fn hash_otp(code: &str) -> String {
 
 pub fn verify_otp(code: &str, hash: &str) -> bool {
     use subtle::ConstantTimeEq;
-    let a = hash_otp(code);
-    if a.len() != hash.len() {
-        let dummy = vec![0u8; a.len().max(hash.len())];
-        let _ = dummy.ct_eq(&dummy);
-        return false;
+    // Accept both the domain-separated hash and the legacy raw-HMAC hash so
+    // existing OTP rows written before the purpose tag existed keep working.
+    let candidates = [hash_otp(code), legacy_hash_otp(code)];
+    for a in candidates {
+        if a.len() == hash.len() && a.as_bytes().ct_eq(hash.as_bytes()).into() {
+            return true;
+        }
     }
-    a.as_bytes().ct_eq(hash.as_bytes()).into()
+    false
 }
 
 pub fn validate_email(email: &str) -> AppResult<()> {

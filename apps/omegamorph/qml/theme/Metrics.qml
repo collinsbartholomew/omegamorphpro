@@ -95,6 +95,7 @@ QtObject {
     readonly property int toolbarHeight: 48
     readonly property int footerHeight: 40
     readonly property int sidebarWidth: 198
+    // Original rail: --sidebar-width-icon 4rem.
     readonly property int sidebarCollapsedWidth: 48
     readonly property int drawerWidth: 384
     readonly property int drawerWidthCompact: 288

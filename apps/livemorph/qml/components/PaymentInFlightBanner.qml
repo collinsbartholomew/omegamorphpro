@@ -63,8 +63,8 @@ Rectangle {
             text: root.statusHint.length
                   ? root.statusHint
                   : (root.mode === "crypto"
-                     ? qsTr("Confirming on blockchain")
-                     : qsTr("Payment in progress"))
+                     ? qsTr("CONFIRMING ON BLOCKCHAIN")
+                     : qsTr("PAYMENT IN PROGRESS"))
             color: Colors.textPrimary
             font.family: Theme.fontUi.family
             font.pixelSize: Theme.fontSmall.pixelSize
@@ -98,7 +98,7 @@ Rectangle {
 
         Text {
             visible: root.orderId.length
-            text: qsTr("Order %1").arg(root.orderId)
+            text: qsTr("ORDER %1").arg(root.orderId)
             color: Colors.textMuted
             font.pixelSize: Theme.fontMonoTiny.pixelSize
             font.family: Theme.fontMono.family
@@ -111,8 +111,8 @@ Rectangle {
         SecondaryButton {
             compact: true
             Layout.preferredHeight: 36
-            text: qsTr("Resume")
-            Accessible.name: qsTr("Resume payment in the credits panel")
+            text: qsTr("RESUME")
+            Accessible.name: qsTr("RESUME PAYMENT IN THE CREDITS PANEL")
             onClicked: root.openPanel()
         }
 
@@ -121,7 +121,7 @@ Rectangle {
             name: "x"
             iconSize: 14
             emphasis: true
-            accessibleName: qsTr("Dismiss payment banner")
+            accessibleName: qsTr("DISMISS PAYMENT BANNER")
             onClicked: {
                 root.active = false
                 root.orderId = ""
@@ -152,9 +152,9 @@ Rectangle {
                 // Don't leave the banner polling forever — hand back to the
                 // user with a notification.
                 root.active = false
-                root.statusHint = qsTr("Still confirming — check back later")
-                Notifier.push(qsTr("Payment still pending"),
-                              qsTr("Still confirming — check back later"), "warning", "payment")
+                root.statusHint = qsTr("STILL CONFIRMING — CHECK BACK LATER")
+                Notifier.push(qsTr("PAYMENT STILL PENDING"),
+                              qsTr("STILL CONFIRMING — CHECK BACK LATER"), "warning", "payment")
             }
         }
     }

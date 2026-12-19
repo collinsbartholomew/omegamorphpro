@@ -570,7 +570,7 @@ bool PresetModel::saveSettings()
         return true;
     }
     m_settingsDirty = true;
-    setError(QStringLiteral("Unable to save preset settings"));
+    setError(QStringLiteral("UNABLE TO SAVE PRESET SETTINGS"));
     return false;
 }
 
@@ -639,19 +639,19 @@ bool PresetModel::load()
     if (!path.isEmpty() && file.exists()) {
         const QFileInfo info(path);
         if (!info.isFile()) {
-            error = QStringLiteral("Preset storage is not a readable file");
+            error = QStringLiteral("PRESET STORAGE IS NOT A READABLE FILE");
             fatal = true;
         } else if (file.size() > maxStoreBytes) {
-            error = QStringLiteral("Preset storage is too large");
+            error = QStringLiteral("PRESET STORAGE IS TOO LARGE");
             fatal = true;
         } else if (!file.open(QIODevice::ReadOnly)) {
-            error = QStringLiteral("Unable to read preset storage");
+            error = QStringLiteral("UNABLE TO READ PRESET STORAGE");
             fatal = true;
         } else {
             QJsonParseError parseError{};
             const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &parseError);
             if (parseError.error != QJsonParseError::NoError || !document.isObject()) {
-                error = QStringLiteral("Preset storage is malformed");
+                error = QStringLiteral("PRESET STORAGE IS MALFORMED");
                 fatal = true;
             } else {
                 const QJsonObject root = document.object();
@@ -663,7 +663,7 @@ bool PresetModel::load()
                     || schemaVersion.toDouble() != storageSchemaVersion()
                     || !root.value(QStringLiteral("presets")).isArray()
                     || !root.value(QStringLiteral("folders")).isArray()) {
-                    error = QStringLiteral("Preset storage has an unsupported format");
+                    error = QStringLiteral("PRESET STORAGE HAS AN UNSUPPORTED FORMAT");
                     fatal = true;
                 } else {
                     QSet<QString> folderIds;
@@ -729,7 +729,7 @@ bool PresetModel::load()
                     }
                     storeCurrent = !recovered;
                     if (recovered)
-                        error = QStringLiteral("Preset storage was recovered; invalid or duplicate records were skipped");
+                        error = QStringLiteral("PRESET STORAGE WAS RECOVERED; INVALID OR DUPLICATE RECORDS WERE SKIPPED");
                 }
             }
         }
@@ -812,7 +812,7 @@ bool PresetModel::persist()
     } else if (!writeLibrary) {
         // A settings-only flush must not serialize or replace the library.
     } else if (path.isEmpty()) {
-        error = QStringLiteral("Preset storage is unavailable");
+        error = QStringLiteral("PRESET STORAGE IS UNAVAILABLE");
     } else {
         QJsonArray presets;
         QString updatedAt = fallbackTimestamp;
@@ -842,7 +842,7 @@ bool PresetModel::persist()
         };
         const QByteArray bytes = QJsonDocument(root).toJson(QJsonDocument::Compact);
         if (bytes.size() > maxStoreBytes) {
-            error = QStringLiteral("Preset storage exceeds the size limit");
+            error = QStringLiteral("PRESET STORAGE EXCEEDS THE SIZE LIMIT");
         } else {
             QFile existing(path);
             bool unchanged = false;
@@ -854,18 +854,18 @@ bool PresetModel::persist()
             if (!unchanged) {
                 const QString directory = QFileInfo(path).absolutePath();
                 if (!QDir().mkpath(directory)) {
-                    error = QStringLiteral("Unable to create preset storage directory");
+                    error = QStringLiteral("UNABLE TO CREATE PRESET STORAGE DIRECTORY");
                 } else {
                     QSaveFile file(path);
                     file.setDirectWriteFallback(false);
                     if (!file.open(QIODevice::WriteOnly)) {
-                        error = QStringLiteral("Unable to write preset storage");
+                        error = QStringLiteral("UNABLE TO WRITE PRESET STORAGE");
                     } else if (file.write(bytes) != bytes.size()) {
                         file.cancelWriting();
-                        error = QStringLiteral("Unable to write complete preset storage");
+                        error = QStringLiteral("UNABLE TO WRITE COMPLETE PRESET STORAGE");
                     } else if (!file.commit()) {
                         file.cancelWriting();
-                        error = QStringLiteral("Unable to commit preset storage");
+                        error = QStringLiteral("UNABLE TO COMMIT PRESET STORAGE");
                     }
                 }
             }
@@ -1083,13 +1083,22 @@ bool PresetModel::entryMatchesFilters(const PresetEntry &entry, const QString &q
 
 void PresetModel::rebuildFiltered()
 {
-    beginResetModel();
-    m_filtered.clear();
+    // Compute the new set first, and only reset when it actually differs.
+    // A full reset tears down and recreates every QML delegate, so doing it on
+    // a keystroke that does not change the result set is pure waste: it avoids
+    // the rebuild entirely on no-op edits (e.g. deleting back to the same text,
+    // or a filter toggle that selects the same members).
     const QString query = m_searchText.trimmed();
+    QList<int> next;
+    next.reserve(m_entries.size());
     for (int index = 0; index < m_entries.size(); ++index) {
         if (entryMatchesFilters(m_entries.at(index), query))
-            m_filtered.append(index);
+            next.append(index);
     }
+    if (next == m_filtered)
+        return;
+    beginResetModel();
+    m_filtered = std::move(next);
     endResetModel();
     emit countChanged();
 }
@@ -1246,7 +1255,7 @@ QString PresetModel::addCustom(const QString &name, const QString &prompt, const
 {
     QVariantMap fields {
         { QStringLiteral("name"), name.trimmed().isEmpty()
-                                      ? QStringLiteral("Custom %1").arg(userCount() + 1)
+                                      ? QStringLiteral("CUSTOM %1").arg(userCount() + 1)
                                       : name.trimmed() },
         { QStringLiteral("prompt"), prompt },
         { QStringLiteral("mode"), mode },
@@ -1262,7 +1271,7 @@ QString PresetModel::addCustom(const QString &name, const QString &prompt, const
 QString PresetModel::createPreset(const QVariantMap &fields)
 {
     if (userCount() >= maxUserPresets) {
-        setError(QStringLiteral("Preset library is full"));
+        setError(QStringLiteral("PRESET LIBRARY IS FULL"));
         return {};
     }
     PresetEntry entry;
@@ -1293,11 +1302,11 @@ QString PresetModel::createPreset(const QVariantMap &fields)
     entry.updatedAt = entry.createdAt;
     entry.syncState = QStringLiteral("local");
     if (entry.name.isEmpty() || (entry.prompt.isEmpty() && entry.imageUrl.isEmpty())) {
-        setError(QStringLiteral("A preset needs a name and a prompt or image"));
+        setError(QStringLiteral("A PRESET NEEDS A NAME AND A PROMPT OR IMAGE"));
         return {};
     }
     if (!entry.folderId.isEmpty() && !folderExists(entry.folderId)) {
-        setError(QStringLiteral("Preset folder does not exist"));
+        setError(QStringLiteral("PRESET FOLDER DOES NOT EXIST"));
         return {};
     }
     entry.currentVersion = 1;
@@ -1362,11 +1371,11 @@ bool PresetModel::updatePreset(const QString &id, const QVariantMap &changes)
 {
     const int index = entryIndex(id);
     if (index < 0) {
-        setError(QStringLiteral("Preset does not exist"));
+        setError(QStringLiteral("PRESET DOES NOT EXIST"));
         return false;
     }
     if (m_entries.at(index).source == QStringLiteral("builtin")) {
-        setError(QStringLiteral("Built-in presets are read-only; save a copy instead"));
+        setError(QStringLiteral("BUILT-IN PRESETS ARE READ-ONLY; SAVE A COPY INSTEAD"));
         return false;
     }
     const PersistedState previous = persistedState();
@@ -1420,12 +1429,12 @@ bool PresetModel::updatePreset(const QString &id, const QVariantMap &changes)
 
     if (!validLocalEntry(entry)) {
         entry = before;
-        setError(QStringLiteral("Preset changes are invalid"));
+        setError(QStringLiteral("PRESET CHANGES ARE INVALID"));
         return false;
     }
     if (!entry.folderId.isEmpty() && !folderExists(entry.folderId)) {
         entry = before;
-        setError(QStringLiteral("Preset folder does not exist"));
+        setError(QStringLiteral("PRESET FOLDER DOES NOT EXIST"));
         return false;
     }
     const bool contentChanged = snapshotValues(before) != snapshotValues(entry);
@@ -1440,7 +1449,7 @@ bool PresetModel::updatePreset(const QString &id, const QVariantMap &changes)
     entry.updatedAt = timestamp();
     if (contentChanged && !appendVersion(entry)) {
         entry = before;
-        setError(QStringLiteral("Preset version number is exhausted"));
+        setError(QStringLiteral("PRESET VERSION NUMBER IS EXHAUSTED"));
         return false;
     }
     if (!entry.serverId.isEmpty() && serverChanged) {
@@ -1464,11 +1473,11 @@ bool PresetModel::removePreset(const QString &id)
 {
     const int index = entryIndex(id);
     if (index < 0) {
-        setError(QStringLiteral("Preset does not exist"));
+        setError(QStringLiteral("PRESET DOES NOT EXIST"));
         return false;
     }
     if (m_entries.at(index).source == QStringLiteral("builtin")) {
-        setError(QStringLiteral("Built-in presets cannot be removed"));
+        setError(QStringLiteral("BUILT-IN PRESETS CANNOT BE REMOVED"));
         return false;
     }
     const PersistedState previous = persistedState();
@@ -1499,17 +1508,17 @@ int PresetModel::createVersion(const QString &id)
 {
     const int index = entryIndex(id);
     if (index < 0) {
-        setError(QStringLiteral("Preset does not exist"));
+        setError(QStringLiteral("PRESET DOES NOT EXIST"));
         return 0;
     }
     if (m_entries.at(index).source == QStringLiteral("builtin")) {
-        setError(QStringLiteral("Built-in presets do not have editable versions"));
+        setError(QStringLiteral("BUILT-IN PRESETS DO NOT HAVE EDITABLE VERSIONS"));
         return 0;
     }
     const PersistedState previous = persistedState();
     PresetEntry &entry = m_entries[index];
     if (!appendVersion(entry)) {
-        setError(QStringLiteral("Preset version number is exhausted"));
+        setError(QStringLiteral("PRESET VERSION NUMBER IS EXHAUSTED"));
         return 0;
     }
     entry.updatedAt = timestamp();
@@ -1525,15 +1534,15 @@ bool PresetModel::rollback(const QString &id, int versionNumber)
 {
     const int index = entryIndex(id);
     if (index < 0) {
-        setError(QStringLiteral("Preset does not exist"));
+        setError(QStringLiteral("PRESET DOES NOT EXIST"));
         return false;
     }
     if (m_entries.at(index).source == QStringLiteral("builtin")) {
-        setError(QStringLiteral("Built-in presets are read-only; save a copy instead"));
+        setError(QStringLiteral("BUILT-IN PRESETS ARE READ-ONLY; SAVE A COPY INSTEAD"));
         return false;
     }
     if (versionNumber <= 0) {
-        setError(QStringLiteral("Preset version must be positive"));
+        setError(QStringLiteral("PRESET VERSION MUST BE POSITIVE"));
         return false;
     }
     const PersistedState previous = persistedState();
@@ -1544,7 +1553,7 @@ bool PresetModel::rollback(const QString &id, int versionNumber)
         const PresetEntry before = entry;
         if (!applyVersion(entry, version)) {
             entry = before;
-            setError(QStringLiteral("Preset version is invalid"));
+            setError(QStringLiteral("PRESET VERSION IS INVALID"));
             return false;
         }
         if (entry.currentVersion == versionNumber
@@ -1565,7 +1574,7 @@ bool PresetModel::rollback(const QString &id, int versionNumber)
         emit presetUpdated(id);
         return true;
     }
-    setError(QStringLiteral("Preset version is outside the retained history"));
+    setError(QStringLiteral("PRESET VERSION IS OUTSIDE THE RETAINED HISTORY"));
     return false;
 }
 
@@ -1595,7 +1604,7 @@ void PresetModel::move(int from, int to)
     const int destination = m_filtered.at(to);
     if (m_entries.at(source).source == QStringLiteral("builtin")
         || m_entries.at(destination).source == QStringLiteral("builtin")) {
-        setError(QStringLiteral("Built-in presets cannot be reordered"));
+        setError(QStringLiteral("BUILT-IN PRESETS CANNOT BE REORDERED"));
         return;
     }
     const PersistedState previous = persistedState();
@@ -1609,16 +1618,16 @@ QString PresetModel::createFolder(const QString &name)
 {
     const QString trimmed = name.trimmed().left(100);
     if (trimmed.isEmpty()) {
-        setError(QStringLiteral("Folder name is required"));
+        setError(QStringLiteral("FOLDER NAME IS REQUIRED"));
         return {};
     }
     if (m_folders.size() >= maxFolders) {
-        setError(QStringLiteral("Folder library is full"));
+        setError(QStringLiteral("FOLDER LIBRARY IS FULL"));
         return {};
     }
     for (const PresetFolder &folder : m_folders) {
         if (folder.name.compare(trimmed, Qt::CaseInsensitive) == 0) {
-            setError(QStringLiteral("A folder with this name already exists"));
+            setError(QStringLiteral("A FOLDER WITH THIS NAME ALREADY EXISTS"));
             return {};
         }
     }
@@ -1642,7 +1651,7 @@ bool PresetModel::renameFolder(const QString &id, const QString &name)
 {
     const QString trimmed = name.trimmed().left(100);
     if (trimmed.isEmpty()) {
-        setError(QStringLiteral("Folder name is required"));
+        setError(QStringLiteral("FOLDER NAME IS REQUIRED"));
         return false;
     }
     int index = -1;
@@ -1651,12 +1660,12 @@ bool PresetModel::renameFolder(const QString &id, const QString &name)
         if (folder.id == id)
             index = position;
         if (folder.id != id && folder.name.compare(trimmed, Qt::CaseInsensitive) == 0) {
-            setError(QStringLiteral("A folder with this name already exists"));
+            setError(QStringLiteral("A FOLDER WITH THIS NAME ALREADY EXISTS"));
             return false;
         }
     }
     if (index < 0) {
-        setError(QStringLiteral("Folder does not exist"));
+        setError(QStringLiteral("FOLDER DOES NOT EXIST"));
         return false;
     }
     if (m_folders.at(index).name == trimmed) {
@@ -1683,7 +1692,7 @@ bool PresetModel::deleteFolder(const QString &id)
         return -1;
     }();
     if (index < 0) {
-        setError(QStringLiteral("Folder does not exist"));
+        setError(QStringLiteral("FOLDER DOES NOT EXIST"));
         return false;
     }
     const PersistedState previous = persistedState();
@@ -1899,7 +1908,7 @@ QVariantMap PresetModel::reconcileInternal(const QVariantList &characters, bool 
     if (dirty)
         refresh();
     if (ignored > 0)
-        setError(QStringLiteral("Some server character records were invalid, duplicated, or outside the supported batch"));
+        setError(QStringLiteral("SOME SERVER CHARACTER RECORDS WERE INVALID, DUPLICATED, OR OUTSIDE THE SUPPORTED BATCH"));
     else
         setError({});
     emit serverCharactersReconciled(summary);
@@ -1921,7 +1930,7 @@ QVariantMap PresetModel::reconcileServerResponse(const QVariantMap &response)
     value = response.value(QStringLiteral("character"));
     if (value.isValid())
         return reconcileInternal({ value }, false);
-    setError(QStringLiteral("Server character response has an unsupported shape"));
+    setError(QStringLiteral("SERVER CHARACTER RESPONSE HAS AN UNSUPPORTED SHAPE"));
     return {
         { QStringLiteral("added"), 0 },
         { QStringLiteral("updated"), 0 },
@@ -1938,7 +1947,7 @@ QString PresetModel::upsertServerCharacter(const QVariantMap &character)
 {
     const QString serverId = serverIdentifier(character);
     if (serverId.isEmpty()) {
-        setError(QStringLiteral("Server character id is required"));
+        setError(QStringLiteral("SERVER CHARACTER ID IS REQUIRED"));
         return {};
     }
     const QVariantMap summary = reconcileInternal({ character }, false);
@@ -1956,7 +1965,7 @@ bool PresetModel::linkServerCharacter(const QString &localId, const QVariantMap 
     if (serverId.isEmpty() || localIndex < 0
         || m_entries.at(localIndex).source == QStringLiteral("builtin")
         || (otherIndex >= 0 && otherIndex != localIndex)) {
-        setError(QStringLiteral("Server character cannot be linked to this preset"));
+        setError(QStringLiteral("SERVER CHARACTER CANNOT BE LINKED TO THIS PRESET"));
         return false;
     }
     const QVariantMap summary = reconcileInternal({ character }, false, localId);
@@ -1970,7 +1979,7 @@ bool PresetModel::markServerCharacterMissing(const QString &serverId)
 {
     const int index = serverEntryIndex(serverId);
     if (index < 0) {
-        setError(QStringLiteral("Server character is not linked to a local preset"));
+        setError(QStringLiteral("SERVER CHARACTER IS NOT LINKED TO A LOCAL PRESET"));
         return false;
     }
     PresetEntry &entry = m_entries[index];
@@ -1996,7 +2005,7 @@ bool PresetModel::confirmServerCharacterDeleted(const QString &serverId)
 {
     const int index = serverEntryIndex(serverId);
     if (index < 0) {
-        setError(QStringLiteral("Server character is not linked to a local preset"));
+        setError(QStringLiteral("SERVER CHARACTER IS NOT LINKED TO A LOCAL PRESET"));
         return false;
     }
     const PersistedState previous = persistedState();
@@ -2068,14 +2077,14 @@ bool PresetModel::requestServerSync(const QString &id)
 {
     const int index = entryIndex(id);
     if (index < 0 || m_entries.at(index).source == QStringLiteral("builtin")) {
-        setError(QStringLiteral("Only a user preset can be synchronized as a server character"));
+        setError(QStringLiteral("ONLY A USER PRESET CAN BE SYNCHRONIZED AS A SERVER CHARACTER"));
         return false;
     }
     const PresetEntry &entry = m_entries.at(index);
     if (entry.serverId.isEmpty()) {
         const QVariantMap payload = serverCharacterCreatePayload(id);
         if (payload.isEmpty()) {
-            setError(QStringLiteral("Server character creation requires a name, prompt, and valid remote image URL"));
+            setError(QStringLiteral("SERVER CHARACTER CREATION REQUIRES A NAME, PROMPT, AND VALID REMOTE IMAGE URL"));
             return false;
         }
         setError({});
@@ -2088,7 +2097,7 @@ bool PresetModel::requestServerSync(const QString &id)
             setError({});
             return true;
         }
-        setError(QStringLiteral("Local character changes exceed the supported server field contract"));
+        setError(QStringLiteral("LOCAL CHARACTER CHANGES EXCEED THE SUPPORTED SERVER FIELD CONTRACT"));
         return false;
     }
     setError({});
@@ -2101,7 +2110,7 @@ bool PresetModel::requestServerDelete(const QString &id)
     const int index = entryIndex(id);
     if (index < 0 || m_entries.at(index).source == QStringLiteral("builtin")
         || m_entries.at(index).serverId.isEmpty()) {
-        setError(QStringLiteral("Server deletion requires a linked user preset"));
+        setError(QStringLiteral("SERVER DELETION REQUIRES A LINKED USER PRESET"));
         return false;
     }
     setError({});

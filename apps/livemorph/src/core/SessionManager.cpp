@@ -165,9 +165,9 @@ SessionManager::SessionManager(AuthManager *auth, ConfigManager *config, Backend
                 // Only clear a Cooldown status — never clobber an Error /
                 // InsufficientCredits that landed while the countdown ran.
                 if (m_status == Status::Cooldown)
-                    setStatus(Status::Idle, tr("Ready"));
+                    setStatus(Status::Idle, tr("READY"));
             } else {
-                setStatus(Status::Cooldown, tr("Cooldown %1s").arg(m_cooldownSec));
+                setStatus(Status::Cooldown, tr("COOLDOWN %1S").arg(m_cooldownSec));
             }
         }
     });
@@ -183,7 +183,7 @@ SessionManager::SessionManager(AuthManager *auth, ConfigManager *config, Backend
             || m_reconnectAttempts > kMaxReconnectAttempts || !m_active)
             return;
         m_reconnectGeneration = 0;
-        setStatus(Status::Connecting, tr("Reconnecting… attempt %1/%2").arg(m_reconnectAttempts).arg(kMaxReconnectAttempts));
+        setStatus(Status::Connecting, tr("RECONNECTING… ATTEMPT %1/%2").arg(m_reconnectAttempts).arg(kMaxReconnectAttempts));
         m_reconnectTimer.stop();
         if (m_directSession)
             connectDirectDecart();
@@ -247,8 +247,8 @@ SessionManager::SessionManager(AuthManager *auth, ConfigManager *config, Backend
             }
             const QString credential = result.value(QStringLiteral("api_key")).toString();
             if (credential.isEmpty()) {
-                setStatus(Status::Error, tr("Realtime credential missing"), ErrorKind::Connection);
-                emit error(tr("Realtime credential missing"));
+                setStatus(Status::Error, tr("REALTIME CREDENTIAL MISSING"), ErrorKind::Connection);
+                emit error(tr("REALTIME CREDENTIAL MISSING"));
                 stopSession();
                 return;
             }
@@ -257,8 +257,8 @@ SessionManager::SessionManager(AuthManager *auth, ConfigManager *config, Backend
             // Normal proxy mode retains strict same-origin validation. Direct
             // mode never enters this branch and uses only the static SDK host.
             if (!isTrustedRealtimeUrl(candidate, QUrl(m_backend ? m_backend->baseUrl() : QString()))) {
-                setStatus(Status::Error, tr("Refusing untrusted realtime endpoint"), ErrorKind::Connection);
-                emit error(tr("Refusing untrusted realtime endpoint"));
+                setStatus(Status::Error, tr("REFUSING UNTRUSTED REALTIME ENDPOINT"), ErrorKind::Connection);
+                emit error(tr("REFUSING UNTRUSTED REALTIME ENDPOINT"));
                 stopSession();
                 return;
             }
@@ -296,7 +296,7 @@ SessionManager::SessionManager(AuthManager *auth, ConfigManager *config, Backend
             // issues a freshly fenced request; terminal admission errors stop.
             if (rotation && isRetryableSessionStartFailure(status, code)
                 && m_active && m_wantReconnect) {
-                setStatus(Status::Connecting, tr("Realtime credential refresh failed — retrying…"));
+                setStatus(Status::Connecting, tr("REALTIME CREDENTIAL REFRESH FAILED — RETRYING…"));
                 scheduleReconnect();
                 return;
             }
@@ -371,8 +371,8 @@ void SessionManager::scheduleReconnect()
     if (m_sessionReconnects >= kMaxReconnectAttempts) {
         m_wantReconnect = false;
         ++m_consecutiveSwapFailures;
-        setStatus(Status::Error, tr("Reconnection failed"), ErrorKind::Connection);
-        emit error(tr("Reconnection failed after %1 attempts").arg(kMaxReconnectAttempts));
+        setStatus(Status::Error, tr("RECONNECTION FAILED"), ErrorKind::Connection);
+        emit error(tr("RECONNECTION FAILED AFTER %1 ATTEMPTS").arg(kMaxReconnectAttempts));
         stopSession();
         return;
     }
@@ -383,7 +383,7 @@ void SessionManager::scheduleReconnect()
         emit reconnectingChanged();
     }
     if (m_status != Status::Connecting)
-        setStatus(Status::Connecting, tr("Reconnecting…"));
+        setStatus(Status::Connecting, tr("RECONNECTING…"));
     // Start at 3s (not 1s): every successful handshake opens a new upstream
     // connection, so a tight first retry hammers the provider and trips its
     // rate limiter. Exponential 3s×2^(n-1) + 0–30% jitter, cap 30s.
@@ -416,7 +416,7 @@ void SessionManager::wireSignaling()
                 m_reconnecting = false;
                 emit reconnectingChanged();
             }
-            setStatus(Status::Connected, tr("Signaling live · %1").arg(engineLabel()));
+            setStatus(Status::Connected, tr("SIGNALING LIVE · %1").arg(engineLabel()));
             m_reconnectAttempts = 0;
             m_wantReconnect = true; // stay armed for future drops
             m_connectingProactively = false;
@@ -446,7 +446,7 @@ void SessionManager::wireSignaling()
             }
             // Publish backoff immediately; leaving Connected/Generating here
             // made the stage incorrectly retain "Swap Active" for seconds.
-            setStatus(Status::Connecting, tr("Signaling disconnected — reconnecting…"));
+            setStatus(Status::Connecting, tr("SIGNALING DISCONNECTED — RECONNECTING…"));
             scheduleReconnect();
         }
     });
@@ -484,7 +484,7 @@ void SessionManager::wireSignaling()
             m_reconnecting = true;
             emit reconnectingChanged();
             setStatus(Status::Connecting,
-                      tr("Signaling disconnected — reconnecting in %1s…").arg(delayMs / 1000));
+                      tr("SIGNALING DISCONNECTED — RECONNECTING IN %1S…").arg(delayMs / 1000));
         }
     });
 
@@ -497,7 +497,7 @@ void SessionManager::wireSignaling()
         // terminally rather than entering five meaningless reconnect attempts.
         if (msg == QLatin1String("decart_sdk_unavailable")
             || code == QLatin1String("decart_sdk_unavailable")) {
-            const QString message = tr("Decart SDK support is unavailable in this build");
+            const QString message = tr("DECART SDK SUPPORT IS UNAVAILABLE IN THIS BUILD");
             m_wantReconnect = false;
             m_reconnectTimer.stop();
             setStatus(Status::Error, message, ErrorKind::Connection);
@@ -514,7 +514,7 @@ void SessionManager::wireSignaling()
             || msg.contains(QStringLiteral("insufficient_credits"), Qt::CaseInsensitive)
             || msg.contains(QStringLiteral("platform_budget"), Qt::CaseInsensitive);
         if (insufficient && m_directSession) {
-            const QString message = tr("Your Decart account rejected the request or has insufficient quota");
+            const QString message = tr("YOUR DECART ACCOUNT REJECTED THE REQUEST OR HAS INSUFFICIENT QUOTA");
             setStatus(Status::Error, message, ErrorKind::Connection);
             stopSession();
             emit error(message);
@@ -525,14 +525,14 @@ void SessionManager::wireSignaling()
                 || msg.contains(QStringLiteral("platform_budget"), Qt::CaseInsensitive);
             if (budget) {
                 m_wantReconnect = false;
-                setStatus(Status::Error, tr("Service capacity exhausted — try again later"), ErrorKind::Connection);
+                setStatus(Status::Error, tr("SERVICE CAPACITY EXHAUSTED — TRY AGAIN LATER"), ErrorKind::Connection);
                 stopSession();
-                emit error(tr("Service capacity exhausted — try again later"));
+                emit error(tr("SERVICE CAPACITY EXHAUSTED — TRY AGAIN LATER"));
                 return;
             }
-            setStatus(Status::InsufficientCredits, tr("Out of credits"), ErrorKind::Credits);
+            setStatus(Status::InsufficientCredits, tr("OUT OF CREDITS"), ErrorKind::Credits);
             stopSession();
-            emit error(tr("Insufficient credits — session ended"));
+            emit error(tr("INSUFFICIENT CREDITS — SESSION ENDED"));
             return;
         }
         if (code == QLatin1String("upstream_backpressure") || code == QLatin1String("outbound_backpressure")
@@ -598,7 +598,7 @@ void SessionManager::wireSignaling()
         emit queueChanged();
         if (m_active) {
             setStatus(Status::Connecting,
-                      tr("Queued: position %1 of %2").arg(position).arg(queueSize));
+                      tr("QUEUED: POSITION %1 OF %2").arg(position).arg(queueSize));
             // Matches SignalingChannel: each queue update is proof of progress
             // and grants a fresh 60s handshake window, including during a late
             // REST rotation that must no longer supersede this dial.
@@ -609,7 +609,7 @@ void SessionManager::wireSignaling()
 
     connect(m_transport, &DecartLiveKitSession::generatingChanged, this, [this]() {
         if (m_transport->isGenerating() && m_active)
-            setStatus(Status::Generating, tr("Morphing…"));
+            setStatus(Status::Generating, tr("MORPHING…"));
     });
 
     connect(m_transport, &DecartLiveKitSession::generationEnded, this,
@@ -618,7 +618,7 @@ void SessionManager::wireSignaling()
         // instead of leaving the UI stuck on "morphing" forever.
         if (m_active)
             setStatus(Status::Connected,
-                      reason.isEmpty() ? tr("Morph complete") : reason);
+                      reason.isEmpty() ? tr("MORPH COMPLETE") : reason);
     });
 
     connect(m_transport, &DecartLiveKitSession::generationSecondsChanged, this, [this]() {
@@ -663,10 +663,10 @@ void SessionManager::createNativePeer()
         if (m_transport) {
             const QString s = m_transport->connectionState();
             if (s == QLatin1String("connected"))
-                setStatus(Status::Connected, tr("Media connected · %1").arg(engineLabel()));
+                setStatus(Status::Connected, tr("MEDIA CONNECTED · %1").arg(engineLabel()));
             else if (s == QLatin1String("failed")) {
                 ++m_consecutiveSwapFailures;
-                setStatus(Status::Error, tr("WebRTC connection failed"), ErrorKind::Connection);
+                setStatus(Status::Error, tr("WEBRTC CONNECTION FAILED"), ErrorKind::Connection);
                 // A failed ICE/DTLS state must not leave the session stuck
                 // billing: route through the bounded reconnect ladder (which
                 // recreates the peer) instead of waiting for the reaper.
@@ -675,7 +675,7 @@ void SessionManager::createNativePeer()
                     scheduleReconnect();
                 } else if (m_active) {
                     stopSession();
-                    emit error(tr("WebRTC connection failed — session stopped"));
+                    emit error(tr("WEBRTC CONNECTION FAILED — SESSION STOPPED"));
                 }
             }
         }
@@ -684,7 +684,7 @@ void SessionManager::createNativePeer()
     connect(m_transport, &DecartLiveKitSession::iceStateChanged, this, [this]() {
         if (sender() != m_transport) return; // stale peer after reconnect
         if (m_transport && m_transport->iceState() == QLatin1String("checking"))
-            setStatus(Status::Connecting, tr("ICE checking…"));
+            setStatus(Status::Connecting, tr("ICE CHECKING…"));
     });
 
     // Real RTT stats → connection status line + StatusBar latency chip
@@ -697,9 +697,9 @@ void SessionManager::createNativePeer()
                 m_rttMs = rtt;
                 emit statsChanged();
             }
-            const QString q = rtt < 200 ? tr("good") : (rtt < 500 ? tr("fair") : tr("poor"));
+            const QString q = rtt < 200 ? tr("GOOD") : (rtt < 500 ? tr("FAIR") : tr("POOR"));
             setStatus(m_active ? Status::Generating : m_status,
-                      tr("%1 · %2ms").arg(engineLabel(), int(rtt)) + QStringLiteral(" · ") + q);
+                      tr("%1 · %2MS").arg(engineLabel(), int(rtt)) + QStringLiteral(" · ") + q);
         }
     });
 
@@ -707,7 +707,7 @@ void SessionManager::createNativePeer()
     connect(m_transport, &DecartLiveKitSession::stallDetected, this, [this]() {
         if (sender() != m_transport) return; // stale peer after reconnect
         if (m_active) {
-            setStatus(Status::Connecting, tr("Media stalled — reconnecting…"));
+            setStatus(Status::Connecting, tr("MEDIA STALLED — RECONNECTING…"));
             m_wantReconnect = true;
             // Route through the exponential ladder — a bare start() with no
             // interval/count yielded an unbounded tight stall→reconnect loop
@@ -728,7 +728,13 @@ void SessionManager::createNativePeer()
             m_connectWatchdog.stop();
             emit firstFrameChanged();
         }
-        emit framesChanged();
+        // QML binds framesProcessed at >0 semantics, so one NOTIFY per second
+        // is enough. morphFrameReady must stay per-frame: it feeds the
+        // recorder and MJPEG server.
+        if (m_frames == 1 || m_framesNotifyTimer.elapsed() >= 1000) {
+            m_framesNotifyTimer.restart();
+            emit framesChanged();
+        }
         emit morphFrameReady(img);
     });
     }
@@ -885,7 +891,7 @@ void SessionManager::connectDirectDecart()
     // It is never placed in BackendClient, QSettings, QML, or a log message.
     const QString credential = m_config->customDecartKeyForSession();
     if (!m_config->directDecartMode() || credential.isEmpty()) {
-        const QString message = tr("Save a non-empty Decart API key before using direct mode");
+        const QString message = tr("SAVE A NON-EMPTY DECART API KEY BEFORE USING DIRECT MODE");
         m_wantReconnect = false;
         setStatus(Status::Error, message, ErrorKind::Connection);
         emit error(message);
@@ -978,8 +984,8 @@ double SessionManager::elapsedSec() const
 
 QString SessionManager::engineLabel() const
 {
-    const QString eng = m_provider == QLatin1String("fal") ? QStringLiteral("Fal") : QStringLiteral("Lucy");
-    return eng + QStringLiteral(" · ") + (m_hd ? QStringLiteral("HD") : QStringLiteral("Standard"));
+    const QString eng = m_provider == QLatin1String("fal") ? QStringLiteral("FAL") : QStringLiteral("LUCY");
+    return eng + QStringLiteral(" · ") + (m_hd ? QStringLiteral("HD") : QStringLiteral("STANDARD"));
 }
 
 void SessionManager::setActivePrompt(const QString &p)
@@ -1063,7 +1069,7 @@ void SessionManager::pushSceneToProvider()
     }
     if (prompt.trimmed().isEmpty())
         return;
-    setStatus(Status::Generating, tr("Applying scene…"));
+    setStatus(Status::Generating, tr("APPLYING SCENE…"));
     m_transport->sendPrompt(prompt.trimmed(), m_enhance);
 }
 
@@ -1101,7 +1107,7 @@ void SessionManager::retranslateStatusText()
     // Only the Idle text is static; dynamic statuses (cooldown countdown,
     // reconnect attempts, …) re-emit through their own timers/events.
     if (m_status == Status::Idle)
-        setStatus(Status::Idle, tr("Ready"));
+        setStatus(Status::Idle, tr("READY"));
 }
 
 void SessionManager::setStatus(Status s, const QString &text, ErrorKind kind)
@@ -1128,7 +1134,10 @@ void SessionManager::updateRates()
         emit ratesChanged();
         return;
     }
-    const double base = m_backend ? m_backend->creditsPerSecond() : 2.0;
+    // No local fallback: with no server rate the effective rate stays 0.0,
+    // which is exactly the predicate startSession() gates on below. A
+    // fabricated number would only reach QML as if it were the real rate.
+    const double base = m_backend ? m_backend->creditsPerSecond() : 0.0;
     const double mult = (m_hd && m_backend) ? m_backend->hdMultiplier() : 1.0;
     m_creditsPerSec = base * mult;
     // Single source for the start gate, also exposed to QML. Match server
@@ -1148,7 +1157,7 @@ void SessionManager::applyCooldown(int seconds)
         // Don't clobber an Error/InsufficientCredits status with Cooldown —
         // the error overlay must stay visible until the user acts on it.
         if (m_status != Status::Error && m_status != Status::InsufficientCredits)
-            setStatus(Status::Cooldown, tr("Cooldown %1s").arg(seconds));
+            setStatus(Status::Cooldown, tr("COOLDOWN %1S").arg(seconds));
         m_cooldownTimer.start();
     }
 }
@@ -1159,7 +1168,7 @@ void SessionManager::startSession(const QString &provider, const QString &tier)
         return;
     // Cooldown is not a silent no-op: tell the user why the CTA is inert.
     if (m_cooldownSec > 0) {
-        emit error(tr("Cooldown — %1s remaining").arg(m_cooldownSec));
+        emit error(tr("COOLDOWN — %1S REMAINING").arg(m_cooldownSec));
         return;
     }
     m_provider = provider;
@@ -1171,13 +1180,13 @@ void SessionManager::startSession(const QString &provider, const QString &tier)
     if (!m_directSession && m_hd && !hdAllowed) {
         m_tier = QStringLiteral("standard");
         m_hd = false;
-        emit error(tr("HD requires an eligible paid plan. Starting standard instead."));
+        emit error(tr("HD REQUIRES AN ELIGIBLE PAID PLAN. STARTING STANDARD INSTEAD."));
     }
     updateRates(); // needed BEFORE the gate: the minimum scales with the live rate
 
     if (!m_directSession
         && (!m_backend || m_backend->creditsPerSecond() <= 0.0 || m_creditsPerSec <= 0.0)) {
-        const QString message = tr("Live credit rates are still loading — try again when the backend is ready");
+        const QString message = tr("LIVE CREDIT RATES ARE STILL LOADING — TRY AGAIN WHEN THE BACKEND IS READY");
         setStatus(Status::Error, message, ErrorKind::Connection);
         emit error(message);
         return;
@@ -1191,20 +1200,20 @@ void SessionManager::startSession(const QString &provider, const QString &tier)
         ? (m_auth->creditBalance() + m_auth->bonusBalance())
         : 0.0;
     if (!m_directSession && m_auth && totalCredits < gateMin) {
-        setStatus(Status::InsufficientCredits, tr("Out of credits"), ErrorKind::Credits);
-        emit error(tr("You need at least %1 credits to start.").arg(qRound(gateMin)));
+        setStatus(Status::InsufficientCredits, tr("OUT OF CREDITS"), ErrorKind::Credits);
+        emit error(tr("YOU NEED AT LEAST %1 CREDITS TO START.").arg(qRound(gateMin)));
         return;
     }
     if (m_auth && m_auth->accessToken().isEmpty()) {
-        emit error(tr("Sign in required"));
+        emit error(tr("SIGN IN REQUIRED"));
         return;
     }
     // Validate wiring BEFORE flipping m_active/sessionStarted — the else branch
     // below used to emit sessionStarted first, so AppController's auto-record
     // started a recording that nothing ever stopped.
     if (!m_transport || !m_auth || (!m_directSession && !m_backend)) {
-        setStatus(Status::Error, tr("Signaling unavailable"), ErrorKind::Connection);
-        emit error(tr("Realtime signaling client missing"));
+        setStatus(Status::Error, tr("SIGNALING UNAVAILABLE"), ErrorKind::Connection);
+        emit error(tr("REALTIME SIGNALING CLIENT MISSING"));
         return;
     }
 
@@ -1232,7 +1241,7 @@ void SessionManager::startSession(const QString &provider, const QString &tier)
     m_queuePosition = 0;
     m_queueSize = 0;
     emit queueChanged();
-    setStatus(Status::Connecting, tr("Connecting to %1…").arg(engineLabel()));
+    setStatus(Status::Connecting, tr("CONNECTING TO %1…").arg(engineLabel()));
     qInfo() << "SessionManager: startSession provider=" << provider << "tier=" << tier
             << "hd=" << m_hd << "direct=" << m_directSession;
     emit isActiveChanged();
@@ -1455,7 +1464,7 @@ void SessionManager::stopSession()
         && !m_auth->accessToken().isEmpty())
         m_backend->endStreamingSession(restSessionId, QStringLiteral("client"));
     if (m_status != Status::Error && m_status != Status::InsufficientCredits)
-        setStatus(Status::Idle, tr("Ready"));
+        setStatus(Status::Idle, tr("READY"));
     emit isActiveChanged();
     emit sessionStopped();
     m_timer.invalidate(); // elapsedSec() kept counting after stop
@@ -1501,7 +1510,7 @@ void SessionManager::setActiveCharacter(const QString &id, const QString &name,
     }
     emit activeCharacterChanged();
     if (m_active) {
-        setStatus(Status::Generating, tr("Applying %1…").arg(m_characterName));
+        setStatus(Status::Generating, tr("APPLYING %1…").arg(m_characterName));
         if (m_transport && m_transport->isConnected()) {
             const QString prompt = composedPrompt();
             if (!m_characterImage.isEmpty())
@@ -1526,7 +1535,7 @@ void SessionManager::commitPrompt(const QString &prompt)
 {
     setActivePrompt(prompt);
     if (m_active && m_transport && m_transport->isConnected()) {
-        setStatus(Status::Generating, tr("Updating prompt…"));
+        setStatus(Status::Generating, tr("UPDATING PROMPT…"));
         m_transport->sendPrompt(composedPrompt(), m_enhance);
     }
 }
@@ -1554,8 +1563,8 @@ void SessionManager::tickFrame()
         && m_watchdogTimer.isValid()
         && m_watchdogTimer.elapsed() > kFirstFrameTimeoutMs) {
         ++m_consecutiveSwapFailures;
-        setStatus(Status::Error, tr("No video received — session ended"), ErrorKind::NoOutput);
-        emit error(tr("No video received within %1s — ending session")
+        setStatus(Status::Error, tr("NO VIDEO RECEIVED — SESSION ENDED"), ErrorKind::NoOutput);
+        emit error(tr("NO VIDEO RECEIVED WITHIN %1S — ENDING SESSION")
                        .arg(kFirstFrameTimeoutMs / 1000));
         stopSession();
         return;

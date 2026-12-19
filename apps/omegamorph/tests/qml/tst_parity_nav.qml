@@ -38,14 +38,14 @@ TestCase {
 
     // The sidebar destinations, in the order the rail renders them.
     readonly property var sidebarDestinations: [
-        { title: "Home", route: "/" },
-        { title: "Preset Studio", route: "/studio" },
-        { title: "Lucy", route: "/models/lucy" },
-        { title: "Virtual Try-On", route: "/models/lucy-vton" },
-        { title: "Restyle", route: "/models/lucy-restyle" },
-        { title: "API Keys", route: "/api-keys" },
-        { title: "Usage", route: "/usage" },
-        { title: "Billing", route: "/billing" }
+        { title: "HOME", route: "/" },
+        { title: "PRESET STUDIO", route: "/studio" },
+        { title: "LUCY", route: "/models/lucy" },
+        { title: "VIRTUAL TRY-ON", route: "/models/lucy-vton" },
+        { title: "RESTYLE", route: "/models/lucy-restyle" },
+        { title: "API KEYS", route: "/api-keys" },
+        { title: "USAGE", route: "/usage" },
+        { title: "BILLING", route: "/billing" }
     ]
 
     function init() {
@@ -198,7 +198,7 @@ TestCase {
     function test_sidebar_active_route_indication() {
         const sidebar = createTemporaryObject(sidebarComp, root, { height: 800 })
         const items = collectNavItems(sidebar, [])
-        compare(items.length, root.sidebarDestinations.length + 2,
+        compare(items.length, root.sidebarDestinations.length + 1,
                 "sidebar destination count changed")
         for (let index = 0; index < root.sidebarDestinations.length; ++index) {
             const destination = root.sidebarDestinations[index]
@@ -223,7 +223,7 @@ TestCase {
             // A sibling model route must not light up a different model item.
             for (let itemIndex = 0; itemIndex < items.length; ++itemIndex) {
                 const other = items[itemIndex]
-                if (other === matched || other.title === "Documentation" || other.title === "Contact us")
+                if (other === matched || other.title === "CONTACT US")
                     continue
                 compare(other.active, false,
                         destination.route + ": " + other.title + " must not be active")
@@ -250,9 +250,9 @@ TestCase {
         compare(sidebar.implicitWidth, Metrics.sidebarWidth)
         compare(sidebar.color, Colors.sidebar)
 
-        const collapseButton = findByAccessibleName(sidebar, "Collapse navigation")
+        const collapseButton = findByAccessibleName(sidebar, "COLLAPSE NAVIGATION")
         verify(collapseButton !== null, "collapse control missing")
-        const expandButton = findByAccessibleName(sidebar, "Expand navigation")
+        const expandButton = findByAccessibleName(sidebar, "EXPAND NAVIGATION")
         verify(expandButton !== null, "expand control missing")
         compare(expandButton.visible, false, "expand control must be hidden while expanded")
 
@@ -265,7 +265,7 @@ TestCase {
         waitForRendering(sidebar)
         compare(sidebar.implicitWidth, Metrics.sidebarCollapsedWidth)
 
-        const shownExpand = findByAccessibleName(sidebar, "Expand navigation")
+        const shownExpand = findByAccessibleName(sidebar, "EXPAND NAVIGATION")
         verify(shownExpand !== null)
         compare(shownExpand.visible, true, "expand control must appear when collapsed")
         click(shownExpand)
@@ -278,7 +278,7 @@ TestCase {
         App.navigatedRoutes = []
         const items = collectNavItems(sidebar, [])
         for (let index = 0; index < items.length; ++index) {
-            if (items[index].title === "Billing") {
+            if (items[index].title === "BILLING") {
                 click(items[index])
                 verify(App.navigatedRoutes.indexOf("/billing") >= 0,
                        "collapsed rail lost the billing destination")
@@ -291,12 +291,12 @@ TestCase {
     function test_collapsed_sidebar_focus_moves_off_the_hidden_toggle() {
         const sidebar = createTemporaryObject(sidebarComp, root, { height: 800 })
         sidebar.collapsed = true
-        const expandButton = findByAccessibleName(sidebar, "Expand navigation")
+        const expandButton = findByAccessibleName(sidebar, "EXPAND NAVIGATION")
         verify(expandButton !== null)
         expandButton.forceActiveFocus(Qt.OtherFocusReason)
         compare(expandButton.activeFocus, true)
         sidebar.collapsed = false
-        const homeButton = findByAccessibleName(sidebar, "OmegaMorph")
+        const homeButton = findByAccessibleName(sidebar, "OMEGAMORPH")
         verify(homeButton !== null)
         compare(homeButton.activeFocus, true,
                 "expanding must move focus to the rail's first control")
@@ -316,7 +316,7 @@ TestCase {
 
     function test_mobile_sidebar_wraps_tab_at_the_rail_ends() {
         const sidebar = createTemporaryObject(sidebarComp, root, { mobile: true, height: 800 })
-        const brand = findByAccessibleName(sidebar, "OmegaMorph")
+        const brand = findByAccessibleName(sidebar, "OMEGAMORPH")
         verify(brand !== null, "brand control missing")
         const items = collectNavItems(sidebar, [])
         const last = items[items.length - 1]
@@ -333,12 +333,7 @@ TestCase {
     function test_sidebar_dialog_destinations_open_shell_dialogs() {
         const sidebar = createTemporaryObject(sidebarComp, root, { height: 800 })
         App.openedDialogs = []
-        const documentation = findByAccessibleName(sidebar, "Documentation")
-        verify(documentation !== null)
-        click(documentation)
-        verify(App.openedDialogs.indexOf("documentation") >= 0,
-               "documentation destination did not open its dialog")
-        const contact = findByAccessibleName(sidebar, "Contact us")
+        const contact = findByAccessibleName(sidebar, "CONTACT US")
         verify(contact !== null)
         click(contact)
         verify(App.openedDialogs.indexOf("contact") >= 0,
@@ -373,7 +368,7 @@ TestCase {
         compare(panel.width, 288, "drawer panel width")
 
         App.mobileSidebarOpen = true
-        const closeArea = findByAccessibleName(scrim, "Close navigation")
+        const closeArea = findByAccessibleName(scrim, "CLOSE NAVIGATION")
         verify(closeArea !== null, "scrim close control missing")
         waitForRendering(closeArea)
         // Tap outside the panel, where only the scrim receives the press.
@@ -445,7 +440,7 @@ TestCase {
                                    && drawer.Window.window.activeFocusItem !== invoker }, 2000,
                   "opening the drawer must move focus into it")
 
-        const brand = findByAccessibleName(drawer, "OmegaMorph")
+        const brand = findByAccessibleName(drawer, "OMEGAMORPH")
         verify(brand !== null)
         compare(brand.activeFocus, true, "drawer must focus the rail's first control")
 
@@ -585,15 +580,15 @@ TestCase {
         const header = createTemporaryObject(headerComp, root, { width: 1280 })
         waitForRendering(header)
         const expected = {
-            "/": "Welcome!",
-            "/models/lucy": "Lucy",
-            "/models/lucy-restyle": "Restyle",
-            "/models/lucy-vton": "Virtual Try-On",
-            "/studio": "Preset Studio",
-            "/api-keys": "API Keys",
-            "/usage": "Usage",
-            "/billing": "Billing",
-            "/auth": "Account"
+            "/": "WELCOME!",
+            "/models/lucy": "LUCY",
+            "/models/lucy-restyle": "RESTYLE",
+            "/models/lucy-vton": "VIRTUAL TRY-ON",
+            "/studio": "PRESET STUDIO",
+            "/api-keys": "API KEYS",
+            "/usage": "USAGE",
+            "/billing": "BILLING",
+            "/auth": "ACCOUNT"
         }
         const routes = Object.keys(expected)
         compare(routes.length, 9, "the documented route universe is nine routes")
@@ -611,7 +606,7 @@ TestCase {
         header.route = "/models/lucy-vton"
         const crumbs = header.breadcrumbItems
         compare(crumbs.length, 2, "/models/lucy-vton must have a parent crumb")
-        const parentLink = findByAccessibleName(header, "Models")
+        const parentLink = findByAccessibleName(header, "MODELS")
         verify(parentLink !== null, "parent crumb link missing")
         App.navigatedRoutes = []
         click(parentLink)
@@ -796,7 +791,7 @@ TestCase {
                 compare(activeCount, 0, "/auth must not activate a rail destination")
                 const crumbs = win.headerItem.breadcrumbItems
                 verify(crumbs.length > 0, "/auth: header breadcrumb missing")
-                compare(crumbs[crumbs.length - 1].label, "Account",
+                compare(crumbs[crumbs.length - 1].label, "ACCOUNT",
                         "/auth: header must carry the account title")
             } else {
                 compare(activeCount, 1,

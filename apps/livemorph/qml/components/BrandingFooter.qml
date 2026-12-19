@@ -15,7 +15,7 @@ Item {
        spacing: 5
 
        Text {
-           text: qsTr("Built by")
+           text: qsTr("BUILT BY")
            color: Colors.textMuted
            font.pixelSize: Theme.fontMonoTiny.pixelSize
            anchors.verticalCenter: parent.verticalCenter
@@ -38,14 +38,14 @@ Item {
        }
 
        Text {
-           text: qsTr("Omega Revelation PLC")
+           text: qsTr("OMEGA REVELATION PLC")
            color: brandMa.containsMouse || activeFocus ? Colors.accent : Colors.textMuted
            font.pixelSize: Theme.fontMonoTiny.pixelSize
            font.underline: brandMa.containsMouse || activeFocus
            anchors.verticalCenter: parent.verticalCenter
            activeFocusOnTab: true
            Accessible.role: Accessible.Link
-           Accessible.name: qsTr("Omega Revelation PLC website")
+           Accessible.name: qsTr("OMEGA REVELATION PLC WEBSITE")
            Keys.onReturnPressed: Backend.openExternal(Constants.urlSite)
            Keys.onSpacePressed: Backend.openExternal(Constants.urlSite)
 

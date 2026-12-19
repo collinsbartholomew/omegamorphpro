@@ -19,6 +19,17 @@ fn coll(db: &Db, req: &HttpRequest, name: &str) -> mongodb::Collection<mongodb::
     }
 }
 
+/// Session rows live in `morph_sessions` for the primary slot but `sessions`
+/// for the secondary one (see `Db::sessions_secondary`). The generic `coll`
+/// helper would resolve `morph_sessions` in the secondary database, a
+/// collection nothing writes, so session lookups must use this.
+fn session_coll(db: &Db, req: &HttpRequest) -> mongodb::Collection<mongodb::bson::Document> {
+    match ProductId::from_request(req) {
+        ProductId::Secondary => db.sessions_secondary(),
+        ProductId::LiveMorph => db.db.collection::<mongodb::bson::Document>("morph_sessions"),
+    }
+}
+
 /// `POST /api/v1/blob/upload` — accept a base64-encoded source image for restyling.
 ///
 /// The bundle uploads the image it wants to restyle. Storing it under the
@@ -27,11 +38,28 @@ fn coll(db: &Db, req: &HttpRequest, name: &str) -> mongodb::Collection<mongodb::
 #[post("/blob/upload")]
 async fn blob_upload(db: web::Data<Db>, req: HttpRequest, body: web::Bytes) -> AppResult<HttpResponse> {
     let auth = require_user(&req)?;
+    if !crate::auth::check_rate_limit(&auth.user_id, "blob-upload", 30, 3600) {
+        return Err(AppError::RateLimited(
+            "too many uploads — try again later".into(),
+            Some(3600),
+        ));
+    }
     if body.is_empty() {
         return Err(AppError::BadRequest("empty upload".into()));
     }
     if body.len() > 20 * 1024 * 1024 {
         return Err(AppError::BadRequest("upload exceeds the 20 MiB cap".into()));
+    }
+    // Per-user quota: nothing in the backend ever reads blobs back, so without
+    // a cap every upload is a permanent 20 MiB of server storage.
+    let blobs = coll(&db, &req, "blobs");
+    let existing = blobs
+        .count_documents(mongodb::bson::doc! { "user_id": &auth.user_id })
+        .await?;
+    if existing >= 100 {
+        return Err(AppError::BadRequest(
+            "blob storage quota reached (100 uploads) — older blobs expire automatically".into(),
+        ));
     }
     let id = new_id();
     let document = doc! {
@@ -45,7 +73,7 @@ async fn blob_upload(db: web::Data<Db>, req: HttpRequest, body: web::Bytes) -> A
         },
         "created_at": mongodb::bson::DateTime::from_chrono(Utc::now()),
     };
-    coll(&db, &req, "blobs").insert_one(document).await?;
+    blobs.insert_one(document).await?;
     Ok(HttpResponse::Created().json(json!({
         "blob_id": id,
         "size": body.len(),
@@ -66,7 +94,14 @@ struct PromptBody {
 /// the restyling templates use, not an invented model call.
 #[post("/prompt-suggestions")]
 async fn prompt_suggestions(req: HttpRequest, body: web::Json<PromptBody>) -> AppResult<HttpResponse> {
-    let idea = body.prompt.clone().unwrap_or_default().trim().to_string();
+    let idea: String = body
+        .prompt
+        .clone()
+        .unwrap_or_default()
+        .trim()
+        .chars()
+        .take(500)
+        .collect();
     if idea.is_empty() {
         return Err(AppError::BadRequest("prompt is required".into()));
     }
@@ -98,7 +133,14 @@ async fn generation_feedback(
     body: web::Json<FeedbackBody>,
 ) -> AppResult<HttpResponse> {
     let auth = require_user(&req)?;
-    let id = body.generation_id.clone().unwrap_or_default().trim().to_string();
+    let id: String = body
+        .generation_id
+        .clone()
+        .unwrap_or_default()
+        .trim()
+        .chars()
+        .take(128)
+        .collect();
     if id.is_empty() {
         return Err(AppError::BadRequest("generationId is required".into()));
     }
@@ -107,7 +149,7 @@ async fn generation_feedback(
         return Err(AppError::BadRequest("feedback must be up/down/positive/negative".into()));
     }
     let positive = matches!(value.as_str(), "up" | "positive");
-    let res = coll(&db, &req, "morph_sessions")
+    let res = session_coll(&db, &req)
         .update_one(
             doc! { "_id": &id, "user_id": &auth.user_id },
             doc! { "$set": { "feedback_positive": positive, "feedback_at": mongodb::bson::DateTime::from_chrono(Utc::now()) } },
@@ -132,9 +174,15 @@ struct TokenBody {
 #[post("/client/tokens")]
 async fn client_token(db: web::Data<Db>, req: HttpRequest, body: web::Json<TokenBody>) -> AppResult<HttpResponse> {
     let auth = require_user(&req)?;
+    if !crate::auth::check_rate_limit(&auth.user_id, "client-token", 30, 3600) {
+        return Err(AppError::RateLimited(
+            "too many client tokens created — try again later".into(),
+            Some(3600),
+        ));
+    }
     let ttl = body.expires_in.unwrap_or(2_592_000).clamp(60, 31_536_000);
     let token = format!("lm-{}", crate::models::access_key::random_key_part());
-    let hash = crate::routes::auth::hash_token(&token);
+    let hash = crate::routes::auth::hash_token_purpose(crate::routes::auth::CRED_CLIENT, &token);
     let id = new_id();
     let product = ProductId::from_request(&req);
     let document = doc! {
@@ -166,9 +214,28 @@ struct ContactBody {
 #[post("/contact")]
 async fn contact(db: web::Data<Db>, req: HttpRequest, body: web::Json<ContactBody>) -> AppResult<HttpResponse> {
     let auth = require_user(&req)?;
+    if !crate::auth::check_rate_limit(&auth.user_id, "contact", 10, 3600) {
+        return Err(AppError::RateLimited(
+            "too many messages — try again later".into(),
+            Some(3600),
+        ));
+    }
     let product = ProductId::from_request(&req);
-    let subject = body.subject.clone().unwrap_or_else(|| "General".into());
-    let message = body.message.clone().unwrap_or_default().trim().to_string();
+    let subject: String = body
+        .subject
+        .clone()
+        .unwrap_or_else(|| "General".into())
+        .chars()
+        .take(200)
+        .collect();
+    let message: String = body
+        .message
+        .clone()
+        .unwrap_or_default()
+        .trim()
+        .chars()
+        .take(4000)
+        .collect();
     if message.is_empty() {
         return Err(AppError::BadRequest("message is required".into()));
     }
@@ -196,8 +263,21 @@ async fn contact_enterprise(
     body: web::Json<ContactBody>,
 ) -> AppResult<HttpResponse> {
     let auth = require_user(&req)?;
+    if !crate::auth::check_rate_limit(&auth.user_id, "contact", 10, 3600) {
+        return Err(AppError::RateLimited(
+            "too many messages — try again later".into(),
+            Some(3600),
+        ));
+    }
     let product = ProductId::from_request(&req);
-    let message = body.message.clone().unwrap_or_default().trim().to_string();
+    let message: String = body
+        .message
+        .clone()
+        .unwrap_or_default()
+        .trim()
+        .chars()
+        .take(4000)
+        .collect();
     if message.is_empty() {
         return Err(AppError::BadRequest("message is required".into()));
     }
@@ -207,8 +287,8 @@ async fn contact_enterprise(
         "user_id": &auth.user_id,
         "email": &auth.email,
         "product": product.as_str(),
-        "company": body.company.clone().unwrap_or_default(),
-        "subject": body.subject.clone().unwrap_or_else(|| "Enterprise enquiry".into()),
+        "company": body.company.clone().unwrap_or_default().chars().take(200).collect::<String>(),
+        "subject": body.subject.clone().unwrap_or_else(|| "Enterprise enquiry".into()).chars().take(200).collect::<String>(),
         "message": message,
         "kind": "enterprise",
         "status": "open",
@@ -232,7 +312,11 @@ async fn management_key(req: HttpRequest, cfg: web::Data<std::sync::Arc<crate::c
         .and_then(|v| v.to_str().ok())
         .unwrap_or_default();
     let expected = cfg.admin_secret.as_deref().unwrap_or_default();
-    if expected.is_empty() || supplied != expected {
+    // Compare the admin secret in constant time, matching every other admin
+    // route: a plain `!=` leaks length and prefix information through timing.
+    if expected.is_empty()
+        || !bool::from(subtle::ConstantTimeEq::ct_eq(expected.as_bytes(), supplied.as_bytes()))
+    {
         return Err(AppError::Forbidden("admin secret required".into()));
     }
     let _ = auth;

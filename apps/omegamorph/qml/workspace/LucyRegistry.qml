@@ -3,49 +3,49 @@ import QtQuick
 QtObject {
     id: root
 
-    readonly property string batchUnavailableReason: qsTr("Batch generation is unavailable until the Rust backend exposes a supported job contract.")
+    readonly property string batchUnavailableReason: qsTr("BATCH GENERATION IS UNAVAILABLE UNTIL THE RUST BACKEND EXPOSES A SUPPORTED JOB CONTRACT.")
     readonly property string realtimeStreamPath: "/api/v1/realtime/v1/stream"
     readonly property int referenceImageMaximumBytes: 6 * 1024 * 1024
-    readonly property var realtime26: realtimeVersion("2.6", qsTr("Latest quality with reference image support"), 4, true)
-    readonly property var realtime25: realtimeVersion("2.5", qsTr("Previous-generation quality with reference image support"), 4, true)
-    readonly property var realtime21: realtimeVersion("2.1", qsTr("Previous-generation video editing"), null, false)
-    readonly property var batch26: batchVersion("2.6", qsTr("Latest long video editing"))
-    readonly property var batch25: batchVersion("2.5", qsTr("Previous-generation long video editing (Lucy 2.5)"))
-    readonly property var batch21: batchVersion("2.1", qsTr("Previous-generation long video editing"))
+    readonly property var realtime26: realtimeVersion("2.6", qsTr("LATEST QUALITY WITH REFERENCE IMAGE SUPPORT"), 4, true)
+    readonly property var realtime25: realtimeVersion("2.5", qsTr("PREVIOUS-GENERATION QUALITY WITH REFERENCE IMAGE SUPPORT"), 4, true)
+    readonly property var realtime21: realtimeVersion("2.1", qsTr("PREVIOUS-GENERATION VIDEO EDITING"), null, false)
+    readonly property var batch26: batchVersion("2.6", qsTr("LATEST LONG VIDEO EDITING"))
+    readonly property var batch25: batchVersion("2.5", qsTr("PREVIOUS-GENERATION LONG VIDEO EDITING (LUCY 2.5)"))
+    readonly property var batch21: batchVersion("2.1", qsTr("PREVIOUS-GENERATION LONG VIDEO EDITING"))
     readonly property var realtimeVersions: [realtime26, realtime25, realtime21]
     readonly property var batchVersions: [batch26, batch25, batch21]
     readonly property var pricing: [
         {
-            mode: qsTr("Realtime"),
+            mode: qsTr("REALTIME"),
             resolution: "720p",
             credits: 2,
-            unit: qsTr("per 1s")
+            unit: qsTr("PER 1S")
         },
         {
-            mode: qsTr("Lucy 2.6 (Realtime) · Fast mode, Lucy 2.5 (Realtime) · Fast mode"),
+            mode: qsTr("LUCY 2.6 (REALTIME) · FAST MODE, LUCY 2.5 (REALTIME) · FAST MODE"),
             resolution: "720p",
             credits: 4,
-            unit: qsTr("per 1s")
+            unit: qsTr("PER 1S")
         },
         {
-            mode: qsTr("Batch"),
+            mode: qsTr("BATCH"),
             resolution: "720p",
             credits: 4,
-            unit: qsTr("per 1s")
+            unit: qsTr("PER 1S")
         }
     ]
     readonly property var registry: ({
         id: "lucy",
         family: "lucy",
-        title: qsTr("Lucy"),
-        description: qsTr("Edit video with controlled, targeted prompts"),
+        title: qsTr("LUCY"),
+        description: qsTr("EDIT VIDEO WITH CONTROLLED, TARGETED PROMPTS"),
         realtimePageGroup: "lucy-edit-live",
         batchPageGroup: "lucy-edit-2",
-        aboutHeadline: qsTr("Lucy"),
-        aboutDescription: qsTr("Lucy enables targeted video edits, modifying specific elements while preserving the rest. Edit infinite long videos in realtime, with zero latency, and see your changes as you type."),
-        batchAboutDescription: qsTr("Edit entire videos with text prompts and optional reference images. Lucy supports videos up to 30 minutes, making it easy to edit full videos from start to finish in a single workflow."),
-        realtimeDescription: qsTr("Edit video in realtime with controlled, targeted prompts"),
-        batchDescription: qsTr("Long-Form Video Editing"),
+        aboutHeadline: qsTr("LUCY"),
+        aboutDescription: qsTr("LUCY ENABLES TARGETED VIDEO EDITS, MODIFYING SPECIFIC ELEMENTS WHILE PRESERVING THE REST. EDIT INFINITE LONG VIDEOS IN REALTIME, WITH ZERO LATENCY, AND SEE YOUR CHANGES AS YOU TYPE."),
+        batchAboutDescription: qsTr("EDIT ENTIRE VIDEOS WITH TEXT PROMPTS AND OPTIONAL REFERENCE IMAGES. LUCY SUPPORTS VIDEOS UP TO 30 MINUTES, MAKING IT EASY TO EDIT FULL VIDEOS FROM START TO FINISH IN A SINGLE WORKFLOW."),
+        realtimeDescription: qsTr("EDIT VIDEO IN REALTIME WITH CONTROLLED, TARGETED PROMPTS"),
+        batchDescription: qsTr("LONG-FORM VIDEO EDITING"),
         defaultVersion: "lucy-2.6",
         defaultRealtimeVersion: "lucy-2.6",
         defaultBatchVersion: "lucy-2.6",
@@ -86,8 +86,8 @@ QtObject {
         realtimeVersions: root.realtimeVersions,
         batchVersions: root.batchVersions,
         pricing: root.pricing,
-        pricingDescription: qsTr("Video models are charged per second of generated video. Final cost depends on video duration and selected resolution."),
-        fastModeDescription: qsTr("Fast mode gives realtime sessions lower latency and higher throughput; output quality is unchanged.")
+        pricingDescription: qsTr("VIDEO MODELS ARE CHARGED PER SECOND OF GENERATED VIDEO. FINAL COST DEPENDS ON VIDEO DURATION AND SELECTED RESOLUTION."),
+        fastModeDescription: qsTr("FAST MODE GIVES REALTIME SESSIONS LOWER LATENCY AND HIGHER THROUGHPUT; OUTPUT QUALITY IS UNCHANGED.")
     })
 
     function parameter(name, type, location, required, description, defaultValue, options, maximumLength, maximumBytes, nullable) {
@@ -121,20 +121,20 @@ QtObject {
 
     function tierDescription(supportsFastMode) {
         return supportsFastMode
-                ? qsTr("Speed selection: standard or HD; HD represents fast mode.")
-                : qsTr("Speed selection: standard; fast/HD is unavailable for this model.")
+                ? qsTr("SPEED SELECTION: STANDARD OR HD; HD REPRESENTS FAST MODE.")
+                : qsTr("SPEED SELECTION: STANDARD; FAST/HD IS UNAVAILABLE FOR THIS MODEL.")
     }
 
     function realtimeStreamDescription(modelId) {
         return modelId === "lucy-2.1"
-                ? qsTr("Native 1088x624 WebRTC video stream at 30 frames per second.")
-                : qsTr("Native 1280x720 WebRTC video stream at 30 frames per second.")
+                ? qsTr("NATIVE 1088X624 WEBRTC VIDEO STREAM AT 30 FRAMES PER SECOND.")
+                : qsTr("NATIVE 1280X720 WEBRTC VIDEO STREAM AT 30 FRAMES PER SECOND.")
     }
 
     function sessionStartEndpoint(modelId, supportsFastMode) {
         return endpoint(
-            qsTr("Declare realtime session"),
-            qsTr("Creates a bounded realtime session intent through the configured Rust proxy."),
+            qsTr("DECLARE REALTIME SESSION"),
+            qsTr("CREATES A BOUNDED REALTIME SESSION INTENT THROUGH THE CONFIGURED RUST PROXY."),
             "http",
             "post",
             "/api/v1/streaming/session-start",
@@ -142,8 +142,8 @@ QtObject {
             true,
             "",
             [
-                parameter("model", "identifier", "body", true, qsTr("Registry model identifier."), modelId, [modelId]),
-                parameter("character_id", "identifier", "body", false, qsTr("Optional synchronized character identifier."), "", [], 64),
+                parameter("model", "identifier", "body", true, qsTr("REGISTRY MODEL IDENTIFIER."), modelId, [modelId]),
+                parameter("character_id", "identifier", "body", false, qsTr("OPTIONAL SYNCHRONIZED CHARACTER IDENTIFIER."), "", [], 64),
                 parameter("tier", "enumeration", "body", false, tierDescription(supportsFastMode), "standard", supportsFastMode ? ["standard", "hd"] : ["standard"])
             ]
         )
@@ -151,8 +151,8 @@ QtObject {
 
     function signalingEndpoint(modelId) {
         return endpoint(
-            qsTr("Open realtime signaling"),
-            qsTr("Opens Decart SDK signaling by appending /v1/stream to the session-start realtime_base_url; LiveKit carries media."),
+            qsTr("OPEN REALTIME SIGNALING"),
+            qsTr("OPENS DECART SDK SIGNALING BY APPENDING /v1/stream TO THE SESSION-START realtime_base_url; LIVEKIT CARRIES MEDIA."),
             "websocket",
             "connect",
             root.realtimeStreamPath,
@@ -160,9 +160,9 @@ QtObject {
             true,
             "",
             [
-                parameter("api_key", "identifier", "query", true, qsTr("Single-use credential returned by session-start; never the user access token.")),
-                parameter("model", "identifier", "query", true, qsTr("Canonical registry model identifier selected for the session intent."), modelId, [modelId]),
-                parameter("user_agent", "string", "query", true, qsTr("Integration user agent appended by the Decart SDK.")),
+                parameter("api_key", "identifier", "query", true, qsTr("SINGLE-USE CREDENTIAL RETURNED BY SESSION-START; NEVER THE USER ACCESS TOKEN.")),
+                parameter("model", "identifier", "query", true, qsTr("CANONICAL REGISTRY MODEL IDENTIFIER SELECTED FOR THE SESSION INTENT."), modelId, [modelId]),
+                parameter("user_agent", "string", "query", true, qsTr("INTEGRATION USER AGENT APPENDED BY THE DECART SDK.")),
                 parameter("stream", "videoStream", "media", true, realtimeStreamDescription(modelId))
             ]
         )
@@ -170,8 +170,8 @@ QtObject {
 
     function promptEndpoint() {
         return endpoint(
-            qsTr("Submit prompt"),
-            qsTr("Updates the live edit prompt after signaling is connected."),
+            qsTr("SUBMIT PROMPT"),
+            qsTr("UPDATES THE LIVE EDIT PROMPT AFTER SIGNALING IS CONNECTED."),
             "websocket",
             "message",
             root.realtimeStreamPath,
@@ -179,16 +179,16 @@ QtObject {
             true,
             "",
             [
-                parameter("prompt", "string", "message", true, qsTr("Edit description for live transformation."), "", [], 3500),
-                parameter("enhance_prompt", "boolean", "message", false, qsTr("Requests server-side prompt enhancement."), "false")
+                parameter("prompt", "string", "message", true, qsTr("EDIT DESCRIPTION FOR LIVE TRANSFORMATION."), "", [], 3500),
+                parameter("enhance_prompt", "boolean", "message", false, qsTr("REQUESTS SERVER-SIDE PROMPT ENHANCEMENT."), "false")
             ]
         )
     }
 
     function referenceEndpoint() {
         return endpoint(
-            qsTr("Set reference image"),
-            qsTr("Sets or clears the live editing reference image."),
+            qsTr("SET REFERENCE IMAGE"),
+            qsTr("SETS OR CLEARS THE LIVE EDITING REFERENCE IMAGE."),
             "websocket",
             "message",
             root.realtimeStreamPath,
@@ -196,17 +196,17 @@ QtObject {
             true,
             "",
             [
-                parameter("image_data", "imageBase64", "message", false, qsTr("Raw base64 JPEG, PNG, or WebP data; null clears the reference."), "", [], 0, root.referenceImageMaximumBytes, true),
-                parameter("enhance_prompt", "boolean", "message", false, qsTr("Requests server-side prompt enhancement."), "false"),
-                parameter("prompt", "string", "message", false, qsTr("Optional prompt applied with the reference image."), "", [], 3500)
+                parameter("image_data", "imageBase64", "message", false, qsTr("RAW BASE64 JPEG, PNG, OR WEBP DATA; NULL CLEARS THE REFERENCE."), "", [], 0, root.referenceImageMaximumBytes, true),
+                parameter("enhance_prompt", "boolean", "message", false, qsTr("REQUESTS SERVER-SIDE PROMPT ENHANCEMENT."), "false"),
+                parameter("prompt", "string", "message", false, qsTr("OPTIONAL PROMPT APPLIED WITH THE REFERENCE IMAGE."), "", [], 3500)
             ]
         )
     }
 
     function sessionEndEndpoint() {
         return endpoint(
-            qsTr("End realtime session"),
-            qsTr("Performs idempotent realtime session cleanup through the configured Rust proxy."),
+            qsTr("END REALTIME SESSION"),
+            qsTr("PERFORMS IDEMPOTENT REALTIME SESSION CLEANUP THROUGH THE CONFIGURED RUST PROXY."),
             "http",
             "post",
             "/api/v1/streaming/end",
@@ -214,8 +214,8 @@ QtObject {
             true,
             "",
             [
-                parameter("session_id", "identifier", "body", true, qsTr("Realtime session intent identifier.")),
-                parameter("reason", "string", "body", false, qsTr("Optional bounded local disconnect reason."), "", [], 128)
+                parameter("session_id", "identifier", "body", true, qsTr("REALTIME SESSION INTENT IDENTIFIER.")),
+                parameter("reason", "string", "body", false, qsTr("OPTIONAL BOUNDED LOCAL DISCONNECT REASON."), "", [], 128)
             ]
         )
     }
@@ -227,7 +227,7 @@ QtObject {
         endpoints.push(sessionEndEndpoint())
         return {
             documentationKey: modelId + "|realtime",
-            summary: qsTr("Realtime operations use session-start credentials, the Decart SDK stream route, and the billing tier bound to the session intent."),
+            summary: qsTr("REALTIME OPERATIONS USE SESSION-START CREDENTIALS, THE DECART SDK STREAM ROUTE, AND THE BILLING TIER BOUND TO THE SESSION INTENT."),
             endpoints: endpoints
         }
     }
@@ -238,7 +238,7 @@ QtObject {
             summary: root.batchUnavailableReason,
             endpoints: [
                 endpoint(
-                    qsTr("Submit batch generation"),
+                    qsTr("SUBMIT BATCH GENERATION"),
                     root.batchUnavailableReason,
                     "unavailable",
                     "none",
@@ -269,10 +269,10 @@ QtObject {
             family: "lucy",
             surface: "realtime",
             pageGroup: "lucy-edit-live",
-            title: qsTr("Lucy"),
-            description: qsTr("Edit video in realtime with controlled, targeted prompts"),
+            title: qsTr("LUCY"),
+            description: qsTr("EDIT VIDEO IN REALTIME WITH CONTROLLED, TARGETED PROMPTS"),
             versionLabel: number,
-            dropdownLabel: qsTr("Lucy %1").arg(number),
+            dropdownLabel: qsTr("LUCY %1").arg(number),
             dropdownDescription: dropdownDescription,
             generationKind: "stream",
             output: "video",
@@ -298,10 +298,10 @@ QtObject {
             family: "lucy",
             surface: "batch",
             pageGroup: "lucy-edit-2",
-            title: qsTr("Lucy"),
-            description: qsTr("Long-Form Video Editing"),
+            title: qsTr("LUCY"),
+            description: qsTr("LONG-FORM VIDEO EDITING"),
             versionLabel: number,
-            dropdownLabel: qsTr("Lucy %1").arg(number),
+            dropdownLabel: qsTr("LUCY %1").arg(number),
             dropdownDescription: dropdownDescription,
             generationKind: "queue",
             output: "video",

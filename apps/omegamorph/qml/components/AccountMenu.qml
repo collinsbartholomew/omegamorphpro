@@ -15,8 +15,8 @@ Button {
     property bool compact: App.windowWidth < Metrics.mobileBreakpoint
     readonly property string profileName: valueFromProfile(["display_name", "displayName", "name", "full_name"])
     readonly property string profileEmail: valueFromProfile(["email"])
-    readonly property string displayName: root.profileName.length > 0 ? root.profileName : qsTr("User")
-    readonly property string accountDetail: root.profileEmail.length > 0 ? root.profileEmail : qsTr("Personal")
+    readonly property string displayName: root.profileName.length > 0 ? root.profileName : qsTr("USER")
+    readonly property string accountDetail: root.profileEmail.length > 0 ? root.profileEmail : qsTr("PERSONAL")
     readonly property string tierText: {
         const tier = String(Auth.tier || "").trim()
         return (tier.length > 0 ? tier : "free").toUpperCase()
@@ -33,8 +33,8 @@ Button {
     hoverEnabled: true
 
     Accessible.role: Accessible.Button
-    Accessible.name: qsTr("Account menu for %1").arg(root.displayName)
-    Accessible.description: qsTr("Opens personal account, credits, usage, API keys, billing, and sign-out actions")
+    Accessible.name: qsTr("ACCOUNT MENU FOR %1").arg(root.displayName)
+    Accessible.description: qsTr("OPENS PERSONAL ACCOUNT, CREDITS, USAGE, API KEYS, BILLING, AND SIGN-OUT ACTIONS")
     Accessible.expandable: true
     Accessible.expanded: accountMenuPopup.opened
     Keys.onReturnPressed: function(event) {
@@ -164,6 +164,7 @@ Button {
             elide: Text.ElideRight
 
             Accessible.ignored: true
+            textFormat: Text.PlainText
         }
     }
 
@@ -219,8 +220,8 @@ Button {
         id: accountMenuPopup
 
         parent: root
-        readonly property real windowWidth: Window.window ? Window.window.width : Number.MAX_SAFE_INTEGER
-        readonly property real windowHeight: Window.window ? Window.window.height : Number.MAX_SAFE_INTEGER
+        readonly property real windowWidth: root.Window.window ? root.Window.window.width : Number.MAX_SAFE_INTEGER
+        readonly property real windowHeight: root.Window.window ? root.Window.window.height : Number.MAX_SAFE_INTEGER
         readonly property real globalTop: root.mapToItem(null, 0, 0).y
         x: Math.max(Metrics.spacingSm - root.mapToItem(null, 0, 0).x, root.width - width)
         y: Math.min(root.height + Metrics.spacingXs, Math.max(Metrics.spacingSm, windowHeight - globalTop - height - Metrics.spacingSm))
@@ -277,6 +278,7 @@ Button {
                         elide: Text.ElideRight
 
                         Accessible.ignored: true
+                        textFormat: Text.PlainText
                     }
 
                     Text {
@@ -287,6 +289,7 @@ Button {
                         elide: Text.ElideRight
 
                         Accessible.ignored: true
+                        textFormat: Text.PlainText
                     }
                 }
 
@@ -312,7 +315,7 @@ Button {
             id: personalItem
 
             objectName: "personalAccountMenuItem"
-            text: qsTr("Personal")
+            text: qsTr("PERSONAL")
             implicitHeight: root.compact ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
             leftPadding: Metrics.spacingSm
             rightPadding: Metrics.spacingSm
@@ -321,7 +324,7 @@ Button {
 
             Accessible.name: text
             Accessible.role: Accessible.MenuItem
-            Accessible.description: qsTr("Open the personal account home")
+            Accessible.description: qsTr("OPEN THE PERSONAL ACCOUNT HOME")
 
             contentItem: ActionContent {
                 label: personalItem.text
@@ -353,8 +356,8 @@ Button {
             padding: Metrics.spacingSm
 
             Accessible.role: Accessible.MenuItem
-            Accessible.name: qsTr("Credits balance: %1. Activate to top up.").arg(menuCredits.Accessible.name)
-            Accessible.description: qsTr("Opens the credit top-up flow")
+            Accessible.name: qsTr("CREDITS BALANCE: %1. ACTIVATE TO TOP UP.").arg(menuCredits.Accessible.name)
+            Accessible.description: qsTr("OPENS THE CREDIT TOP-UP FLOW")
 
             contentItem: CreditBalance {
                 id: menuCredits
@@ -386,7 +389,7 @@ Button {
             id: usageItem
 
             objectName: "usageMenuItem"
-            text: qsTr("Usage")
+            text: qsTr("USAGE")
             implicitHeight: root.compact ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
             leftPadding: Metrics.spacingSm
             rightPadding: Metrics.spacingSm
@@ -413,7 +416,7 @@ Button {
             id: apiKeysItem
 
             objectName: "apiKeysMenuItem"
-            text: qsTr("API Keys")
+            text: qsTr("API KEYS")
             implicitHeight: root.compact ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
             leftPadding: Metrics.spacingSm
             rightPadding: Metrics.spacingSm
@@ -440,7 +443,7 @@ Button {
             id: billingItem
 
             objectName: "billingMenuItem"
-            text: qsTr("Billing")
+            text: qsTr("BILLING")
             implicitHeight: root.compact ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
             leftPadding: Metrics.spacingSm
             rightPadding: Metrics.spacingSm
@@ -476,7 +479,7 @@ Button {
             id: signOutItem
 
             objectName: "signOutMenuItem"
-            text: qsTr("Sign out")
+            text: qsTr("SIGN OUT")
             implicitHeight: root.compact ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
             leftPadding: Metrics.spacingSm
             rightPadding: Metrics.spacingSm

@@ -108,7 +108,7 @@ Rectangle {
         // Latency chip (Electron: ##MS tabular-nums, colored by thresholds)
         Text {
             visible: Session.isActive && Session.rttMs >= 0
-            text: qsTr("%1 ms").arg(Math.round(Session.rttMs))
+            text: qsTr("%1 MS").arg(Math.round(Session.rttMs))
             color: Session.connectionQuality === "good" ? Colors.statusSuccess
                  : Session.connectionQuality === "fair" ? Colors.statusWarning
                  : Colors.statusError
@@ -141,7 +141,7 @@ Rectangle {
                 anchors.top: parent.bottom
                 anchors.topMargin: 6
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Copy stream URL for OBS")
+                text: qsTr("COPY STREAM URL FOR OBS")
                 shown: copiedMa.containsMouse
             }
 

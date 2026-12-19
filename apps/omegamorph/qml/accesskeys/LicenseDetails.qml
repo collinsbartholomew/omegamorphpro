@@ -38,14 +38,14 @@ ColumnLayout {
     objectName: "accessKeysLicenseDetails"
     spacing: Metrics.spacingLg
     Accessible.role: Accessible.Grouping
-    Accessible.name: qsTr("Current product license")
+    Accessible.name: qsTr("CURRENT PRODUCT LICENSE")
     Accessible.description: root.statusText
 
     Card {
         Layout.fillWidth: true
         contentPadding: Metrics.cardPadding
         implicitHeight: summaryLayout.implicitHeight + 2 * contentPadding
-        Accessible.name: qsTr("License and credit summary")
+        Accessible.name: qsTr("LICENSE AND CREDIT SUMMARY")
 
         ColumnLayout {
             id: summaryLayout
@@ -65,7 +65,7 @@ ColumnLayout {
 
                     Text {
                         Layout.fillWidth: true
-                        text: qsTr("Current product license")
+                        text: qsTr("CURRENT PRODUCT LICENSE")
                         color: Colors.foreground
                         font: Theme.fontTitle
                         wrapMode: Text.WordWrap
@@ -75,7 +75,7 @@ ColumnLayout {
 
                     Text {
                         Layout.fillWidth: true
-                        text: qsTr("Reconciled with the server for this account and device")
+                        text: qsTr("RECONCILED WITH THE SERVER FOR THIS ACCOUNT AND DEVICE")
                         color: Colors.mutedForeground
                         font: Theme.fontSmall
                         wrapMode: Text.WordWrap
@@ -89,7 +89,7 @@ ColumnLayout {
                     running: visible
                     size: Metrics.iconMd
                     strokeWidth: Metrics.borderWidthStrong
-                    Accessible.name: qsTr("Revalidating license")
+                    Accessible.name: qsTr("REVALIDATING LICENSE")
                 }
 
                 StatusPill {
@@ -110,7 +110,7 @@ ColumnLayout {
                     spacing: Metrics.spacing2xs
 
                     Text {
-                        text: qsTr("Plan")
+                        text: qsTr("PLAN")
                         color: Colors.mutedForeground
                         font: Theme.fontLabel
                         textFormat: Text.PlainText
@@ -124,7 +124,7 @@ ColumnLayout {
                         font: Theme.fontTitle
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
-                        Accessible.name: qsTr("Plan: %1").arg(root.planText)
+                        Accessible.name: qsTr("PLAN: %1").arg(root.planText)
                     }
                 }
 
@@ -133,7 +133,7 @@ ColumnLayout {
                     spacing: Metrics.spacing2xs
 
                     Text {
-                        text: qsTr("Available credits")
+                        text: qsTr("AVAILABLE CREDITS")
                         color: Colors.mutedForeground
                         font: Theme.fontLabel
                         textFormat: Text.PlainText
@@ -154,8 +154,8 @@ ColumnLayout {
                             elide: Text.ElideRight
                             textFormat: Text.PlainText
                             Accessible.name: root.creditsAvailable
-                                    ? qsTr("%1 credits available").arg(root.totalCreditsText)
-                                    : qsTr("Credit balance unavailable")
+                                    ? qsTr("%1 CREDITS AVAILABLE").arg(root.totalCreditsText)
+                                    : qsTr("CREDIT BALANCE UNAVAILABLE")
                         }
 
                         BusyIndicator {
@@ -163,14 +163,14 @@ ColumnLayout {
                             running: visible
                             size: Metrics.iconSm
                             strokeWidth: Metrics.borderWidthStrong
-                            Accessible.name: qsTr("Refreshing credit balance")
+                            Accessible.name: qsTr("REFRESHING CREDIT BALANCE")
                         }
                     }
 
                     Text {
                         Layout.fillWidth: true
                         visible: root.creditsAvailable
-                        text: qsTr("%1 purchased · %2 bonus").arg(root.purchasedCreditsText).arg(root.bonusCreditsText)
+                        text: qsTr("%1 PURCHASED · %2 BONUS").arg(root.purchasedCreditsText).arg(root.bonusCreditsText)
                         color: Colors.mutedForeground
                         font: Theme.fontSmall
                         wrapMode: Text.WordWrap
@@ -183,7 +183,7 @@ ColumnLayout {
 
                         Layout.fillWidth: true
                         visible: root.creditsAvailable && root.totalCredits <= 0
-                        text: qsTr("You're out of credits — top up to keep morphing.")
+                        text: qsTr("YOU'RE OUT OF CREDITS — TOP UP TO KEEP MORPHING.")
                         color: Colors.statusWarning
                         font: Theme.fontSmall
                         wrapMode: Text.WordWrap
@@ -197,7 +197,7 @@ ColumnLayout {
                     spacing: Metrics.spacing2xs
 
                     Text {
-                        text: qsTr("Device activation")
+                        text: qsTr("DEVICE ACTIVATION")
                         color: Colors.mutedForeground
                         font: Theme.fontLabel
                         textFormat: Text.PlainText
@@ -211,7 +211,7 @@ ColumnLayout {
                         font: Theme.fontStrong
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
-                        Accessible.name: qsTr("Device activation: %1").arg(root.deviceText)
+                        Accessible.name: qsTr("DEVICE ACTIVATION: %1").arg(root.deviceText)
                     }
                 }
             }
@@ -224,7 +224,7 @@ ColumnLayout {
                 border.width: Metrics.borderWidth
                 border.color: Colors.border
                 Accessible.role: Accessible.Grouping
-                Accessible.name: qsTr("Masked license key")
+                Accessible.name: qsTr("MASKED LICENSE KEY")
                 Accessible.description: root.secretHelp
 
                 ColumnLayout {
@@ -237,7 +237,7 @@ ColumnLayout {
                     spacing: Metrics.spacingXs
 
                     Text {
-                        text: qsTr("Secret key")
+                        text: qsTr("SECRET KEY")
                         color: Colors.mutedForeground
                         font: Theme.fontLabel
                         textFormat: Text.PlainText
@@ -272,16 +272,16 @@ ColumnLayout {
 
     SectionHeader {
         Layout.fillWidth: true
-        title: qsTr("License record")
-        description: qsTr("Server-backed fields are shown where the product-license contract provides them. Unsupported source fields remain explicit.")
+        title: qsTr("LICENSE RECORD")
+        description: qsTr("SERVER-BACKED FIELDS ARE SHOWN WHERE THE PRODUCT-LICENSE CONTRACT PROVIDES THEM. UNSUPPORTED SOURCE FIELDS REMAIN EXPLICIT.")
 
         SecondaryButton {
             objectName: "accessKeysRecordRevalidateButton"
-            text: qsTr("Revalidate")
+            text: qsTr("REVALIDATE")
             implicitHeight: Metrics.minimumTouchTarget
             busy: root.statusLoading
             compact: true
-            accessibleDescription: qsTr("Reconcile this license and refresh the account credit balance")
+            accessibleDescription: qsTr("RECONCILE THIS LICENSE AND REFRESH THE ACCOUNT CREDIT BALANCE")
             onClicked: root.revalidateRequested()
         }
     }
@@ -290,7 +290,7 @@ ColumnLayout {
         Layout.fillWidth: true
         contentPadding: Metrics.cardPaddingCompact
         implicitHeight: recordLayout.implicitHeight + 2 * contentPadding
-        Accessible.name: qsTr("Product license fields")
+        Accessible.name: qsTr("PRODUCT LICENSE FIELDS")
 
         ColumnLayout {
             id: recordLayout

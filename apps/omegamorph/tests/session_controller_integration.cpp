@@ -17,7 +17,9 @@
 #include <QUrl>
 #include <QUrlQuery>
 
+#ifdef OMEGAMORPH_WITH_DECART
 #include <decart/models.h>
+#endif
 
 #include <memory>
 #include <mutex>
@@ -296,6 +298,7 @@ QString streamPathFor(const QString &model)
 #ifdef OMEGAMORPH_WITH_DECART
     return QString::fromStdString(decart::models::realtime(model.toStdString()).urlPath);
 #else
+    Q_UNUSED(model);
     return QStringLiteral("/v1/stream");
 #endif
 }

@@ -60,16 +60,9 @@ Item {
                 ctx.stroke()
             }
         }
-        Component.onCompleted: Qt.callLater(requestPaint)
-        onVisibleChanged: Qt.callLater(requestPaint)
+        Component.onCompleted: if (visible) Qt.callLater(requestPaint)
+        onVisibleChanged: if (visible) Qt.callLater(requestPaint)
         onWidthChanged: requestPaint()
         onHeightChanged: requestPaint()
-
-        Timer {
-            interval: 50
-            repeat: false
-            running: true
-            onTriggered: canvas.requestPaint()
-        }
     }
 }

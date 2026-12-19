@@ -313,7 +313,7 @@ int main(int argc, char* argv[]) {
 	// Server-side force disconnect also surfaces its reason as a toast.
 	QObject::connect(auth, &AuthManager::forceDisconnected, notifier,
 	                 [notifier](const QString& reason) {
-		                 notifier->push(reason.isEmpty() ? QStringLiteral("Disconnected by server")
+		                 notifier->push(reason.isEmpty() ? QStringLiteral("DISCONNECTED BY SERVER")
 			                                             : reason,
 			                                QString(), QStringLiteral("error"), QString());
 	                 });
@@ -751,9 +751,9 @@ int main(int argc, char* argv[]) {
 		QTimer::singleShot(1700, &app, [appCtrl]() { appCtrl->setCurrentPageForced(QStringLiteral("dashboard")); });
 		QTimer::singleShot(2500, qApp, [grab]() { grab(QStringLiteral("02-dashboard")); });
 		QTimer::singleShot(2600, qApp, [appCtrl, notifier]() {
-			notifier->push(QStringLiteral("Session ready"), QStringLiteral("Your stage is ready for a new character."), QStringLiteral("info"));
-			notifier->push(QStringLiteral("Payment confirmed"), QStringLiteral("25 credits were added."), QStringLiteral("success"), QStringLiteral("payment"));
-			notifier->push(QStringLiteral("Camera needs attention"), QStringLiteral("The selected camera stopped responding. Reconnect it and try again."), QStringLiteral("warning"));
+			notifier->push(QStringLiteral("SESSION READY"), QStringLiteral("YOUR STAGE IS READY FOR A NEW CHARACTER."), QStringLiteral("info"));
+			notifier->push(QStringLiteral("PAYMENT CONFIRMED"), QStringLiteral("25 CREDITS WERE ADDED."), QStringLiteral("success"), QStringLiteral("payment"));
+			notifier->push(QStringLiteral("CAMERA NEEDS ATTENTION"), QStringLiteral("THE SELECTED CAMERA STOPPED RESPONDING. RECONNECT IT AND TRY AGAIN."), QStringLiteral("warning"));
 			appCtrl->requestOpenNotifications();
 		});
 		QTimer::singleShot(3400, qApp, [grab, appCtrl]() { grab(QStringLiteral("03-notifications")); appCtrl->requestEscape(); });
@@ -816,7 +816,7 @@ int main(int argc, char* argv[]) {
 					sheet->setProperty("checkoutUrl", QStringLiteral("https://paystack.com"));
 					sheet->setProperty("orderId", QStringLiteral("order_demo_123456"));
 					sheet->setProperty("providerRef", QStringLiteral("invoice_demo_123456"));
-					sheet->setProperty("statusText", QStringLiteral("Browser opened. Return here when your payment is complete."));
+					sheet->setProperty("statusText", QStringLiteral("BROWSER OPENED. RETURN HERE WHEN YOUR PAYMENT IS COMPLETE."));
 					sheet->setProperty("open", true);
 				}
 			}

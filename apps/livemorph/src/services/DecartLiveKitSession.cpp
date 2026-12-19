@@ -39,7 +39,7 @@ public:
     void connect(const DecartConnectConfig &, const DecartDriverCallbacks &callbacks) override
     {
         if (callbacks.onError)
-            callbacks.onError(QStringLiteral("Decart C++ SDK support is not built"),
+            callbacks.onError(QStringLiteral("DECART C++ SDK SUPPORT IS NOT BUILT"),
                               QStringLiteral("decart_sdk_unavailable"));
     }
     void disconnect() override {}
@@ -115,7 +115,7 @@ void DecartLiveKitSession::start()
     if (m_running.load())
         return;
     if (m_config.credential.isEmpty() || m_config.baseUrl.isEmpty()) {
-        setError(QStringLiteral("Realtime session credentials are missing"), QStringLiteral("missing_credentials"));
+        setError(QStringLiteral("REALTIME SESSION CREDENTIALS ARE MISSING"), QStringLiteral("missing_credentials"));
         return;
     }
     m_generation.fetch_add(1);
@@ -189,7 +189,7 @@ void DecartLiveKitSession::workerMain()
             reportError(QString::fromUtf8(error.what()), QStringLiteral("connection_failed"),
                         job.generation, job.credential);
         } catch (...) {
-            reportError(QStringLiteral("Unknown Decart driver error"),
+            reportError(QStringLiteral("UNKNOWN DECART DRIVER ERROR"),
                         QStringLiteral("connection_failed"), job.generation, job.credential);
         }
     }
@@ -380,7 +380,7 @@ void DecartLiveKitSession::sendSetImage(const QString &base64Image, const QStrin
                                         bool enhancePrompt)
 {
     if (base64Image.size() > 6 * 1024 * 1024) {
-        setError(QStringLiteral("Reference image too large — not sent"), QStringLiteral("outbound_backpressure"));
+        setError(QStringLiteral("REFERENCE IMAGE TOO LARGE — NOT SENT"), QStringLiteral("outbound_backpressure"));
         return;
     }
     quint64 targetRevision = 0;
@@ -524,9 +524,9 @@ void DecartLiveKitSession::captureMain(std::shared_ptr<DecartDriver> driver, qui
     } catch (const std::exception &error) {
         captureError = QString::fromUtf8(error.what());
         if (captureError.isEmpty())
-            captureError = QStringLiteral("Frame capture failed");
+            captureError = QStringLiteral("FRAME CAPTURE FAILED");
     } catch (...) {
-        captureError = QStringLiteral("Unknown frame capture error");
+        captureError = QStringLiteral("UNKNOWN FRAME CAPTURE ERROR");
     }
     if (!captureError.isEmpty()) {
         requestCaptureStop();

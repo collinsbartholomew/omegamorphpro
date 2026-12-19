@@ -699,14 +699,14 @@ QString PlatformServices::capabilityUnavailableReason(const QString &name) const
     if (hasCapability(name))
         return {};
     if (name == QLatin1String("reveal_files"))
-        return tr("Revealing files is unavailable on this platform.");
+        return tr("REVEALING FILES IS UNAVAILABLE ON THIS PLATFORM.");
     if (name == QLatin1String("native_file_pickers"))
-        return tr("Native file pickers are unavailable on this platform.");
+        return tr("NATIVE FILE PICKERS ARE UNAVAILABLE ON THIS PLATFORM.");
     if (name == QLatin1String("safe_area") || name == QLatin1String("background_suspension"))
-        return tr("This capability is available only on mobile platforms.");
+        return tr("THIS CAPABILITY IS AVAILABLE ONLY ON MOBILE PLATFORMS.");
     if (name == QLatin1String("deep_links"))
-        return tr("Deep link delivery is available only on desktop platforms.");
-    return tr("The requested capability is unavailable.");
+        return tr("DEEP LINK DELIVERY IS AVAILABLE ONLY ON DESKTOP PLATFORMS.");
+    return tr("THE REQUESTED CAPABILITY IS UNAVAILABLE.");
 }
 
 QUrl PlatformServices::validatedExternalUrl(const QString &raw)
@@ -912,9 +912,9 @@ bool PlatformServices::openExternal(const QString &url)
 {
     const QUrl validated = validatedExternalUrl(url);
     if (validated.isEmpty())
-        return fail(QStringLiteral("open-external"), tr("The external URL is invalid or uses an untrusted transport."));
+        return fail(QStringLiteral("open-external"), tr("THE EXTERNAL URL IS INVALID OR USES AN UNTRUSTED TRANSPORT."));
     if (!openSystemUrl(validated))
-        return fail(QStringLiteral("open-external"), tr("No system browser accepted the request."));
+        return fail(QStringLiteral("open-external"), tr("NO SYSTEM BROWSER ACCEPTED THE REQUEST."));
     clearError();
     return true;
 }
@@ -928,11 +928,11 @@ bool PlatformServices::openTrustedUrl(const QString &url, const QStringList &all
 {
     const QUrl validated = validatedExternalUrl(url);
     if (validated.isEmpty())
-        return fail(QStringLiteral("open-trusted-url"), tr("The external URL is invalid or uses an untrusted transport."));
+        return fail(QStringLiteral("open-trusted-url"), tr("THE EXTERNAL URL IS INVALID OR USES AN UNTRUSTED TRANSPORT."));
     if (!isHostAllowed(validated, allowedHosts))
-        return fail(QStringLiteral("open-trusted-url"), tr("The external URL host is not approved."));
+        return fail(QStringLiteral("open-trusted-url"), tr("THE EXTERNAL URL HOST IS NOT APPROVED."));
     if (!openSystemUrl(validated))
-        return fail(QStringLiteral("open-trusted-url"), tr("No system browser accepted the request."));
+        return fail(QStringLiteral("open-trusted-url"), tr("NO SYSTEM BROWSER ACCEPTED THE REQUEST."));
     clearError();
     return true;
 }
@@ -948,7 +948,7 @@ bool PlatformServices::handleDeepLink(const QString &url)
             emit deepLinkReceived(url.trimmed());
             return true;
         }
-        const QString reason = tr("The OmegaMorph deep link is invalid.");
+        const QString reason = tr("THE OMEGAMORPH DEEP LINK IS INVALID.");
         fail(QStringLiteral("deep-link"), reason);
         emit deepLinkRejected(reason);
         return false;
@@ -963,13 +963,13 @@ bool PlatformServices::handleDeepLink(const QString &url)
 bool PlatformServices::copyText(const QString &text)
 {
     if (text.size() > kMaximumClipboardCharacters)
-        return fail(QStringLiteral("copy-text"), tr("The text is too large for the system clipboard."));
+        return fail(QStringLiteral("copy-text"), tr("THE TEXT IS TOO LARGE FOR THE SYSTEM CLIPBOARD."));
 #if defined(QT_NO_CLIPBOARD)
-    return fail(QStringLiteral("copy-text"), tr("The system clipboard is unavailable."));
+    return fail(QStringLiteral("copy-text"), tr("THE SYSTEM CLIPBOARD IS UNAVAILABLE."));
 #else
     QClipboard *clipboard = systemClipboard();
     if (!clipboard)
-        return fail(QStringLiteral("copy-text"), tr("The system clipboard is unavailable."));
+        return fail(QStringLiteral("copy-text"), tr("THE SYSTEM CLIPBOARD IS UNAVAILABLE."));
     clipboard->setText(text, QClipboard::Clipboard);
     clearError();
     return true;
@@ -984,11 +984,11 @@ bool PlatformServices::copyToClipboard(const QString &text)
 bool PlatformServices::clearClipboard()
 {
 #if defined(QT_NO_CLIPBOARD)
-    return fail(QStringLiteral("clear-clipboard"), tr("The system clipboard is unavailable."));
+    return fail(QStringLiteral("clear-clipboard"), tr("THE SYSTEM CLIPBOARD IS UNAVAILABLE."));
 #else
     QClipboard *clipboard = systemClipboard();
     if (!clipboard)
-        return fail(QStringLiteral("clear-clipboard"), tr("The system clipboard is unavailable."));
+        return fail(QStringLiteral("clear-clipboard"), tr("THE SYSTEM CLIPBOARD IS UNAVAILABLE."));
     clipboard->clear(QClipboard::Clipboard);
     clearError();
     return true;
@@ -998,18 +998,18 @@ bool PlatformServices::clearClipboard()
 bool PlatformServices::revealPath(const QString &path)
 {
     if (!canRevealFiles())
-        return fail(QStringLiteral("reveal-path"), tr("Revealing files is unavailable on this platform."));
+        return fail(QStringLiteral("reveal-path"), tr("REVEALING FILES IS UNAVAILABLE ON THIS PLATFORM."));
 
     QString localPath = path.trimmed();
     if (localPath.isEmpty() || localPath.size() > 4096 || localPath.contains(QChar::Null))
-        return fail(QStringLiteral("reveal-path"), tr("The local file path is invalid."));
+        return fail(QStringLiteral("reveal-path"), tr("THE LOCAL FILE PATH IS INVALID."));
 
     if (localPath.startsWith(QStringLiteral("file:"), Qt::CaseInsensitive)) {
         const QUrl url(localPath, QUrl::StrictMode);
         if (!url.isValid() || url.scheme().toLower() != QLatin1String("file")
             || (!url.host().isEmpty() && url.host().compare(QStringLiteral("localhost"), Qt::CaseInsensitive) != 0)
             || hasUserInfo(url) || url.port() != -1 || url.hasQuery() || url.hasFragment()) {
-            return fail(QStringLiteral("reveal-path"), tr("Only local file URLs can be revealed."));
+            return fail(QStringLiteral("reveal-path"), tr("ONLY LOCAL FILE URLS CAN BE REVEALED."));
         }
         // QUrl preserves even the localhost authority as a UNC-style prefix
         // ("//localhost/path"). The authority was validated above, so remove
@@ -1018,31 +1018,31 @@ bool PlatformServices::revealPath(const QString &path)
         localUrl.setHost(QString());
         localPath = localUrl.toLocalFile();
         if (localPath.isEmpty() || localPath.size() > 4096 || localPath.contains(QChar::Null))
-            return fail(QStringLiteral("reveal-path"), tr("The local file path is invalid."));
+            return fail(QStringLiteral("reveal-path"), tr("THE LOCAL FILE PATH IS INVALID."));
     } else if (localPath.contains(QStringLiteral("://"))) {
-        return fail(QStringLiteral("reveal-path"), tr("Only local file paths can be revealed."));
+        return fail(QStringLiteral("reveal-path"), tr("ONLY LOCAL FILE PATHS CAN BE REVEALED."));
     }
 
     if (localPath.startsWith(QStringLiteral("\\\\")) || localPath.startsWith(QStringLiteral("//")))
-        return fail(QStringLiteral("reveal-path"), tr("Network paths cannot be revealed as local files."));
+        return fail(QStringLiteral("reveal-path"), tr("NETWORK PATHS CANNOT BE REVEALED AS LOCAL FILES."));
     if (!QDir::isAbsolutePath(localPath))
-        return fail(QStringLiteral("reveal-path"), tr("An absolute local file path is required."));
+        return fail(QStringLiteral("reveal-path"), tr("AN ABSOLUTE LOCAL FILE PATH IS REQUIRED."));
 
     const QFileInfo requested(QDir::cleanPath(localPath));
     if (!requested.exists())
-        return fail(QStringLiteral("reveal-path"), tr("The requested file or directory does not exist."));
+        return fail(QStringLiteral("reveal-path"), tr("THE REQUESTED FILE OR DIRECTORY DOES NOT EXIST."));
     const QString canonicalPath = requested.canonicalFilePath();
     if (canonicalPath.isEmpty())
-        return fail(QStringLiteral("reveal-path"), tr("The local file path cannot be resolved."));
+        return fail(QStringLiteral("reveal-path"), tr("THE LOCAL FILE PATH CANNOT BE RESOLVED."));
     const QFileInfo canonical(canonicalPath);
     if (!canonical.exists() || !canonical.isAbsolute()
         || (!canonical.isFile() && !canonical.isDir())) {
-        return fail(QStringLiteral("reveal-path"), tr("The local file path cannot be resolved."));
+        return fail(QStringLiteral("reveal-path"), tr("THE LOCAL FILE PATH CANNOT BE RESOLVED."));
     }
 
     const bool opened = canonical.isDir() ? openLocalDirectory(canonicalPath) : revealNativeFile(canonicalPath);
     if (!opened)
-        return fail(QStringLiteral("reveal-path"), tr("No system file manager accepted the request."));
+        return fail(QStringLiteral("reveal-path"), tr("NO SYSTEM FILE MANAGER ACCEPTED THE REQUEST."));
     clearError();
     return true;
 }

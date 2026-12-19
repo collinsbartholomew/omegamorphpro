@@ -151,7 +151,7 @@ QVariantMap BillingModel::selectedPackage() const
         return QVariantMap{
             {QStringLiteral("key"), QStringLiteral("custom")},
             {QStringLiteral("id"), QStringLiteral("custom")},
-            {QStringLiteral("name"), tr("Custom amount")},
+            {QStringLiteral("name"), tr("CUSTOM AMOUNT")},
             {QStringLiteral("custom"), true},
             {QStringLiteral("supported"), false},
             {QStringLiteral("price_usd"), m_customAmountUsd},
@@ -175,17 +175,17 @@ QString BillingModel::customAmountError() const
         return {};
     if (!std::isfinite(m_customAmountUsd) || m_customAmountUsd < CustomMinimumUsd
         || m_customAmountUsd > CustomMaximumUsd) {
-        return tr("Enter a whole-dollar amount from $%1 to $%2.")
+        return tr("ENTER A WHOLE-DOLLAR AMOUNT FROM $%1 TO $%2.")
             .arg(CustomMinimumUsd).arg(CustomMaximumUsd);
     }
     if (std::floor(m_customAmountUsd) != m_customAmountUsd)
-        return tr("Enter a whole-dollar amount.");
+        return tr("ENTER A WHOLE-DOLLAR AMOUNT.");
     return {};
 }
 
 QString BillingModel::customAmountHint() const
 {
-    return tr("Custom amounts from $%1 to $%2 are shown for parity, but this billing service only accepts listed packages.")
+    return tr("CUSTOM AMOUNTS FROM $%1 TO $%2 ARE SHOWN FOR PARITY, BUT THIS BILLING SERVICE ONLY ACCEPTS LISTED PACKAGES.")
         .arg(CustomMinimumUsd).arg(CustomMaximumUsd);
 }
 
@@ -193,7 +193,7 @@ bool BillingModel::customPurchaseSupported() const { return false; }
 
 QString BillingModel::customUnavailableReason() const
 {
-    return tr("Custom purchases are unavailable with this billing service. Choose a listed package.");
+    return tr("CUSTOM PURCHASES ARE UNAVAILABLE WITH THIS BILLING SERVICE. CHOOSE A LISTED PACKAGE.");
 }
 
 bool BillingModel::canCheckout() const
@@ -217,26 +217,26 @@ QString BillingModel::checkoutUnavailableReason() const
     if (m_customSelected)
         return customUnavailableReason();
     if (!m_pendingOrderId.isEmpty())
-        return tr("A payment is already in progress.");
+        return tr("A PAYMENT IS ALREADY IN PROGRESS.");
     if (m_shuttingDown)
-        return tr("The billing service is shutting down.");
+        return tr("THE BILLING SERVICE IS SHUTTING DOWN.");
     if (orderBusy())
-        return tr("A payment request is already in progress.");
+        return tr("A PAYMENT REQUEST IS ALREADY IN PROGRESS.");
     if (!m_packagesLoaded)
-        return tr("Credit packages have not loaded yet.");
+        return tr("CREDIT PACKAGES HAVE NOT LOADED YET.");
     if (m_selectedPackageKey.isEmpty() || packageForKey(m_selectedPackageKey).isEmpty())
-        return tr("Choose a credit package.");
+        return tr("CHOOSE A CREDIT PACKAGE.");
     if (m_selectedProvider.isEmpty() || !providerAvailable(m_selectedProvider))
-        return tr("No payment provider is available.");
+        return tr("NO PAYMENT PROVIDER IS AVAILABLE.");
     if (!m_api)
-        return tr("The billing service is not configured.");
+        return tr("THE BILLING SERVICE IS NOT CONFIGURED.");
     return {};
 }
 
 quint64 BillingModel::refreshBalance()
 {
     if (!m_api || m_shuttingDown) {
-        setBalanceError(tr("The billing service is not configured."));
+        setBalanceError(tr("THE BILLING SERVICE IS NOT CONFIGURED."));
         return 0;
     }
     for (auto iterator = m_requests.cbegin(); iterator != m_requests.cend(); ++iterator) {
@@ -246,7 +246,7 @@ quint64 BillingModel::refreshBalance()
     setBalanceError(QString());
     const quint64 operationId = m_api->fetchCreditsBalance();
     if (operationId == 0) {
-        setBalanceError(tr("The balance request could not be started."));
+        setBalanceError(tr("THE BALANCE REQUEST COULD NOT BE STARTED."));
         return 0;
     }
     trackRequest(operationId, RequestKind::Balance);
@@ -256,7 +256,7 @@ quint64 BillingModel::refreshBalance()
 quint64 BillingModel::refreshPackages()
 {
     if (!m_api || m_shuttingDown) {
-        setPackagesError(tr("The billing service is not configured."));
+        setPackagesError(tr("THE BILLING SERVICE IS NOT CONFIGURED."));
         return 0;
     }
     for (auto iterator = m_requests.cbegin(); iterator != m_requests.cend(); ++iterator) {
@@ -266,7 +266,7 @@ quint64 BillingModel::refreshPackages()
     setPackagesError(QString());
     const quint64 operationId = m_api->fetchPaymentPackages();
     if (operationId == 0) {
-        setPackagesError(tr("The package request could not be started."));
+        setPackagesError(tr("THE PACKAGE REQUEST COULD NOT BE STARTED."));
         return 0;
     }
     trackRequest(operationId, RequestKind::Packages);

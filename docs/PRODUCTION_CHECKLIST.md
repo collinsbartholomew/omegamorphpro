@@ -9,6 +9,7 @@
 - [ ] `DECART_API_KEY` set
 - [ ] `PAYSTACK_SECRET_KEY` + `PAYSTACK_WEBHOOK_SECRET`
 - [ ] Optional: `NOWPAYMENTS_API_KEY` + IPN URL
+- [ ] Optional: `FLUTTERWAVE_CLIENT_ID` + `FLUTTERWAVE_CLIENT_SECRET` (+ `FLUTTERWAVE_WEBHOOK_SECRET_HASH`) — v4 is the only Flutterwave rail; the retired v3 `FLUTTERWAVE_SECRET_KEY`/`FLUTTERWAVE_PUBLIC_KEY` are ignored
 - [ ] Optional: `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` + redirect URI
 - [ ] `ALLOW_MANUAL_PAYMENTS=false`
 - [ ] `ALLOW_CREDITS_ADJUST=false`
@@ -21,9 +22,9 @@
 - Google OAuth redirect → `{PUBLIC_BASE_URL}/api/v1/auth/oauth/google/callback`
 
 ## 3. Desktop packaging
-- [ ] Qt **WebEngine** linked and deployed (`windeployqt` / `macdeployqt` / linuxdeploy)
+- [ ] Qt runtime deployed (`windeployqt` / `macdeployqt` / `packaging/deploy-linux.sh`) plus both LiveKit runtime libraries (`liblivekit`, `liblivekit_ffi`) and the GStreamer runtime — Qt WebEngine is **not** an application dependency
 - [ ] Code-sign Windows / macOS binaries
-- [ ] Register `livemorph://` protocol (deploy scripts do this)
+- [ ] Register `omegarevelation://` protocol (legacy `livemorph://` still accepted; deploy scripts do this)
 - [ ] Default API base URL points at production HTTPS API
 
 ## 4. Smoke tests
@@ -32,11 +33,11 @@
 - [ ] Google OAuth (if enabled): ticket exchange → signed in
 - [ ] Buy credits: Paystack checkout + webhook credit
 - [ ] Optional crypto invoice + IPN
-- [ ] Start morph: camera → WebEngine → Decart, credits debit
+- [ ] Start morph: camera → Decart C++ SDK / LiveKit session (`DecartLiveKitSession`), credits debit
 - [ ] Stop on zero credits
 - [ ] OBS captures MJPEG stream (`http://127.0.0.1:<port>/`)
 - [ ] Local recording starts/stops, orphans recoverable
-- [ ] Deep link `livemorph://oauth/callback?ticket=…`
+- [ ] Deep link `omegarevelation://oauth/callback?ticket=…`
 - [ ] App quit stops session, stream, VCam cleanly
 
 ## 5. Ops
@@ -47,6 +48,6 @@
 - [ ] Rate limits exercised under load
 
 ## 6. Security invariants
-- Desktop binary must **not** contain Decart / Paystack / NOWPayments / Google client secret
+- Desktop binary must **not** contain Decart / Paystack / NOWPayments / Flutterwave / Google client secret
 - JWTs never placed in OAuth redirect URLs (ticket exchange only)
 - Payment webhooks never behind JWT middleware

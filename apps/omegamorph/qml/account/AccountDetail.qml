@@ -7,7 +7,7 @@ Item {
 
     property string label: ""
     property string value: ""
-    property string emptyValue: qsTr("Not provided")
+    property string emptyValue: qsTr("NOT PROVIDED")
     readonly property string displayValue: root.value.trim().length > 0 ? root.value : root.emptyValue
 
     implicitWidth: Metrics.contentWidthNarrow / 2

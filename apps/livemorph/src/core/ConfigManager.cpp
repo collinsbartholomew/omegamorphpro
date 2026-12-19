@@ -473,7 +473,7 @@ bool ConfigManager::hasCustomDecartKey() const
 
 QString ConfigManager::customDecartKeyStatus() const
 {
-    return hasCustomDecartKey() ? tr("Saved securely · ••••••••") : tr("No custom key saved");
+    return hasCustomDecartKey() ? tr("SAVED SECURELY · ••••••••") : tr("NO CUSTOM KEY SAVED");
 }
 
 QString ConfigManager::customDecartKeyForSession() const

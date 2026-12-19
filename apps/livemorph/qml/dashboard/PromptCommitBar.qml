@@ -101,6 +101,7 @@ Rectangle {
 
                 TextField {
                     id: promptField
+                    Accessible.name: qsTr("CHARACTER TRANSFORMATION PROMPT")
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     background: null
@@ -110,7 +111,7 @@ Rectangle {
                     // and can kill the session (proxy frame limit).
                     maximumLength: Constants.maxPromptLength
                     text: root.promptDraft
-                    placeholderText: qsTr("Add sunglasses, a hat, or a new background…")
+                    placeholderText: qsTr("ADD SUNGLASSES, A HAT, OR A NEW BACKGROUND…")
                     color: Colors.textPrimary
                     placeholderTextColor: Colors.textMuted
                     font.pixelSize: Theme.fontMono.pixelSize
@@ -162,7 +163,7 @@ Rectangle {
                     width: 26; height: 26
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
-                    Accessible.name: qsTr("Send prompt")
+                    Accessible.name: qsTr("SEND PROMPT")
                     Accessible.focusable: true
                     Keys.onReturnPressed: promptSendMa.clicked(null)
                     Keys.onSpacePressed: promptSendMa.clicked(null)
@@ -245,6 +246,7 @@ Rectangle {
 
                 TextField {
                     id: sceneField
+                    Accessible.name: qsTr("BACKGROUND SCENE")
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     background: null
@@ -256,7 +258,7 @@ Rectangle {
                     // frame limit).
                     maximumLength: Constants.maxPromptLength
                     text: root.sceneDraft
-                    placeholderText: qsTr("Set the background… e.g. a sunlit beach")
+                    placeholderText: qsTr("SET THE BACKGROUND… E.G. A SUNLIT BEACH")
                     color: Colors.textPrimary
                     placeholderTextColor: Colors.textMuted
                     font.pixelSize: Theme.fontMono.pixelSize
@@ -307,7 +309,7 @@ Rectangle {
                     width: 26; height: 26
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
-                    Accessible.name: qsTr("Send background")
+                    Accessible.name: qsTr("SEND BACKGROUND")
                     Accessible.focusable: true
                     Keys.onReturnPressed: sceneSendMa.clicked(null)
                     Keys.onSpacePressed: sceneSendMa.clicked(null)

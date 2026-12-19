@@ -28,7 +28,7 @@ Item {
         if (name.length > 0)
             return name
         const email = root.email.trim()
-        return email.length > 0 ? email.split("@")[0] : qsTr("User")
+        return email.length > 0 ? email.split("@")[0] : qsTr("USER")
     }
 
     signal refreshRequested()
@@ -36,10 +36,10 @@ Item {
 
     function requestLogoutAll() {
         appController.openDialog("logout-all", {
-            title: qsTr("Sign out on all devices?"),
-            message: qsTr("This ends every active session for your account, including this one. You will need your password to sign in again."),
-            confirmText: qsTr("Sign out everywhere"),
-            cancelText: qsTr("Keep sessions"),
+            title: qsTr("SIGN OUT ON ALL DEVICES?"),
+            message: qsTr("THIS ENDS EVERY ACTIVE SESSION FOR YOUR ACCOUNT, INCLUDING THIS ONE. YOU WILL NEED YOUR PASSWORD TO SIGN IN AGAIN."),
+            confirmText: qsTr("SIGN OUT EVERYWHERE"),
+            cancelText: qsTr("KEEP SESSIONS"),
             destructive: true
         })
     }
@@ -65,8 +65,8 @@ Item {
 
         SectionHeader {
             Layout.fillWidth: true
-            title: qsTr("Personal account")
-            description: qsTr("Your identity, balances, and native session controls.")
+            title: qsTr("PERSONAL ACCOUNT")
+            description: qsTr("YOUR IDENTITY, BALANCES, AND NATIVE SESSION CONTROLS.")
         }
 
         AuthStatus {
@@ -134,7 +134,7 @@ Item {
                             elide: Text.ElideMiddle
                             textFormat: Text.PlainText
                             Accessible.role: Accessible.StaticText
-                            Accessible.name: qsTr("Email address: %1").arg(root.email)
+                            Accessible.name: qsTr("EMAIL ADDRESS: %1").arg(root.email)
                         }
                     }
 
@@ -162,8 +162,8 @@ Item {
 
                 SectionHeader {
                     Layout.fillWidth: true
-                    title: qsTr("Account details")
-                    description: qsTr("Read-only details reported by the authentication service.")
+                    title: qsTr("ACCOUNT DETAILS")
+                    description: qsTr("READ-ONLY DETAILS REPORTED BY THE AUTHENTICATION SERVICE.")
                 }
 
                 GridLayout {
@@ -174,49 +174,49 @@ Item {
 
                     AccountDetail {
                         Layout.fillWidth: true
-                        label: qsTr("Display name")
+                        label: qsTr("DISPLAY NAME")
                         value: root.resolvedName
                     }
 
                     AccountDetail {
                         Layout.fillWidth: true
-                        label: qsTr("Email address")
+                        label: qsTr("EMAIL ADDRESS")
                         value: root.email
                     }
 
                     AccountDetail {
                         Layout.fillWidth: true
-                        label: qsTr("Account ID")
+                        label: qsTr("ACCOUNT ID")
                         value: root.userId
                     }
 
                     AccountDetail {
                         Layout.fillWidth: true
-                        label: qsTr("Plan")
+                        label: qsTr("PLAN")
                         value: root.plan
                     }
 
                     AccountDetail {
                         Layout.fillWidth: true
-                        label: qsTr("Available credits")
+                        label: qsTr("AVAILABLE CREDITS")
                         value: root.formattedCredits(root.totalBalance)
                     }
 
                     AccountDetail {
                         Layout.fillWidth: true
-                        label: qsTr("Credit balance")
+                        label: qsTr("CREDIT BALANCE")
                         value: root.formattedCredits(root.creditBalance)
                     }
 
                     AccountDetail {
                         Layout.fillWidth: true
-                        label: qsTr("Bonus credits")
+                        label: qsTr("BONUS CREDITS")
                         value: root.formattedCredits(root.bonusBalance)
                     }
 
                     AccountDetail {
                         Layout.fillWidth: true
-                        label: qsTr("Tier")
+                        label: qsTr("TIER")
                         value: root.tier
                     }
                 }
@@ -237,8 +237,8 @@ Item {
 
                 SectionHeader {
                     Layout.fillWidth: true
-                    title: qsTr("Session")
-                    description: qsTr("OmegaMorph renews short-lived sessions natively and keeps saved credentials out of the interface.")
+                    title: qsTr("SESSION")
+                    description: qsTr("OMEGAMORPH RENEWS SHORT-LIVED SESSIONS NATIVELY AND KEEPS SAVED CREDENTIALS OUT OF THE INTERFACE.")
                 }
 
                 RowLayout {
@@ -246,15 +246,15 @@ Item {
                     spacing: Metrics.spacingMd
 
                     Badge {
-                        text: root.sessionReady ? qsTr("Signed in") : qsTr("Restoring")
+                        text: root.sessionReady ? qsTr("SIGNED IN") : qsTr("RESTORING")
                         variant: "secondary"
                     }
 
                     Text {
                         Layout.fillWidth: true
                         text: root.sessionStored
-                              ? qsTr("A saved session is available for native restore on this device.")
-                              : qsTr("This active session is not saved for restore after restarting.")
+                              ? qsTr("A SAVED SESSION IS AVAILABLE FOR NATIVE RESTORE ON THIS DEVICE.")
+                              : qsTr("THIS ACTIVE SESSION IS NOT SAVED FOR RESTORE AFTER RESTARTING.")
                         color: Colors.mutedForeground
                         font: Theme.fontSmall
                         wrapMode: Text.WordWrap
@@ -267,16 +267,16 @@ Item {
                     visible: root.sessionBusy && root.pendingAction.length === 0
                     running: visible
                     size: Metrics.iconMd
-                    text: qsTr("Renewing the session securely")
+                    text: qsTr("RENEWING THE SESSION SECURELY")
                 }
 
                 SecondaryButton {
                     Layout.fillWidth: true
                     Layout.preferredHeight: Metrics.minimumTouchTarget
-                    text: root.pendingAction === "refresh" || root.sessionBusy ? qsTr("Refreshing session") : qsTr("Refresh session")
+                    text: root.pendingAction === "refresh" || root.sessionBusy ? qsTr("REFRESHING SESSION") : qsTr("REFRESH SESSION")
                     busy: root.pendingAction === "refresh" || (root.pendingAction.length === 0 && root.sessionBusy)
                     enabled: root.pendingAction.length === 0 && !root.sessionBusy && root.sessionReady
-                    accessibleName: qsTr("Refresh the native session")
+                    accessibleName: qsTr("REFRESH THE NATIVE SESSION")
                     onClicked: root.refreshRequested()
                 }
             }
@@ -296,8 +296,8 @@ Item {
 
                 SectionHeader {
                     Layout.fillWidth: true
-                    title: qsTr("Sign-in options")
-                    description: qsTr("Sign out only this device, or end every session associated with this account.")
+                    title: qsTr("SIGN-IN OPTIONS")
+                    description: qsTr("SIGN OUT ONLY THIS DEVICE, OR END EVERY SESSION ASSOCIATED WITH THIS ACCOUNT.")
                 }
 
                 GridLayout {
@@ -309,17 +309,17 @@ Item {
                     SecondaryButton {
                         Layout.fillWidth: true
                         Layout.preferredHeight: Metrics.minimumTouchTarget
-                        text: root.pendingAction === "logout" ? qsTr("Signing out") : qsTr("Sign out")
+                        text: root.pendingAction === "logout" ? qsTr("SIGNING OUT") : qsTr("SIGN OUT")
                         busy: root.pendingAction === "logout"
                         enabled: root.pendingAction.length === 0
-                        accessibleName: qsTr("Sign out on this device")
+                        accessibleName: qsTr("SIGN OUT ON THIS DEVICE")
                         onClicked: root.logoutRequested()
                     }
 
                     PrimaryButton {
                         Layout.fillWidth: true
                         Layout.preferredHeight: Metrics.minimumTouchTarget
-                        text: root.pendingAction === "logout-all" ? qsTr("Signing out everywhere") : qsTr("Sign out on all devices")
+                        text: root.pendingAction === "logout-all" ? qsTr("SIGNING OUT EVERYWHERE") : qsTr("SIGN OUT ON ALL DEVICES")
                         busy: root.pendingAction === "logout-all"
                         enabled: root.pendingAction.length === 0 && root.sessionReady
                         normalBackground: Colors.destructiveMuted
@@ -328,7 +328,7 @@ Item {
                         foregroundColor: Colors.destructive
                         hoveredForegroundColor: Colors.destructive
                         selectionBorder: false
-                        accessibleName: qsTr("Sign out on all devices")
+                        accessibleName: qsTr("SIGN OUT ON ALL DEVICES")
                         onClicked: root.requestLogoutAll()
                     }
                 }

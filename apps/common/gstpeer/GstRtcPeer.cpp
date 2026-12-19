@@ -306,17 +306,19 @@ GstFlowReturn onNewSample(GstAppSink *appsink, gpointer userData)
                         if (frame.isNull())
                             return;
                         // Fan out to the stage sink + aux sinks (popout/preview).
-                        if (q->videoSink() || !q->auxSinkList().isEmpty()) {
+                        // auxSinkList() takes a mutex lock and builds a QList, so it is
+                        // snapshotted once per decoded frame, not twice.
+                        const auto aux = q->auxSinkList();
+                        if (q->videoSink() || !aux.isEmpty()) {
                             QVideoFrame f(frame);
                             if (q->videoSink())
                                 q->videoSink()->setVideoFrame(f);
-                            const auto aux = q->auxSinkList();
                             for (QVideoSink *s : aux) {
                                 if (s)
                                     s->setVideoFrame(f);
                             }
                         }
-                        // Tee the decoded morph frame to OBS/vcam/recording.
+                        // Tee the decoded morph frame to OBS/vcar/recording.
                         emit q->frameReady(frame);
                     }, Qt::QueuedConnection);
                 }
@@ -1003,8 +1005,10 @@ gboolean workerDeliverPending(gpointer userData)
         }
     }
     if (frame.isValid()) {
-        auto *data = new PendingFrame{im, frame};
-        workerPushFrame(data); // process inline on the worker thread
+        // Deliver through a stack object: workerPushFrame consumes the
+        // PendingFrame inline, so a per-frame heap allocation is unnecessary.
+        PendingFrame data{im, frame};
+        workerPushFrame(&data); // process inline on the worker thread
     }
     return G_SOURCE_REMOVE;
 }
@@ -1188,11 +1192,22 @@ void GstRtcPeer::setDirection(Direction direction)
 
 void GstRtcPeer::setQuality(int width, int height, int fps, int bitrateKbps)
 {
-    m_impl->qWidth.store(qMax(16, width));
-    m_impl->qHeight.store(qMax(16, height));
-    m_impl->qFps.store(qBound(1, fps, 120));
-    m_impl->qBitrateKbps.store(qBound(50, bitrateKbps, 20000));
-    m_impl->qualityDirty.store(true); // applied on the worker on next push
+    const int w = qMax(16, width);
+    const int h = qMax(16, height);
+    const int f = qBound(1, fps, 120);
+    const int b = qBound(50, bitrateKbps, 20000);
+    // Only dirty the caps when the bounded values actually changed; setting
+    // quality to the same values used to re-negotiate appsrc caps every time.
+    const bool changed = m_impl->qWidth.load() != w
+            || m_impl->qHeight.load() != h
+            || m_impl->qFps.load() != f
+            || m_impl->qBitrateKbps.load() != b;
+    m_impl->qWidth.store(w);
+    m_impl->qHeight.store(h);
+    m_impl->qFps.store(f);
+    m_impl->qBitrateKbps.store(b);
+    if (changed)
+        m_impl->qualityDirty.store(true); // applied on the worker on next push
 }
 
 void GstRtcPeer::setQualityPreset(const QString &name)

@@ -23,7 +23,7 @@ private slots:
         QVERIFY(!invoked);
         QVERIFY(plaintext.isEmpty());
         QVERIFY(!controller.activationSecretAvailable());
-        QCOMPARE(controller.displayedSecret(), QStringLiteral("Protected · plaintext not returned"));
+        QCOMPARE(controller.displayedSecret(), QStringLiteral("PROTECTED · PLAINTEXT NOT RETURNED"));
     }
 
     void rawActivationIsNotQmlInvokable()

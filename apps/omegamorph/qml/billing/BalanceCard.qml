@@ -39,22 +39,22 @@ Card {
         if (!isFinite(total) || total < 0)
             return ""
         if (total < 60)
-            return qsTr("%1 min").arg(total)
+            return qsTr("%1 MIN").arg(total)
         const hours = Math.floor(total / 60)
         const minutes = total % 60
-        return minutes > 0 ? qsTr("%1h %2m").arg(hours).arg(minutes) : qsTr("%1h").arg(hours)
+        return minutes > 0 ? qsTr("%1H %2M").arg(hours).arg(minutes) : qsTr("%1H").arg(hours)
     }
 
     readonly property string remainingText: root.remainingMinutes >= 1
-            ? qsTr("About %1 of generation remaining").arg(root.formatDuration(root.remainingMinutes)) : ""
+            ? qsTr("ABOUT %1 OF GENERATION REMAINING").arg(root.formatDuration(root.remainingMinutes)) : ""
 
     objectName: "billingBalanceCard"
     contentPadding: Metrics.cardPadding
     implicitHeight: layout.implicitHeight + 2 * contentPadding
-    Accessible.name: qsTr("Credit balance")
+    Accessible.name: qsTr("CREDIT BALANCE")
     Accessible.description: root.billing.balanceLoaded
-            ? qsTr("%1 total credits available").arg(formatCredits(root.billing.totalCredits))
-            : qsTr("Credit balance has not loaded")
+            ? qsTr("%1 TOTAL CREDITS AVAILABLE").arg(formatCredits(root.billing.totalCredits))
+            : qsTr("CREDIT BALANCE HAS NOT LOADED")
 
     ColumnLayout {
         id: layout
@@ -73,7 +73,7 @@ Card {
                 spacing: Metrics.spacing2xs
 
                 Text {
-                    text: qsTr("Available balance")
+                    text: qsTr("AVAILABLE BALANCE")
                     color: Colors.mutedForeground
                     font: Theme.fontLabel
                     textFormat: Text.PlainText
@@ -94,7 +94,7 @@ Card {
 
                 Text {
                     Layout.fillWidth: true
-                    text: qsTr("credits")
+                    text: qsTr("CREDITS")
                     color: Colors.mutedForeground
                     font: Theme.fontBody
                     textFormat: Text.PlainText
@@ -106,7 +106,7 @@ Card {
 
                     Layout.fillWidth: true
                     visible: root.billing.balanceLoaded && Number(root.billing.totalCredits) <= 0
-                    text: qsTr("You're out of credits — top up to keep morphing.")
+                    text: qsTr("YOU'RE OUT OF CREDITS — TOP UP TO KEEP MORPHING.")
                     color: Colors.statusWarning
                     font: Theme.fontSmall
                     wrapMode: Text.WordWrap
@@ -131,7 +131,7 @@ Card {
                 running: visible
                 size: Metrics.iconLg
                 strokeWidth: Metrics.borderWidthStrong
-                Accessible.name: qsTr("Refreshing credit balance")
+                Accessible.name: qsTr("REFRESHING CREDIT BALANCE")
                 Layout.alignment: Qt.AlignTop
             }
         }
@@ -144,7 +144,7 @@ Card {
                 spacing: Metrics.spacing2xs
 
                 Text {
-                    text: qsTr("Purchased")
+                    text: qsTr("PURCHASED")
                     color: Colors.mutedForeground
                     font: Theme.fontSmall
                     textFormat: Text.PlainText
@@ -156,7 +156,7 @@ Card {
                     color: Colors.foreground
                     font: Theme.fontStrong
                     textFormat: Text.PlainText
-                    Accessible.name: qsTr("%1 purchased credits").arg(text)
+                    Accessible.name: qsTr("%1 PURCHASED CREDITS").arg(text)
                 }
             }
 
@@ -164,7 +164,7 @@ Card {
                 spacing: Metrics.spacing2xs
 
                 Text {
-                    text: qsTr("Bonus")
+                    text: qsTr("BONUS")
                     color: Colors.mutedForeground
                     font: Theme.fontSmall
                     textFormat: Text.PlainText
@@ -176,7 +176,7 @@ Card {
                     color: Colors.foreground
                     font: Theme.fontStrong
                     textFormat: Text.PlainText
-                    Accessible.name: qsTr("%1 bonus credits").arg(text)
+                    Accessible.name: qsTr("%1 BONUS CREDITS").arg(text)
                 }
             }
 
@@ -188,7 +188,7 @@ Card {
                 visible: root.billing.plan.length > 0
                 text: root.billing.plan
                 variant: "outline"
-                Accessible.name: qsTr("Current plan: %1").arg(root.billing.plan)
+                Accessible.name: qsTr("CURRENT PLAN: %1").arg(root.billing.plan)
             }
         }
 
@@ -196,7 +196,7 @@ Card {
             Layout.fillWidth: true
             visible: root.billing.balanceError.length > 0
             framed: false
-            title: qsTr("Balance unavailable")
+            title: qsTr("BALANCE UNAVAILABLE")
             message: root.billing.balanceError
             retryBusy: root.billing.balanceLoading
             onRetry: root.billing.refreshBalance()
@@ -208,17 +208,17 @@ Card {
 
             PrimaryButton {
                 objectName: "billingAddCreditsButton"
-                text: qsTr("Add credits")
+                text: qsTr("ADD CREDITS")
                 enabled: !root.billing.paymentPending
                 accessibleDescription: root.billing.paymentPending
-                        ? qsTr("Finish or cancel the pending payment before creating another order")
-                        : qsTr("Choose a credit package")
+                        ? qsTr("FINISH OR CANCEL THE PENDING PAYMENT BEFORE CREATING ANOTHER ORDER")
+                        : qsTr("CHOOSE A CREDIT PACKAGE")
                 onClicked: root.addCreditsRequested()
             }
 
             SecondaryButton {
                 objectName: "billingRefreshBalanceButton"
-                text: qsTr("Refresh")
+                text: qsTr("REFRESH")
                 busy: root.billing.balanceLoading
                 onClicked: root.billing.refreshBalance()
             }
@@ -231,7 +231,7 @@ Card {
         Text {
             Layout.fillWidth: true
             visible: root.billing.paymentPending
-            text: qsTr("A payment is already in progress. Its status and verification controls are shown below.")
+            text: qsTr("A PAYMENT IS ALREADY IN PROGRESS. ITS STATUS AND VERIFICATION CONTROLS ARE SHOWN BELOW.")
             color: Colors.mutedForeground
             font: Theme.fontSmall
             wrapMode: Text.WordWrap

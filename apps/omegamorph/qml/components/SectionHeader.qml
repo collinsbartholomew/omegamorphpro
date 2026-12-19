@@ -16,6 +16,7 @@ Item {
     readonly property bool mirrored: Application.layoutDirection === Qt.RightToLeft
 
     implicitWidth: heading.implicitWidth + (actions.width > 0 ? actions.width + Metrics.spacingLg : 0)
+        + (hexGlyph.visible ? hexGlyph.width + Metrics.spacingSm : 0)
     // An empty header still occupies its title line, so the rule and the
     // heading below it never collapse.
     implicitHeight: Math.max(Theme.lineHeightTitle, layout.height)
@@ -35,10 +36,23 @@ Item {
         spacing: Metrics.spacingLg
         layoutDirection: root.mirrored ? Qt.RightToLeft : Qt.LeftToRight
 
+        // Hex glyph leading the section label (signature brand motif).
+        Hexagon {
+            id: hexGlyph
+
+            visible: root.effectiveTitle.length > 0
+            size: 10
+            lineWidth: 1.5
+            lineColor: root.titleColor
+            y: textColumn.y + heading.y + (heading.height - height) / 2
+            Accessible.ignored: true
+        }
+
         Column {
             id: textColumn
 
-            width: Math.max(0, root.width - actions.width - (actions.width > 0 ? layout.spacing : 0))
+            width: Math.max(0, root.width - (hexGlyph.visible ? hexGlyph.width + layout.spacing : 0)
+                            - actions.width - (actions.width > 0 ? layout.spacing : 0))
             spacing: root.description.length > 0 ? Metrics.spacingXs : 0
 
             Text {

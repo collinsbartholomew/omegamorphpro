@@ -15,6 +15,7 @@ use crate::db::{new_id, Db};
 use crate::error::{AppError, AppResult};
 use crate::models::PaymentOrder;
 use crate::product::ProductId;
+use crate::services::flutterwave_v4::{self, CardDetails};
 use crate::services::paystack;
 use crate::services::{nowpayments, plans};
 use actix_web::HttpRequest;
@@ -86,6 +87,11 @@ fn orders_coll(db: &Db, product: ProductId) -> mongodb::Collection<PaymentOrder>
 }
 
 /// Create a plan order. The `req` provides product identity via headers.
+/// `card` carries the PLAINTEXT Flutterwave v4 card fields posted over TLS
+/// (required when provider == "flutterwave"); this backend encrypts them
+/// server-side under the merchant encryption key — see
+/// services::flutterwave_v4 for the contract. The plaintext is encrypted,
+/// forwarded, and dropped here: never stored on the order, never logged.
 pub async fn create_plan_order(
     db: &Db,
     cfg: &Arc<Config>,
@@ -94,6 +100,7 @@ pub async fn create_plan_order(
     kind: &str,
     plan: &str,
     provider: &str,
+    card: Option<&CardDetails>,
 ) -> AppResult<CreatedOrder> {
     let product = ProductId::from_request(req);
     let provider = normalize_provider(provider);
@@ -143,16 +150,11 @@ pub async fn create_plan_order(
     }
 
     let order_id = new_id();
-    let currency = if provider == "nowpayments" {
-        "USD".into()
-    } else {
-        cfg.paystack_currency.clone()
-    };
-    let amount_subunit = if currency.eq_ignore_ascii_case("NGN") {
-        (dollars * cfg.usd_ngn_rate * 100.0).round() as i64
-    } else {
-        (dollars * 100.0).round() as i64
-    };
+    // Charge in USD only: Paystack/Flutterwave/NOWPayments settle in whatever
+    // the merchant account settles in, so no manual USD-to-NGN conversion is
+    // needed. The configured NGN rate is intentionally not used here.
+    let currency = "USD".to_string();
+    let amount_subunit = (dollars * 100.0).round() as i64;
 
     let mut order = PaymentOrder {
         id: order_id.clone(),
@@ -272,34 +274,57 @@ pub async fn create_plan_order(
                 order.amount_subunit = (dollars * 100.0).round() as i64;
             }
             "flutterwave" => {
-                if cfg.flutterwave_secret_key.as_ref().map(|s| s.is_empty()).unwrap_or(true) {
+                if !flutterwave_v4::is_configured(cfg) {
                     return Err(AppError::BadRequest(
                         "flutterwave payments are not configured on this host".into(),
                     ));
                 }
-                let redirect_url = cfg
-                    .paystack_callback_url
-                    .clone()
-                    .filter(|s| !s.is_empty())
-                    .unwrap_or_else(|| {
-                        format!("{}/api/v1/payments/callback/paystack", cfg.public_base_url.trim_end_matches('/'))
-                    });
-                let init = crate::services::flutterwave::initialize_payment(
+                // v4 has NO hosted checkout, and per the official v4 card docs
+                // the MERCHANT performs the card encryption (its backend SDKs
+                // do it server-side). Clients post the plaintext fields over
+                // TLS; this backend encrypts them AES-256-GCM under
+                // FLUTTERWAVE_ENCRYPTION_KEY and turns the ciphertext into
+                // customer → payment-method → charge. The plaintext exists
+                // only inside this block: encrypted, forwarded, dropped.
+                let card = card.ok_or_else(|| {
+                    AppError::BadRequest(
+                        "flutterwave payments require card details".into(),
+                    )
+                })?;
+                if !card.is_well_formed() {
+                    return Err(AppError::BadRequest(
+                        "malformed flutterwave card details".into(),
+                    ));
+                }
+                let token = flutterwave_v4::access_token(cfg).await?;
+                // Create-or-reuse the customer from the authenticated user's email.
+                let customer_id =
+                    flutterwave_v4::get_or_create_customer(cfg, &token, &user.email).await?;
+                // Server-side AES-256-GCM encryption of the card fields.
+                let encrypted = flutterwave_v4::encrypt_card_details(cfg, card)?;
+                // Tokenize the encrypted card into a reusable payment method (pmd_...).
+                let payment_method_id =
+                    flutterwave_v4::create_payment_method(cfg, &token, &encrypted).await?;
+                // The charge reference must be unique and match
+                // ^[a-zA-Z0-9-]{6,42}$; the order id (a UUID) satisfies both.
+                // v4 charges are decimal (MAJOR units), so convert from subunits.
+                let charge = flutterwave_v4::create_charge(
                     cfg,
-                    &crate::services::flutterwave::InitRequest {
-                        email: &user.email,
-                        amount_subunit,
-                        currency: &currency,
-                        tx_ref: &order_id,
-                        order_id: &order_id,
-                        package_key: kind,
-                        platform: product.as_str(),
-                        redirect_url: &redirect_url,
-                    },
+                    &token,
+                    &order_id,
+                    amount_subunit as f64 / 100.0,
+                    &currency,
+                    &customer_id,
+                    &payment_method_id,
                 )
                 .await?;
-                order.provider_ref = init.tx_ref.clone().or(Some(order_id.clone()));
-                order.authorization_url = init.link.clone();
+                // The chg_ id is the order's new verify key: verify/sweeper/
+                // webhook all re-fetch THIS charge upstream before provisioning.
+                order.provider_ref = Some(flutterwave_v4::charge_id(&charge)?.to_string());
+                // 3DS-style next_action redirects surface as the authorization
+                // URL; pin/OTP challenges have no URL and leave the order
+                // pending until the charge settles upstream.
+                order.authorization_url = flutterwave_v4::charge_redirect_url(&charge);
             }
             other => {
                 return Err(AppError::BadRequest(format!(
@@ -337,6 +362,16 @@ pub async fn create_plan_order(
                     }},
                 )
                 .await?;
+            crate::services::payment_notify::notify(
+                db,
+                cfg,
+                product,
+                &order.id,
+                crate::services::payment_notify::EV_PENDING,
+                Some(&user.email),
+                &user.id,
+            )
+            .await;
         }
         Err(e) => {
             // Init failed before any charge — mark the row failed so it never
@@ -347,6 +382,16 @@ pub async fn create_plan_order(
                     doc! { "$set": { "status": "failed", "end_reason": "provider_init_failed" } },
                 )
                 .await;
+            crate::services::payment_notify::notify(
+                db,
+                cfg,
+                product,
+                &order.id,
+                crate::services::payment_notify::EV_FAILED,
+                Some(&user.email),
+                &user.id,
+            )
+            .await;
             return Err(e);
         }
     }

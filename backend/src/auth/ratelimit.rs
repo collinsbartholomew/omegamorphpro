@@ -4,9 +4,13 @@ use std::time::{Duration, Instant};
 
 use actix_web::HttpRequest;
 
-// Bucket = (timestamps, last_seen) so the MAX_BUCKETS cap evicts the least
-// recently used bucket instead of an arbitrary one.
-type RateMap = HashMap<(String, String), (Vec<Instant>, Instant)>;
+// Bucket = (timestamps-with-their-window, last_seen) so the MAX_BUCKETS cap
+// evicts the least recently used bucket instead of an arbitrary one. Each
+// timestamp records the window it was added with: cleanup must then use that
+// per-entry window, not the current request's window, or a short-window
+// request can purge entries from a long-window bucket (breaking the hourly
+// password-reset / OTP / registration limits).
+type RateMap = HashMap<(String, String), (Vec<(Instant, Duration)>, Instant)>;
 
 /// Maximum number of distinct (ip, action) buckets retained per sweep.
 /// Bounds memory so a flood of unique IPs cannot grow the map unboundedly.
@@ -161,7 +165,7 @@ pub fn check_rate_limit(ip: &str, action: &str, max_requests: u32, window_secs: 
     };
     if sweep && !map.is_empty() {
         map.retain(|_, (ts, _)| {
-            ts.retain(|t| now.duration_since(*t) < window);
+            ts.retain(|(at, window)| now.duration_since(*at) < *window);
             !ts.is_empty()
         });
         // Hard cap: evict the least-recently-used bucket until under the cap.
@@ -182,7 +186,7 @@ pub fn check_rate_limit(ip: &str, action: &str, max_requests: u32, window_secs: 
     // a BATCH of the oldest buckets (10% at once) — scanning min_by_key per key is
     // O(n) per insert under a flood; amortize it.
     if map.len() >= MAX_BUCKETS {
-        map.retain(|_, (ts, _)| ts.iter().any(|t| now.duration_since(*t) < window));
+        map.retain(|_, (ts, _)| ts.iter().any(|(at, window)| now.duration_since(*at) < *window));
     }
     if map.len() >= MAX_BUCKETS {
         let mut entries: Vec<_> = map.iter().map(|(k, (_, last))| (k.clone(), *last)).collect();
@@ -195,13 +199,13 @@ pub fn check_rate_limit(ip: &str, action: &str, max_requests: u32, window_secs: 
 
     let key = (ip.to_lowercase(), action.to_string());
     let (timestamps, last_seen) = map.entry(key).or_insert_with(|| (Vec::new(), now));
-    timestamps.retain(|t| now.duration_since(*t) < window);
+    timestamps.retain(|(at, window)| now.duration_since(*at) < *window);
     *last_seen = now;
 
     if timestamps.len() >= max_requests as usize {
         return false;
     }
-    timestamps.push(now);
+    timestamps.push((now, window));
     true
 }
 
@@ -334,5 +338,33 @@ mod header_security_tests {
             .insert_header(("origin", "wss://api.example.com:443"))
             .to_http_request();
         assert!(!ws_origin_ok(&wrong_scheme, &insecure));
+    }
+
+    #[test]
+    fn long_window_bucket_survives_a_short_window_sweep() {
+        use std::time::Duration;
+
+        // Exhaust the hourly bucket.
+        let long_key = format!("rl-long-{}", std::process::id());
+        for _ in 0..5 {
+            assert!(check_rate_limit(&long_key, "act", 5, 3600));
+        }
+        assert!(!check_rate_limit(&long_key, "act", 5, 3600), "bucket should be full");
+
+        // Wait long enough that the first attempt is older than a 60s window
+        // but younger than the hourly window.
+        std::thread::sleep(Duration::from_millis(1100));
+
+        // A short-window (60s) request on a DIFFERENT key triggers the global
+        // sweep. Before the fix that sweep applied the 60s window to every
+        // bucket and dropped the hourly entries.
+        let short_key = format!("rl-short-{}", std::process::id());
+        assert!(check_rate_limit(&short_key, "act", 5, 60));
+
+        // The hourly bucket must still be blocked.
+        assert!(
+            !check_rate_limit(&long_key, "act", 5, 3600),
+            "a short-window request must not purge a longer-window bucket"
+        );
     }
 }

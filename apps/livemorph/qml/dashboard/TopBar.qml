@@ -108,7 +108,7 @@ Rectangle {
             }
             Text {
                 width: parent.width
-                text: Session.activeCharacterName.length ? Session.activeCharacterName : qsTr("Choose your next reality")
+                text: Session.activeCharacterName.length ? Session.activeCharacterName : qsTr("CHOOSE YOUR NEXT REALITY")
                 color: Colors.textPrimary
                 font.family: Theme.fontSmall.family; font.pixelSize: Theme.fontSmall.pixelSize
                 font.weight: Font.Bold
@@ -135,7 +135,7 @@ Rectangle {
 
         Button {
             id: creditsButton
-            text: qsTr("Top up credits")
+            text: qsTr("TOP UP CREDITS")
             Accessible.name: text
             Layout.preferredWidth: root.narrow ? 112 : 148
             Layout.preferredHeight: 40
@@ -191,7 +191,7 @@ Rectangle {
 
         IconButton {
             name: "help-circle"
-            accessibleName: qsTr("Help and keyboard shortcuts")
+            accessibleName: qsTr("HELP AND KEYBOARD SHORTCUTS")
             width: 36
             height: 36
             Layout.alignment: Qt.AlignVCenter
@@ -207,8 +207,8 @@ Rectangle {
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
             Accessible.name: root.notifUnread > 0
-                ? qsTr("Notifications, %1 unread").arg(root.notifUnread)
-                : qsTr("Notifications")
+                ? qsTr("NOTIFICATIONS, %1 UNREAD").arg(root.notifUnread)
+                : qsTr("NOTIFICATIONS")
             // openNotifications toggles the panel in Dashboard, so Return/Space
             // open AND close; Escape closes while open.
             Keys.onReturnPressed: root.openNotifications()
@@ -267,7 +267,7 @@ Rectangle {
                 anchors.top: parent.bottom
                 anchors.topMargin: 6
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Notifications")
+                text: qsTr("NOTIFICATIONS")
                 shown: notifMa.containsMouse
             }
         }
@@ -278,7 +278,7 @@ Rectangle {
 
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: accountMenu.visible ? qsTr("Account, menu open") : qsTr("Account")
+            Accessible.name: accountMenu.visible ? qsTr("ACCOUNT, MENU OPEN") : qsTr("ACCOUNT")
             // Keyboard: Return/Space TOGGLE the menu (not just open), Escape closes.
             Keys.onReturnPressed: root.toggleAccountMenu()
             Keys.onSpacePressed: root.toggleAccountMenu()
@@ -289,7 +289,7 @@ Rectangle {
                 anchors.top: parent.bottom
                 anchors.topMargin: 6
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Account")
+                text: qsTr("ACCOUNT")
                 shown: accountMa.containsMouse && !accountMenu.visible
             }
 
@@ -346,7 +346,7 @@ Rectangle {
 
                 Text {
                     visible: !root.narrow
-                    text: Auth.displayName || Auth.email || qsTr("Account")
+                    text: Auth.displayName || Auth.email || qsTr("ACCOUNT")
                     color: Colors.textSecondary
                     font.family: Theme.fontSmall.family; font.pixelSize: Theme.fontSmall.pixelSize
                     // Fill whatever the pill has left after avatar + chevron so
@@ -562,7 +562,7 @@ Rectangle {
                 visible: Auth.isAuthenticated
                 activeFocusOnTab: visible
                 Accessible.role: Accessible.Button
-                Accessible.name: qsTr("Credits balance: %1. Activate to top up.")
+                Accessible.name: qsTr("CREDITS BALANCE: %1. ACTIVATE TO TOP UP.")
                     .arg(balCard.totalCredits.toLocaleString(Qt.locale(I18n.uiLocaleName()), 'f', 0))
                 Keys.onReturnPressed: balMa.clicked(null)
                 Keys.onSpacePressed: balMa.clicked(null)
@@ -642,7 +642,7 @@ Rectangle {
                             }
                         }
                         Text {
-                            text: qsTr("used before paid credits")
+                            text: qsTr("USED BEFORE PAID CREDITS")
                             color: Colors.textMuted
                             font.pixelSize: Theme.fontMicro.pixelSize
                             Layout.fillWidth: true
@@ -653,7 +653,7 @@ Rectangle {
                     // Low-balance nudge (total balance, matching the number above)
                     Text {
                         visible: balCard.totalCredits <= 0
-                        text: qsTr("You're out of credits — top up to keep morphing.")
+                        text: qsTr("YOU'RE OUT OF CREDITS — TOP UP TO KEEP MORPHING.")
                         color: Colors.statusWarning
                         font.pixelSize: Theme.fontMonoTiny.pixelSize
                         wrapMode: Text.WordWrap
@@ -683,12 +683,12 @@ Rectangle {
                 Repeater {
                     id: actionsRep
                     model: [
-                        { label: qsTr("Top up credits"), action: "buy", icon: "credit-card", external: false, accent: true },
-                        { label: qsTr("Account & usage"), action: "account", icon: "gauge", external: false },
-                        { label: qsTr("What's new"), action: "whatsnew", icon: "sparkles", external: false },
-                        { label: qsTr("Help"), action: "help", icon: "help-circle", external: false },
-                        { label: qsTr("Settings"), action: "settings", icon: "settings", external: false },
-                        { label: qsTr("Join our Discord"), action: "discord", icon: "messages-square", external: true }
+                        { label: qsTr("TOP UP CREDITS"), action: "buy", icon: "credit-card", external: false, accent: true },
+                        { label: qsTr("ACCOUNT & USAGE"), action: "account", icon: "gauge", external: false },
+                        { label: qsTr("WHAT'S NEW"), action: "whatsnew", icon: "sparkles", external: false },
+                        { label: qsTr("HELP"), action: "help", icon: "help-circle", external: false },
+                        { label: qsTr("SETTINGS"), action: "settings", icon: "settings", external: false },
+                        { label: qsTr("JOIN OUR DISCORD"), action: "discord", icon: "messages-square", external: true }
                     ]
                     delegate: Rectangle {
                         id: rowRect
@@ -815,7 +815,7 @@ Rectangle {
                     radius: Theme.radiusSm
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
-                    Accessible.name: qsTr("Sign out")
+                    Accessible.name: qsTr("SIGN OUT")
                     Keys.onReturnPressed: { root._menuKeysUsed = true; signoutMa.clicked(null) }
                     Keys.onSpacePressed: { root._menuKeysUsed = true; signoutMa.clicked(null) }
                     Keys.onUpPressed: {
@@ -856,7 +856,7 @@ Rectangle {
                         }
                         Text {
                             Layout.fillWidth: true
-                            text: qsTr("Sign out")
+                            text: qsTr("SIGN OUT")
                             color: signoutMa.containsMouse ? Colors.statusError
                                  : Colors.statusError60
                             font.pixelSize: Theme.fontMono.pixelSize
@@ -883,9 +883,9 @@ Rectangle {
         id: signOutConfirm
         objectName: "signOutConfirm"
         modalId: "sign-out-confirm"
-        title: qsTr("Sign out?")
-        message: qsTr("This stops any running swap and turns the camera off.")
-        confirmText: qsTr("Sign out")
+        title: qsTr("SIGN OUT?")
+        message: qsTr("THIS STOPS ANY RUNNING SWAP AND TURNS THE CAMERA OFF.")
+        confirmText: qsTr("SIGN OUT")
         destructive: true
         onAccepted: Auth.signOut()
     }

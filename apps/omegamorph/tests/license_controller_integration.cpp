@@ -241,7 +241,7 @@ void LicenseControllerIntegrationTest::malformed_and_failure_redaction()
     failed.code = QStringLiteral("forbidden");
     failed.message = QStringLiteral("Failed AB-123456 and ab-123456");
     finish(&api, failedId, failed);
-    QVERIFY(controller.activationError().contains(QStringLiteral("[protected key]")));
+    QVERIFY(controller.activationError().contains(QStringLiteral("[PROTECTED KEY]")));
     QVERIFY(!controller.activationError().contains(key, Qt::CaseInsensitive));
 
     // Product identity: the service answers with the deployment's canonical
@@ -343,10 +343,10 @@ void LicenseControllerIntegrationTest::stale_results_and_shutdown()
     // must not be reported as a key-format problem for a request that was
     // never sent.
     QCOMPARE(controller.activate(QString()), quint64(0));
-    QVERIFY(controller.activationError().contains(QStringLiteral("not connected")));
-    QVERIFY(!controller.activationError().contains(QStringLiteral("Enter a product license key")));
+    QVERIFY(controller.activationError().contains(QStringLiteral("NOT CONNECTED")));
+    QVERIFY(!controller.activationError().contains(QStringLiteral("ENTER A PRODUCT LICENSE KEY")));
     QCOMPARE(controller.refreshStatus(), quint64(0));
-    QVERIFY(controller.statusError().contains(QStringLiteral("not connected")));
+    QVERIFY(controller.statusError().contains(QStringLiteral("NOT CONNECTED")));
     api.cancelAll();
 }
 

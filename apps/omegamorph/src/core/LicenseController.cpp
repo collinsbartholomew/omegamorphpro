@@ -152,7 +152,7 @@ LicenseController::~LicenseController()
 
 QString LicenseController::displayedSecret() const
 {
-    return m_maskedSecret.isEmpty() ? tr("Protected · plaintext not returned") : m_maskedSecret;
+    return m_maskedSecret.isEmpty() ? tr("PROTECTED · PLAINTEXT NOT RETURNED") : m_maskedSecret;
 }
 
 bool LicenseController::licenseFound() const
@@ -209,9 +209,9 @@ double LicenseController::totalCredits() const
 
 QString LicenseController::genericKeyAdminUnavailableReason() const
 {
-    return tr("The service supports product-license activation, lookup, and status only. "
-              "Generic API-key creation, editing, deletion, revocation, quotas, usage attribution, "
-              "and management keys are unavailable.");
+    return tr("THE SERVICE SUPPORTS PRODUCT-LICENSE ACTIVATION, LOOKUP, AND STATUS ONLY. "
+              "GENERIC API-KEY CREATION, EDITING, DELETION, REVOCATION, QUOTAS, USAGE ATTRIBUTION, "
+              "AND MANAGEMENT KEYS ARE UNAVAILABLE.");
 }
 
 QString LicenseController::maskSecret(const QString &secret)
@@ -240,11 +240,11 @@ QString LicenseController::validationError(const QString &key) const
 {
     const QString normalized = normalizedKey(key);
     if (normalized.isEmpty())
-        return tr("Enter a product license key.");
+        return tr("ENTER A PRODUCT LICENSE KEY.");
     if (normalized.size() > 256)
-        return tr("A license key cannot exceed 256 characters.");
+        return tr("A LICENSE KEY CANNOT EXCEED 256 CHARACTERS.");
     if (!isValidKey(normalized))
-        return tr("Use one continuous value containing only printable ASCII letters, numbers, and key separators.");
+        return tr("USE ONE CONTINUOUS VALUE CONTAINING ONLY PRINTABLE ASCII LETTERS, NUMBERS, AND KEY SEPARATORS.");
     return {};
 }
 
@@ -279,7 +279,7 @@ quint64 LicenseController::startStatusRequest(const QString &key, StatusRequestK
         cancelStatusOperation();
     }
     if (m_shuttingDown || !m_api) {
-        setStatusError(tr("The native license-status API is not connected. No request was sent."));
+        setStatusError(tr("THE NATIVE LICENSE-STATUS API IS NOT CONNECTED. NO REQUEST WAS SENT."));
         emit operationFailed(m_statusError);
         return 0;
     }
@@ -298,7 +298,7 @@ quint64 LicenseController::startStatusRequest(const QString &key, StatusRequestK
                                     : m_api->lookupKey(normalized);
     if (operationId == 0) {
         wipeSecret(m_statusSecret);
-        setStatusError(tr("The license-status request could not be started."));
+        setStatusError(tr("THE LICENSE-STATUS REQUEST COULD NOT BE STARTED."));
         emit operationFailed(m_statusError);
         return 0;
     }
@@ -315,7 +315,7 @@ quint64 LicenseController::activate(const QString &key)
     // The connection state is reported before the key format: after a
     // shutdown the caller must not be told to fix a key that was never sent.
     if (m_shuttingDown || !m_api) {
-        setActivationError(tr("The native license-activation API is not connected. No request was sent."));
+        setActivationError(tr("THE NATIVE LICENSE-ACTIVATION API IS NOT CONNECTED. NO REQUEST WAS SENT."));
         emit operationFailed(m_activationError);
         return 0;
     }
@@ -340,7 +340,7 @@ quint64 LicenseController::activate(const QString &key)
     if (operationId == 0) {
         wipeSecret(m_activationSecret);
         setPendingActivationMask(QString());
-        setActivationError(tr("The activation request could not be started."));
+        setActivationError(tr("THE ACTIVATION REQUEST COULD NOT BE STARTED."));
         emit operationFailed(m_activationError);
         return 0;
     }
@@ -362,11 +362,70 @@ quint64 LicenseController::refreshCredits()
     return m_billing->refreshBalance();
 }
 
+quint64 LicenseController::refreshApiKeys()
+{
+    if (m_apiKeysOperation != 0)
+        return m_apiKeysOperation;
+    if (m_shuttingDown || !m_api)
+        return 0;
+    setApiKeysError(QString());
+    const quint64 operationId = m_api->fetchApiKeys();
+    if (operationId == 0)
+        return 0;
+    m_apiKeysEpoch = m_epoch;
+    m_apiKeysOperation = operationId;
+    emit apiKeysOperationChanged();
+    return operationId;
+}
+
+void LicenseController::handleApiKeysResult(const ApiResult &result)
+{
+    if (m_apiKeysOperation == 0 || m_apiKeysEpoch != m_epoch)
+        return;
+    clearApiKeysOperation();
+    if (result.stale || result.cancelled)
+        return;
+    if (!result.ok) {
+        setApiKeysError(resultMessage(result, tr("UNABLE TO LOAD THE API KEY LIST."),
+                                      secretsIn(result.data)));
+        return;
+    }
+    // The backend serves ids, plans, device bindings and expiry only; never
+    // plaintext secrets.
+    setApiKeys(result.items);
+}
+
+void LicenseController::setApiKeys(const QVariantList &keys)
+{
+    if (m_apiKeys == keys)
+        return;
+    m_apiKeys = keys;
+    emit apiKeysChanged();
+}
+
+void LicenseController::setApiKeysError(const QString &error)
+{
+    if (m_apiKeysError == error)
+        return;
+    m_apiKeysError = error;
+    emit apiKeysErrorChanged();
+}
+
+void LicenseController::clearApiKeysOperation()
+{
+    if (m_apiKeysOperation == 0)
+        return;
+    m_apiKeysOperation = 0;
+    m_apiKeysEpoch = 0;
+    emit apiKeysOperationChanged();
+}
+
 bool LicenseController::refresh()
 {
     const quint64 status = refreshStatus();
     const quint64 credits = refreshCredits();
-    return status != 0 || credits != 0;
+    const quint64 keys = refreshApiKeys();
+    return status != 0 || credits != 0 || keys != 0;
 }
 
 QString LicenseController::takeActivationSecret()
@@ -383,14 +442,14 @@ QString LicenseController::takeActivationSecret()
 bool LicenseController::copyActivationSecretToClipboard()
 {
     if (m_oneTimeSecret.isEmpty()) {
-        setActivationError(tr("The activation key is no longer available for copying."));
+        setActivationError(tr("THE ACTIVATION KEY IS NO LONGER AVAILABLE FOR COPYING."));
         emit operationFailed(m_activationError);
         return false;
     }
     auto *application = qobject_cast<QGuiApplication *>(QCoreApplication::instance());
     QClipboard *clipboard = application ? application->clipboard() : nullptr;
     if (!clipboard) {
-        setActivationError(tr("The system clipboard is unavailable; the activation key was not consumed."));
+        setActivationError(tr("THE SYSTEM CLIPBOARD IS UNAVAILABLE; THE ACTIVATION KEY WAS NOT CONSUMED."));
         emit operationFailed(m_activationError);
         return false;
     }
@@ -412,8 +471,13 @@ void LicenseController::resetLicense()
     nextEpoch();
     const quint64 statusOperation = m_statusOperation;
     const quint64 activationOperation = m_activationOperation;
+    const quint64 apiKeysOperation = m_apiKeysOperation;
     m_statusOperation = 0;
     m_activationOperation = 0;
+    m_apiKeysOperation = 0;
+    m_apiKeysEpoch = 0;
+    m_apiKeysError.clear();
+    m_apiKeys.clear();
     m_statusEpoch = 0;
     m_activationEpoch = 0;
     wipeSecret(m_statusSecret);
@@ -434,6 +498,10 @@ void LicenseController::resetLicense()
         emit statusOperationChanged();
     if (activationOperation != 0)
         emit activationOperationChanged();
+    if (apiKeysOperation != 0)
+        emit apiKeysOperationChanged();
+    emit apiKeysChanged();
+    emit apiKeysErrorChanged();
     emit pendingActivationMaskChanged();
     emit licenseChanged();
     emit creditsChanged();
@@ -450,6 +518,8 @@ void LicenseController::resetLicense()
             m_api->cancelOperation(statusOperation);
         if (activationOperation != 0)
             m_api->cancelOperation(activationOperation);
+        if (apiKeysOperation != 0)
+            m_api->cancelOperation(apiKeysOperation);
     }
 }
 
@@ -478,7 +548,10 @@ void LicenseController::handleApiResult(quint64 operationId, const ApiResult &re
     if (operationId == m_activationOperation && m_activationOperation != 0
         && m_activationEpoch == m_epoch) {
         handleActivationResult(result);
+        return;
     }
+    if (operationId == m_apiKeysOperation)
+        handleApiKeysResult(result);
 }
 
 void LicenseController::handleStatusResult(const ApiResult &result)
@@ -488,7 +561,7 @@ void LicenseController::handleStatusResult(const ApiResult &result)
     if (result.stale || result.cancelled) {
         clearStatusOperation();
         if (!m_statusLoaded) {
-            setStatusError(tr("The license-status request was interrupted. Revalidate to try again."));
+            setStatusError(tr("THE LICENSE-STATUS REQUEST WAS INTERRUPTED. REVALIDATE TO TRY AGAIN."));
             emit operationFailed(m_statusError);
         }
         return;
@@ -496,8 +569,8 @@ void LicenseController::handleStatusResult(const ApiResult &result)
     if (!result.ok) {
         const QString message = resultMessage(result,
             requestKind == StatusRequestKind::Lookup
-                ? tr("Unable to look up the product license.")
-                : tr("Unable to load the product license status."),
+                ? tr("UNABLE TO LOOK UP THE PRODUCT LICENSE.")
+                : tr("UNABLE TO LOAD THE PRODUCT LICENSE STATUS."),
             requestSecrets + secretsIn(result.data));
         clearStatusOperation();
         setStatusError(message);
@@ -510,7 +583,7 @@ void LicenseController::handleStatusResult(const ApiResult &result)
     if (!parseLicense(result.data, false, parsed, plaintext)) {
         wipeSecret(m_statusSecret);
         clearStatusOperation();
-        setStatusError(tr("The license service returned an invalid status response."));
+        setStatusError(tr("THE LICENSE SERVICE RETURNED AN INVALID STATUS RESPONSE."));
         emit operationFailed(m_statusError);
         return;
     }
@@ -539,12 +612,12 @@ void LicenseController::handleActivationResult(const ApiResult &result)
     if (result.stale || result.cancelled) {
         clearActivationOperation();
         setPendingActivationMask(QString());
-        setActivationError(tr("No activation result was received. Revalidate the current license before trying again."));
+        setActivationError(tr("NO ACTIVATION RESULT WAS RECEIVED. REVALIDATE THE CURRENT LICENSE BEFORE TRYING AGAIN."));
         emit operationFailed(m_activationError);
         return;
     }
     if (!result.ok) {
-        const QString message = resultMessage(result, tr("The license could not be activated."),
+        const QString message = resultMessage(result, tr("THE LICENSE COULD NOT BE ACTIVATED."),
                                               requestSecrets + secretsIn(result.data));
         clearActivationOperation();
         setPendingActivationMask(QString());
@@ -555,7 +628,7 @@ void LicenseController::handleActivationResult(const ApiResult &result)
 
     const QVariant validValue = result.data.value(QStringLiteral("valid"));
     if (validValue.metaType().id() != QMetaType::Bool || !validValue.toBool()) {
-        const QString message = resultMessage(result, tr("The license could not be activated."),
+        const QString message = resultMessage(result, tr("THE LICENSE COULD NOT BE ACTIVATED."),
                                               requestSecrets + secretsIn(result.data));
         clearActivationOperation();
         setPendingActivationMask(QString());
@@ -572,7 +645,7 @@ void LicenseController::handleActivationResult(const ApiResult &result)
         || parsed.value(QStringLiteral("reason")).toString() == QLatin1String("device_mismatch")) {
         clearActivationOperation();
         setPendingActivationMask(QString());
-        setActivationError(tr("The license service returned an invalid activation response."));
+        setActivationError(tr("THE LICENSE SERVICE RETURNED AN INVALID ACTIVATION RESPONSE."));
         emit operationFailed(m_activationError);
         return;
     }
@@ -862,7 +935,7 @@ QString LicenseController::resultMessage(const ApiResult &result, const QString 
         message = fallback;
     message = sanitizedMessage(message, secrets);
     if (result.retryAfterSeconds > 0) {
-        message = tr("%1 Try again in %2 seconds.")
+        message = tr("%1 TRY AGAIN IN %2 SECONDS.")
                       .arg(message)
                       .arg(qBound(0, result.retryAfterSeconds, 86400));
     }
@@ -882,7 +955,7 @@ QString LicenseController::sanitizedMessage(QString message, const QStringList &
     for (const QString &secret : secrets) {
         if (secret.isEmpty())
             continue;
-        const QString replacement = QStringLiteral("[protected key]");
+        const QString replacement = QStringLiteral("[PROTECTED KEY]");
         message.replace(secret, replacement, Qt::CaseInsensitive);
         const QString encoded = QString::fromLatin1(QUrl::toPercentEncoding(secret));
         if (encoded != secret)

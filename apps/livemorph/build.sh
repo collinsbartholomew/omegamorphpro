@@ -18,6 +18,12 @@ esac
 
 command -v cmake >/dev/null 2>&1 || { echo "cmake is required" >&2; exit 1; }
 cmake_args=(-S "$ROOT" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE="$BUILD_TYPE" -DLIVEMORPH_ENV_FILE="$LIVEMORPH_ENV_FILE")
+if [ -n "${DECART_LIVEKIT_LOCAL_DIR:-}" ]; then
+  cmake_args+=(-DDECART_LIVEKIT_LOCAL_DIR="$DECART_LIVEKIT_LOCAL_DIR")
+fi
+if [ -n "${LIVEMORPH_ENABLE_DECART_SDK:-}" ]; then
+  cmake_args+=(-DLIVEMORPH_ENABLE_DECART_SDK="$LIVEMORPH_ENABLE_DECART_SDK")
+fi
 if [ -n "${CMAKE_PREFIX_PATH:-}" ]; then
   cmake_args+=(-DCMAKE_PREFIX_PATH="$CMAKE_PREFIX_PATH")
 fi

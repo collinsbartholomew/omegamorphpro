@@ -4,18 +4,23 @@
 use livemorph_backend::config::Config;
 use livemorph_backend::product::ProductId;
 use livemorph_backend::routes::referral::{code_for_email, referrals_enabled};
-use livemorph_backend::services::{billing, flutterwave};
+use livemorph_backend::services::{billing, flutterwave_v4};
 
 #[test]
 fn flutterwave_never_rounds_underpayment_up() {
     // 9.995 against a 10.00 order must NOT pass (previously rounded to 1000).
-    assert!(!flutterwave::amount_matches(1000, Some(9.995)));
-    assert!(!flutterwave::amount_matches(1000, Some(9.99)));
-    assert!(flutterwave::amount_matches(1000, Some(10.0)));
-    assert!(flutterwave::amount_matches(1000, Some(10.01)));
-    assert!(!flutterwave::amount_matches(1000, Some(f64::NAN)));
-    assert!(!flutterwave::amount_matches(1000, Some(f64::INFINITY)));
-    assert!(!flutterwave::amount_matches(1000, None));
+    assert!(!flutterwave_v4::charge_amount_matches(1000, Some(9.995), "USD", Some("USD")));
+    assert!(!flutterwave_v4::charge_amount_matches(1000, Some(9.99), "USD", Some("USD")));
+    assert!(flutterwave_v4::charge_amount_matches(1000, Some(10.0), "USD", Some("USD")));
+    assert!(flutterwave_v4::charge_amount_matches(1000, Some(10.01), "USD", Some("USD")));
+    assert!(!flutterwave_v4::charge_amount_matches(1000, Some(f64::NAN), "USD", Some("USD")));
+    assert!(!flutterwave_v4::charge_amount_matches(1000, Some(f64::INFINITY), "USD", Some("USD")));
+    assert!(!flutterwave_v4::charge_amount_matches(1000, None, "USD", Some("USD")));
+    // v4 adds case-insensitive currency equality: a mismatched or missing
+    // charge currency must fail closed even when the amount matches.
+    assert!(flutterwave_v4::charge_amount_matches(1000, Some(10.0), "USD", Some("usd")));
+    assert!(!flutterwave_v4::charge_amount_matches(1000, Some(10.0), "USD", Some("NGN")));
+    assert!(!flutterwave_v4::charge_amount_matches(1000, Some(10.0), "USD", None));
 }
 
 #[test]

@@ -133,11 +133,11 @@ TestCase {
     function test_dialog_stack_returns_to_the_underlying_dialog() {
         App.openDialog("add-credits", { message: "Stage 8 stack" })
         tryVerify(function() { return App.activeDialog === "add-credits" }, 2000)
-        App.openDialog("documentation")
-        tryVerify(function() { return App.activeDialog === "documentation" }, 2000)
+        App.openDialog("update-available")
+        tryVerify(function() { return App.activeDialog === "update-available" }, 2000)
         compare(App.dialogStack.length, 2)
 
-        App.closeDialog("documentation")
+        App.closeDialog("update-available")
         tryVerify(function() { return App.activeDialog === "add-credits" }, 2000)
         compare(App.dialogStack.length, 1)
         App.closeDialog()

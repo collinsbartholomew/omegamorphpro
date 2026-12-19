@@ -11,11 +11,11 @@ Item {
     z: Theme.zLock
     focus: visible
     Accessible.role: Accessible.Dialog
-    Accessible.name: App.lockTitle.length ? App.lockTitle : qsTr("Session locked")
+    Accessible.name: App.lockTitle.length ? App.lockTitle : qsTr("SESSION LOCKED")
     Accessible.description: App.lockMessage.length ? App.lockMessage
-                                                 : (root.capacityLock ? qsTr("Service capacity is temporarily unavailable. Try again later.")
-                                                                      : root.creditsLock ? qsTr("Top up to return to the stage.")
-                                                                                         : qsTr("This session was locked for security. Sign in again to continue."))
+                                                 : (root.capacityLock ? qsTr("SERVICE CAPACITY IS TEMPORARILY UNAVAILABLE. TRY AGAIN LATER.")
+                                                                      : root.creditsLock ? qsTr("TOP UP TO RETURN TO THE STAGE.")
+                                                                                         : qsTr("THIS SESSION WAS LOCKED FOR SECURITY. SIGN IN AGAIN TO CONTINUE."))
 
     property var previousFocus: null
     property bool creditTopUpOpen: false
@@ -210,7 +210,7 @@ Item {
                             }
                             Text {
                                 width: parent.width
-                                text: App.lockTitle.length ? App.lockTitle : root.capacityLock ? qsTr("Service temporarily unavailable") : root.creditsLock ? qsTr("Your next reality needs credits") : qsTr("Session locked")
+                                text: App.lockTitle.length ? App.lockTitle : root.capacityLock ? qsTr("SERVICE TEMPORARILY UNAVAILABLE") : root.creditsLock ? qsTr("YOUR NEXT REALITY NEEDS CREDITS") : qsTr("SESSION LOCKED")
                                 color: Colors.textPrimary
                                 font.family: Theme.fontHeadline.family; font.pixelSize: Theme.fontHeadline.pixelSize; font.weight: Theme.fontHeadline.weight
                                 font.letterSpacing: -0.6
@@ -226,10 +226,10 @@ Item {
                             text: App.lockMessage.length
                                   ? App.lockMessage
                                   : root.capacityLock
-                                    ? qsTr("Service capacity is temporarily unavailable. Try again later.")
+                                    ? qsTr("SERVICE CAPACITY IS TEMPORARILY UNAVAILABLE. TRY AGAIN LATER.")
                                     : root.creditsLock
-                                      ? qsTr("Top up to return to the stage. Your character and workspace are waiting.")
-                                      : qsTr("This session was locked for security. Sign in again to continue.")
+                                      ? qsTr("TOP UP TO RETURN TO THE STAGE. YOUR CHARACTER AND WORKSPACE ARE WAITING.")
+                                      : qsTr("THIS SESSION WAS LOCKED FOR SECURITY. SIGN IN AGAIN TO CONTINUE.")
                             color: Colors.textSecondary
                             font.family: Theme.fontUi.family; font.pixelSize: Theme.fontUi.pixelSize
                             lineHeight: 1.45
@@ -242,7 +242,7 @@ Item {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 48
                             iconName: root.capacityLock ? "x" : root.creditsLock ? "coins" : "log-in"
-                            text: root.capacityLock ? qsTr("Dismiss") : root.creditsLock ? qsTr("Top up and return to the stage") : qsTr("Return to secure sign in")
+                            text: root.capacityLock ? qsTr("DISMISS") : root.creditsLock ? qsTr("TOP UP AND RETURN TO THE STAGE") : qsTr("RETURN TO SECURE SIGN IN")
                             onClicked: {
                                 if (root.capacityLock) {
                                     App.dismissLockScreen()
@@ -262,7 +262,7 @@ Item {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 44
                             visible: root.creditsLock
-                            text: qsTr("Sign in with a different account")
+                            text: qsTr("SIGN IN WITH A DIFFERENT ACCOUNT")
                             onClicked: {
                                 root.creditTopUpOpen = false
                                 App.dismissLockScreen()
@@ -274,7 +274,7 @@ Item {
                             id: dismissAction
                             Layout.fillWidth: true
                             Layout.preferredHeight: 44
-                            text: qsTr("Dismiss this notice")
+                            text: qsTr("DISMISS THIS NOTICE")
                             visible: App.lockDismissable
                             onClicked: App.dismissLockScreen()
                         }
@@ -288,7 +288,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                             }
                             Text {
-                                text: qsTr("Your local workspace remains on this device")
+                                text: qsTr("YOUR LOCAL WORKSPACE REMAINS ON THIS DEVICE")
                                 color: Colors.textMuted
                                 font.family: Theme.fontSmall.family; font.pixelSize: Theme.fontSmall.pixelSize
                                 anchors.verticalCenter: parent.verticalCenter

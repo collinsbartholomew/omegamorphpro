@@ -49,7 +49,7 @@ Item {
     clip: true
 
     Accessible.role: Accessible.Grouping
-    Accessible.name: qsTr("Realtime video stage")
+    Accessible.name: qsTr("REALTIME VIDEO STAGE")
 
     ColumnLayout {
         anchors.fill: parent
@@ -71,7 +71,7 @@ Item {
                 anchors.bottom: parent.bottom
                 width: root.sideBySide ? parent.width / 2 : parent.width
                 kind: "stage"
-                placeholderText: Session.active ? Session.statusText : qsTr("Start a realtime session to see transformed video")
+                placeholderText: Session.active ? Session.statusText : qsTr("START A REALTIME SESSION TO SEE TRANSFORMED VIDEO")
             }
 
             InputPip {
@@ -109,15 +109,15 @@ Item {
                 z: Theme.zRaised
                 checkable: true
                 checked: Media.mirrored !== undefined ? Media.mirrored : true
-                text: qsTr("Mirror")
+                text: qsTr("MIRROR")
                 font: Theme.fontButton
                 Accessible.role: Accessible.Button
                 Accessible.checkable: true
                 Accessible.checked: Media.mirrored !== undefined ? Media.mirrored : true
-                Accessible.name: qsTr("Toggle preview mirror")
+                Accessible.name: qsTr("TOGGLE PREVIEW MIRROR")
                 Accessible.description: mirrorToggle.checked
-                        ? qsTr("Preview mirror: on. The streamed output is never mirrored.")
-                        : qsTr("Preview mirror: off. The streamed output is never mirrored.")
+                        ? qsTr("PREVIEW MIRROR: ON. THE STREAMED OUTPUT IS NEVER MIRRORED.")
+                        : qsTr("PREVIEW MIRROR: OFF. THE STREAMED OUTPUT IS NEVER MIRRORED.")
                 Keys.onReturnPressed: function(event) {
                     if (!event.isAutoRepeat && mirrorToggle.enabled)
                         mirrorToggle.clicked();
@@ -159,7 +159,7 @@ Item {
 
                         Text {
                             Layout.fillWidth: true
-                            text: root.insufficientCredits ? qsTr("Not enough credits") : root.stageErrorText
+                            text: root.insufficientCredits ? qsTr("NOT ENOUGH CREDITS") : root.stageErrorText
                             color: root.insufficientCredits ? Colors.warning : Colors.destructive
                             font: Theme.fontTitle
                             wrapMode: Text.WordWrap
@@ -184,17 +184,17 @@ Item {
 
                             PrimaryButton {
                                 visible: root.insufficientCredits
-                                text: qsTr("Add credits")
+                                text: qsTr("ADD CREDITS")
                                 compact: true
-                                accessibleName: qsTr("Add credits")
-                                accessibleDescription: qsTr("Open billing to resolve the insufficient credit state")
+                                accessibleName: qsTr("ADD CREDITS")
+                                accessibleDescription: qsTr("OPEN BILLING TO RESOLVE THE INSUFFICIENT CREDIT STATE")
                                 onClicked: root.topUpCredits()
                             }
 
                             SecondaryButton {
-                                text: qsTr("Dismiss")
+                                text: qsTr("DISMISS")
                                 compact: true
-                                accessibleName: qsTr("Dismiss stage message")
+                                accessibleName: qsTr("DISMISS STAGE MESSAGE")
                                 onClicked: root.dismissStageError()
                             }
                         }

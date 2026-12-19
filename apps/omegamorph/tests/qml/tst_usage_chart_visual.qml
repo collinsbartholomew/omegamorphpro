@@ -89,7 +89,7 @@ TestCase {
                     "y-axis label " + index + " does not carry its formatted value")
 
         // Legend evidence: one swatch per series in palette order.
-        const legend = findByAccessibleName(chart, "Model legend")
+        const legend = findByAccessibleName(chart, "MODEL LEGEND")
         verify(legend !== null)
         const legendItems = []
         for (let index = 0; index < legend.children.length; ++index) {
@@ -122,8 +122,8 @@ TestCase {
         compare(segments[0].color, chart.chartColors[0], "lucy segment color")
         compare(segments[1].color, chart.chartColors[1], "restyle segment color")
 
-        compare(chart.visibleSummary, "700.5 credits across 3 periods")
-        verify(chart.accessibleSummary.indexOf("Total 700.5 credits in 3 periods") === 0,
+        compare(chart.visibleSummary, "700.5 CREDITS ACROSS 3 PERIODS")
+        verify(chart.accessibleSummary.indexOf("TOTAL 700.5 CREDITS IN 3 PERIODS") === 0,
                "accessible summary missing totals: " + chart.accessibleSummary)
 
         const image = grabImage(chart)

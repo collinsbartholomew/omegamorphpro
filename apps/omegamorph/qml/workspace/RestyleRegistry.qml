@@ -3,7 +3,7 @@ import QtQuick
 QtObject {
     id: root
 
-    readonly property string batchUnavailableReason: qsTr("Batch generation is unavailable until the Rust backend exposes a supported job contract.")
+    readonly property string batchUnavailableReason: qsTr("BATCH GENERATION IS UNAVAILABLE UNTIL THE RUST BACKEND EXPOSES A SUPPORTED JOB CONTRACT.")
     readonly property string realtimeStreamPath: "/api/v1/realtime/v1/stream"
     readonly property var realtime: createVersion("realtime")
     readonly property var batch: createVersion("batch")
@@ -19,43 +19,39 @@ QtObject {
         "qrc:/models/about/lucy-restyle/02.mp4",
         "qrc:/models/about/lucy-restyle/03.mp4"
     ]
+    // The original Restyle page prices a single row: Resolution 720p at
+    // 1 Credit per 1s. A second row would relabel the table columns.
     readonly property var pricing: [
         {
-            mode: qsTr("Realtime"),
+            mode: qsTr("REALTIME"),
             resolution: "720p",
             credits: 1,
-            unit: qsTr("per 1s")
-        },
-        {
-            mode: qsTr("Batch"),
-            resolution: "720p",
-            credits: 1,
-            unit: qsTr("per 1s")
+            unit: qsTr("PER 1S")
         }
     ]
     readonly property var registry: ({
         id: "lucy-restyle",
         family: "lucy-restyle",
-        title: qsTr("Lucy Restyle"),
-        description: qsTr("Restyle video with text prompts"),
+        title: qsTr("LUCY RESTYLE"),
+        description: qsTr("RESTYLE VIDEO WITH TEXT PROMPTS"),
         realtimePageGroup: "lucy-restyle-live",
         batchPageGroup: "lucy-restyle-v2v",
-        aboutHeadline: qsTr("Lucy Restyle"),
-        aboutDescription: qsTr("Lucy Restyle is a zero-latency, autoregressive video model - generating video infinitely and in real time. It allows restyling of any video, instantly adapts to input and keeps temporal coherence."),
-        batchAboutDescription: qsTr("Apply a new visual style to entire videos - not just short scenes. LSD Long-Form supports videos of any length up to 30 minutes, making it easy to restyle full videos from start to finish in a single workflow."),
-        realtimeDescription: qsTr("Restyle video in realtime"),
-        batchDescription: qsTr("Long-Form Video Restyling"),
+        aboutHeadline: qsTr("LUCY RESTYLE"),
+        aboutDescription: qsTr("LUCY RESTYLE IS A ZERO-LATENCY, AUTOREGRESSIVE VIDEO MODEL - GENERATING VIDEO INFINITELY AND IN REAL TIME. IT ALLOWS RESTYLING OF ANY VIDEO, INSTANTLY ADAPTS TO INPUT AND KEEPS TEMPORAL COHERENCE."),
+        batchAboutDescription: qsTr("APPLY A NEW VISUAL STYLE TO ENTIRE VIDEOS - NOT JUST SHORT SCENES. LSD LONG-FORM SUPPORTS VIDEOS OF ANY LENGTH UP TO 30 MINUTES, MAKING IT EASY TO RESTYLE FULL VIDEOS FROM START TO FINISH IN A SINGLE WORKFLOW."),
+        realtimeDescription: qsTr("RESTYLE VIDEO IN REALTIME"),
+        batchDescription: qsTr("LONG-FORM VIDEO RESTYLING"),
         defaultVersion: "lucy-restyle-2",
         defaultRealtimeVersion: "lucy-restyle-2",
         defaultBatchVersion: "lucy-restyle-2",
-        defaultPrompt: qsTr("Anime style"),
-        playgroundTitle: qsTr("Live Video Restyling - Lucy Restyle Live"),
-        playgroundDescription: qsTr("Transform video in realtime with AI-powered style transfer"),
+        defaultPrompt: qsTr("ANIME STYLE"),
+        playgroundTitle: qsTr("LIVE VIDEO RESTYLING - LUCY RESTYLE LIVE"),
+        playgroundDescription: qsTr("TRANSFORM VIDEO IN REALTIME WITH AI-POWERED STYLE TRANSFER"),
         promptRequired: true,
         promptOrReferenceRequired: false,
         referenceRequired: false,
-        promptRequirement: qsTr("A prompt is required for the selected model."),
-        promptPlaceholder: qsTr("Describe the style (e.g. Cyberpunk city)"),
+        promptRequirement: qsTr("A PROMPT IS REQUIRED FOR THE SELECTED MODEL."),
+        promptPlaceholder: qsTr("DESCRIBE THE STYLE (E.G. CYBERPUNK CITY)"),
         presetFamily: "lucy-restyle",
         presetKind: "restyle",
         heroVideo: "qrc:/homepage/models/lucy-restyle.webm",
@@ -78,7 +74,7 @@ QtObject {
         realtimeVersions: root.realtimeVersions,
         batchVersions: root.batchVersions,
         pricing: root.pricing,
-        pricingDescription: qsTr("Video models are charged per second of generated video. Final cost depends on video duration and selected resolution.")
+        pricingDescription: qsTr("VIDEO MODELS ARE CHARGED PER SECOND OF GENERATED VIDEO. FINAL COST DEPENDS ON VIDEO DURATION AND SELECTED RESOLUTION.")
     })
 
     function parameter(name, type, location, required, description, defaultValue, options, maximumLength, maximumBytes, nullable) {
@@ -112,8 +108,8 @@ QtObject {
 
     function sessionStartEndpoint(modelId) {
         return endpoint(
-            qsTr("Declare realtime session"),
-            qsTr("Creates a bounded realtime session intent through the configured Rust proxy."),
+            qsTr("DECLARE REALTIME SESSION"),
+            qsTr("CREATES A BOUNDED REALTIME SESSION INTENT THROUGH THE CONFIGURED RUST PROXY."),
             "http",
             "post",
             "/api/v1/streaming/session-start",
@@ -121,17 +117,17 @@ QtObject {
             true,
             "",
             [
-                parameter("model", "identifier", "body", true, qsTr("Registry model identifier."), modelId, [modelId]),
-                parameter("character_id", "identifier", "body", false, qsTr("Optional synchronized character identifier."), "", [], 64),
-                parameter("tier", "enumeration", "body", false, qsTr("Speed selection: standard; fast/HD is unavailable for this model."), "standard", ["standard"])
+                parameter("model", "identifier", "body", true, qsTr("REGISTRY MODEL IDENTIFIER."), modelId, [modelId]),
+                parameter("character_id", "identifier", "body", false, qsTr("OPTIONAL SYNCHRONIZED CHARACTER IDENTIFIER."), "", [], 64),
+                parameter("tier", "enumeration", "body", false, qsTr("SPEED SELECTION: STANDARD; FAST/HD IS UNAVAILABLE FOR THIS MODEL."), "standard", ["standard"])
             ]
         )
     }
 
     function signalingEndpoint(modelId) {
         return endpoint(
-            qsTr("Open realtime signaling"),
-            qsTr("Opens Decart SDK signaling by appending /v1/stream to the session-start realtime_base_url; LiveKit carries media."),
+            qsTr("OPEN REALTIME SIGNALING"),
+            qsTr("OPENS DECART SDK SIGNALING BY APPENDING /v1/stream TO THE SESSION-START realtime_base_url; LIVEKIT CARRIES MEDIA."),
             "websocket",
             "connect",
             root.realtimeStreamPath,
@@ -139,18 +135,18 @@ QtObject {
             true,
             "",
             [
-                parameter("api_key", "identifier", "query", true, qsTr("Single-use credential returned by session-start; never the user access token.")),
-                parameter("model", "identifier", "query", true, qsTr("Canonical registry model identifier selected for the session intent."), modelId, [modelId]),
-                parameter("user_agent", "string", "query", true, qsTr("Integration user agent appended by the Decart SDK.")),
-                parameter("stream", "videoStream", "media", true, qsTr("Native 1280x704 WebRTC video stream at 30 frames per second."))
+                parameter("api_key", "identifier", "query", true, qsTr("SINGLE-USE CREDENTIAL RETURNED BY SESSION-START; NEVER THE USER ACCESS TOKEN.")),
+                parameter("model", "identifier", "query", true, qsTr("CANONICAL REGISTRY MODEL IDENTIFIER SELECTED FOR THE SESSION INTENT."), modelId, [modelId]),
+                parameter("user_agent", "string", "query", true, qsTr("INTEGRATION USER AGENT APPENDED BY THE DECART SDK.")),
+                parameter("stream", "videoStream", "media", true, qsTr("NATIVE 1280X704 WEBRTC VIDEO STREAM AT 30 FRAMES PER SECOND."))
             ]
         )
     }
 
     function promptEndpoint() {
         return endpoint(
-            qsTr("Submit prompt"),
-            qsTr("Updates the live edit prompt after signaling is connected."),
+            qsTr("SUBMIT PROMPT"),
+            qsTr("UPDATES THE LIVE EDIT PROMPT AFTER SIGNALING IS CONNECTED."),
             "websocket",
             "message",
             root.realtimeStreamPath,
@@ -158,16 +154,16 @@ QtObject {
             true,
             "",
             [
-                parameter("prompt", "string", "message", true, qsTr("Style transformation description"), "", [], 3500),
-                parameter("enhance_prompt", "boolean", "message", false, qsTr("Requests server-side prompt enhancement."), "false")
+                parameter("prompt", "string", "message", true, qsTr("STYLE TRANSFORMATION DESCRIPTION"), "", [], 3500),
+                parameter("enhance_prompt", "boolean", "message", false, qsTr("REQUESTS SERVER-SIDE PROMPT ENHANCEMENT."), "false")
             ]
         )
     }
 
     function sessionEndEndpoint() {
         return endpoint(
-            qsTr("End realtime session"),
-            qsTr("Performs idempotent realtime session cleanup through the configured Rust proxy."),
+            qsTr("END REALTIME SESSION"),
+            qsTr("PERFORMS IDEMPOTENT REALTIME SESSION CLEANUP THROUGH THE CONFIGURED RUST PROXY."),
             "http",
             "post",
             "/api/v1/streaming/end",
@@ -175,8 +171,8 @@ QtObject {
             true,
             "",
             [
-                parameter("session_id", "identifier", "body", true, qsTr("Realtime session intent identifier.")),
-                parameter("reason", "string", "body", false, qsTr("Optional bounded local disconnect reason."), "", [], 128)
+                parameter("session_id", "identifier", "body", true, qsTr("REALTIME SESSION INTENT IDENTIFIER.")),
+                parameter("reason", "string", "body", false, qsTr("OPTIONAL BOUNDED LOCAL DISCONNECT REASON."), "", [], 128)
             ]
         )
     }
@@ -184,7 +180,7 @@ QtObject {
     function realtimeApi(modelId) {
         return {
             documentationKey: modelId + "|realtime",
-            summary: qsTr("Realtime operations use session-start credentials, the Decart SDK stream route, and the billing tier bound to the session intent."),
+            summary: qsTr("REALTIME OPERATIONS USE SESSION-START CREDENTIALS, THE DECART SDK STREAM ROUTE, AND THE BILLING TIER BOUND TO THE SESSION INTENT."),
             endpoints: [sessionStartEndpoint(modelId), signalingEndpoint(modelId), promptEndpoint(), sessionEndEndpoint()]
         }
     }
@@ -195,7 +191,7 @@ QtObject {
             summary: root.batchUnavailableReason,
             endpoints: [
                 endpoint(
-                    qsTr("Submit batch generation"),
+                    qsTr("SUBMIT BATCH GENERATION"),
                     root.batchUnavailableReason,
                     "unavailable",
                     "none",
@@ -217,11 +213,11 @@ QtObject {
             family: "lucy-restyle",
             surface: surface,
             pageGroup: realtimeSurface ? "lucy-restyle-live" : "lucy-restyle-v2v",
-            title: qsTr("Lucy Restyle"),
-            description: realtimeSurface ? qsTr("Restyle video in realtime") : qsTr("Long-Form Video Restyling"),
+            title: qsTr("LUCY RESTYLE"),
+            description: realtimeSurface ? qsTr("RESTYLE VIDEO IN REALTIME") : qsTr("LONG-FORM VIDEO RESTYLING"),
             versionLabel: "",
-            dropdownLabel: qsTr("Lucy Restyle"),
-            dropdownDescription: realtimeSurface ? qsTr("Restyle video in realtime") : qsTr("Long-Form Video Restyling"),
+            dropdownLabel: qsTr("LUCY RESTYLE"),
+            dropdownDescription: realtimeSurface ? qsTr("RESTYLE VIDEO IN REALTIME") : qsTr("LONG-FORM VIDEO RESTYLING"),
             generationKind: realtimeSurface ? "stream" : "queue",
             output: "video",
             creditRates: [

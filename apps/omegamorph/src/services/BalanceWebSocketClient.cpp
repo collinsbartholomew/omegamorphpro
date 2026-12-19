@@ -65,14 +65,14 @@ ValidatedConfig validateConfig(const QUrl &input, const QString &productId,
     result.productId = productId.trimmed();
     result.accessToken = accessToken.trimmed();
     if (!validProductId(result.productId)) {
-        result.error = QStringLiteral("A valid product id is required");
+        result.error = QStringLiteral("A VALID PRODUCT ID IS REQUIRED");
         result.errorCode = QStringLiteral("invalid_product");
         return result;
     }
     if (!validBearerToken(result.accessToken)) {
         result.error = result.accessToken.isEmpty()
-            ? QStringLiteral("A bearer token is required")
-            : QStringLiteral("The bearer token is invalid");
+            ? QStringLiteral("A BEARER TOKEN IS REQUIRED")
+            : QStringLiteral("THE BEARER TOKEN IS INVALID");
         result.errorCode = result.accessToken.isEmpty() ? QStringLiteral("missing_token")
                                                         : QStringLiteral("invalid_token");
         return result;
@@ -85,17 +85,17 @@ ValidatedConfig validateConfig(const QUrl &input, const QString &productId,
     else if (scheme == QLatin1String("https"))
         url.setScheme(QStringLiteral("wss"));
     else if (scheme != QLatin1String("ws") && scheme != QLatin1String("wss")) {
-        result.error = QStringLiteral("The balance socket URL must use HTTP(S) or WS(S)");
+        result.error = QStringLiteral("THE BALANCE SOCKET URL MUST USE HTTP(S) OR WS(S)");
         result.errorCode = QStringLiteral("invalid_url");
         return result;
     }
     if (!url.isValid() || url.host().isEmpty() || !url.userInfo().isEmpty()) {
-        result.error = QStringLiteral("The balance socket URL is invalid");
+        result.error = QStringLiteral("THE BALANCE SOCKET URL IS INVALID");
         result.errorCode = QStringLiteral("invalid_url");
         return result;
     }
     if (url.scheme() == QLatin1String("ws") && !loopbackHost(url.host())) {
-        result.error = QStringLiteral("Plaintext balance sockets are limited to loopback");
+        result.error = QStringLiteral("PLAINTEXT BALANCE SOCKETS ARE LIMITED TO LOOPBACK");
         result.errorCode = QStringLiteral("insecure_url");
         return result;
     }
@@ -174,15 +174,15 @@ BalanceWebSocketClient::BalanceWebSocketClient(QObject *parent)
             return;
         const bool waitingForHello = m_connected && !m_ready;
         failConnection(m_socket, m_generation,
-                       waitingForHello ? QStringLiteral("Balance hello timed out")
-                                       : QStringLiteral("Balance socket connection timed out"),
+                       waitingForHello ? QStringLiteral("BALANCE HELLO TIMED OUT")
+                                       : QStringLiteral("BALANCE SOCKET CONNECTION TIMED OUT"),
                        waitingForHello ? QStringLiteral("hello_timeout")
                                        : QStringLiteral("connect_timeout"));
     });
     connect(&m_pingTimer, &QTimer::timeout, this, &BalanceWebSocketClient::sendPing);
     connect(&m_pongTimer, &QTimer::timeout, this, [this]() {
         if (m_socket)
-            failConnection(m_socket, m_generation, QStringLiteral("Balance pong timed out"),
+            failConnection(m_socket, m_generation, QStringLiteral("BALANCE PONG TIMED OUT"),
                            QStringLiteral("pong_timeout"));
     });
 }
@@ -268,7 +268,7 @@ void BalanceWebSocketClient::reconnect()
 {
     QPointer<BalanceWebSocketClient> lifetime(this);
     if (m_serverUrl.isEmpty() || m_accessToken.isEmpty()) {
-        setError(QStringLiteral("Balance socket credentials are missing"),
+        setError(QStringLiteral("BALANCE SOCKET CREDENTIALS ARE MISSING"),
                  QStringLiteral("missing_credentials"));
         return;
     }
@@ -301,7 +301,7 @@ void BalanceWebSocketClient::setAccessToken(const QString &accessToken)
         stop();
         if (!lifetime)
             return;
-        setError(QStringLiteral("The bearer token is invalid"), QStringLiteral("invalid_token"));
+        setError(QStringLiteral("THE BEARER TOKEN IS INVALID"), QStringLiteral("invalid_token"));
         return;
     }
     if (token == m_accessToken)
@@ -365,8 +365,8 @@ void BalanceWebSocketClient::openSocket()
             return;
         }
         failConnection(socket, generation,
-                       reason.isEmpty() ? QStringLiteral("Balance socket disconnected")
-                                        : QStringLiteral("Balance socket disconnected: %1").arg(reason),
+                       reason.isEmpty() ? QStringLiteral("BALANCE SOCKET DISCONNECTED")
+                                        : QStringLiteral("BALANCE SOCKET DISCONNECTED: %1").arg(reason),
                        QStringLiteral("socket_closed"));
     });
     connect(socket, &QWebSocket::errorOccurred, this,
@@ -375,7 +375,7 @@ void BalanceWebSocketClient::openSocket()
                     return;
                 const QString detail = socket->errorString().trimmed();
                 failConnection(socket, generation,
-                               detail.isEmpty() ? QStringLiteral("Balance socket error") : detail,
+                               detail.isEmpty() ? QStringLiteral("BALANCE SOCKET ERROR") : detail,
                                QStringLiteral("socket_error"));
             });
     connect(socket, &QWebSocket::textMessageReceived, this,
@@ -665,7 +665,7 @@ void BalanceWebSocketClient::handleForceDisconnect(QWebSocket *socket, quint64 g
     setForceDisconnectReason(reason);
     if (!lifetime || !isCurrentConnection(socket, generation))
         return;
-    setError(QStringLiteral("Balance socket force-disconnected: %1").arg(reason),
+    setError(QStringLiteral("BALANCE SOCKET FORCE-DISCONNECTED: %1").arg(reason),
              QStringLiteral("force_disconnect"));
     if (!lifetime || !isCurrentConnection(socket, generation))
         return;
@@ -691,7 +691,7 @@ void BalanceWebSocketClient::handleRevocationClose(QWebSocket *socket, quint64 g
     warnProtocol(QStringLiteral("session_revoked"));
     if (!lifetime || !isCurrentConnection(socket, generation))
         return;
-    setError(QStringLiteral("Balance socket closed by policy: %1").arg(detail),
+    setError(QStringLiteral("BALANCE SOCKET CLOSED BY POLICY: %1").arg(detail),
              QStringLiteral("session_revoked"));
     if (!lifetime || !isCurrentConnection(socket, generation))
         return;

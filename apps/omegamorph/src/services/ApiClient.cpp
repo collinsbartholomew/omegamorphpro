@@ -570,7 +570,7 @@ void ApiClient::failRefresh()
         result.failure = ApiResult::Failure::Authentication;
         if (result.code.isEmpty())
             result.code = QStringLiteral("authentication_expired");
-        result.message = tr("Authentication expired — sign in again");
+        result.message = tr("AUTHENTICATION EXPIRED — SIGN IN AGAIN");
         finish(id, result);
     }
 }
@@ -589,7 +589,7 @@ void ApiClient::cancelOperation(quint64 operationId)
     result.failure = ApiResult::Failure::Cancelled;
     result.cancelled = true;
     result.code = QStringLiteral("cancelled");
-    result.message = tr("Request cancelled");
+    result.message = tr("REQUEST CANCELLED");
     finish(operationId, result);
 }
 
@@ -754,12 +754,12 @@ quint64 ApiClient::enqueue(RequestSpec spec)
     }
     if (exceedsPreflightLimits) {
         finishFailure(id, ApiResult::Failure::Validation, QStringLiteral("request_too_large"),
-                      tr("Request body is too large"));
+                      tr("REQUEST BODY IS TOO LARGE"));
         return id;
     }
     if (backpressured) {
         finishFailure(id, ApiResult::Failure::Validation, QStringLiteral("too_many_pending_requests"),
-                      tr("Too many requests are pending — please try again shortly"));
+                      tr("TOO MANY REQUESTS ARE PENDING — PLEASE TRY AGAIN SHORTLY"));
         return id;
     }
 
@@ -789,13 +789,13 @@ void ApiClient::dispatch(quint64 operationId)
     }
     if (m_baseUrl.isEmpty() || !isValidProductId(operation->spec.productId)) {
         finishFailure(operationId, ApiResult::Failure::Configuration,
-                      QStringLiteral("invalid_configuration"), tr("API configuration is invalid"));
+                      QStringLiteral("invalid_configuration"), tr("API CONFIGURATION IS INVALID"));
         return;
     }
     if (operation->spec.requiresAuth && m_bearerToken.isEmpty()) {
         ApiResult result = failureResult(operation, ApiResult::Failure::Authentication,
                                          QStringLiteral("authentication_required"),
-                                         tr("Authentication is required"));
+                                         tr("AUTHENTICATION IS REQUIRED"));
         result.httpStatus = 401;
         finish(operationId, result);
         return;
@@ -804,7 +804,7 @@ void ApiClient::dispatch(quint64 operationId)
         || operation->spec.path.contains(QLatin1Char('?'))
         || operation->spec.path.contains(QLatin1Char('#'))) {
         finishFailure(operationId, ApiResult::Failure::Configuration,
-                      QStringLiteral("invalid_path"), tr("API request path is invalid"));
+                      QStringLiteral("invalid_path"), tr("API REQUEST PATH IS INVALID"));
         return;
     }
     QByteArray body;
@@ -812,7 +812,7 @@ void ApiClient::dispatch(quint64 operationId)
         body = QJsonDocument(operation->spec.body).toJson(QJsonDocument::Compact);
         if (body.size() > maximumRequestBytes || !boundedJsonDepth(body)) {
             finishFailure(operationId, ApiResult::Failure::Validation,
-                          QStringLiteral("request_too_large"), tr("Request body is too large"));
+                          QStringLiteral("request_too_large"), tr("REQUEST BODY IS TOO LARGE"));
             return;
         }
     }
@@ -828,7 +828,7 @@ void ApiClient::dispatch(quint64 operationId)
     }
     if (!url.isValid()) {
         finishFailure(operationId, ApiResult::Failure::Configuration,
-                      QStringLiteral("invalid_path"), tr("API request path is invalid"));
+                      QStringLiteral("invalid_path"), tr("API REQUEST PATH IS INVALID"));
         return;
     }
     QNetworkRequest request(url);
@@ -867,7 +867,7 @@ void ApiClient::dispatch(quint64 operationId)
         reply = m_network.sendCustomRequest(request, method);
     } else {
         finishFailure(operationId, ApiResult::Failure::Configuration,
-                      QStringLiteral("invalid_method"), tr("HTTP method is not supported"));
+                      QStringLiteral("invalid_method"), tr("HTTP METHOD IS NOT SUPPORTED"));
         return;
     }
     operation->reply = reply;
@@ -924,7 +924,7 @@ void ApiClient::replyFinished(quint64 operationId, QNetworkReply *reply)
     if (operation->tooLarge || raw.size() > maximumResponseBytes) {
         ApiResult result = failureResult(operation, ApiResult::Failure::InvalidResponse,
                                          QStringLiteral("response_too_large"),
-                                         tr("Server response is too large"));
+                                         tr("SERVER RESPONSE IS TOO LARGE"));
         result.httpStatus = status;
         result.networkError = networkError;
         finish(operationId, result);
@@ -945,7 +945,7 @@ void ApiClient::replyFinished(quint64 operationId, QNetworkReply *reply)
     }
     if (reply->error() == QNetworkReply::TimeoutError) {
         ApiResult result = failureResult(operation, ApiResult::Failure::Timeout,
-                                         QStringLiteral("timeout"), tr("The request timed out"));
+                                         QStringLiteral("timeout"), tr("THE REQUEST TIMED OUT"));
         result.httpStatus = status;
         result.networkError = networkError;
         finish(operationId, result);
@@ -954,7 +954,7 @@ void ApiClient::replyFinished(quint64 operationId, QNetworkReply *reply)
     if (status == 0 && reply->error() != QNetworkReply::NoError) {
         ApiResult result = failureResult(operation, ApiResult::Failure::Transport,
                                          QStringLiteral("transport_error"),
-                                         tr("The backend could not be reached"));
+                                         tr("THE BACKEND COULD NOT BE REACHED"));
         result.networkError = networkError;
         finish(operationId, result);
         return;
@@ -964,10 +964,10 @@ void ApiClient::replyFinished(quint64 operationId, QNetworkReply *reply)
                                ? httpErrorResult(operation, reply, raw)
                                : failureResult(operation, ApiResult::Failure::InvalidResponse,
                                                QStringLiteral("invalid_response"),
-                                               tr("Server returned an invalid response"));
+                                               tr("SERVER RETURNED AN INVALID RESPONSE"));
         if (status >= 300 && status < 400) {
             result.code = QStringLiteral("redirect_rejected");
-            result.message = tr("Redirects are not accepted for API requests");
+            result.message = tr("REDIRECTS ARE NOT ACCEPTED FOR API REQUESTS");
         }
         result.httpStatus = status;
         result.networkError = networkError;
@@ -979,7 +979,7 @@ void ApiClient::replyFinished(quint64 operationId, QNetworkReply *reply)
     if (reply->error() != QNetworkReply::NoError) {
         ApiResult result = failureResult(operation, ApiResult::Failure::Transport,
                                          QStringLiteral("transport_error"),
-                                         tr("The response was interrupted"));
+                                         tr("THE RESPONSE WAS INTERRUPTED"));
         result.httpStatus = status;
         result.networkError = networkError;
         finish(operationId, result);
@@ -987,7 +987,7 @@ void ApiClient::replyFinished(quint64 operationId, QNetworkReply *reply)
     }
     auto malformed = [&](const QString &code) {
         ApiResult result = failureResult(operation, ApiResult::Failure::InvalidResponse,
-                                         code, tr("Server returned an invalid response"));
+                                         code, tr("SERVER RETURNED AN INVALID RESPONSE"));
         result.httpStatus = status;
         result.networkError = networkError;
         finish(operationId, result);
@@ -1074,7 +1074,7 @@ void ApiClient::requestTimedOut(quint64 operationId)
 {
     const Operation *operation = m_operations.value(operationId);
     ApiResult result = failureResult(operation, ApiResult::Failure::Timeout,
-                                     QStringLiteral("timeout"), tr("The request timed out"));
+                                     QStringLiteral("timeout"), tr("THE REQUEST TIMED OUT"));
     if (operation && operation->reply) {
         result.httpStatus = operation->reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
     }
@@ -1227,7 +1227,7 @@ void ApiClient::finishStale(quint64 operationId)
         return;
     ApiResult result = failureResult(it.value(), ApiResult::Failure::Stale,
                                      QStringLiteral("stale_response"),
-                                     tr("A newer request superseded this response"));
+                                     tr("A NEWER REQUEST SUPERSEDED THIS RESPONSE"));
     result.stale = true;
     finish(operationId, result);
 }
@@ -1267,22 +1267,22 @@ void ApiClient::resolveRefresh()
 QString ApiClient::localizedError(const QString &code, int httpStatus) const
 {
     if (code == QLatin1String("rate_limited") || httpStatus == 429)
-        return tr("Too many attempts — please wait");
+        return tr("TOO MANY ATTEMPTS — PLEASE WAIT");
     if (code == QLatin1String("insufficient_credits") || httpStatus == 402)
-        return tr("Insufficient credits");
+        return tr("INSUFFICIENT CREDITS");
     if (code == QLatin1String("unauthorized") || httpStatus == 401)
-        return tr("Authentication failed");
+        return tr("AUTHENTICATION FAILED");
     if (code == QLatin1String("forbidden") || httpStatus == 403)
-        return tr("This action is not allowed");
+        return tr("THIS ACTION IS NOT ALLOWED");
     if (code == QLatin1String("not_found") || httpStatus == 404)
-        return tr("Not found");
+        return tr("NOT FOUND");
     if (code == QLatin1String("bad_request") || httpStatus == 400)
-        return tr("Invalid request");
+        return tr("INVALID REQUEST");
     if (code == QLatin1String("conflict") || httpStatus == 409)
-        return tr("Conflict — please try again");
+        return tr("CONFLICT — PLEASE TRY AGAIN");
     if (code == QLatin1String("internal") || httpStatus >= 500)
-        return tr("Server error — please try again later");
-    return tr("Request failed (HTTP %1)").arg(httpStatus);
+        return tr("SERVER ERROR — PLEASE TRY AGAIN LATER");
+    return tr("REQUEST FAILED (HTTP %1)").arg(httpStatus);
 }
 
 void ApiClient::shutdown()
@@ -1345,7 +1345,7 @@ quint64 ApiClient::registerAccount(const QString &email, const QString &password
         spec.body.insert(QStringLiteral("referral_code"), referral);
     if (email.trimmed().isEmpty() || password.toUtf8().size() < 8
         || password.toUtf8().size() > 72 || !acceptedTerms)
-        spec.validationError = tr("Registration details are invalid");
+        spec.validationError = tr("REGISTRATION DETAILS ARE INVALID");
     return enqueue(std::move(spec));
 }
 
@@ -1364,7 +1364,7 @@ quint64 ApiClient::requestOtpCode(const QString &email)
         {QStringLiteral("email"), email.trimmed().toLower()},
     };
     if (email.trimmed().isEmpty())
-        spec.validationError = tr("Email is required");
+        spec.validationError = tr("EMAIL IS REQUIRED");
     return enqueue(std::move(spec));
 }
 
@@ -1385,7 +1385,7 @@ quint64 ApiClient::verifyOtpCode(const QString &email, const QString &code)
         {QStringLiteral("device_id"), m_deviceId},
     };
     if (email.trimmed().isEmpty() || code.trimmed().isEmpty())
-        spec.validationError = tr("Email and code are required");
+        spec.validationError = tr("EMAIL AND CODE ARE REQUIRED");
     return enqueue(std::move(spec));
 }
 
@@ -1430,7 +1430,7 @@ quint64 ApiClient::pollGoogleAuth(const QString &state)
     spec.retryUnauthorized = false;
     spec.timeoutMs = 20000;
     if (state.trimmed().isEmpty())
-        spec.validationError = tr("Google sign-in state is required");
+        spec.validationError = tr("GOOGLE SIGN-IN STATE IS REQUIRED");
     return enqueue(std::move(spec));
 }
 
@@ -1451,7 +1451,7 @@ quint64 ApiClient::exchangeGoogleAuth(const QString &ticket, const QString &veri
         {QStringLiteral("device_id"), m_deviceId},
     };
     if (ticket.trimmed().isEmpty() || verifier.trimmed().isEmpty())
-        spec.validationError = tr("Google sign-in credentials are required");
+        spec.validationError = tr("GOOGLE SIGN-IN CREDENTIALS ARE REQUIRED");
     return enqueue(std::move(spec));
 }
 
@@ -1472,7 +1472,7 @@ quint64 ApiClient::login(const QString &email, const QString &password)
         {QStringLiteral("device_id"), m_deviceId},
     };
     if (email.trimmed().isEmpty() || password.isEmpty())
-        spec.validationError = tr("Email and password are required");
+        spec.validationError = tr("EMAIL AND PASSWORD ARE REQUIRED");
     return enqueue(std::move(spec));
 }
 
@@ -1488,7 +1488,7 @@ quint64 ApiClient::refreshSession(const QString &refreshToken)
     spec.retryUnauthorized = false;
     spec.body = {{QStringLiteral("refresh_token"), refreshToken}};
     if (refreshToken.trimmed().isEmpty())
-        spec.validationError = tr("Refresh token is required");
+        spec.validationError = tr("REFRESH TOKEN IS REQUIRED");
     return enqueue(std::move(spec));
 }
 
@@ -1514,7 +1514,7 @@ quint64 ApiClient::requestPasswordReset(const QString &email)
     spec.retryUnauthorized = false;
     spec.body = {{QStringLiteral("email"), email.trimmed().toLower()}};
     if (email.trimmed().isEmpty())
-        spec.validationError = tr("Email is required");
+        spec.validationError = tr("EMAIL IS REQUIRED");
     return enqueue(std::move(spec));
 }
 
@@ -1537,7 +1537,7 @@ quint64 ApiClient::resetPassword(const QString &token, const QString &password,
         spec.body.insert(QStringLiteral("email"), email.trimmed().toLower());
     if (token.trimmed().size() < 16 || password.toUtf8().size() < 8
         || password.toUtf8().size() > 72)
-        spec.validationError = tr("Password reset details are invalid");
+        spec.validationError = tr("PASSWORD RESET DETAILS ARE INVALID");
     return enqueue(std::move(spec));
 }
 
@@ -1553,7 +1553,7 @@ quint64 ApiClient::logout(const QString &refreshToken)
     spec.retryUnauthorized = false;
     spec.body = {{QStringLiteral("refresh_token"), refreshToken}};
     if (refreshToken.trimmed().isEmpty())
-        spec.validationError = tr("Refresh token is required");
+        spec.validationError = tr("REFRESH TOKEN IS REQUIRED");
     return enqueue(std::move(spec));
 }
 
@@ -1789,7 +1789,7 @@ quint64 ApiClient::fetchCharacter(const QString &characterId)
     spec.resource = QStringLiteral("characters.item.") + normalizedId;
     spec.objectField = QStringLiteral("character");
     if (normalizedId.isEmpty() || normalizedId.size() > 256)
-        spec.validationError = tr("Character id is invalid");
+        spec.validationError = tr("CHARACTER ID IS INVALID");
     return enqueue(std::move(spec));
 }
 
@@ -1812,7 +1812,7 @@ quint64 ApiClient::createCharacter(const QString &name, const QString &prompt,
     if (name.trimmed().isEmpty() || name.trimmed().size() > 100
         || prompt.trimmed().isEmpty() || prompt.trimmed().size() > 4000
         || (!image.isEmpty() && !validImageUrl(image)))
-        spec.validationError = tr("Character details are invalid");
+        spec.validationError = tr("CHARACTER DETAILS ARE INVALID");
     return enqueue(std::move(spec));
 }
 
@@ -1862,7 +1862,7 @@ quint64 ApiClient::updateCharacter(const QString &characterId, const QVariantMap
         }
     }
     if (!valid || !hasChanges)
-        spec.validationError = tr("Character changes are invalid");
+        spec.validationError = tr("CHARACTER CHANGES ARE INVALID");
     return enqueue(std::move(spec));
 }
 
@@ -1875,7 +1875,7 @@ quint64 ApiClient::deleteCharacter(const QString &characterId)
     spec.path = endpointPath(QStringLiteral("/characters/mine/") + encodedSegment(normalizedId));
     spec.resource = QStringLiteral("characters.item.") + normalizedId;
     if (normalizedId.isEmpty() || normalizedId.size() > 256)
-        spec.validationError = tr("Character id is invalid");
+        spec.validationError = tr("CHARACTER ID IS INVALID");
     return enqueue(std::move(spec));
 }
 
@@ -1922,7 +1922,8 @@ quint64 ApiClient::fetchPaymentPackages()
 }
 
 quint64 ApiClient::createPaymentOrder(const QString &packageKey, const QString &provider,
-                                      const QString &currency, const QString &payCurrency)
+                                      const QString &currency, const QString &payCurrency,
+                                      const QVariantMap &flutterwaveCard)
 {
     RequestSpec spec;
     spec.method = QByteArray("POST");
@@ -1939,9 +1940,34 @@ quint64 ApiClient::createPaymentOrder(const QString &packageKey, const QString &
         spec.body.insert(QStringLiteral("currency"), currency.trimmed());
     if (!payCurrency.trimmed().isEmpty())
         spec.body.insert(QStringLiteral("pay_currency"), payCurrency.trimmed());
+    // Flutterwave v4 has no hosted checkout: POST /payments/orders REQUIRES
+    // the card fields when provider == "flutterwave" (see
+    // backend/src/services/flutterwave_v4.rs). The fields are PLAINTEXT and
+    // travel over the existing TLS API call; the backend encrypts them
+    // AES-256-GCM server-side under FLUTTERWAVE_ENCRYPTION_KEY (the merchant
+    // key never ships to this device) and drops them after forwarding. The
+    // shape is validated before it leaves this process.
+    if (provider.trimmed().toLower() == QLatin1String("flutterwave")) {
+        if (CardFieldValidation::isWireReady(flutterwaveCard)) {
+            QJsonObject card{
+                {QStringLiteral("card_number"),
+                 flutterwaveCard.value(QStringLiteral("card_number")).toString()},
+                {QStringLiteral("expiry_month"),
+                 flutterwaveCard.value(QStringLiteral("expiry_month")).toString()},
+                {QStringLiteral("expiry_year"),
+                 flutterwaveCard.value(QStringLiteral("expiry_year")).toString()},
+                {QStringLiteral("cvv"),
+                 flutterwaveCard.value(QStringLiteral("cvv")).toString()},
+            };
+            spec.body.insert(QStringLiteral("flutterwave_card"), card);
+        } else {
+            // Fail closed instead of burning a server round-trip on a 400.
+            spec.validationError = tr("THE CARD PAYMENT COULD NOT BE PREPARED. RE-ENTER THE CARD DETAILS.");
+        }
+    }
     if (packageKey.trimmed().isEmpty() || packageKey.trimmed().size() > 128
         || provider.trimmed().isEmpty() || provider.trimmed().size() > 64)
-        spec.validationError = tr("Payment order details are invalid");
+        spec.validationError = tr("PAYMENT ORDER DETAILS ARE INVALID");
     return enqueue(std::move(spec));
 }
 
@@ -1959,7 +1985,7 @@ quint64 ApiClient::verifyPaymentOrder(const QString &orderId, const QString &ref
     if (!reference.trimmed().isEmpty())
         spec.body.insert(QStringLiteral("reference"), reference.trimmed());
     if (normalizedId.isEmpty() || normalizedId.size() > 256)
-        spec.validationError = tr("Order id is invalid");
+        spec.validationError = tr("ORDER ID IS INVALID");
     return enqueue(std::move(spec));
 }
 
@@ -1973,7 +1999,7 @@ quint64 ApiClient::fetchPaymentOrder(const QString &orderId)
     spec.resource = QStringLiteral("payments.order.") + normalizedId;
     spec.timeoutMs = 45000;
     if (normalizedId.isEmpty() || normalizedId.size() > 256)
-        spec.validationError = tr("Order id is invalid");
+        spec.validationError = tr("ORDER ID IS INVALID");
     return enqueue(std::move(spec));
 }
 
@@ -1993,7 +2019,7 @@ quint64 ApiClient::cancelPaymentOrder(const QString &orderId)
     spec.hasBody = true;
     spec.body = {{QStringLiteral("order_id"), normalizedId}};
     if (normalizedId.isEmpty() || normalizedId.size() > 256)
-        spec.validationError = tr("Order id is invalid");
+        spec.validationError = tr("ORDER ID IS INVALID");
     return enqueue(std::move(spec));
 }
 
@@ -2010,7 +2036,7 @@ quint64 ApiClient::fetchKeyStatus(const QString &key)
         spec.body.insert(QStringLiteral("key"), normalized);
     spec.body.insert(QStringLiteral("device_id"), m_deviceId);
     if (normalized.size() > 256)
-        spec.validationError = tr("License key is invalid");
+        spec.validationError = tr("LICENSE KEY IS INVALID");
     return enqueue(std::move(spec));
 }
 
@@ -2027,7 +2053,7 @@ quint64 ApiClient::lookupKey(const QString &key)
         spec.body.insert(QStringLiteral("key"), normalized);
     spec.body.insert(QStringLiteral("device_id"), m_deviceId);
     if (normalized.size() > 256)
-        spec.validationError = tr("License key is invalid");
+        spec.validationError = tr("LICENSE KEY IS INVALID");
     return enqueue(std::move(spec));
 }
 
@@ -2044,7 +2070,7 @@ quint64 ApiClient::validateKey(const QString &key)
         {QStringLiteral("device_id"), m_deviceId},
     };
     if (normalized.isEmpty() || normalized.size() > 256 || m_deviceId.isEmpty())
-        spec.validationError = tr("License key and device id are required");
+        spec.validationError = tr("LICENSE KEY AND DEVICE ID ARE REQUIRED");
     return enqueue(std::move(spec));
 }
 
@@ -2076,7 +2102,61 @@ quint64 ApiClient::createSupportTicket(const QString &subject, const QString &me
     };
     if (subject.trimmed().isEmpty() || subject.trimmed().size() > 200
         || message.trimmed().isEmpty() || message.trimmed().size() > 4000)
-        spec.validationError = tr("Support subject and message are invalid");
+        spec.validationError = tr("SUPPORT SUBJECT AND MESSAGE ARE INVALID");
+    return enqueue(std::move(spec));
+}
+
+quint64 ApiClient::fetchApiKeys()
+{
+    RequestSpec spec;
+    spec.method = QByteArray("GET");
+    spec.operation = QStringLiteral("user.api_keys.list");
+    spec.path = endpointPath(QStringLiteral("/user/api-keys/list"));
+    spec.resource = QStringLiteral("user.api_keys");
+    spec.arrayField = QStringLiteral("keys");
+    return enqueue(std::move(spec));
+}
+
+quint64 ApiClient::fetchAutoTopUpConfig()
+{
+    RequestSpec spec;
+    spec.method = QByteArray("GET");
+    spec.operation = QStringLiteral("user.auto_top_up.get");
+    spec.path = endpointPath(QStringLiteral("/user/auto-top-up"));
+    spec.resource = QStringLiteral("user.auto_top_up");
+    return enqueue(std::move(spec));
+}
+
+quint64 ApiClient::updateAutoTopUp(bool enabled, double threshold, double amount)
+{
+    RequestSpec spec;
+    spec.method = QByteArray("POST");
+    spec.operation = QStringLiteral("user.auto_top_up.set");
+    spec.path = endpointPath(QStringLiteral("/user/auto-top-up"));
+    spec.resource = QStringLiteral("user.auto_top_up");
+    spec.hasBody = true;
+    spec.body.insert(QStringLiteral("enabled"), enabled);
+    spec.body.insert(QStringLiteral("threshold"), threshold > 0.0 ? threshold : 50.0);
+    spec.body.insert(QStringLiteral("amount"), amount > 0.0 ? amount : 0.0);
+    return enqueue(std::move(spec));
+}
+
+quint64 ApiClient::requestRefund(const QString &orderId, const QString &reason)
+{
+    RequestSpec spec;
+    spec.method = QByteArray("POST");
+    spec.operation = QStringLiteral("user.refund");
+    spec.path = endpointPath(QStringLiteral("/user/refund"));
+    spec.resource = QStringLiteral("user.refund");
+    spec.hasBody = true;
+    const QString trimmedReason = reason.trimmed();
+    const QString trimmedOrder = orderId.trimmed();
+    if (!trimmedOrder.isEmpty())
+        spec.body.insert(QStringLiteral("order_id"), trimmedOrder);
+    if (!trimmedReason.isEmpty())
+        spec.body.insert(QStringLiteral("reason"), trimmedReason);
+    if (trimmedReason.isEmpty() || trimmedReason.size() > 2000)
+        spec.validationError = tr("REFUND REASON MUST BE BETWEEN 1 AND 2000 CHARACTERS");
     return enqueue(std::move(spec));
 }
 
@@ -2113,7 +2193,7 @@ quint64 ApiClient::startStreamingSession(const QString &model, const QString &ch
         || characterId.size() > 64 || normalizedExistingId.size() > 128
         || (!existingSessionId.isEmpty() && normalizedExistingId.isEmpty())
         || (normalizedTier != QLatin1String("standard") && normalizedTier != QLatin1String("hd")))
-        spec.validationError = tr("Streaming session details are invalid");
+        spec.validationError = tr("STREAMING SESSION DETAILS ARE INVALID");
     return enqueue(std::move(spec));
 }
 
@@ -2130,7 +2210,7 @@ quint64 ApiClient::endStreamingSession(const QString &sessionId, const QString &
     };
     if (sessionId.trimmed().isEmpty() || sessionId.trimmed().size() > 128
         || reason.trimmed().isEmpty() || reason.trimmed().size() > 256)
-        spec.validationError = tr("Streaming session id or reason is invalid");
+        spec.validationError = tr("STREAMING SESSION ID OR REASON IS INVALID");
     return enqueue(std::move(spec));
 }
 
@@ -2161,7 +2241,7 @@ quint64 ApiClient::selectBackground(const QString &presetId, const QString &prom
         spec.body.insert(QStringLiteral("prompt"), prompt.trimmed());
     if (presetId.trimmed().isEmpty() || presetId.trimmed().size() > 64
         || prompt.trimmed().size() > 4000)
-        spec.validationError = tr("Background selection is invalid");
+        spec.validationError = tr("BACKGROUND SELECTION IS INVALID");
     return enqueue(std::move(spec));
 }
 
@@ -2197,7 +2277,7 @@ quint64 ApiClient::attachReferral(const QString &code)
         break;
     }
     if (!valid)
-        spec.validationError = tr("Referral code is invalid");
+        spec.validationError = tr("REFERRAL CODE IS INVALID");
     return enqueue(std::move(spec));
 }
 
@@ -2227,7 +2307,7 @@ quint64 ApiClient::startRecording(const QVariantMap &payload)
         spec.body.insert(it.key(), value.toString());
     }
     if (!valid)
-        spec.validationError = tr("Recording details are invalid");
+        spec.validationError = tr("RECORDING DETAILS ARE INVALID");
     return enqueue(std::move(spec));
 }
 
@@ -2243,7 +2323,7 @@ quint64 ApiClient::stopRecording(const QString &reason, const QString &path)
     if (!path.isEmpty())
         spec.body.insert(QStringLiteral("path"), path);
     if (reason.trimmed().size() > 256 || path.size() > 4096)
-        spec.validationError = tr("Recording details are invalid");
+        spec.validationError = tr("RECORDING DETAILS ARE INVALID");
     return enqueue(std::move(spec));
 }
 

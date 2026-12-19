@@ -48,11 +48,11 @@ Dialog {
 
     function modelLabel(family) {
         if (family === "lucy")
-            return qsTr("Lucy")
+            return qsTr("LUCY")
         if (family === "lucy-restyle")
-            return qsTr("Lucy Restyle")
+            return qsTr("LUCY RESTYLE")
         if (family === "lucy-vton")
-            return qsTr("Lucy Try-On")
+            return qsTr("LUCY TRY-ON")
         return family
     }
 
@@ -100,18 +100,18 @@ Dialog {
     function nameError() {
         const value = root.nameValue.trim()
         if (value.length === 0)
-            return qsTr("Name is required")
+            return qsTr("NAME IS REQUIRED")
         if (value.length > root.maxNameLength)
-            return qsTr("Name must be %1 characters or fewer").arg(root.maxNameLength)
+            return qsTr("NAME MUST BE %1 CHARACTERS OR FEWER").arg(root.maxNameLength)
         return ""
     }
 
     function promptError() {
         const value = root.promptValue.trim()
         if (value.length === 0 && root.imageValue.toString().length === 0)
-            return qsTr("Enter a prompt or choose an image")
+            return qsTr("ENTER A PROMPT OR CHOOSE AN IMAGE")
         if (value.length > root.maxPromptLength)
-            return qsTr("Prompt must be %1 characters or fewer").arg(root.maxPromptLength)
+            return qsTr("PROMPT MUST BE %1 CHARACTERS OR FEWER").arg(root.maxPromptLength)
         return ""
     }
 
@@ -120,12 +120,12 @@ Dialog {
             if (String(root.modelFamilies[index]) === root.modelValue)
                 return ""
         }
-        return qsTr("Choose a model")
+        return qsTr("CHOOSE A MODEL")
     }
 
     function folderFieldError() {
         if (root.folderNameValue.length > 0 && root.folderIdForName(root.folderNameValue).length === 0)
-            return qsTr("Choose an existing folder")
+            return qsTr("CHOOSE AN EXISTING FOLDER")
         return ""
     }
 
@@ -169,7 +169,7 @@ Dialog {
     function modelErrorText() {
         if (root.presetModel !== null && root.presetModel !== undefined && root.presetModel.lastError !== undefined && String(root.presetModel.lastError).length > 0)
             return String(root.presetModel.lastError)
-        return qsTr("The preset could not be saved")
+        return qsTr("THE PRESET COULD NOT BE SAVED")
     }
 
     function imageFileName(path) {
@@ -188,7 +188,7 @@ Dialog {
         const remote = lower.startsWith("https://")
         const localOk = lower.endsWith(".png") || lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".webp")
         if (!remote && !localOk) {
-            root.imageError = qsTr("Choose a PNG, JPEG, or WebP image")
+            root.imageError = qsTr("CHOOSE A PNG, JPEG, OR WEBP IMAGE")
             return
         }
         root.imageError = ""
@@ -268,7 +268,7 @@ Dialog {
             return
         }
         root.busySaving = false
-        App.notify(qsTr("Preset saved"), "success")
+        App.notify(qsTr("PRESET SAVED"), "success")
         root.saved(String(created))
         root.close()
     }
@@ -295,7 +295,7 @@ Dialog {
     width: Math.min(Metrics.dialogWidth, Math.max(280, root.dialogAvailableWidth - Metrics.spacing2xl))
     height: Math.min(root.maximumDialogHeight, root.naturalHeight)
     padding: Metrics.spacingXl
-    title: qsTr("Save as preset")
+    title: qsTr("SAVE AS PRESET")
     standardButtons: Dialog.NoButton
     header: null
 
@@ -370,8 +370,8 @@ Dialog {
         }
 
         Accessible.role: Accessible.Dialog
-        Accessible.name: qsTr("Save as preset")
-        Accessible.description: qsTr("Save the current prompt as a new local preset.")
+        Accessible.name: qsTr("SAVE AS PRESET")
+        Accessible.description: qsTr("SAVE THE CURRENT PROMPT AS A NEW LOCAL PRESET.")
         Accessible.focusable: true
         implicitHeight: Math.min(formColumn.implicitHeight, Math.max(1, root.maximumDialogHeight - root.topPadding - root.bottomPadding))
         contentWidth: width
@@ -380,7 +380,7 @@ Dialog {
         boundsBehavior: Flickable.StopAtBounds
         interactive: contentHeight > height
         ScrollBar.vertical: StyledScrollBar {
-            accessibleName: qsTr("Save preset vertical scroll bar")
+            accessibleName: qsTr("SAVE PRESET VERTICAL SCROLL BAR")
         }
 
         ColumnLayout {
@@ -395,12 +395,13 @@ Dialog {
 
                 Text {
                     Layout.fillWidth: true
-                    text: qsTr("Save as preset")
+                    text: qsTr("SAVE AS PRESET")
                     color: Colors.foreground
                     font: Theme.fontTitle
                     wrapMode: Text.WordWrap
                     Accessible.role: Accessible.Heading
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
 
                 IconButton {
@@ -408,25 +409,26 @@ Dialog {
 
                     iconText: "×"
                     enabled: !root.busySaving
-                    accessibleName: qsTr("Close")
+                    accessibleName: qsTr("CLOSE")
                     onClicked: root.cancel()
                 }
             }
 
             Text {
                 Layout.fillWidth: true
-                text: qsTr("Saved presets are private to this device. The current backend has no publish endpoint, and folders, versions, and notes are stored locally only.")
+                text: qsTr("SAVED PRESETS ARE PRIVATE TO THIS DEVICE. THE CURRENT BACKEND HAS NO PUBLISH ENDPOINT, AND FOLDERS, VERSIONS, AND NOTES ARE STORED LOCALLY ONLY.")
                 color: Colors.mutedForeground
                 font: Theme.fontBody
                 wrapMode: Text.WordWrap
+                textFormat: Text.PlainText
             }
 
             FormField {
                 id: nameField
 
                 Layout.fillWidth: true
-                label: qsTr("Name")
-                placeholder: qsTr("Preset name")
+                label: qsTr("NAME")
+                placeholder: qsTr("PRESET NAME")
                 value: root.nameValue
                 errorText: root.validationAttempted ? root.nameError() : ""
                 onEdited: function(value) { root.nameValue = value }
@@ -437,8 +439,8 @@ Dialog {
                 id: promptField
 
                 Layout.fillWidth: true
-                label: qsTr("Prompt")
-                placeholder: qsTr("Describe the style or character")
+                label: qsTr("PROMPT")
+                placeholder: qsTr("DESCRIBE THE STYLE OR EDIT THIS PRESET APPLIES...")
                 value: root.promptValue
                 multiline: true
                 controlHeight: 120
@@ -453,6 +455,7 @@ Dialog {
                 color: root.promptValue.length >= root.maxPromptLength ? Colors.destructive : Colors.mutedForeground
                 font: Theme.fontMonoSmall
                 Accessible.ignored: true
+                textFormat: Text.PlainText
             }
 
             ColumnLayout {
@@ -460,9 +463,10 @@ Dialog {
                 spacing: Metrics.spacingSm
 
                 Text {
-                    text: qsTr("Model")
+                    text: qsTr("MODEL")
                     color: Colors.foreground
                     font: Theme.fontBody
+                    textFormat: Text.PlainText
                 }
 
                 SegmentedControl {
@@ -471,7 +475,7 @@ Dialog {
                     model: root.modelChoices
                     currentValue: root.modelValue
                     variant: "pills"
-                    accessibleName: qsTr("Model")
+                    accessibleName: qsTr("MODEL")
                     Accessible.description: root.validationAttempted ? root.modelError() : ""
                     onActivated: function(value) { root.modelValue = String(value) }
                 }
@@ -484,6 +488,16 @@ Dialog {
                     wrapMode: Text.WordWrap
                     Accessible.role: Accessible.AlertMessage
                     Accessible.name: text
+                    textFormat: Text.PlainText
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: qsTr("GENERAL, ANY MODEL")
+                    color: Colors.mutedForeground
+                    font: Theme.fontSmall
+                    textFormat: Text.PlainText
+                    Accessible.ignored: true
                 }
             }
 
@@ -491,8 +505,8 @@ Dialog {
                 id: folderField
 
                 Layout.fillWidth: true
-                label: qsTr("Folder")
-                placeholder: qsTr("No folder")
+                label: qsTr("FOLDER")
+                placeholder: qsTr("NO FOLDER")
                 selection: true
                 options: root.folderNames()
                 value: root.folderNameValue
@@ -508,9 +522,10 @@ Dialog {
                 spacing: Metrics.spacingSm
 
                 Text {
-                    text: qsTr("Image (optional)")
+                    text: qsTr("IMAGE (OPTIONAL)")
                     color: Colors.foreground
                     font: Theme.fontBody
+                    textFormat: Text.PlainText
                 }
 
                 RowLayout {
@@ -539,10 +554,11 @@ Dialog {
                         Text {
                             anchors.centerIn: parent
                             visible: root.imageValue.toString().length === 0
-                            text: qsTr("No image")
+                            text: qsTr("NO IMAGE")
                             color: Colors.mutedForeground
                             font: Theme.fontSmall
                             Accessible.ignored: true
+                            textFormat: Text.PlainText
                         }
                     }
 
@@ -557,6 +573,7 @@ Dialog {
                             color: Colors.mutedForeground
                             font: Theme.fontSmall
                             elide: Text.ElideMiddle
+                            textFormat: Text.PlainText
                         }
 
                         RowLayout {
@@ -565,18 +582,18 @@ Dialog {
                             SecondaryButton {
                                 id: chooseImageButton
 
-                                text: root.imageValue.toString().length > 0 ? qsTr("Replace image") : qsTr("Choose image")
+                                text: root.imageValue.toString().length > 0 ? qsTr("REPLACE IMAGE") : qsTr("CHOOSE IMAGE")
                                 compact: true
-                                accessibleName: root.imageValue.toString().length > 0 ? qsTr("Replace preset image") : qsTr("Choose preset image")
-                                accessibleDescription: root.imageError.length > 0 ? root.imageError : qsTr("Choose a local PNG, JPEG, or WebP image; the preview is bounded to %1 px").arg(root.maxImageDimension)
+                                accessibleName: root.imageValue.toString().length > 0 ? qsTr("REPLACE PRESET IMAGE") : qsTr("CHOOSE PRESET IMAGE")
+                                accessibleDescription: root.imageError.length > 0 ? root.imageError : qsTr("CHOOSE A LOCAL PNG, JPEG, OR WEBP IMAGE; THE PREVIEW IS BOUNDED TO %1 PX").arg(root.maxImageDimension)
                                 onClicked: imageDialog.open()
                             }
 
                             GhostButton {
-                                text: qsTr("Remove")
+                                text: qsTr("REMOVE")
                                 compact: true
                                 visible: root.imageValue.toString().length > 0
-                                accessibleName: qsTr("Remove preset image")
+                                accessibleName: qsTr("REMOVE PRESET IMAGE")
                                 onClicked: root.clearImage()
                             }
                         }
@@ -590,6 +607,7 @@ Dialog {
                             wrapMode: Text.WordWrap
                             Accessible.role: Accessible.AlertMessage
                             Accessible.name: text
+                            textFormat: Text.PlainText
                         }
                     }
                 }
@@ -604,6 +622,7 @@ Dialog {
                 wrapMode: Text.WordWrap
                 Accessible.role: Accessible.AlertMessage
                 Accessible.name: text
+                textFormat: Text.PlainText
             }
 
             RowLayout {
@@ -615,17 +634,17 @@ Dialog {
                 }
 
                 SecondaryButton {
-                    text: qsTr("Cancel")
+                    text: qsTr("CANCEL")
                     enabled: !root.busySaving
-                    accessibleName: qsTr("Cancel")
+                    accessibleName: qsTr("CANCEL")
                     onClicked: root.cancel()
                 }
 
                 PrimaryButton {
-                    text: qsTr("Save preset")
+                    text: qsTr("SAVE PRESET")
                     busy: root.busySaving
                     enabled: !root.busySaving
-                    accessibleName: qsTr("Save preset")
+                    accessibleName: qsTr("SAVE PRESET")
                     onClicked: root.save()
                 }
             }
@@ -635,9 +654,9 @@ Dialog {
     FileDialog {
         id: imageDialog
 
-        title: qsTr("Choose a preset image")
+        title: qsTr("CHOOSE A PRESET IMAGE")
         fileMode: FileDialog.OpenFile
-        nameFilters: [qsTr("Images (*.png *.jpg *.jpeg *.webp)")]
+        nameFilters: [qsTr("IMAGES (*.PNG *.JPG *.JPEG *.WEBP)")]
         onAccepted: root.chooseImage(selectedFile)
     }
 
@@ -656,7 +675,7 @@ Dialog {
                 root.imageName = root.imageFileName(source.toString())
             } else if (status === Image.Error && root.imagePending) {
                 root.imagePending = false
-                root.imageError = qsTr("The image could not be read")
+                root.imageError = qsTr("THE IMAGE COULD NOT BE READ")
             }
         }
     }

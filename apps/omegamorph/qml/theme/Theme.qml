@@ -79,6 +79,7 @@ QtObject {
     readonly property real contrastUiMinimum: 3.0
 
     readonly property int zBase: 0
+    readonly property int zUnder: -1
     readonly property int zRaised: 1
     readonly property int zSticky: 20
     readonly property int zHeader: 30
@@ -91,4 +92,15 @@ QtObject {
     readonly property int zToast: 400
     readonly property int zTooltip: 500
     readonly property int zLock: 960
+    readonly property int zTitleBar: 210
+    readonly property int zNotificationCenter: 145
+    readonly property int zPip: 13
+
+    // Honeycomb field geometry, ported from
+    // apps/livemorph/qml/theme/Theme.qml:133-135 and :68-69.
+    readonly property int honeycombCell: 32
+    readonly property int honeycombCellLg: 52
+    readonly property real honeycombLineWidth: 1.0
+    readonly property real honeycombBgOpacity: 0.5
+    readonly property real honeycombIdleOpacity: 0.8
 }

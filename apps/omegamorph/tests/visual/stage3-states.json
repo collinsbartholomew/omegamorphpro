@@ -43,8 +43,8 @@
     },
     {
       "id": "global-dialogs",
-      "component": "AddCreditsDialog and UpdateDialog and InsufficientCreditsDialog and DocumentationDialog and MaintenanceView",
-      "setup": { "dialogIds": ["add-credits", "update-available", "insufficient-credits", "documentation", "maintenance"] },
+      "component": "AddCreditsDialog and UpdateDialog and InsufficientCreditsDialog and MaintenanceView",
+      "setup": { "dialogIds": ["add-credits", "update-available", "insufficient-credits", "maintenance"] },
       "assertions": ["native dialog coordination", "validated external URL handling", "insufficient-credit and maintenance states"]
     }
   ],

@@ -22,7 +22,6 @@ apps/*/.env.local
 !backend/.env.production.template
 
 # ---- Secrets / credentials captured at runtime ----
-tools/spike-m0/token.txt
 **/token.txt
 *.pem
 *.key
@@ -78,9 +77,10 @@ coverage/
 
 # ---- Spike / test scratch output ----
 @OMEGA_MORPH/
-tools/spike-m0/chrome.out
-tools/spike-m0/out/
 *.out
+
+# ---- Local SDK build trees (LiveKit C++ SDK install for RTC builds) ----
+.omega/livekit/
 
 # ---- Logs ----
 *.log
@@ -142,3 +142,23 @@ package/
 backend-ts/infra/.env.deploy
 backend-ts/infra/.env.deploy.local
 backend/local-3874.env
+target/
+.next/
+out/
+build-studio/
+.qt/
+*.py[cod]
+.build/
+.nyc_output/
+.turbo/
+*.tsbuildinfo
+.omega/
+!.env.example
+!.env.*.template
+!*.pub.pem
+*.orig
+*.rej
+.odb/
+.hypothesis/
+.schemathesis/
+.omi*

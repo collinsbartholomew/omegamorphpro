@@ -215,8 +215,8 @@ TestCase {
     function test_search_field_shared_icon_and_clear() {
         const search = createTemporaryObject(searchComp, root)
         search.width = 240
-        compare(search.placeholderText, "Search")
-        compare(search.Accessible.name, "Search")
+        compare(search.placeholderText, "SEARCH")
+        compare(search.Accessible.name, "SEARCH")
         compare(search.Accessible.role, Accessible.EditableText)
         compare(search.Accessible.searchEdit, true)
         compare(search.implicitHeight, Metrics.inputHeightCompact)
@@ -233,7 +233,7 @@ TestCase {
 
         const spy = createTemporaryObject(spyComp, root, { target: search, signalName: "cleared" })
         search.text = "cyber"
-        const clearButton = findByAccessibleName(search, "Clear search")
+        const clearButton = findByAccessibleName(search, "CLEAR SEARCH")
         verify(clearButton !== null)
         compare(clearButton.visible, true)
         mouseClick(clearButton)
@@ -286,7 +286,7 @@ TestCase {
         compare(control.activeFocusOnTab, true)
         compare(control.Accessible.role, Accessible.PageTabList)
         compare(control.Accessible.name, "Prompt mode")
-        verify(control.Accessible.description.indexOf("arrow") >= 0)
+        verify(control.Accessible.description.indexOf("ARROW") >= 0)
         compare(control.Accessible.focusable, true)
 
         control.forceActiveFocus()
@@ -316,7 +316,7 @@ TestCase {
         verify(fastTab !== null && disabledTab !== null)
         compare(fastTab.Accessible.role, Accessible.PageTab)
         compare(fastTab.Accessible.selected, true)
-        compare(fastTab.Accessible.description, "4 of 4")
+        compare(fastTab.Accessible.description, "4 OF 4")
         compare(disabledTab.Accessible.selected, false)
         compare(disabledTab.Accessible.selectable, false)
     }
@@ -376,7 +376,7 @@ TestCase {
         compare(knob.color, Colors.textOnPrimary)
         compare(knob.x, track.width - knob.width - Metrics.borderWidth)
         compare(sw.Accessible.checked, true)
-        compare(sw.Accessible.description, "On")
+        compare(sw.Accessible.description, "ON")
 
         compare(sw.Accessible.role, Accessible.Switch)
         compare(sw.Accessible.checkable, true)

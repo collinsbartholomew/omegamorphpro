@@ -14,7 +14,7 @@ Rectangle {
     readonly property string resolvedName: root.name.length > 0 ? root.name : root.profileName
     readonly property string resolvedEmail: root.email.length > 0 ? root.email : root.profileEmail
     readonly property string resolvedImageUrl: root.imageUrl.length > 0 ? root.imageUrl : root.profileImageUrl
-    readonly property string displayName: root.resolvedName.length > 0 ? root.resolvedName : qsTr("User")
+    readonly property string displayName: root.resolvedName.length > 0 ? root.resolvedName : qsTr("USER")
     readonly property string initials: makeInitials(root.resolvedName, root.resolvedEmail)
     readonly property int initialsPixelSize: root.width <= Metrics.avatarSizeSm ? Theme.fontSizeCaption : Theme.fontSizeBody
 
@@ -81,5 +81,6 @@ Rectangle {
         font.weight: Theme.fontWeightMedium
 
         Accessible.ignored: true
+        textFormat: Text.PlainText
     }
 }

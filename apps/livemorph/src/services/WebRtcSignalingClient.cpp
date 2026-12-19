@@ -104,19 +104,19 @@ void WebRtcSignalingClient::connectToProxy(const QString& wsBaseUrl, const QStri
 	else if (url.scheme() == QLatin1String("https"))
 		url.setScheme(QStringLiteral("wss"));
 	else if (url.scheme() != QLatin1String("ws") && url.scheme() != QLatin1String("wss")) {
-		m_lastError = tr("Unsupported signaling URL scheme: %1").arg(url.scheme());
+		m_lastError = tr("UNSUPPORTED SIGNALING URL SCHEME: %1").arg(url.scheme());
 		emit errorOccurred(m_lastError, QString());
 		return;
 	}
 	if (!url.isValid() || url.host().isEmpty()) {
-		m_lastError = tr("Invalid signaling URL");
+		m_lastError = tr("INVALID SIGNALING URL");
 		emit errorOccurred(m_lastError, QString());
 		return;
 	}
 	// The JWT rides in the Authorization header — plaintext ws:// to a remote
 	// host would expose it on the wire. Only loopback may use ws://.
 	if (url.scheme() == QLatin1String("ws") && !isLoopbackHost(url.host())) {
-		m_lastError = tr("Refusing plaintext signaling to non-loopback host %1").arg(url.host());
+		m_lastError = tr("REFUSING PLAINTEXT SIGNALING TO NON-LOOPBACK HOST %1").arg(url.host());
 		emit errorOccurred(m_lastError, QString());
 		return;
 	}
@@ -245,7 +245,7 @@ void WebRtcSignalingClient::sendSetImage(const QString& base64Image, const QStri
 	if (img.startsWith(QLatin1String("data:")) && comma > 0)
 		img = img.mid(comma + 1);
 	if (img.length() > kMaxImageDataChars) {
-		m_lastError = tr("Reference image too large — not sent");
+		m_lastError = tr("REFERENCE IMAGE TOO LARGE — NOT SENT");
 		emit errorOccurred(m_lastError, QString());
 		return;
 	}
@@ -289,18 +289,18 @@ void WebRtcSignalingClient::flushPendingTargets() {
 
 void WebRtcSignalingClient::sendJson(const QJsonObject& obj) {
 	if (!m_connected) {
-		m_lastError = QStringLiteral("signaling not connected");
+		m_lastError = QStringLiteral("SIGNALING NOT CONNECTED");
 		emit errorOccurred(m_lastError, QString());
 		return;
 	}
 	const QString text = QString::fromUtf8(QJsonDocument(obj).toJson(QJsonDocument::Compact));
 	if (m_socket.bytesToWrite() + text.size() > kMaxOutgoingBufferedBytes) {
-		m_lastError = tr("Signaling output queue is full");
+		m_lastError = tr("SIGNALING OUTPUT QUEUE IS FULL");
 		emit errorOccurred(m_lastError, QStringLiteral("outbound_backpressure"));
 		return;
 	}
 	if (m_socket.sendTextMessage(text) < 0) {
-		m_lastError = tr("Failed to send signaling message");
+		m_lastError = tr("FAILED TO SEND SIGNALING MESSAGE");
 		emit errorOccurred(m_lastError, QStringLiteral("outbound_backpressure"));
 	}
 }
@@ -358,7 +358,7 @@ void WebRtcSignalingClient::onDisconnected() {
 	if (!m_userDisconnect && m_autoReconnect && !m_wsBase.isEmpty() && !m_token.isEmpty()) {
 		m_reconnectAttempt = qMin(m_reconnectAttempt + 1, 6);
 		const int delayMs = qMin(30000, 1000 * (1 << (m_reconnectAttempt - 1)));
-		m_lastError = tr("Signaling disconnected — reconnecting in %1s…").arg(delayMs / 1000);
+		m_lastError = tr("SIGNALING DISCONNECTED — RECONNECTING IN %1S…").arg(delayMs / 1000);
 		emit reconnecting(delayMs); // transient notice, not a real error
 		m_reconnectTimer.start(delayMs);
 	}

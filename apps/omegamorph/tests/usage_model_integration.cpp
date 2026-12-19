@@ -476,7 +476,7 @@ void UsageModelStage4AuditTest::qml_chart_data_and_series_compatibility()
 {
     // UsageChart.qml (post Stage 3) reads rows by series.dataKey (falling back
     // to id, then row.value/row.spend) and special-cases a series with
-    // id "unattributed" + name "Unattributed". UsagePage.qml binds chartData,
+    // id "unattributed" + name "UNATTRIBUTED". UsagePage.qml binds chartData,
     // chartSeries, stacked, groupBy, models, apiKeys, apiKeyOptions.
     UsageModel model;
     model.setLedger(QJsonArray{
@@ -503,7 +503,7 @@ void UsageModelStage4AuditTest::qml_chart_data_and_series_compatibility()
     QVERIFY(dataKeys.contains(QStringLiteral("unattributed")));
     const QVariantMap unattributed = model.chartSeries().last().toMap();
     QCOMPARE(unattributed.value(QStringLiteral("id")).toString(), QStringLiteral("unattributed"));
-    QCOMPARE(unattributed.value(QStringLiteral("name")).toString(), QStringLiteral("Unattributed"));
+    QCOMPARE(unattributed.value(QStringLiteral("name")).toString(), QStringLiteral("UNATTRIBUTED"));
 
     QCOMPARE(model.chartData().size(), 2); // 2026-11-25 and 2026-11-26
     for (const QVariant &row : model.chartData()) {

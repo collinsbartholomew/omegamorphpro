@@ -359,14 +359,14 @@ QString UsageModel::modelFilterUnavailableReason() const
 {
     if (m_aggregate.hasModelMetadata)
         return {};
-    return QStringLiteral("The latest ledger entries contain no verifiable model attribution.");
+    return QStringLiteral("THE LATEST LEDGER ENTRIES CONTAIN NO VERIFIABLE MODEL ATTRIBUTION.");
 }
 
 QString UsageModel::keyFilterUnavailableReason() const
 {
     if (m_aggregate.hasKeyMetadata)
         return {};
-    return QStringLiteral("The latest ledger entries contain no verifiable API key attribution.");
+    return QStringLiteral("THE LATEST LEDGER ENTRIES CONTAIN NO VERIFIABLE API KEY ATTRIBUTION.");
 }
 
 QString UsageModel::filterLimitation() const
@@ -375,12 +375,12 @@ QString UsageModel::filterLimitation() const
     if (!m_aggregate.hasModelMetadata) {
         limitations.append(modelFilterUnavailableReason());
     } else if (m_aggregate.hasPartialModelAttribution) {
-        limitations.append(QStringLiteral("Some spend entries have no verifiable model attribution."));
+        limitations.append(QStringLiteral("SOME SPEND ENTRIES HAVE NO VERIFIABLE MODEL ATTRIBUTION."));
     }
     if (!m_aggregate.hasKeyMetadata) {
         limitations.append(keyFilterUnavailableReason());
     } else if (m_aggregate.hasPartialKeyAttribution) {
-        limitations.append(QStringLiteral("Some spend entries have no verifiable API key attribution."));
+        limitations.append(QStringLiteral("SOME SPEND ENTRIES HAVE NO VERIFIABLE API KEY ATTRIBUTION."));
     }
     return limitations.join(QLatin1Char(' '));
 }
@@ -644,11 +644,11 @@ UsageAggregate UsageModel::aggregate(const QList<UsageLedgerEntry> &input, const
     if (result.stacked) {
         result.chartSeries = result.modelSeries;
         if (showUnattributed) {
-            result.chartSeries.append(seriesDescriptor(kUnattributed, QStringLiteral("Unattributed"),
+            result.chartSeries.append(seriesDescriptor(kUnattributed, QStringLiteral("UNATTRIBUTED"),
                                                        unattributedKey, QStringLiteral("#8c8c8c"), true));
         }
     } else {
-        result.chartSeries.append(seriesDescriptor(QStringLiteral("value"), QStringLiteral("Value"),
+        result.chartSeries.append(seriesDescriptor(QStringLiteral("value"), QStringLiteral("VALUE"),
                                                    QStringLiteral("value"), QStringLiteral("#ffffff"), false));
     }
 

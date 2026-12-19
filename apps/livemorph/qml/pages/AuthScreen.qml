@@ -45,7 +45,7 @@ Item {
             return
         var email = emailField.text.trim()
         if (!Auth.isValidEmail(email)) {
-            root.fieldError = qsTr("Enter a valid email address to continue.")
+            root.fieldError = qsTr("ENTER A VALID EMAIL ADDRESS TO CONTINUE.")
             emailField.forceActiveFocus()
             return
         }
@@ -58,12 +58,12 @@ Item {
             return
         var email = emailField.text.trim()
         if (!Auth.isValidEmail(email)) {
-            root.fieldError = qsTr("Enter a valid email address to continue.")
+            root.fieldError = qsTr("ENTER A VALID EMAIL ADDRESS TO CONTINUE.")
             emailField.forceActiveFocus()
             return
         }
         if (passwordField.text.length < 8) {
-            root.fieldError = qsTr("Password must be at least 8 characters.")
+            root.fieldError = qsTr("PASSWORD MUST BE AT LEAST 8 CHARACTERS.")
             passwordField.forceActiveFocus()
             return
         }
@@ -76,7 +76,7 @@ Item {
             return
         var email = emailField.text.trim()
         if (!Auth.isValidEmail(email)) {
-            root.fieldError = qsTr("Enter your account email first, then request a reset.")
+            root.fieldError = qsTr("ENTER YOUR ACCOUNT EMAIL FIRST, THEN REQUEST A RESET.")
             emailField.forceActiveFocus()
             return
         }
@@ -93,17 +93,17 @@ Item {
         var token = resetTokenField.text.trim()
         if (!Auth.isValidEmail(email)) {
             root.phase = "email"
-            root.fieldError = qsTr("Enter your account email first.")
+            root.fieldError = qsTr("ENTER YOUR ACCOUNT EMAIL FIRST.")
             emailField.forceActiveFocus()
             return
         }
         if (token.length === 0) {
-            root.fieldError = qsTr("Enter the reset code from your email.")
+            root.fieldError = qsTr("ENTER THE RESET CODE FROM YOUR EMAIL.")
             resetTokenField.forceActiveFocus()
             return
         }
         if (resetPasswordField.text.length < 8) {
-            root.fieldError = qsTr("Password must be at least 8 characters.")
+            root.fieldError = qsTr("PASSWORD MUST BE AT LEAST 8 CHARACTERS.")
             resetPasswordField.forceActiveFocus()
             return
         }
@@ -126,7 +126,7 @@ Item {
         if (!email) {
             root.phase = "email"
             root.authTab = "email"
-            root.fieldError = qsTr("Your email is missing. Enter it again to request a new code.")
+            root.fieldError = qsTr("YOUR EMAIL IS MISSING. ENTER IT AGAIN TO REQUEST A NEW CODE.")
             return
         }
         Auth.verifyOtp(email, root.otpCode)
@@ -242,7 +242,7 @@ Item {
 
             Text {
                 width: parent.width
-                text: qsTr("Your face.\nAny universe.")
+                text: qsTr("YOUR FACE.\nANY UNIVERSE.")
                 color: Colors.textPrimary
                 font.family: Theme.fontAuthHeadline.family
                 font.pixelSize: hero.width < 460 ? 38 : Theme.fontAuthHeadline.pixelSize
@@ -254,7 +254,7 @@ Item {
 
             Text {
                 width: Math.min(parent.width, 400)
-                text: qsTr("A live AI character studio for streams, scenes, and every reality you can imagine.")
+                text: qsTr("A LIVE AI CHARACTER STUDIO FOR STREAMS, SCENES, AND EVERY REALITY YOU CAN IMAGINE.")
                 color: Colors.textSecondary
                 font.family: Theme.fontUi.family; font.pixelSize: Theme.fontUi.pixelSize
                 lineHeight: 1.45
@@ -367,9 +367,9 @@ Item {
                     }
                     Text {
                         width: parent.width
-                        text: root.phase === "code" ? qsTr("Verify it's you")
-                              : root.phase === "reset" ? qsTr("Set a new password")
-                              : qsTr("Enter the studio")
+                        text: root.phase === "code" ? qsTr("VERIFY IT'S YOU")
+                              : root.phase === "reset" ? qsTr("SET A NEW PASSWORD")
+                              : qsTr("ENTER THE STUDIO")
                         color: Colors.textPrimary
                         font.family: Theme.fontHeadline.family; font.pixelSize: Theme.fontHeadline.pixelSize; font.weight: Theme.fontHeadline.weight
                         font.letterSpacing: -0.8
@@ -378,10 +378,10 @@ Item {
                     Text {
                         width: parent.width
                         text: root.phase === "code"
-                              ? qsTr("Your account is one code away from the stage.")
+                              ? qsTr("YOUR ACCOUNT IS ONE CODE AWAY FROM THE STAGE.")
                               : root.phase === "reset"
-                                ? qsTr("Use the code from your reset email to set a new password.")
-                                : qsTr("Sign in to create, stream, and save your character library.")
+                                ? qsTr("USE THE CODE FROM YOUR RESET EMAIL TO SET A NEW PASSWORD.")
+                                : qsTr("SIGN IN TO CREATE, STREAM, AND SAVE YOUR CHARACTER LIBRARY.")
                         color: Colors.textSecondary
                         font.family: Theme.fontUi.family; font.pixelSize: Theme.fontUi.pixelSize
                         lineHeight: 1.4
@@ -427,10 +427,10 @@ Item {
                             equalWidths: true
                             model: Auth.googleAuthAvailable
                                    ? [
-                                       { label: qsTr("Email"), value: "email" },
-                                       { label: qsTr("Social"), value: "social" }
+                                       { label: qsTr("EMAIL"), value: "email" },
+                                       { label: qsTr("SOCIAL"), value: "social" }
                                      ]
-                                   : [{ label: qsTr("Email"), value: "email" }]
+                                   : [{ label: qsTr("EMAIL"), value: "email" }]
                             currentValue: root.authTab
                             onActivated: function(value) {
                                 root.authTab = value
@@ -445,7 +445,7 @@ Item {
                             spacing: Theme.spacingMd
                             IconButton {
                                 name: "chevron-left"
-                                accessibleName: qsTr("Use a different email")
+                                accessibleName: qsTr("USE A DIFFERENT EMAIL")
                                 onClicked: root.returnToEmail()
                             }
                             Column {
@@ -481,7 +481,7 @@ Item {
 
                             Text {
                                 Layout.fillWidth: true
-                                text: qsTr("Use your existing account. LiveMorph never sees your provider password.")
+                                text: qsTr("USE YOUR EXISTING ACCOUNT. LIVEMORPH NEVER SEES YOUR PROVIDER PASSWORD.")
                                 color: Colors.textSecondary
                                 font.family: Theme.fontSmall.family; font.pixelSize: Theme.fontSmall.pixelSize
                                 wrapMode: Text.WordWrap
@@ -490,7 +490,7 @@ Item {
 
                             Controls.Button {
                                 id: googleButton
-                                text: qsTr("Continue with Google")
+                                text: qsTr("CONTINUE WITH GOOGLE")
                                 Layout.fillWidth: true
                                 implicitHeight: 48
                                 enabled: !Auth.isLoading && Auth.googleAuthAvailable
@@ -533,7 +533,7 @@ Item {
 
                             Text {
                                 Layout.fillWidth: true
-                                text: qsTr("More providers are being added. Email sign-in is always available.")
+                                text: qsTr("MORE PROVIDERS ARE BEING ADDED. EMAIL SIGN-IN IS ALWAYS AVAILABLE.")
                                 color: Colors.textMuted
                                 font.family: Theme.fontSmall.family; font.pixelSize: Theme.fontSmall.pixelSize
                                 wrapMode: Text.WordWrap
@@ -558,9 +558,9 @@ Item {
                                     id: emailField
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 48
-                                    placeholderText: qsTr("you@example.com")
+                                    placeholderText: qsTr("YOU@EXAMPLE.COM")
                                     inputMethodHints: Qt.ImhEmailCharactersOnly | Qt.ImhNoPredictiveText
-                                    Accessible.name: qsTr("Email address")
+                                    Accessible.name: qsTr("EMAIL ADDRESS")
                                     Keys.onReturnPressed: root.submitEmail()
                                     onTextChanged: {
                                         root.fieldError = ""
@@ -584,9 +584,9 @@ Item {
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 48
                                     echoMode: root.passwordVisible ? TextInput.Normal : TextInput.Password
-                                    placeholderText: qsTr("At least 8 characters")
+                                    placeholderText: qsTr("AT LEAST 8 CHARACTERS")
                                     rightPadding: 48
-                                    Accessible.name: qsTr("Password")
+                                    Accessible.name: qsTr("PASSWORD")
                                     Keys.onReturnPressed: root.submitEmail()
                                     onTextChanged: root.fieldError = ""
                                     IconButton {
@@ -594,7 +594,7 @@ Item {
                                         anchors.rightMargin: 6
                                         anchors.verticalCenter: parent.verticalCenter
                                         name: root.passwordVisible ? "eye-off" : "eye"
-                                        accessibleName: root.passwordVisible ? qsTr("Hide password") : qsTr("Show password")
+                                        accessibleName: root.passwordVisible ? qsTr("HIDE PASSWORD") : qsTr("SHOW PASSWORD")
                                         iconSize: Theme.iconSm
                                         onClicked: root.passwordVisible = !root.passwordVisible
                                     }
@@ -604,7 +604,7 @@ Item {
                             Text {
                                 visible: !root.usePassword
                                 Layout.fillWidth: true
-                                text: qsTr("New and existing accounts use the same secure email code. No password required.")
+                                text: qsTr("NEW AND EXISTING ACCOUNTS USE THE SAME SECURE EMAIL CODE. NO PASSWORD REQUIRED.")
                                 color: Colors.textMuted
                                 font.family: Theme.fontSmall.family; font.pixelSize: Theme.fontSmall.pixelSize
                                 wrapMode: Text.WordWrap
@@ -616,8 +616,8 @@ Item {
                                 Layout.preferredHeight: 48
                                 iconName: "arrow-right"
                                 text: Auth.isLoading && !root.resetInFlight
-                                      ? qsTr("Please wait") : root.usePassword
-                                      ? qsTr("Sign in to LiveMorph") : qsTr("Send secure sign-in code")
+                                      ? qsTr("PLEASE WAIT") : root.usePassword
+                                      ? qsTr("SIGN IN TO LIVEMORPH") : qsTr("SEND SECURE SIGN-IN CODE")
                                 busy: Auth.isLoading && !root.resetInFlight
                                 enabled: !Auth.isLoading && !root.rateLimited
                                          && emailField.text.trim().length > 0
@@ -630,7 +630,7 @@ Item {
                                 spacing: Theme.spacingSm
                                 GhostButton {
                                     Layout.fillWidth: true
-                                    text: root.usePassword ? qsTr("Use email code instead") : qsTr("Use password instead")
+                                    text: root.usePassword ? qsTr("USE EMAIL CODE INSTEAD") : qsTr("USE PASSWORD INSTEAD")
                                     onClicked: {
                                         root.usePassword = !root.usePassword
                                         root.fieldError = ""
@@ -641,7 +641,7 @@ Item {
                                 GhostButton {
                                     visible: root.usePassword
                                     Layout.fillWidth: true
-                                    text: root.resetInFlight ? qsTr("Sending reset") : qsTr("Forgot password?")
+                                    text: root.resetInFlight ? qsTr("SENDING RESET") : qsTr("FORGOT PASSWORD?")
                                     enabled: !root.resetInFlight && !root.rateLimited
                                     onClicked: root.forgotPassword()
                                 }
@@ -658,7 +658,7 @@ Item {
                             GhostButton {
                                 visible: root.phase === "email" && root.resetFeedback.length > 0 && !root.resetInFlight
                                 Layout.fillWidth: true
-                                text: qsTr("I have the reset code — set a new password")
+                                text: qsTr("I HAVE THE RESET CODE — SET A NEW PASSWORD")
                                 onClicked: {
                                     root.phase = "reset"
                                     root.fieldError = ""
@@ -675,7 +675,7 @@ Item {
 
                             Text {
                                 Layout.fillWidth: true
-                                text: qsTr("Enter the %1-digit code from your email. The sign-in link also works.").arg(root.otpLength)
+                                text: qsTr("ENTER THE %1-DIGIT CODE FROM YOUR EMAIL. THE SIGN-IN LINK ALSO WORKS.").arg(root.otpLength)
                                 color: Colors.textSecondary
                                 font.family: Theme.fontSmall.family; font.pixelSize: Theme.fontSmall.pixelSize
                                 wrapMode: Text.WordWrap
@@ -739,7 +739,7 @@ Item {
                                     inputMethodHints: Qt.ImhDigitsOnly | Qt.ImhNoPredictiveText
                                     validator: RegularExpressionValidator { regularExpression: /[0-9]*/ }
                                     Accessible.role: Accessible.EditableText
-                                    Accessible.name: qsTr("%1-digit email verification code").arg(root.otpLength)
+                                    Accessible.name: qsTr("%1-DIGIT EMAIL VERIFICATION CODE").arg(root.otpLength)
                                     onTextChanged: {
                                         const clean = text.replace(/\D/g, "").slice(0, root.otpLength)
                                         if (clean !== text) {
@@ -757,7 +757,7 @@ Item {
                             PrimaryButton {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 48
-                                text: Auth.isLoading ? qsTr("Verifying") : qsTr("Verify and enter the studio")
+                                text: Auth.isLoading ? qsTr("VERIFYING") : qsTr("VERIFY AND ENTER THE STUDIO")
                                 busy: Auth.isLoading
                                 enabled: !Auth.isLoading && root.otpCode.length === root.minCodeLength && !root.rateLimited
                                 onClicked: root.verifyCode()
@@ -770,15 +770,15 @@ Item {
                                     Layout.fillWidth: true
                                     // root.resendCooldown mirrors Auth.otpCooldownSecs (single source).
                                     text: root.resendCooldown > 0
-                                          ? qsTr("New code in %1s").arg(root.resendCooldown)
-                                          : qsTr("Send a new code")
+                                          ? qsTr("NEW CODE IN %1S").arg(root.resendCooldown)
+                                          : qsTr("SEND A NEW CODE")
                                     enabled: root.resendCooldown === 0
                                              && !Auth.isLoading && !root.rateLimited
                                     onClicked: Auth.requestOtp(root.pendingEmail || Auth.pendingEmail)
                                 }
                                 GhostButton {
                                     Layout.fillWidth: true
-                                    text: qsTr("Different email")
+                                    text: qsTr("DIFFERENT EMAIL")
                                     onClicked: root.returnToEmail()
                                 }
                             }
@@ -791,7 +791,7 @@ Item {
 
                             Text {
                                 Layout.fillWidth: true
-                                text: qsTr("Enter the reset code from your email and choose a new password.")
+                                text: qsTr("ENTER THE RESET CODE FROM YOUR EMAIL AND CHOOSE A NEW PASSWORD.")
                                 color: Colors.textSecondary
                                 font.family: Theme.fontSmall.family; font.pixelSize: Theme.fontSmall.pixelSize
                                 wrapMode: Text.WordWrap
@@ -811,9 +811,9 @@ Item {
                                     id: resetTokenField
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 48
-                                    placeholderText: qsTr("Code from the email")
+                                    placeholderText: qsTr("CODE FROM THE EMAIL")
                                     inputMethodHints: Qt.ImhNoPredictiveText
-                                    Accessible.name: qsTr("Password reset code")
+                                    Accessible.name: qsTr("PASSWORD RESET CODE")
                                     Keys.onReturnPressed: root.completeReset()
                                     onTextChanged: root.fieldError = ""
                                 }
@@ -833,8 +833,8 @@ Item {
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 48
                                     echoMode: TextInput.Password
-                                    placeholderText: qsTr("At least 8 characters")
-                                    Accessible.name: qsTr("New password")
+                                    placeholderText: qsTr("AT LEAST 8 CHARACTERS")
+                                    Accessible.name: qsTr("NEW PASSWORD")
                                     Keys.onReturnPressed: root.completeReset()
                                     onTextChanged: root.fieldError = ""
                                 }
@@ -844,7 +844,7 @@ Item {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 48
                                 text: Auth.isLoading && root.resetInFlight
-                                      ? qsTr("Updating password") : qsTr("Update password")
+                                      ? qsTr("UPDATING PASSWORD") : qsTr("UPDATE PASSWORD")
                                 busy: Auth.isLoading && root.resetInFlight
                                 enabled: !Auth.isLoading && !root.rateLimited
                                          && resetTokenField.text.trim().length > 0
@@ -854,7 +854,7 @@ Item {
 
                             GhostButton {
                                 Layout.fillWidth: true
-                                text: qsTr("Back to sign in")
+                                text: qsTr("BACK TO SIGN IN")
                                 onClicked: root.backToEmail()
                             }
                         }
@@ -872,8 +872,8 @@ Item {
                                 anchors.fill: parent
                                 anchors.margins: 10
                                 text: root.rateLimitSeconds > 0
-                                      ? qsTr("Too many attempts. Try again in %n second.", "Too many attempts. Try again in %n seconds.", root.rateLimitSeconds)
-                                      : qsTr("Too many attempts. Wait a few minutes and try again.")
+                                      ? qsTr("TOO MANY ATTEMPTS. TRY AGAIN IN %n SECOND.", "Too many attempts. Try again in %n seconds.", root.rateLimitSeconds)
+                                      : qsTr("TOO MANY ATTEMPTS. WAIT A FEW MINUTES AND TRY AGAIN.")
                                 color: Colors.statusError
                                 font.family: Theme.fontSmall.family; font.pixelSize: Theme.fontSmall.pixelSize
                                 wrapMode: Text.WordWrap
@@ -925,7 +925,7 @@ Item {
                         Text {
                             visible: Backend.reachableKnown && !Backend.reachable
                             Layout.fillWidth: true
-                            text: qsTr("The LiveMorph service is offline. Check your connection or API address in Settings.")
+                            text: qsTr("THE LIVEMORPH SERVICE IS OFFLINE. CHECK YOUR CONNECTION OR API ADDRESS IN SETTINGS.")
                             color: Colors.statusWarning
                             font.family: Theme.fontSmall.family; font.pixelSize: Theme.fontSmall.pixelSize
                             wrapMode: Text.WordWrap
@@ -938,7 +938,7 @@ Item {
                     spacing: Theme.spacingSm
                     Text {
                         width: parent.width
-                        text: qsTr("By continuing, you agree to the LiveMorph policies.")
+                        text: qsTr("BY CONTINUING, YOU AGREE TO THE LIVEMORPH POLICIES.")
                         color: Colors.textMuted
                         font.family: Theme.fontSmall.family; font.pixelSize: Theme.fontSmall.pixelSize
                         wrapMode: Text.WordWrap
@@ -948,9 +948,9 @@ Item {
                         spacing: 4
                         Repeater {
                             model: [
-                                { label: qsTr("Terms"), url: Constants.urlTerms },
-                                { label: qsTr("Privacy"), url: Constants.urlPrivacy },
-                                { label: qsTr("Acceptable use"), url: Constants.urlAup }
+                                { label: qsTr("TERMS"), url: Constants.urlTerms },
+                                { label: qsTr("PRIVACY"), url: Constants.urlPrivacy },
+                                { label: qsTr("ACCEPTABLE USE"), url: Constants.urlAup }
                             ]
                             delegate: Text {
                                 required property var modelData
@@ -984,7 +984,7 @@ Item {
                     width: parent.width
                     BrandingFooter { Layout.fillWidth: true }
                     Text {
-                        text: "v" + App.appVersion
+                        text: "V" + App.appVersion
                         color: Colors.textMuted
                         font: Theme.fontMonoTiny
                     }
@@ -1008,7 +1008,7 @@ Item {
                 root.authTab = "email"
         }
         function onGoogleOAuthStarted(url) {
-            App.notify(qsTr("Complete Google sign-in in your browser"), "info")
+            App.notify(qsTr("COMPLETE GOOGLE SIGN-IN IN YOUR BROWSER"), "info")
         }
         function onOtpRequested(email) {
             root.pendingEmail = email
@@ -1020,11 +1020,11 @@ Item {
         }
         function onPasswordResetRequested() {
             root.resetInFlight = false
-            root.resetFeedback = qsTr("Reset instructions were sent to %1. Check your inbox.").arg(emailField.text.trim())
+            root.resetFeedback = qsTr("RESET INSTRUCTIONS WERE SENT TO %1. CHECK YOUR INBOX.").arg(emailField.text.trim())
         }
         function onPasswordResetComplete() {
             root.resetInFlight = false
-            root.resetFeedback = qsTr("Password updated — sign in with your new password.")
+            root.resetFeedback = qsTr("PASSWORD UPDATED — SIGN IN WITH YOUR NEW PASSWORD.")
             root.phase = "email"
             root.authTab = "email"
             root.usePassword = true

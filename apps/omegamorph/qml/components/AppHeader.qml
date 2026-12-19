@@ -39,7 +39,7 @@ Rectangle {
     }
 
     Accessible.role: Accessible.ToolBar
-    Accessible.name: qsTr("Application header")
+    Accessible.name: qsTr("APPLICATION HEADER")
 
     function valueFromProfile(keys) {
         if (root.profile === null || root.profile === undefined)
@@ -54,23 +54,23 @@ Rectangle {
 
     function knownTitle(path, segment) {
         if (path === "/models/lucy")
-            return qsTr("Lucy");
+            return qsTr("LUCY");
         if (path === "/models/lucy-restyle")
-            return qsTr("Restyle");
+            return qsTr("RESTYLE");
         if (path === "/models/lucy-vton")
-            return qsTr("Virtual Try-On");
+            return qsTr("VIRTUAL TRY-ON");
         if (path === "/studio")
-            return qsTr("Preset Studio");
+            return qsTr("PRESET STUDIO");
         if (path === "/api-keys")
-            return qsTr("API Keys");
+            return qsTr("API KEYS");
         if (path === "/usage")
-            return qsTr("Usage");
+            return qsTr("USAGE");
         if (path === "/billing")
-            return qsTr("Billing");
+            return qsTr("BILLING");
         if (path === "/auth")
-            return qsTr("Account");
+            return qsTr("ACCOUNT");
         if (segment === "models")
-            return qsTr("Models");
+            return qsTr("MODELS");
         const words = segment.split("-");
         let label = "";
         for (let index = 0; index < words.length; ++index) {
@@ -86,7 +86,7 @@ Rectangle {
     function buildBreadcrumbs(route, profileName, authenticated) {
         const trimmedName = String(profileName).trim();
         const firstName = authenticated && trimmedName.length > 0 ? trimmedName.split(/\s+/)[0] : "";
-        const welcome = firstName.length > 0 ? qsTr("Welcome back, %1").arg(firstName) : qsTr("Welcome!");
+        const welcome = firstName.length > 0 ? qsTr("WELCOME BACK, %1").arg(firstName) : qsTr("WELCOME!");
         const segments = String(route).split("/").filter(function(segment) {
             return segment.length > 0;
         });
@@ -120,7 +120,7 @@ Rectangle {
         focusPolicy: Qt.StrongFocus
 
         Accessible.role: Accessible.Button
-        Accessible.name: qsTr("Toggle Sidebar")
+        Accessible.name: qsTr("TOGGLE SIDEBAR")
         Accessible.expandable: true
         Accessible.expanded: App.mobileSidebarOpen
 
@@ -188,7 +188,7 @@ Rectangle {
             enabled: App.canGoBack === true
             focusPolicy: Qt.StrongFocus
             Accessible.role: Accessible.Button
-            Accessible.name: qsTr("Back")
+            Accessible.name: qsTr("BACK")
             Keys.onReturnPressed: function(event) {
                 if (!event.isAutoRepeat && headerBackButton.enabled)
                     headerBackButton.clicked();
@@ -231,7 +231,7 @@ Rectangle {
             enabled: App.canGoForward === true
             focusPolicy: Qt.StrongFocus
             Accessible.role: Accessible.Button
-            Accessible.name: qsTr("Forward")
+            Accessible.name: qsTr("FORWARD")
             Keys.onReturnPressed: function(event) {
                 if (!event.isAutoRepeat && headerForwardButton.enabled)
                     headerForwardButton.clicked();
@@ -277,7 +277,7 @@ Rectangle {
         clip: true
 
         Accessible.role: Accessible.Grouping
-        Accessible.name: qsTr("Breadcrumb")
+        Accessible.name: qsTr("BREADCRUMB")
 
         Repeater {
             model: root.breadcrumbItems
@@ -324,6 +324,7 @@ Rectangle {
                         font: Theme.fontBody
                         elide: Text.ElideRight
                         Accessible.ignored: true
+                        textFormat: Text.PlainText
                     }
 
                     background: Rectangle {
@@ -346,7 +347,8 @@ Rectangle {
                     elide: Text.ElideRight
 
                     Accessible.name: text
-                    Accessible.description: qsTr("Current page")
+                    Accessible.description: qsTr("CURRENT PAGE")
+                    textFormat: Text.PlainText
                 }
 
                 Shape {
@@ -433,7 +435,7 @@ Rectangle {
             focusPolicy: Qt.StrongFocus
 
             Accessible.role: Accessible.Button
-            Accessible.name: qsTr("Sign in")
+            Accessible.name: qsTr("SIGN IN")
             Keys.onReturnPressed: function(event) {
                 if (!event.isAutoRepeat && signInButton.enabled)
                     signInButton.clicked();
@@ -452,11 +454,12 @@ Rectangle {
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("Sign in")
+                    text: qsTr("SIGN IN")
                     color: Colors.foreground
                     font: Theme.fontBody
 
                     Accessible.ignored: true
+                    textFormat: Text.PlainText
                 }
 
                 Rectangle {
@@ -474,6 +477,7 @@ Rectangle {
                         font.pixelSize: Theme.fontSizeBodyLarge
 
                         Accessible.ignored: true
+                        textFormat: Text.PlainText
                     }
                 }
             }

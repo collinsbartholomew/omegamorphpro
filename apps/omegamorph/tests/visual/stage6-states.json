@@ -17,7 +17,7 @@
         "pageFile": "HomePage.qml",
         "pageName": "homePage",
         "dialog": "",
-        "requiredNames": ["tryNowButton", "apiGuideButton"],
+        "requiredNames": ["tryNowButton"],
         "routeIdentity": "HomePage.qml"
       },
       "assertions": ["native home page renders", "local posters and model cards are present"]

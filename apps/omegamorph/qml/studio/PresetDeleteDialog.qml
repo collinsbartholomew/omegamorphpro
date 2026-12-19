@@ -21,7 +21,7 @@ Dialog {
     property string contextServerId: ""
 
     readonly property string presetName: root.preset !== null && root.preset !== undefined && root.preset.name !== undefined ? String(root.preset.name) : ""
-    readonly property string confirmationText: root.presetName.length > 0 ? qsTr("This permanently deletes \"%1\" and its local versions, folder assignment, note, and visibility from this device.").arg(root.presetName) : qsTr("This permanently deletes the selected preset and its local metadata from this device.")
+    readonly property string confirmationText: root.presetName.length > 0 ? qsTr("THIS PERMANENTLY DELETES \"%1\" AND ITS LOCAL VERSIONS, FOLDER ASSIGNMENT, NOTE, AND VISIBILITY FROM THIS DEVICE.").arg(root.presetName) : qsTr("THIS PERMANENTLY DELETES THE SELECTED PRESET AND ITS LOCAL METADATA FROM THIS DEVICE.")
     readonly property string modelServerId: root.preset !== null && root.preset !== undefined && root.preset.serverId !== undefined && root.preset.serverId !== null ? String(root.preset.serverId) : ""
     readonly property string serverId: root.contextServerId.length > 0 ? root.contextServerId : root.modelServerId
     readonly property bool serverLinked: root.serverId.length > 0
@@ -51,7 +51,7 @@ Dialog {
     function modelErrorText() {
         if (root.presetModel !== null && root.presetModel !== undefined && root.presetModel.lastError !== undefined && String(root.presetModel.lastError).length > 0)
             return String(root.presetModel.lastError)
-        return qsTr("The preset could not be deleted")
+        return qsTr("THE PRESET COULD NOT BE DELETED")
     }
 
     function confirmDelete() {
@@ -67,7 +67,7 @@ Dialog {
         if (root.canDeleteLocal) {
             ok = root.presetModel.removePreset(root.presetId)
             if (ok) {
-                App.notify(qsTr("Preset deleted from this device"), "success")
+                App.notify(qsTr("PRESET DELETED FROM THIS DEVICE"), "success")
                 root.deleted(root.presetId)
             }
         }
@@ -101,7 +101,7 @@ Dialog {
     width: Math.min(Metrics.dialogWidth, Math.max(280, root.dialogAvailableWidth - Metrics.spacing2xl))
     height: Math.min(root.maximumDialogHeight, root.naturalHeight)
     padding: Metrics.spacingXl
-    title: qsTr("Delete preset")
+    title: qsTr("DELETE PRESET")
     standardButtons: Dialog.NoButton
     header: null
 
@@ -179,7 +179,7 @@ Dialog {
         }
 
         Accessible.role: Accessible.Dialog
-        Accessible.name: qsTr("Delete preset")
+        Accessible.name: qsTr("DELETE PRESET")
         Accessible.description: root.confirmationText
         Accessible.focusable: true
         implicitHeight: Math.min(formColumn.implicitHeight, Math.max(1, root.maximumDialogHeight - root.topPadding - root.bottomPadding))
@@ -208,18 +208,19 @@ Dialog {
 
                 Text {
                     Layout.fillWidth: true
-                    text: qsTr("Delete preset?")
+                    text: qsTr("DELETE PRESET?")
                     color: Colors.foreground
                     font: Theme.fontTitle
                     wrapMode: Text.WordWrap
                     Accessible.role: Accessible.Heading
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
 
                 IconButton {
                     iconText: "×"
                     enabled: !root.busy
-                    accessibleName: qsTr("Close")
+                    accessibleName: qsTr("CLOSE")
                     onClicked: root.cancel()
                 }
             }
@@ -230,6 +231,7 @@ Dialog {
                 color: Colors.mutedForeground
                 font: Theme.fontBody
                 wrapMode: Text.WordWrap
+                textFormat: Text.PlainText
             }
 
             CheckBox {
@@ -237,7 +239,7 @@ Dialog {
 
                 Layout.fillWidth: true
                 visible: root.serverLinked && root.canRequestServerDelete
-                text: qsTr("Also request deletion of the linked server character through the characters API")
+                text: qsTr("ALSO REQUEST DELETION OF THE LINKED SERVER CHARACTER THROUGH THE CHARACTERS API")
                 checked: root.requestServerChecked
                 font: Theme.fontBody
                 Accessible.role: Accessible.CheckBox
@@ -249,20 +251,22 @@ Dialog {
                 Layout.fillWidth: true
                 visible: root.serverLinked
                 text: root.canRequestServerDelete
-                      ? qsTr("A server deletion request is dispatched through the local preset model; the local copy is removed immediately.")
-                      : qsTr("This preset is linked to a server character, but server deletion cannot be requested from this dialog.")
+                      ? qsTr("A SERVER DELETION REQUEST IS DISPATCHED THROUGH THE LOCAL PRESET MODEL; THE LOCAL COPY IS REMOVED IMMEDIATELY.")
+                      : qsTr("THIS PRESET IS LINKED TO A SERVER CHARACTER, BUT SERVER DELETION CANNOT BE REQUESTED FROM THIS DIALOG.")
                 color: Colors.warning
                 font: Theme.fontSmall
                 wrapMode: Text.WordWrap
+                textFormat: Text.PlainText
             }
 
             Text {
                 Layout.fillWidth: true
                 visible: root.isBuiltIn
-                text: qsTr("Built-in presets cannot be deleted.")
+                text: qsTr("BUILT-IN PRESETS CANNOT BE DELETED.")
                 color: Colors.warning
                 font: Theme.fontBody
                 wrapMode: Text.WordWrap
+                textFormat: Text.PlainText
             }
 
             Text {
@@ -274,6 +278,7 @@ Dialog {
                 wrapMode: Text.WordWrap
                 Accessible.role: Accessible.AlertMessage
                 Accessible.name: text
+                textFormat: Text.PlainText
             }
 
             RowLayout {
@@ -287,22 +292,22 @@ Dialog {
                 SecondaryButton {
                     id: cancelButton
 
-                    text: qsTr("Cancel")
+                    text: qsTr("CANCEL")
                     enabled: !root.busy
-                    accessibleName: qsTr("Cancel deletion")
+                    accessibleName: qsTr("CANCEL DELETION")
                     onClicked: root.cancel()
                 }
 
                 PrimaryButton {
-                    text: qsTr("Delete preset")
+                    text: qsTr("DELETE PRESET")
                     busy: root.busy
                     enabled: !root.busy && !root.isBuiltIn && root.presetId.length > 0 && root.canDeleteLocal
                     normalBackground: Colors.destructive
                     hoveredBackground: Colors.destructiveMuted
                     foregroundColor: Colors.destructiveForeground
                     selectionBorder: false
-                    accessibleName: qsTr("Delete preset permanently")
-                    accessibleDescription: qsTr("This cannot be undone")
+                    accessibleName: qsTr("DELETE PRESET PERMANENTLY")
+                    accessibleDescription: qsTr("THIS CANNOT BE UNDONE")
                     onClicked: root.confirmDelete()
                 }
             }

@@ -46,5 +46,6 @@ Item {
         font.weight: Theme.fontWeightMedium
         font.letterSpacing: Theme.trackingWide
         Accessible.ignored: true
+        textFormat: Text.PlainText
     }
 }

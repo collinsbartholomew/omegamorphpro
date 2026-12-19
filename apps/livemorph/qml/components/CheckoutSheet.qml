@@ -18,7 +18,7 @@ Item {
     // payment_id) for this order — forwarded with `completed` so the verify
     // call addresses the right upstream transaction.
     property string providerRef: ""
-    property string statusText: qsTr("Complete payment below")
+    property string statusText: qsTr("COMPLETE PAYMENT BELOW")
     property bool verifying: false
     property var previousFocus: null
 
@@ -37,17 +37,22 @@ Item {
             return true
         return host === "paystack.com" || host.endsWith(".paystack.com")
             || host === "nowpayments.io" || host.endsWith(".nowpayments.io")
+            // Flutterwave v4 card orders carry a 3-D Secure redirect (the
+            // backend surfaces next_action.redirect_url as authorization_url);
+            // that page is hosted by Flutterwave itself (checkout + the
+            // sandbox redirect service in the v4 docs).
             || host === "flutterwave.com" || host.endsWith(".flutterwave.com")
+            || host === "flutterwave.cloud" || host.endsWith(".flutterwave.cloud")
     }
 
     function openCheckout(url, oid, ref) {
         var cleanUrl = (url || "").trim()
         if (!cleanUrl.length || cleanUrl.indexOf("https://") !== 0) {
-            App.notify(qsTr("Invalid checkout URL"), "error", "payment")
+            App.notify(qsTr("INVALID CHECKOUT URL"), "error", "payment")
             return
         }
         if (!checkoutHostAllowed(cleanUrl)) {
-            App.notify(qsTr("Refusing checkout URL from an unrecognized host"), "error", "payment")
+            App.notify(qsTr("REFUSING CHECKOUT URL FROM AN UNRECOGNIZED HOST"), "error", "payment")
             return
         }
         previousFocus = Window.window ? Window.window.activeFocusItem : null
@@ -60,7 +65,7 @@ Item {
             providerRef = Backend.providerRefForOrder(orderId)
         verifying = false
         open = true
-        statusText = qsTr("Browser opened. Return here when your payment is complete.")
+        statusText = qsTr("BROWSER OPENED. RETURN HERE WHEN YOUR PAYMENT IS COMPLETE.")
         Backend.openExternal(checkoutUrl)
         Qt.callLater(closeButton.forceActiveFocus)
     }
@@ -80,7 +85,7 @@ Item {
         checkoutUrl = ""
         orderId = ""
         providerRef = ""
-        statusText = qsTr("Complete payment below")
+        statusText = qsTr("COMPLETE PAYMENT BELOW")
         closed()
         if (previousFocus) {
             var target = previousFocus
@@ -103,12 +108,12 @@ Item {
     function statusTextFor(result) {
         const st = String(result.status || result.crypto_status || "").toLowerCase()
         if (st === "provisioned" || result.provisioned === true)
-            return qsTr("Payment confirmed — credits added")
+            return qsTr("PAYMENT CONFIRMED — CREDITS ADDED")
         if (st === "failed" || st === "expired" || st === "cancelled" || st === "refunded")
-            return qsTr("Payment %1 — no credits were added. Start a new order.").arg(st)
+            return qsTr("PAYMENT %1 — NO CREDITS WERE ADDED. START A NEW ORDER.").arg(st)
         if (result.in_flight || st === "pending" || st === "creating" || st === "paid"
             || st === "confirming" || st === "sending" || st === "waiting")
-            return qsTr("Still processing — the payment has not settled yet")
+            return qsTr("STILL PROCESSING — THE PAYMENT HAS NOT SETTLED YET")
         return root.statusText
     }
 
@@ -123,7 +128,7 @@ Item {
     }
 
     Accessible.role: Accessible.Dialog
-    Accessible.name: qsTr("Secure checkout")
+    Accessible.name: qsTr("SECURE CHECKOUT")
     Keys.onTabPressed: closeButton.forceActiveFocus()
     Keys.onBacktabPressed: closeButton.forceActiveFocus()
 
@@ -202,7 +207,7 @@ Item {
                         }
                         Text {
                             width: parent.width
-                            text: qsTr("Checkout")
+                            text: qsTr("CHECKOUT")
                             color: Colors.textPrimary
                             font.family: Theme.fontHeadline.family
                             font.pixelSize: Theme.fontHeadline.pixelSize
@@ -213,7 +218,7 @@ Item {
                     IconButton {
                         id: closeButton
                         name: "x"
-                        accessibleName: qsTr("Close checkout")
+                        accessibleName: qsTr("CLOSE CHECKOUT")
                         onClicked: root.close()
                     }
                 }
@@ -246,9 +251,9 @@ Item {
                         spacing: Theme.spacingSm
                         Repeater {
                             model: [
-                                { number: "01", label: qsTr("Pay online") },
-                                { number: "02", label: qsTr("Return") },
-                                { number: "03", label: qsTr("Confirm") }
+                                { number: "01", label: qsTr("PAY ONLINE") },
+                                { number: "02", label: qsTr("RETURN") },
+                                { number: "03", label: qsTr("CONFIRM") }
                             ]
                             delegate: RowLayout {
                                 required property var modelData
@@ -303,7 +308,7 @@ Item {
                             }
                             Text {
                                 width: parent.width
-                                text: qsTr("Complete the hosted payment in your browser. Your order stays linked here, so you can verify it without checking out again.")
+                                text: qsTr("COMPLETE THE HOSTED PAYMENT IN YOUR BROWSER. YOUR ORDER STAYS LINKED HERE, SO YOU CAN VERIFY IT WITHOUT CHECKING OUT AGAIN.")
                                 color: Colors.textSecondary
                                 font.family: Theme.fontUi.family
                                 font.pixelSize: Theme.fontSmall.pixelSize
@@ -347,7 +352,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 44
                         iconName: "external-link"
-                        text: qsTr("Reopen secure checkout")
+                        text: qsTr("REOPEN SECURE CHECKOUT")
                         enabled: root.checkoutUrl.length > 0
                         onClicked: if (root.checkoutUrl.length) Backend.openExternal(root.checkoutUrl)
                     }
@@ -374,7 +379,7 @@ Item {
                         // "Close", not "Cancel": nothing is being cancelled —
                         // the order stays pending server-side and can be
                         // resumed from the in-flight banner / drawer.
-                        text: qsTr("Close")
+                        text: qsTr("CLOSE")
                         onClicked: root.close()
                     }
                     Item { Layout.fillWidth: true }
@@ -382,14 +387,14 @@ Item {
                         Layout.preferredWidth: 220
                         Layout.preferredHeight: 44
                         iconName: "refresh"
-                        text: root.verifying ? qsTr("Checking payment") : qsTr("Recheck payment")
+                        text: root.verifying ? qsTr("CHECKING PAYMENT") : qsTr("RECHECK PAYMENT")
                         busy: root.verifying
                         enabled: root.orderId.length > 0 && !root.verifying
                         onClicked: {
                             if (root.verifying)
                                 return
                             root.verifying = true
-                            root.statusText = qsTr("Checking payment…")
+                            root.statusText = qsTr("CHECKING PAYMENT…")
                             // Forward the provider_ref captured at order
                             // creation (or passed in) — never a blank ref.
                             root.completed(root.orderId, root.providerRef)
@@ -402,7 +407,7 @@ Item {
                             interval: 60000
                             onTriggered: {
                                 root.verifying = false
-                                root.statusText = qsTr("No response from the server — try again")
+                                root.statusText = qsTr("NO RESPONSE FROM THE SERVER — TRY AGAIN")
                             }
                         }
                     }
@@ -423,7 +428,7 @@ Item {
                 return
             root.verifying = false
             verifyWatchdog.stop()
-            root.statusText = qsTr("Could not verify the payment: %1").arg(err)
+            root.statusText = qsTr("COULD NOT VERIFY THE PAYMENT: %1").arg(err)
         }
     }
 }

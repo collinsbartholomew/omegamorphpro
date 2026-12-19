@@ -58,6 +58,12 @@ omegamorph_env_value(OMEGAMORPH_PRODUCT_ID FALSE "secondary" OMEGAMORPH_PRODUCT_
 omegamorph_env_value(OMEGAMORPH_ENABLE_RTC FALSE "1" OMEGAMORPH_ENABLE_RTC)
 omegamorph_env_value(OMEGAMORPH_UPDATE_HOSTS FALSE "" OMEGAMORPH_UPDATE_HOSTS)
 
+# NOTE: there is deliberately NO Flutterwave encryption key in this build.
+# Card encryption is a backend concern: the merchant key lives only in the
+# server environment (FLUTTERWAVE_ENCRYPTION_KEY in backend/.env) and the card
+# rail is offered only when the backend advertises the "flutterwave" provider.
+# Shipping any key material in a client binary is never acceptable.
+
 if(OMEGAMORPH_API_BASE_URL STREQUAL ""
     OR NOT OMEGAMORPH_API_BASE_URL MATCHES "^https?://([A-Za-z0-9.-]+|\\[[0-9A-Fa-f:.]+\\])(:[0-9]+)?/?$"
     OR OMEGAMORPH_API_BASE_URL MATCHES "[\"'\\\\;]")
@@ -400,6 +406,7 @@ set(OMEGAMORPH_CORE_SOURCES
     src/core/PlatformServices.cpp
     src/core/SessionController.cpp
     src/services/ApiClient.cpp
+    src/services/CardFieldValidation.cpp
     src/services/BalanceWebSocketClient.cpp
     src/core/AuthSession.cpp
     src/services/DecartLiveKitSession.cpp
@@ -410,6 +417,7 @@ set(OMEGAMORPH_CORE_SOURCES
     src/models/PresetModel.cpp
     src/models/UsageModel.cpp
     src/models/BillingModel.cpp
+    src/models/BillingAutoTopUp.cpp
     src/models/BillingLedger.cpp
     src/models/BillingOrders.cpp
     src/models/BillingPolling.cpp
@@ -426,6 +434,7 @@ set(OMEGAMORPH_CORE_HEADERS
     src/core/PlatformServices.h
     src/core/SessionController.h
     src/services/ApiClient.h
+    src/services/CardFieldValidation.h
     src/services/BalanceWebSocketClient.h
     src/core/AuthSession.h
     src/services/DecartLiveKitSession.h
@@ -1052,6 +1061,27 @@ if(BUILD_TESTING AND NOT ANDROID AND NOT IOS)
         omegamorph_enable_strict_warnings(OmegaMorph_billing_model_integration_test)
         add_test(NAME omegamorph_billing_model_integration COMMAND OmegaMorph_billing_model_integration_test)
         set_tests_properties(omegamorph_billing_model_integration PROPERTIES TIMEOUT 180)
+    endif()
+
+    # Flutterwave v4 card-field validation (NO crypto, NO key material — the
+    # merchant key lives only on the backend): Luhn/expiry/CVV codes and the
+    # plaintext wire-shape normalization the order call posts.
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/flutterwave_card.cpp")
+        add_executable(OmegaMorph_flutterwave_card_test
+            tests/flutterwave_card.cpp
+            src/services/CardFieldValidation.cpp
+        )
+        target_include_directories(OmegaMorph_flutterwave_card_test PRIVATE src ../common)
+        target_compile_definitions(OmegaMorph_flutterwave_card_test PRIVATE
+            OMEGAMORPH_API_BASE_URL="${OMEGAMORPH_API_BASE_URL}"
+            OMEGAMORPH_PRODUCT_ID="${OMEGAMORPH_PRODUCT_ID}")
+        target_link_libraries(OmegaMorph_flutterwave_card_test PRIVATE Qt6::Core Qt6::Test)
+        omegamorph_enable_strict_warnings(OmegaMorph_flutterwave_card_test)
+        add_test(NAME omegamorph_flutterwave_card COMMAND OmegaMorph_flutterwave_card_test)
+        set_tests_properties(omegamorph_flutterwave_card PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;NO_AT_BRIDGE=1"
+            TIMEOUT 60
+        )
     endif()
 
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/license_controller_integration.cpp"

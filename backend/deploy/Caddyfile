@@ -1,0 +1,9 @@
+morph.omegarevelation.com {
+    encode zstd gzip
+    # backend REST + websocket (Caddy upgrades WS automatically)
+    reverse_proxy 127.0.0.1:3874 {
+        header_up Host {host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+}

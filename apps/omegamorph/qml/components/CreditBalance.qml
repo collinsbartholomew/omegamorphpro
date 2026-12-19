@@ -30,7 +30,7 @@ Control {
     background: null
 
     Accessible.role: Accessible.StaticText
-    Accessible.name: qsTr("%1 credits").arg(root.formattedCredits)
+    Accessible.name: qsTr("%1 CREDITS").arg(root.formattedCredits)
 
     function formatCredits(value) {
         const numericValue = Number(value);
@@ -91,8 +91,8 @@ Control {
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, Math.max(0, Math.min(root.width, root.maxWidth)
                     - (creditIcon.visible ? creditIcon.width + contentRow.spacing : 0)))
-            text: root.outOfCredits ? qsTr("You're out of credits — top up to keep morphing.")
-                    : root.showLabel ? qsTr("Credits: %1").arg(root.formattedCredits) : root.formattedCredits
+            text: root.outOfCredits ? qsTr("YOU'RE OUT OF CREDITS — TOP UP TO KEEP MORPHING.")
+                    : root.showLabel ? qsTr("CREDITS: %1").arg(root.formattedCredits) : root.formattedCredits
             color: root.creditsColor
             font.family: Theme.fontFamilyBody
             font.pixelSize: root.showLabel ? Theme.fontSizeSmall : Theme.fontSizeBody

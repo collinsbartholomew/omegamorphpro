@@ -29,8 +29,8 @@ Item {
     readonly property int variationCount: Math.max(0, root.activeUseCase.clips.length - 1)
     readonly property bool mediaUnavailable: root.sourceFailed(root.currentSource)
     readonly property string clipLabel: root.currentClip === 0
-        ? qsTr("base clip")
-        : qsTr("variation %1 of %2").arg(root.currentClip).arg(root.variationCount)
+        ? qsTr("BASE CLIP")
+        : qsTr("VARIATION %1 OF %2").arg(root.currentClip).arg(root.variationCount)
     readonly property real showcaseAspectRatio: 590.0 / 315.0
     readonly property int tabButtonHeight: root.compact ? Metrics.minimumTouchTarget : Metrics.controlHeightSm
     readonly property int tabTrackHeight: root.tabButtonHeight + 2 * Metrics.spacingXs
@@ -42,7 +42,7 @@ Item {
     implicitHeight: showcaseColumn.implicitHeight
 
     Accessible.role: Accessible.Grouping
-    Accessible.name: qsTr("Live video use cases")
+    Accessible.name: qsTr("LIVE VIDEO USE CASES")
 
     function padded(index) {
         return index < 10 ? "0" + index : String(index)
@@ -67,12 +67,12 @@ Item {
 
     function buildUseCases() {
         return [
-            root.makeUseCase("virtual-try-on", qsTr("Virtual try-on"), "virtual-try-on", 5),
-            root.makeUseCase("space-edit", qsTr("Space edit"), "space-edit", 4),
-            root.makeUseCase("ad-transcreation", qsTr("Ad variations"), "ad-transcreation", 5),
-            root.makeUseCase("social-engagement", qsTr("Social engagement"), "social-engagement", 5),
-            root.makeUseCase("product-replacement", qsTr("Social monetization"), "product-replacement", 4),
-            root.makeUseCase("live-shopping", qsTr("Live shopping"), "live-shopping", 5)
+            root.makeUseCase("virtual-try-on", qsTr("VIRTUAL TRY-ON"), "virtual-try-on", 5),
+            root.makeUseCase("space-edit", qsTr("SPACE EDIT"), "space-edit", 4),
+            root.makeUseCase("ad-transcreation", qsTr("AD VARIATIONS"), "ad-transcreation", 5),
+            root.makeUseCase("social-engagement", qsTr("SOCIAL ENGAGEMENT"), "social-engagement", 5),
+            root.makeUseCase("product-replacement", qsTr("SOCIAL MONETIZATION"), "product-replacement", 4),
+            root.makeUseCase("live-shopping", qsTr("LIVE SHOPPING"), "live-shopping", 5)
         ]
     }
 
@@ -309,9 +309,9 @@ Item {
             Accessible.role: Accessible.StaticText
             Accessible.name: qsTr("%1, %2, %3")
                 .arg(root.activeUseCase.label)
-                .arg(root.playing ? qsTr("playing") : qsTr("paused"))
-                .arg(root.mediaUnavailable ? qsTr("preview unavailable") : root.clipLabel)
-            Accessible.description: qsTr("Hero media for the selected use case")
+                .arg(root.playing ? qsTr("PLAYING") : qsTr("PAUSED"))
+                .arg(root.mediaUnavailable ? qsTr("PREVIEW UNAVAILABLE") : root.clipLabel)
+            Accessible.description: qsTr("HERO MEDIA FOR THE SELECTED USE CASE")
 
             Image {
                 anchors.fill: parent
@@ -417,7 +417,7 @@ Item {
                     id: mediaUnavailableLabel
 
                     anchors.centerIn: parent
-                    text: qsTr("Preview unavailable")
+                    text: qsTr("PREVIEW UNAVAILABLE")
                     color: Colors.error
                     font.family: Theme.fontMono.family
                     font.pixelSize: Theme.fontMonoSmall.pixelSize
@@ -442,10 +442,10 @@ Item {
                 hoveredBackground: Colors.scrim
                 pressedBackground: Colors.scrim
                 foregroundColor: Colors.foreground
-                accessibleName: root.playing ? qsTr("Pause showcase") : qsTr("Play showcase")
+                accessibleName: root.playing ? qsTr("PAUSE SHOWCASE") : qsTr("PLAY SHOWCASE")
                 accessibleDescription: root.cycleComplete
-                                       ? qsTr("Restart the complete use-case cycle")
-                                       : qsTr("Toggle showcase playback")
+                                       ? qsTr("RESTART THE COMPLETE USE-CASE CYCLE")
+                                       : qsTr("TOGGLE SHOWCASE PLAYBACK")
                 z: Theme.zSticky
                 onClicked: root.togglePlayback()
 
@@ -487,7 +487,7 @@ Item {
                 clip: true
 
                 Accessible.role: Accessible.PageTabList
-                Accessible.name: qsTr("Use cases")
+                Accessible.name: qsTr("USE CASES")
 
                 Row {
                     id: tabRow
@@ -522,7 +522,7 @@ Item {
                             hoverEnabled: true
                             Accessible.role: Accessible.PageTab
                             Accessible.name: modelData.label
-                            Accessible.description: qsTr("Use case %1 of %2").arg(index + 1).arg(root.useCases.length)
+                            Accessible.description: qsTr("USE CASE %1 OF %2").arg(index + 1).arg(root.useCases.length)
                             Accessible.selected: root.currentUseCase === index
                             onClicked: root.selectUseCase(index)
                             Keys.onReturnPressed: function(event) {
@@ -618,7 +618,7 @@ Item {
                 hoveredBackground: Colors.secondary
                 iconText: "‹"
                 iconSize: Metrics.iconLg
-                accessibleName: qsTr("Scroll use cases left")
+                accessibleName: qsTr("SCROLL USE CASES LEFT")
                 onClicked: tabViewport.contentX = Math.max(0, tabViewport.contentX - 2 * Metrics.spacing5xl)
             }
 
@@ -636,7 +636,7 @@ Item {
                 hoveredBackground: Colors.secondary
                 iconText: "›"
                 iconSize: Metrics.iconLg
-                accessibleName: qsTr("Scroll use cases right")
+                accessibleName: qsTr("SCROLL USE CASES RIGHT")
                 onClicked: tabViewport.contentX = Math.min(tabViewport.contentWidth - tabViewport.width,
                                                            tabViewport.contentX + 2 * Metrics.spacing5xl)
             }

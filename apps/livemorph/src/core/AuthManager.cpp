@@ -204,7 +204,7 @@ void AuthManager::signInWithGoogle()
 {
     clearError();
     if (!m_backend || !m_backend->reachable()) {
-        setError(tr("Backend offline — cannot start Google sign-in"));
+        setError(tr("BACKEND OFFLINE — CANNOT START GOOGLE SIGN-IN"));
         return;
     }
     if (m_loading)
@@ -234,7 +234,7 @@ void AuthManager::signInWithGoogle()
         const QString url = o.value(QStringLiteral("authorization_url")).toString();
         const QUrl parsedUrl(url, QUrl::StrictMode);
         if (url.isEmpty()) {
-            setError(tr("Google sign-in unavailable"));
+            setError(tr("GOOGLE SIGN-IN UNAVAILABLE"));
             return;
         }
         // This URL is backend-controlled input. Plaintext OAuth is permissible
@@ -244,7 +244,7 @@ void AuthManager::signInWithGoogle()
             m_googlePollTimer.stop();
             m_googleOAuthState.clear();
             m_googleOAuthVerifier.clear();
-            setError(tr("Refusing unsafe OAuth authorization URL"));
+            setError(tr("REFUSING UNSAFE OAUTH AUTHORIZATION URL"));
             return;
         }
         m_googleOAuthState = o.value(QStringLiteral("state")).toString();
@@ -275,7 +275,7 @@ void AuthManager::startGooglePoll()
             m_googlePollTimer.stop();
             m_googleOAuthState.clear();
             m_googleOAuthVerifier.clear();
-            setError(tr("Google sign-in timed out — please try again"));
+            setError(tr("GOOGLE SIGN-IN TIMED OUT — PLEASE TRY AGAIN"));
             return;
         }
         const QString base = apiRoot(m_backend);
@@ -308,7 +308,7 @@ void AuthManager::applyOAuthTokens(const QString &accessToken, const QString &re
                                    qint64 expiresIn, const QString &email)
 {
     if (accessToken.isEmpty()) {
-        setError(tr("OAuth failed — missing token"));
+        setError(tr("OAUTH FAILED — MISSING TOKEN"));
         return;
     }
     m_accessToken = accessToken;
@@ -336,14 +336,14 @@ void AuthManager::exchangeOAuthTicket(const QString &ticket)
         m_oauthExchangeInFlight = false; // never wedge OAuth on a bad ticket
         m_googleOAuthState.clear();
         m_googleOAuthVerifier.clear();
-        setError(tr("Missing OAuth ticket"));
+        setError(tr("MISSING OAUTH TICKET"));
         return;
     }
     if (!m_backend) {
         m_oauthExchangeInFlight = false;
         m_googleOAuthState.clear();
         m_googleOAuthVerifier.clear();
-        setError(tr("Backend not available"));
+        setError(tr("BACKEND NOT AVAILABLE"));
         return;
     }
     const QString oauthState = m_googleOAuthState;
@@ -373,13 +373,13 @@ void AuthManager::exchangeOAuthTicket(const QString &ticket)
         if (reply->error() != QNetworkReply::NoError || status >= 300) {
             handleHttpError(status, raw, retryAfterSecsFrom(reply));
             if (m_error.isEmpty())
-                setError(tr("OAuth exchange failed"));
+                setError(tr("OAUTH EXCHANGE FAILED"));
             return;
         }
         bool ok = false;
         const auto o = parseObjectOr(raw, &ok);
         if (!ok) {
-            setError(tr("Invalid server response"));
+            setError(tr("INVALID SERVER RESPONSE"));
             return;
         }
         applyOAuthTokens(
@@ -461,11 +461,11 @@ void AuthManager::requestOtp(const QString &email)
 {
     const QString e = email.trimmed().toLower();
     if (!isValidEmail(e)) {
-        setError(tr("Enter a valid email address"));
+        setError(tr("ENTER A VALID EMAIL ADDRESS"));
         return;
     }
     if (m_rateLimited) {
-        setError(tr("Too many attempts — wait %1s").arg(m_rateLimitSecs));
+        setError(tr("TOO MANY ATTEMPTS — WAIT %1S").arg(m_rateLimitSecs));
         return;
     }
 
@@ -493,7 +493,7 @@ void AuthManager::requestOtp(const QString &email)
         const QByteArray raw = reply->readAll();
 
         if (reply->error() != QNetworkReply::NoError && status == 0) {
-            setError(tr("Cannot reach authentication server. Check your connection."));
+            setError(tr("CANNOT REACH AUTHENTICATION SERVER. CHECK YOUR CONNECTION."));
             return;
         }
 
@@ -505,7 +505,7 @@ void AuthManager::requestOtp(const QString &email)
         bool ok = false;
         const auto obj = parseObjectOr(raw, &ok);
         if (!ok) {
-            setError(tr("Invalid server response"));
+            setError(tr("INVALID SERVER RESPONSE"));
             return;
         }
         const int len = obj.value(QStringLiteral("code_length")).toInt(8);
@@ -539,20 +539,20 @@ void AuthManager::verifyOtp(const QString &email, const QString &code)
     if (m_loading)
         return; // a request is already in flight — ignore re-submits
     if (m_rateLimited) {
-        setError(tr("Too many attempts — wait %1s").arg(m_rateLimitSecs));
+        setError(tr("TOO MANY ATTEMPTS — WAIT %1S").arg(m_rateLimitSecs));
         return;
     }
     if (!isValidEmail(e)) {
-        setError(tr("Enter a valid email address"));
+        setError(tr("ENTER A VALID EMAIL ADDRESS"));
         return;
     }
     if (c.length() != m_otpCodeLength) {
-        setError(tr("Enter the full %1-digit code").arg(m_otpCodeLength));
+        setError(tr("ENTER THE FULL %1-DIGIT CODE").arg(m_otpCodeLength));
         return;
     }
     for (const QChar ch : c) {
         if (!ch.isDigit()) {
-            setError(tr("Code must be digits only"));
+            setError(tr("CODE MUST BE DIGITS ONLY"));
             return;
         }
     }
@@ -581,7 +581,7 @@ void AuthManager::verifyOtp(const QString &email, const QString &code)
         const QByteArray raw = reply->readAll();
 
         if (reply->error() != QNetworkReply::NoError && status == 0) {
-            setError(tr("Cannot reach authentication server"));
+            setError(tr("CANNOT REACH AUTHENTICATION SERVER"));
             return;
         }
 
@@ -592,7 +592,7 @@ void AuthManager::verifyOtp(const QString &email, const QString &code)
 
         const auto doc = QJsonDocument::fromJson(raw);
         if (!doc.isObject()) {
-            setError(tr("Invalid server response"));
+            setError(tr("INVALID SERVER RESPONSE"));
             return;
         }
         applyAuthResponse(doc.object());
@@ -606,7 +606,7 @@ void AuthManager::signInWithEmail(const QString &email, const QString &password)
     // check bytes, not chars, so multibyte passwords can't pass here and 400 there.
     if (e.isEmpty() || password.isEmpty()
         || password.toUtf8().size() < 8 || password.toUtf8().size() > 72) {
-        setError(tr("Valid email and password (8-72 bytes) required"));
+        setError(tr("VALID EMAIL AND PASSWORD (8-72 BYTES) REQUIRED"));
         return;
     }
 
@@ -634,7 +634,7 @@ void AuthManager::signInWithEmail(const QString &email, const QString &password)
         const QByteArray raw = reply->readAll();
         if (status >= 300 || reply->error() != QNetworkReply::NoError) {
             if (status == 0)
-                setError(tr("Cannot reach backend"));
+                setError(tr("CANNOT REACH BACKEND"));
             else
                 handleHttpError(status, raw, retryAfterSecsFrom(reply));
             return;
@@ -642,7 +642,7 @@ void AuthManager::signInWithEmail(const QString &email, const QString &password)
         bool ok = false;
         const auto obj = parseObjectOr(raw, &ok);
         if (!ok) {
-            setError(tr("Invalid server response"));
+            setError(tr("INVALID SERVER RESPONSE"));
             return;
         }
         applyAuthResponse(obj);
@@ -653,7 +653,7 @@ void AuthManager::signUp(const QString &email, const QString &password, const QS
 {
     const QString e = email.trimmed().toLower();
     if (e.isEmpty() || password.toUtf8().size() < 8 || password.toUtf8().size() > 72) {
-        setError(tr("Valid email and password (8+ chars) required"));
+        setError(tr("VALID EMAIL AND PASSWORD (8+ CHARS) REQUIRED"));
         return;
     }
 
@@ -687,7 +687,7 @@ void AuthManager::signUp(const QString &email, const QString &password, const QS
         const QByteArray raw = reply->readAll();
         if (status >= 300 || reply->error() != QNetworkReply::NoError) {
             if (status == 0)
-                setError(tr("Cannot reach backend"));
+                setError(tr("CANNOT REACH BACKEND"));
             else
                 handleHttpError(status, raw, retryAfterSecsFrom(reply));
             return;
@@ -695,7 +695,7 @@ void AuthManager::signUp(const QString &email, const QString &password, const QS
         bool ok = false;
         const auto obj = parseObjectOr(raw, &ok);
         if (!ok) {
-            setError(tr("Invalid server response"));
+            setError(tr("INVALID SERVER RESPONSE"));
             return;
         }
         applyAuthResponse(obj);
@@ -706,13 +706,13 @@ void AuthManager::requestPasswordReset(const QString &email)
 {
     const QString e = email.trimmed().toLower();
     if (!isValidEmail(e)) {
-        setError(tr("Enter your account email"));
+        setError(tr("ENTER YOUR ACCOUNT EMAIL"));
         return;
     }
     if (m_loading)
         return; // a request is already in flight
     if (m_rateLimited) {
-        setError(tr("Too many attempts — wait %1s").arg(m_rateLimitSecs));
+        setError(tr("TOO MANY ATTEMPTS — WAIT %1S").arg(m_rateLimitSecs));
         return;
     }
     setLoading(true);
@@ -732,7 +732,7 @@ void AuthManager::requestPasswordReset(const QString &email)
         const QByteArray raw = reply->readAll();
         if (status == 0) {
             // Transport failure — the request never reached the server.
-            setError(tr("Cannot reach backend"));
+            setError(tr("CANNOT REACH BACKEND"));
             return;
         }
         if (status >= 300) {
@@ -750,11 +750,11 @@ void AuthManager::completePasswordReset(const QString &token, const QString &ema
     if (m_loading)
         return; // a request is already in flight
     if (m_rateLimited) {
-        setError(tr("Too many attempts — wait %1s").arg(m_rateLimitSecs));
+        setError(tr("TOO MANY ATTEMPTS — WAIT %1S").arg(m_rateLimitSecs));
         return;
     }
     if (token.trimmed().isEmpty() || password.toUtf8().size() < 8 || password.toUtf8().size() > 72) {
-        setError(tr("Enter the code from the email and a new password (8+ chars)"));
+        setError(tr("ENTER THE CODE FROM THE EMAIL AND A NEW PASSWORD (8+ CHARS)"));
         return;
     }
     setLoading(true);
@@ -778,7 +778,7 @@ void AuthManager::completePasswordReset(const QString &token, const QString &ema
         const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         const QByteArray raw = reply->readAll();
         if (status == 0) {
-            setError(tr("Cannot reach backend"));
+            setError(tr("CANNOT REACH BACKEND"));
             return;
         }
         if (status >= 300) {
@@ -876,7 +876,7 @@ void AuthManager::refreshTokens()
             // Offline / DNS / socket timeout — KEEP the session. The persisted
             // tokens are still valid; wiping them here would destroy the login
             // because of a Wi-Fi blip.
-            setError(tr("Network offline — session kept, will retry"));
+            setError(tr("NETWORK OFFLINE — SESSION KEPT, WILL RETRY"));
             // The timer already fired — re-arm it or one blip disables
             // proactive refresh forever (only a 401 would ever recover it).
             m_refreshTimer.start(30 * 1000);
@@ -1173,7 +1173,7 @@ void AuthManager::logoutAllDevices()
         // A network failure must NOT wipe the local session — only a real
         // server response (or a sign-out race) may clear it.
         if (status == 0 || reply->error() != QNetworkReply::NoError) {
-            setError(tr("Cannot reach backend — session kept"));
+            setError(tr("CANNOT REACH BACKEND — SESSION KEPT"));
             return;
         }
         if (epoch != m_authEpoch)
@@ -1202,7 +1202,7 @@ void AuthManager::deleteAccount()
         // Offline "delete account" must not log the user out locally — the
         // server still has the account.
         if (status == 0 || reply->error() != QNetworkReply::NoError) {
-            setError(tr("Cannot reach backend — account NOT deleted, session kept"));
+            setError(tr("CANNOT REACH BACKEND — ACCOUNT NOT DELETED, SESSION KEPT"));
             return;
         }
         if (epoch != m_authEpoch)
@@ -1227,7 +1227,7 @@ void AuthManager::exportData()
         dir = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
     if (dir.isEmpty()) {
         emit dataExported({});
-        setError(tr("No writable folder available for the export"));
+        setError(tr("NO WRITABLE FOLDER AVAILABLE FOR THE EXPORT"));
         return;
     }
     const QString name = QStringLiteral("livemorph-export-%1.json")
@@ -1257,7 +1257,7 @@ void AuthManager::exportData()
         if (reply->property("lmSizeCap").toBool() || reply->error() != QNetworkReply::NoError) {
             file->cancelWriting();
             file->deleteLater();
-            setError(tr("Export failed"));
+            setError(tr("EXPORT FAILED"));
             return;
         }
         if (file->commit()) {
@@ -1371,12 +1371,12 @@ void AuthManager::connectBalanceSocket()
                     || code == QLatin1String("credits_exhausted")
                     || code == QLatin1String("credits_depleted");
                 const QString reason = credits
-                                       ? tr("Credits depleted")
+                                       ? tr("CREDITS DEPLETED")
                                        : code == QLatin1String("platform_budget_exhausted")
-                                           ? tr("Service capacity exhausted — try again later")
+                                           ? tr("SERVICE CAPACITY EXHAUSTED — TRY AGAIN LATER")
                                            : code == QLatin1String("admin")
-                                               ? tr("Session ended by an administrator")
-                                               : code.isEmpty() ? tr("Session ended")
+                                               ? tr("SESSION ENDED BY AN ADMINISTRATOR")
+                                               : code.isEmpty() ? tr("SESSION ENDED")
                                                                 : code;
                 m_balanceSuppressReconnect = true;
                 m_capacityReconnectUsed = false;

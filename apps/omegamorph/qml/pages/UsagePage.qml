@@ -31,9 +31,9 @@ Item {
     readonly property bool hasSpend: spendEntryCount > 0 && chartData.length > 0
     readonly property string displayState: hasSpend ? "ready" : (loading || !loaded && errorMessage.length === 0) ? "loading" : errorMessage.length > 0 ? "error" : "empty"
     readonly property var groupOptions: [
-        { value: "day", label: qsTr("Day") },
-        { value: "week", label: qsTr("Week") },
-        { value: "month", label: qsTr("Month") }
+        { value: "day", label: qsTr("DAY") },
+        { value: "week", label: qsTr("WEEK") },
+        { value: "month", label: qsTr("MONTH") }
     ]
     readonly property var modelOptions: buildModelOptions()
     readonly property var keyOptions: buildKeyOptions()
@@ -44,8 +44,8 @@ Item {
     clip: true
 
     Accessible.role: Accessible.Grouping
-    Accessible.name: qsTr("Usage")
-    Accessible.description: qsTr("Credit spending calculated from the latest server ledger entries")
+    Accessible.name: qsTr("USAGE")
+    Accessible.description: qsTr("CREDIT SPENDING CALCULATED FROM THE LATEST SERVER LEDGER ENTRIES")
     Accessible.focusable: false
 
     function focusPage() {
@@ -58,7 +58,7 @@ Item {
     }
 
     function buildModelOptions() {
-        const options = [{ value: "all", label: qsTr("All models") }]
+        const options = [{ value: "all", label: qsTr("ALL MODELS") }]
         if (!usageModel || usageModel.canFilterByModel !== true || usageModel.models === undefined)
             return options
         for (let index = 0; index < usageModel.models.length; ++index) {
@@ -69,7 +69,7 @@ Item {
     }
 
     function buildKeyOptions() {
-        const options = [{ value: "all", label: qsTr("All API keys") }]
+        const options = [{ value: "all", label: qsTr("ALL API KEYS") }]
         if (!usageModel || usageModel.canFilterByKey !== true)
             return options
         if (usageModel.apiKeyOptions !== undefined && usageModel.apiKeyOptions.length > 0) {
@@ -96,7 +96,7 @@ Item {
         if (usageModel.canFilterByModel !== true)
             return String(usageModel.modelFilterUnavailableReason)
         if (usageModel.hasPartialModelAttribution === true)
-            return qsTr("Some spend entries have no verifiable model attribution. Selecting a model excludes unattributed spend.")
+            return qsTr("SOME SPEND ENTRIES HAVE NO VERIFIABLE MODEL ATTRIBUTION. SELECTING A MODEL EXCLUDES UNATTRIBUTED SPEND.")
         return ""
     }
 
@@ -106,16 +106,16 @@ Item {
         if (usageModel.canFilterByKey !== true)
             return String(usageModel.keyFilterUnavailableReason)
         if (usageModel.hasPartialKeyAttribution === true)
-            return qsTr("Some spend entries have no verifiable API key attribution. Selecting a key excludes unattributed spend.")
+            return qsTr("SOME SPEND ENTRIES HAVE NO VERIFIABLE API KEY ATTRIBUTION. SELECTING A KEY EXCLUDES UNATTRIBUTED SPEND.")
         return ""
     }
 
     function emptyStateBody() {
         if (ledgerCount === 0)
-            return qsTr("The server returned no recent credit-ledger entries. Usage appears here after account activity.")
+            return qsTr("THE SERVER RETURNED NO RECENT CREDIT-LEDGER ENTRIES. USAGE APPEARS HERE AFTER ACCOUNT ACTIVITY.")
         if (hasActiveFilters)
-            return qsTr("No credit spending matches the selected model and API key filters in the available recent ledger entries (up to 50).")
-        return qsTr("The available recent ledger entries (up to 50) contain no credit spending. Purchases, bonuses, and refunds are not counted as spend.")
+            return qsTr("NO CREDIT SPENDING MATCHES THE SELECTED MODEL AND API KEY FILTERS IN THE AVAILABLE RECENT LEDGER ENTRIES (UP TO 50).")
+        return qsTr("THE AVAILABLE RECENT LEDGER ENTRIES (UP TO 50) CONTAIN NO CREDIT SPENDING. PURCHASES, BONUSES, AND REFUNDS ARE NOT COUNTED AS SPEND.")
     }
 
     function refresh() {
@@ -152,7 +152,7 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         clip: true
         ScrollBar.vertical: StyledScrollBar {
-            accessibleName: qsTr("Usage vertical scroll bar")
+            accessibleName: qsTr("USAGE VERTICAL SCROLL BAR")
         }
 
         ColumnLayout {
@@ -179,7 +179,7 @@ Item {
 
                         width: parent.width
                         activeFocusOnTab: false
-                        text: qsTr("Usage")
+                        text: qsTr("USAGE")
                         color: Colors.foreground
                         font: Theme.fontHeadline
                         wrapMode: Text.WordWrap
@@ -192,7 +192,7 @@ Item {
 
                     Text {
                         width: parent.width
-                        text: qsTr("Credit spending from your recent server ledger.")
+                        text: qsTr("MONITOR YOUR API USAGE AND SPENDING")
                         color: Colors.mutedForeground
                         font: Theme.fontBody
                         wrapMode: Text.WordWrap
@@ -206,11 +206,11 @@ Item {
                     Layout.alignment: root.windowCompact ? Qt.AlignLeft : Qt.AlignRight | Qt.AlignVCenter
                     Layout.maximumWidth: contentColumn.width
                     Layout.preferredHeight: root.windowCompact ? Metrics.minimumTouchTarget : implicitHeight
-                    text: root.loading ? qsTr("Refreshing…") : qsTr("Refresh")
+                    text: root.loading ? qsTr("REFRESHING…") : qsTr("REFRESH")
                     compact: true
                     busy: root.loading
-                    accessibleName: qsTr("Refresh usage ledger")
-                    accessibleDescription: qsTr("Fetch the latest credit-ledger entries from the server")
+                    accessibleName: qsTr("REFRESH USAGE LEDGER")
+                    accessibleDescription: qsTr("FETCH THE LATEST CREDIT-LEDGER ENTRIES FROM THE SERVER")
                     onClicked: root.refresh()
                 }
             }
@@ -225,7 +225,7 @@ Item {
                     anchors.centerIn: parent
                     running: parent.visible
                     size: Metrics.iconXl
-                    text: qsTr("Loading recent usage…")
+                    text: qsTr("LOADING RECENT USAGE…")
                     showText: true
                 }
             }
@@ -236,8 +236,8 @@ Item {
                 Layout.fillWidth: true
                 visible: root.displayState === "ready"
                 contentPadding: root.windowCompact ? Metrics.cardPaddingCompact : Metrics.cardPadding
-                Accessible.name: qsTr("Total spend: %1 credits").arg(root.formattedTotalSpend)
-                Accessible.description: qsTr("Calculated from negative deltas in the visible server-ledger selection")
+                Accessible.name: qsTr("TOTAL SPEND: %1 CREDITS").arg(root.formattedTotalSpend)
+                Accessible.description: qsTr("CALCULATED FROM NEGATIVE DELTAS IN THE VISIBLE SERVER-LEDGER SELECTION")
 
                 Column {
                     id: summaryColumn
@@ -246,7 +246,7 @@ Item {
                     spacing: Metrics.spacingSm
 
                     Text {
-                        text: qsTr("Total spend")
+                        text: qsTr("TOTAL SPEND")
                         color: Colors.mutedForeground
                         font: Theme.fontLabel
                         textFormat: Text.PlainText
@@ -275,7 +275,7 @@ Item {
 
                             anchors.baseline: totalValue.baseline
                             width: Math.min(implicitWidth, Math.max(0, parent.width / 2))
-                            text: qsTr("credits")
+                            text: qsTr("CREDITS")
                             elide: Text.ElideRight
                             color: Colors.mutedForeground
                             font: Theme.fontTitle
@@ -286,7 +286,7 @@ Item {
 
                     Text {
                         width: parent.width
-                        text: qsTr("Negative server-ledger deltas in the current selection")
+                        text: qsTr("NEGATIVE SERVER-LEDGER DELTAS IN THE CURRENT SELECTION")
                         color: Colors.mutedForeground
                         font: Theme.fontBody
                         wrapMode: Text.WordWrap
@@ -296,7 +296,7 @@ Item {
 
                     Text {
                         width: parent.width
-                        text: qsTr("Spend entries: %1 · Grouped by %2").arg(root.spendEntryCount).arg(chart.groupName(root.groupBy))
+                        text: qsTr("SPEND ENTRIES: %1 · GROUPED BY %2").arg(root.spendEntryCount).arg(chart.groupName(root.groupBy))
                         color: Colors.mutedForeground
                         font: Theme.fontSmall
                         wrapMode: Text.WordWrap
@@ -312,7 +312,7 @@ Item {
                 Layout.fillWidth: true
                 visible: root.displayState === "ready" || root.displayState === "empty"
                 contentPadding: root.windowCompact ? Metrics.cardPaddingCompact : Metrics.cardPadding
-                Accessible.name: qsTr("Usage grouping and attribution filters")
+                Accessible.name: qsTr("USAGE GROUPING AND ATTRIBUTION FILTERS")
 
                 Column {
                     id: filterColumn
@@ -322,7 +322,7 @@ Item {
 
                     Text {
                         width: parent.width
-                        text: qsTr("View options")
+                        text: qsTr("VIEW OPTIONS")
                         color: Colors.foreground
                         font: Theme.fontTitle
                         textFormat: Text.PlainText
@@ -348,7 +348,7 @@ Item {
 
                                 Text {
                                     width: parent.width
-                                    text: qsTr("Group by")
+                                    text: qsTr("GROUP BY")
                                     color: Colors.foreground
                                     font: Theme.fontLabel
                                     wrapMode: Text.WordWrap
@@ -363,7 +363,7 @@ Item {
                                     currentValue: root.groupBy
                                     equalWidths: true
                                     variant: "default"
-                                    accessibleName: qsTr("Group usage by day, week, or month")
+                                    accessibleName: qsTr("GROUP USAGE BY DAY, WEEK, OR MONTH")
                                     onActivated: function(value) {
                                         if (root.usageModel)
                                             root.usageModel.groupBy = value
@@ -375,13 +375,13 @@ Item {
                         UsageFilter {
                             objectName: "usageModelFilter"
                             Layout.fillWidth: true
-                            label: qsTr("Model")
+                            label: qsTr("MODEL")
                             options: root.modelOptions
                             selectedValue: root.modelFilter
                             available: root.usageModel && root.usageModel.canFilterByModel === true && root.modelOptions.length > 1
                             unavailableReason: root.usageModel ? String(root.usageModel.modelFilterUnavailableReason) : ""
                             detailText: root.modelFilterDetail()
-                            accessibleName: qsTr("Filter usage by model")
+                            accessibleName: qsTr("FILTER USAGE BY MODEL")
                             onActivated: function(value) {
                                 if (root.usageModel)
                                     root.usageModel.setModelFilter(value)
@@ -391,13 +391,13 @@ Item {
                         UsageFilter {
                             objectName: "usageKeyFilter"
                             Layout.fillWidth: true
-                            label: qsTr("API key")
+                            label: qsTr("API KEY")
                             options: root.keyOptions
                             selectedValue: root.apiKeyFilter
                             available: root.usageModel && root.usageModel.canFilterByKey === true && root.keyOptions.length > 1
                             unavailableReason: root.usageModel ? String(root.usageModel.keyFilterUnavailableReason) : ""
                             detailText: root.keyFilterDetail()
-                            accessibleName: qsTr("Filter usage by API key")
+                            accessibleName: qsTr("FILTER USAGE BY API KEY")
                             onActivated: function(value) {
                                 if (root.usageModel)
                                     root.usageModel.setApiKeyFilter(value)
@@ -416,7 +416,7 @@ Item {
                     anchors.centerIn: parent
                     running: parent.visible
                     size: Metrics.iconMd
-                    text: qsTr("Refreshing usage…")
+                    text: qsTr("REFRESHING USAGE…")
                     showText: true
                 }
             }
@@ -430,7 +430,7 @@ Item {
                 border.color: Colors.destructive
                 radius: Metrics.radiusBase
                 Accessible.role: Accessible.AlertMessage
-                Accessible.name: qsTr("Usage refresh failed")
+                Accessible.name: qsTr("USAGE REFRESH FAILED")
                 Accessible.description: root.errorMessage
 
                 Column {
@@ -455,10 +455,10 @@ Item {
                     SecondaryButton {
                         width: Math.min(implicitWidth, parent.width)
                         height: root.windowCompact ? Metrics.minimumTouchTarget : implicitHeight
-                        text: qsTr("Try again")
+                        text: qsTr("TRY AGAIN")
                         compact: true
                         busy: root.loading
-                        accessibleName: qsTr("Retry loading usage")
+                        accessibleName: qsTr("RETRY LOADING USAGE")
                         onClicked: root.refresh()
                     }
                 }
@@ -468,7 +468,7 @@ Item {
                 Layout.fillWidth: true
                 visible: root.displayState === "ready"
                 contentPadding: root.windowCompact ? Metrics.cardPaddingCompact : Metrics.cardPadding
-                Accessible.name: qsTr("Credit spend over time")
+                Accessible.name: qsTr("CREDIT SPEND OVER TIME")
                 Accessible.description: chart.accessibleSummary
 
                 UsageChart {
@@ -494,9 +494,9 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.maximumWidth: parent.width
                 visible: root.displayState === "error"
-                title: qsTr("Unable to load usage")
+                title: qsTr("UNABLE TO LOAD USAGE")
                 message: root.errorMessage
-                retryText: qsTr("Try again")
+                retryText: qsTr("TRY AGAIN")
                 retryBusy: root.loading
                 onRetry: root.refresh()
             }
@@ -506,9 +506,9 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.maximumWidth: parent.width
                 visible: root.displayState === "empty"
-                title: qsTr("No credit spending to show")
+                title: qsTr("NO CREDIT SPENDING TO SHOW")
                 body: root.emptyStateBody()
-                actionText: qsTr("Refresh ledger")
+                actionText: qsTr("REFRESH LEDGER")
                 actionBusy: root.loading
                 onAction: root.refresh()
             }
@@ -526,7 +526,7 @@ Item {
                 Text {
                     objectName: "usageLimitation"
                     width: parent.width
-                    text: qsTr("Limited to the latest 50 credit-ledger entries. Older activity is excluded, so totals are not lifetime totals.")
+                    text: qsTr("LIMITED TO THE LATEST 50 CREDIT-LEDGER ENTRIES. OLDER ACTIVITY IS EXCLUDED, SO TOTALS ARE NOT LIFETIME TOTALS.")
                     color: Colors.mutedForeground
                     font: Theme.fontSmall
                     lineHeight: Theme.leadingNormal
@@ -540,7 +540,7 @@ Item {
                 Text {
                     width: parent.width
                     visible: root.displayState === "ready" || root.displayState === "empty"
-                    text: qsTr("Model and API key filters use only verifiable attribution carried by those entries; missing attribution is never inferred.")
+                    text: qsTr("MODEL AND API KEY FILTERS USE ONLY VERIFIABLE ATTRIBUTION CARRIED BY THOSE ENTRIES; MISSING ATTRIBUTION IS NEVER INFERRED.")
                     color: Colors.mutedForeground
                     font: Theme.fontSmall
                     lineHeight: Theme.leadingNormal

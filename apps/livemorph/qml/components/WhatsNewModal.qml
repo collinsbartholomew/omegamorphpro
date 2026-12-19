@@ -14,9 +14,9 @@ Rectangle {
     property var previousFocus: null
     readonly property string clientVersion: App.appVersion || Constants.appVersion
     readonly property var effectiveNotes: notes.length > 0 ? notes : [
-        { title: qsTr("A completely reimagined studio"), body: qsTr("Clearer workflows, responsive layouts, and precise controls put the stage at the center of your work.") },
-        { title: qsTr("Sculpted Obsidian Hex visuals"), body: qsTr("Dimensional honeycomb artwork, refined monochrome surfaces, and a new visual hierarchy make every state easier to read.") },
-        { title: qsTr("Smoother access and control"), body: qsTr("Redesigned authentication, verification, payments, settings, and keyboard navigation remove friction throughout the app.") }
+        { title: qsTr("A COMPLETELY REIMAGINED STUDIO"), body: qsTr("CLEARER WORKFLOWS, RESPONSIVE LAYOUTS, AND PRECISE CONTROLS PUT THE STAGE AT THE CENTER OF YOUR WORK.") },
+        { title: qsTr("SCULPTED OBSIDIAN HEX VISUALS"), body: qsTr("DIMENSIONAL HONEYCOMB ARTWORK, REFINED MONOCHROME SURFACES, AND A NEW VISUAL HIERARCHY MAKE EVERY STATE EASIER TO READ.") },
+        { title: qsTr("SMOOTHER ACCESS AND CONTROL"), body: qsTr("REDESIGNED AUTHENTICATION, VERIFICATION, PAYMENTS, SETTINGS, AND KEYBOARD NAVIGATION REMOVE FRICTION THROUGHOUT THE APP.") }
     ]
 
     anchors.fill: parent
@@ -25,8 +25,8 @@ Rectangle {
     z: Theme.zDialog
     focus: open
     Accessible.role: Accessible.Dialog
-    Accessible.name: qsTr("What's new in LiveMorph %1").arg(root.clientVersion)
-    Accessible.description: qsTr("Release notes. Press Escape or Tab to reach the close and continue buttons.")
+    Accessible.name: qsTr("WHAT'S NEW IN LIVEMORPH %1").arg(root.clientVersion)
+    Accessible.description: qsTr("RELEASE NOTES. PRESS ESCAPE OR TAB TO REACH THE CLOSE AND CONTINUE BUTTONS.")
 
     function dismiss() {
         // Idempotent — a second dismiss must not re-write the seen version or
@@ -184,7 +184,7 @@ Rectangle {
 
                     Text {
                         width: parent.width
-                        text: root.headline.length ? root.headline : qsTr("The studio, reimagined.")
+                        text: root.headline.length ? root.headline : qsTr("THE STUDIO, REIMAGINED.")
                         color: Colors.textPrimary
                         font.family: Theme.fontHeadline.family; font.pixelSize: Theme.fontHeadline.pixelSize; font.weight: Theme.fontHeadline.weight
                         font.letterSpacing: -0.8
@@ -193,7 +193,7 @@ Rectangle {
 
                     Text {
                         width: parent.width
-                        text: qsTr("A sharper creative instrument for every stream, scene, and character.")
+                        text: qsTr("A SHARPER CREATIVE INSTRUMENT FOR EVERY STREAM, SCENE, AND CHARACTER.")
                         color: Colors.textSecondary
                         font.family: Theme.fontUi.family; font.pixelSize: Theme.fontUi.pixelSize
                         wrapMode: Text.WordWrap
@@ -209,7 +209,7 @@ Rectangle {
                     name: "x"
                     iconSize: 16
                     emphasis: true
-                    accessibleName: qsTr("Close what's new")
+                    accessibleName: qsTr("CLOSE WHAT'S NEW")
                     onClicked: root.dismiss()
                     z: Theme.zLocal4
                 }
@@ -323,7 +323,7 @@ Rectangle {
                     }
                     PrimaryButton {
                         id: gotItButton
-                        text: qsTr("Enter the studio")
+                        text: qsTr("ENTER THE STUDIO")
                         iconName: "arrow-right"
                         heightOverride: 44
                         onClicked: root.dismiss()

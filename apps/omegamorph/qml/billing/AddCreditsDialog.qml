@@ -31,9 +31,13 @@ Controls.Dialog {
         }
     }
 
-    function createOrder() {
+    function createOrder(flutterwaveCard) {
         root.checkoutError = ""
-        root.billing.createOrder()
+        // Flutterwave v4 charges the card as the order is created (no hosted
+        // checkout), so the card fields are required for that rail only; every
+        // other provider ignores the empty map. The backend encrypts them
+        // server-side.
+        return root.billing.createOrder("", "", "", flutterwaveCard ? flutterwaveCard : ({}))
     }
 
     function retryPaymentRequest() {
@@ -58,10 +62,10 @@ Controls.Dialog {
         root.checkoutError = ""
         if (!root.platform.openExternal(root.billing.authorizationUrl)) {
             root.checkoutError = root.platform.lastError.length > 0 ? root.platform.lastError
-                    : qsTr("The system browser could not open the validated checkout address.")
+                    : qsTr("THE SYSTEM BROWSER COULD NOT OPEN THE VALIDATED CHECKOUT ADDRESS.")
             return false
         }
-        App.notify(qsTr("Checkout opened in your system browser. Return here to verify or check the payment status."), "info")
+        App.notify(qsTr("CHECKOUT OPENED IN YOUR SYSTEM BROWSER. RETURN HERE TO VERIFY OR CHECK THE PAYMENT STATUS."), "info")
         return true
     }
 
@@ -74,7 +78,7 @@ Controls.Dialog {
     }
 
     objectName: "addCreditsDialog"
-    title: qsTr("Add credits")
+    title: qsTr("ADD CREDITS")
     modal: true
     focus: true
     closePolicy: Controls.Popup.CloseOnEscape
@@ -155,11 +159,11 @@ Controls.Dialog {
         interactive: contentHeight > height
         Accessible.role: Accessible.Dialog
         Accessible.name: root.title
-        Accessible.description: qsTr("Choose a server-provided credit package and payment provider")
+        Accessible.description: qsTr("CHOOSE A SERVER-PROVIDED CREDIT PACKAGE AND PAYMENT PROVIDER")
         Accessible.focusable: true
         Controls.ScrollBar.vertical: StyledScrollBar {
             thin: true
-            accessibleName: qsTr("Add credits scroll bar")
+            accessibleName: qsTr("ADD CREDITS SCROLL BAR")
         }
 
         ColumnLayout {
@@ -188,7 +192,7 @@ Controls.Dialog {
 
                     objectName: "addCreditsCloseButton"
                     text: qsTr("×")
-                    accessibleName: qsTr("Close add credits")
+                    accessibleName: qsTr("CLOSE ADD CREDITS")
                     onClicked: root.close()
                 }
             }
@@ -220,7 +224,9 @@ Controls.Dialog {
                 Layout.fillWidth: true
                 billing: root.billing
                 enabled: !root.billing.paymentPending && !root.billing.orderBusy
-                onCheckoutRequested: root.createOrder()
+                onCheckoutRequested: function(flutterwaveCard) {
+                    root.createOrder(flutterwaveCard)
+                }
             }
         }
     }

@@ -7,6 +7,7 @@
 #include <QVariantMap>
 #include <QVariantList>
 #include "../core/DeviceIdentity.h"
+#include "CardFieldValidation.h"
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QUrl>
@@ -76,6 +77,16 @@ public:
     bool reachableKnown() const { return m_reachableKnown; }
     QString appVersion() const { return m_appVersion; }
     QStringList paymentProviders() const { return m_paymentProviders; }
+    /// Validate the four card fields (Luhn/expiry/CVV/shape — no crypto) and
+    /// normalize them into the backend's PLAINTEXT `flutterwave_card` wire
+    /// shape {card_number, expiry_month, expiry_year, cvv}. Returns
+    /// {ok:true, card:{...}} on success or {ok:false, error:<stable code>} —
+    /// never an error text containing card data. The backend performs the
+    /// AES-256-GCM encryption server-side; the merchant key never ships here.
+    Q_INVOKABLE QVariantMap validateFlutterwaveCard(const QString &cardNumber,
+                                                    const QString &expiryMonth,
+                                                    const QString &expiryYear,
+                                                    const QString &cvv);
     Q_INVOKABLE void fetchIceServers();
     QStringList iceServerUrls() const { return m_iceServerUrls; }
     bool iceServersLoaded() const { return m_iceServersLoaded; }
@@ -137,7 +148,16 @@ public slots:
 
     // Payments
     void fetchPaymentPackages();
-    void createPaymentOrder(const QString &packageKey, const QString &provider = QStringLiteral("paystack"));
+    /// `flutterwaveCard` carries the validated PLAINTEXT v4 card fields (the
+    /// `card` object of BackendClient::validateFlutterwaveCard). It is
+    /// REQUIRED when provider == "flutterwave" (v4 has no hosted checkout) and
+    /// ignored by every other rail; an empty/invalid value fails the order
+    /// locally instead of sending a request the backend would reject. The
+    /// fields travel over the existing TLS API call; the backend encrypts them
+    /// server-side (the merchant key never ships to this device).
+    void createPaymentOrder(const QString &packageKey,
+                            const QString &provider = QStringLiteral("paystack"),
+                            const QVariantMap &flutterwaveCard = {});
     void verifyPaymentOrder(const QString &orderId, const QString &reference = {});
     void fetchOrderStatus(const QString &orderId);
     void cancelPaymentOrder(const QString &orderId);

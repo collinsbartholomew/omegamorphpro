@@ -59,24 +59,24 @@ QString VirtualCameraHelper::obsBrowserSourceUrl() const
 QStringList VirtualCameraHelper::setupSteps() const
 {
     return {
-        tr("1. Click “Start for OBS” in LiveMorph (starts the local MJPEG stream)."),
-        tr("2. Open OBS Studio → Sources → + → Browser."),
-        tr("3. Set URL to the LiveMorph stream address (copy button). Width/Height match your stage (e.g. 1280×720)."),
-        tr("4. In OBS, click “Start Virtual Camera” (Controls dock)."),
-        tr("5. In Zoom / Teams / Meet / Discord, choose the camera named “OBS Virtual Camera”."),
+        tr("1. CLICK “START FOR OBS” IN LIVEMORPH (STARTS THE LOCAL MJPEG STREAM)."),
+        tr("2. OPEN OBS STUDIO → SOURCES → + → BROWSER."),
+        tr("3. SET URL TO THE LIVEMORPH STREAM ADDRESS (COPY BUTTON). WIDTH/HEIGHT MATCH YOUR STAGE (E.G. 1280×720)."),
+        tr("4. IN OBS, CLICK “START VIRTUAL CAMERA” (CONTROLS DOCK)."),
+        tr("5. IN ZOOM / TEAMS / MEET / DISCORD, CHOOSE THE CAMERA NAMED “OBS VIRTUAL CAMERA”."),
     };
 }
 
 QString VirtualCameraHelper::platformHint() const
 {
 #if defined(Q_OS_WIN)
-    return tr("Windows: OBS 26+ includes Virtual Camera. Install OBS once, then use Browser Source + Start Virtual Camera.");
+    return tr("WINDOWS: OBS 26+ INCLUDES VIRTUAL CAMERA. INSTALL OBS ONCE, THEN USE BROWSER SOURCE + START VIRTUAL CAMERA.");
 #elif defined(Q_OS_MACOS)
-    return tr("macOS: OBS 26.1+ (30+ on macOS 13+). First time: start then stop Virtual Camera once so the system extension is ready.");
+    return tr("MACOS: OBS 26.1+ (30+ ON MACOS 13+). FIRST TIME: START THEN STOP VIRTUAL CAMERA ONCE SO THE SYSTEM EXTENSION IS READY.");
 #elif defined(Q_OS_LINUX)
-    return tr("Linux: OBS Virtual Camera uses v4l2loopback. Install v4l2loopback-dkms if OBS cannot start the virtual camera.");
+    return tr("LINUX: OBS VIRTUAL CAMERA USES V4L2LOOPBACK. INSTALL V4L2LOOPBACK-DKMS IF OBS CANNOT START THE VIRTUAL CAMERA.");
 #else
-    return tr("Use OBS Studio’s built-in Virtual Camera with a Browser Source pointed at LiveMorph’s local stream.");
+    return tr("USE OBS STUDIO’S BUILT-IN VIRTUAL CAMERA WITH A BROWSER SOURCE POINTED AT LIVEMORPH’S LOCAL STREAM.");
 #endif
 }
 
@@ -129,8 +129,8 @@ void VirtualCameraHelper::refreshObsDetection()
 {
     detectObs();
     setStatus(m_obsInstalled
-                  ? tr("OBS detected: %1").arg(m_obsPath)
-                  : tr("OBS not found — install from https://obsproject.com"));
+                  ? tr("OBS DETECTED: %1").arg(m_obsPath)
+                  : tr("OBS NOT FOUND — INSTALL FROM https://obsproject.com"));
 }
 
 QStringList VirtualCameraHelper::detectLoopbackDevices() const
@@ -162,7 +162,7 @@ QStringList VirtualCameraHelper::detectLoopbackDevices() const
 void VirtualCameraHelper::startForObs()
 {
     if (!m_stream) {
-        setStatus(tr("Stream server unavailable"));
+        setStatus(tr("STREAM SERVER UNAVAILABLE"));
         return;
     }
 
@@ -172,7 +172,7 @@ void VirtualCameraHelper::startForObs()
     if (!m_stream->running()) {
         // start() tries the configured port plus up to 7 alternates before
         // giving up — say "near" so the message doesn't pin one wrong port.
-        setStatus(tr("Could not start the local stream (ports around %1 are busy)")
+        setStatus(tr("COULD NOT START THE LOCAL STREAM (PORTS AROUND %1 ARE BUSY)")
                       .arg(m_stream->port()));
         return;
     }
@@ -183,7 +183,7 @@ void VirtualCameraHelper::startForObs()
     emit activeChanged();
     emit obsBrowserSourceUrlChanged();
 
-    QString msg = tr("OBS feed live: %1 — add Browser Source in OBS, then Start Virtual Camera")
+    QString msg = tr("OBS FEED LIVE: %1 — ADD BROWSER SOURCE IN OBS, THEN START VIRTUAL CAMERA")
                       .arg(m_devicePath);
 #ifdef Q_OS_LINUX
     // Frames go to the MJPEG stream only — there is no VIDIOC_QBUF path, so
@@ -192,12 +192,12 @@ void VirtualCameraHelper::startForObs()
     // explicit empty state when no loopback device exists.
     const QStringList loops = detectLoopbackDevices();
     if (!loops.isEmpty())
-        msg += QStringLiteral(" · ") + tr("v4l2 loopback detected: %1").arg(loops.first());
+        msg += QStringLiteral(" · ") + tr("V4L2 LOOPBACK DETECTED: %1").arg(loops.first());
     else
-        msg += QStringLiteral(" · ") + tr("no v4l2 loopback device detected — install v4l2loopback-dkms for the OBS virtual camera");
+        msg += QStringLiteral(" · ") + tr("NO V4L2 LOOPBACK DEVICE DETECTED — INSTALL V4L2LOOPBACK-DKMS FOR THE OBS VIRTUAL CAMERA");
 #endif
     if (!m_obsInstalled)
-        msg += QStringLiteral(" · ") + tr("OBS not detected — install from obsproject.com");
+        msg += QStringLiteral(" · ") + tr("OBS NOT DETECTED — INSTALL FROM OBSPROJECT.COM");
     setStatus(msg);
 }
 
@@ -213,7 +213,7 @@ void VirtualCameraHelper::stop()
     m_devicePath.clear();
     emit activeChanged();
     emit obsBrowserSourceUrlChanged();
-    setStatus(tr("Virtual camera / OBS helper stopped (MJPEG may still be running)"));
+    setStatus(tr("VIRTUAL CAMERA / OBS HELPER STOPPED (MJPEG MAY STILL BE RUNNING)"));
 }
 
 void VirtualCameraHelper::pushFrame(const QImage &frame)
@@ -228,14 +228,14 @@ void VirtualCameraHelper::copyObsUrl()
 {
     if (m_stream && m_stream->running()) {
         m_stream->copyStreamUrl();
-        setStatus(tr("Copied for OBS Browser Source: %1").arg(obsBrowserSourceUrl()));
+        setStatus(tr("COPIED FOR OBS BROWSER SOURCE: %1").arg(obsBrowserSourceUrl()));
         emit urlCopied();
         return;
     }
     const QString u = obsBrowserSourceUrl();
     if (auto *clip = QGuiApplication::clipboard()) {
         clip->setText(u);
-        setStatus(tr("Copied for OBS Browser Source: %1").arg(u));
+        setStatus(tr("COPIED FOR OBS BROWSER SOURCE: %1").arg(u));
         emit urlCopied();
     }
 }
@@ -250,7 +250,7 @@ void VirtualCameraHelper::tryLaunchObs()
     detectObs();
     if (!m_obsInstalled || m_obsPath.isEmpty()) {
         openObsDownloadPage();
-        setStatus(tr("OBS not installed — opened download page"));
+        setStatus(tr("OBS NOT INSTALLED — OPENED DOWNLOAD PAGE"));
         return;
     }
 #if defined(Q_OS_MACOS)
@@ -262,5 +262,5 @@ void VirtualCameraHelper::tryLaunchObs()
 #else
     QProcess::startDetached(m_obsPath, {});
 #endif
-    setStatus(tr("Launching OBS… then add Browser Source → %1").arg(obsBrowserSourceUrl()));
+    setStatus(tr("LAUNCHING OBS… THEN ADD BROWSER SOURCE → %1").arg(obsBrowserSourceUrl()));
 }

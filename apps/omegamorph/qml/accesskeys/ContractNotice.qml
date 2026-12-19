@@ -12,12 +12,12 @@ Card {
             ? String(root.licenseController.genericKeyAdminUnavailableReason) : ""
     readonly property string reason: adminUnavailableReason.length > 0
             ? adminUnavailableReason
-            : qsTr("The Rust service supports product-license activation, lookup, and status only. It has no production contract for generic API-key lists, creation, editing, deletion or revocation, credit quotas, reset periods, per-key usage, or management keys. Those operations are unavailable and are never attempted.")
+            : qsTr("THE RUST SERVICE SUPPORTS PRODUCT-LICENSE ACTIVATION, LOOKUP, AND STATUS ONLY. IT HAS NO PRODUCTION CONTRACT FOR GENERIC API-KEY LISTS, CREATION, EDITING, DELETION OR REVOCATION, CREDIT QUOTAS, RESET PERIODS, PER-KEY USAGE, OR MANAGEMENT KEYS. THOSE OPERATIONS ARE UNAVAILABLE AND ARE NEVER ATTEMPTED.")
 
     objectName: "accessKeysContractNotice"
     contentPadding: Metrics.cardPadding
     implicitHeight: layout.implicitHeight + 2 * contentPadding
-    Accessible.name: qsTr("Generic API-key administration unavailable")
+    Accessible.name: qsTr("GENERIC API-KEY ADMINISTRATION UNAVAILABLE")
     Accessible.description: root.reason
 
     RowLayout {
@@ -46,7 +46,7 @@ Card {
 
                 Text {
                     Layout.fillWidth: true
-                    text: qsTr("Generic API-key administration unavailable")
+                    text: qsTr("GENERIC API-KEY ADMINISTRATION UNAVAILABLE")
                     color: Colors.foreground
                     font: Theme.fontStrong
                     wrapMode: Text.WordWrap
@@ -58,7 +58,7 @@ Card {
                     text: qsTr("CONTRACT")
                     variant: "outline"
                     maxWidth: Metrics.contentWidthNarrow
-                    Accessible.name: qsTr("Backend contract limitation")
+                    Accessible.name: qsTr("BACKEND CONTRACT LIMITATION")
                 }
             }
 
@@ -75,7 +75,7 @@ Card {
 
             Text {
                 Layout.fillWidth: true
-                text: qsTr("Development or administrative key issuance is also excluded; no administrator credential is collected or sent.")
+                text: qsTr("DEVELOPMENT OR ADMINISTRATIVE KEY ISSUANCE IS ALSO EXCLUDED; NO ADMINISTRATOR CREDENTIAL IS COLLECTED OR SENT.")
                 color: Colors.mutedForeground
                 font: Theme.fontSmall
                 lineHeight: Theme.leadingNormal

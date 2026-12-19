@@ -151,7 +151,7 @@ void Stage5PlatformIntegrationTest::ordinaryDialogEscapeStillCloses()
 {
     AppController controller;
     QSignalSpy escapeSpy(&controller, &AppController::dialogEscapeRequested);
-    controller.openDialog(QStringLiteral("documentation"));
+    controller.openDialog(QStringLiteral("update-available"));
     controller.requestEscape();
     QVERIFY(controller.activeDialog().isEmpty());
     QCOMPARE(controller.openDialogs(), 0);
@@ -251,7 +251,7 @@ void Stage5PlatformIntegrationTest::shutdownStopsFurtherNavigation()
     QCOMPARE(controller.currentRoute(), QStringLiteral("/studio"));
     controller.navigateTo(QStringLiteral("/usage"));
     QCOMPARE(controller.currentRoute(), QStringLiteral("/studio"));
-    controller.openDialog(QStringLiteral("documentation"));
+    controller.openDialog(QStringLiteral("update-available"));
     QCOMPARE(controller.openDialogs(), 0);
     controller.openModel(QStringLiteral("lucy"));
     QCOMPARE(controller.currentRoute(), QStringLiteral("/studio"));
@@ -1202,7 +1202,7 @@ void Stage5PlatformIntegrationTest::externalOpenReportsFailureAndClearsAfterSucc
         ++expectedErrorChanges;
         QCOMPARE(failures.count(), expectedFailures);
         QCOMPARE(failures.constLast().constLast().toString(),
-                 QStringLiteral("No system browser accepted the request."));
+                 QStringLiteral("NO SYSTEM BROWSER ACCEPTED THE REQUEST."));
     }
 
     NativeUrlReceiver browser;
@@ -1271,7 +1271,7 @@ void Stage5PlatformIntegrationTest::revealPathValidationAndFailureAreObservable(
         ++expectedFailures;
         QCOMPARE(failures.count(), expectedFailures);
         QCOMPARE(failures.constLast().constLast().toString(),
-                 QStringLiteral("No system file manager accepted the request."));
+                 QStringLiteral("NO SYSTEM FILE MANAGER ACCEPTED THE REQUEST."));
     }
     NativeUrlReceiver fileManager;
     fileManager.registerScheme(QStringLiteral("file"));

@@ -42,8 +42,8 @@ TestCase {
         compare(menu.focusPolicy, Qt.StrongFocus)
         compare(menu.profileName, "")
         compare(menu.profileEmail, "")
-        compare(menu.displayName, "User")
-        compare(menu.accountDetail, "Personal")
+        compare(menu.displayName, "USER")
+        compare(menu.accountDetail, "PERSONAL")
     }
 
     function test_profile_value_resolution() {
@@ -96,7 +96,7 @@ TestCase {
         menu.credits = 1234
         compare(credits.contentItem.credits, 1234)
         const signOut = items[names.indexOf("signOutMenuItem")]
-        compare(signOut.Accessible.name, "Sign out")
+        compare(signOut.Accessible.name, "SIGN OUT")
         popup.close()
     }
 

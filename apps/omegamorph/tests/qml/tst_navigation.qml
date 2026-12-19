@@ -106,8 +106,8 @@ TestCase {
         const sidebar = createTemporaryObject(sidebarComp, root)
         const items = collectNavItems(sidebar, [])
         const titles = items.map(function(item) { return item.title })
-        const expected = ["Home", "Preset Studio", "Lucy", "Virtual Try-On", "Restyle",
-                          "API Keys", "Usage", "Billing", "Documentation", "Contact us"]
+        const expected = ["HOME", "PRESET STUDIO", "LUCY", "VIRTUAL TRY-ON", "RESTYLE",
+                          "API KEYS", "USAGE", "BILLING", "CONTACT US"]
         for (const title of expected)
             verify(titles.indexOf(title) >= 0, "missing nav item " + title)
         compare(items.length, expected.length)
@@ -142,7 +142,7 @@ TestCase {
         App.currentRoute = "/"
         App.navigatedRoutes = []
         const sidebar = createTemporaryObject(sidebarComp, root)
-        const billing = findByAccessibleName(sidebar, "Billing")
+        const billing = findByAccessibleName(sidebar, "BILLING")
         verify(billing !== null)
         click(billing)
         verify(App.navigatedRoutes.indexOf("/billing") >= 0)
@@ -156,7 +156,7 @@ TestCase {
         App.openedDialogs = []
         App.activeDialog = ""
         const sidebar = createTemporaryObject(sidebarComp, root)
-        const contact = findByAccessibleName(sidebar, "Contact us")
+        const contact = findByAccessibleName(sidebar, "CONTACT US")
         verify(contact !== null)
         click(contact)
         verify(App.openedDialogs.indexOf("contact") >= 0)
@@ -167,15 +167,15 @@ TestCase {
     function test_route_titles_are_unique() {
         const header = createTemporaryObject(headerComp, root)
         const expected = {
-            "/": "Welcome!",
-            "/models/lucy": "Lucy",
-            "/models/lucy-restyle": "Restyle",
-            "/models/lucy-vton": "Virtual Try-On",
-            "/studio": "Preset Studio",
-            "/api-keys": "API Keys",
-            "/usage": "Usage",
-            "/billing": "Billing",
-            "/auth": "Account"
+            "/": "WELCOME!",
+            "/models/lucy": "LUCY",
+            "/models/lucy-restyle": "RESTYLE",
+            "/models/lucy-vton": "VIRTUAL TRY-ON",
+            "/studio": "PRESET STUDIO",
+            "/api-keys": "API KEYS",
+            "/usage": "USAGE",
+            "/billing": "BILLING",
+            "/auth": "ACCOUNT"
         }
         const routes = Object.keys(expected)
         compare(routes.length, 9)
@@ -274,7 +274,7 @@ TestCase {
         drawer.width = 390
         drawer.height = 844
         drawer.open = true
-        const scrimArea = findByAccessibleName(drawer, "Close navigation")
+        const scrimArea = findByAccessibleName(drawer, "CLOSE NAVIGATION")
         verify(scrimArea !== null)
         waitForRendering(scrimArea)
         mouseClick(scrimArea, drawer.width - 2, drawer.height / 2)
@@ -288,17 +288,17 @@ TestCase {
         header.profile = { display_name: "Ada Lovelace" }
         const items = header.breadcrumbItems
         compare(items.length, 2)
-        compare(items[0].label, "Models")
+        compare(items[0].label, "MODELS")
         compare(items[0].href, "/")
         compare(items[0].isLast, false)
-        compare(items[1].label, "Virtual Try-On")
+        compare(items[1].label, "VIRTUAL TRY-ON")
         compare(items[1].href, "/models/lucy-vton")
         compare(items[1].isLast, true)
         header.route = "/"
         header.authenticated = false
         const home = header.breadcrumbItems
         compare(home.length, 1)
-        compare(home[0].label, "Welcome!")
+        compare(home[0].label, "WELCOME!")
         compare(home[0].isLast, true)
     }
 
@@ -326,7 +326,7 @@ TestCase {
             for (const route of modelRoutes) {
                 header.route = route
                 waitForRendering(header)
-                const link = findByAccessibleName(header, "Models")
+                const link = findByAccessibleName(header, "MODELS")
                 verify(link !== null, route + "/" + width + ": non-last Models link missing")
                 if (link === null)
                     continue

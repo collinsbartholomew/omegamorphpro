@@ -32,29 +32,29 @@ Rectangle {
             : Colors.mutedForeground
     readonly property string statusLabel: {
         switch (normalizedStatus) {
-        case "idle": return qsTr("Idle")
-        case "connecting": return qsTr("Connecting")
-        case "connected": return qsTr("Connected")
-        case "live": return qsTr("Live")
-        case "generating": return qsTr("Generating")
-        case "cooldown": return qsTr("Cooldown")
-        case "error": return qsTr("Error")
-        case "critical": return qsTr("Poor connection")
+        case "idle": return qsTr("IDLE")
+        case "connecting": return qsTr("CONNECTING")
+        case "connected": return qsTr("CONNECTED")
+        case "live": return qsTr("LIVE")
+        case "generating": return qsTr("GENERATING")
+        case "cooldown": return qsTr("COOLDOWN")
+        case "error": return qsTr("ERROR")
+        case "critical": return qsTr("POOR CONNECTION")
         case "poor":
-        case "unstable": return qsTr("Unstable connection")
-        case "offline": return qsTr("Offline")
-        case "disconnected": return qsTr("Disconnected")
-        case "online": return qsTr("Online")
-        case "success": return qsTr("Success")
+        case "unstable": return qsTr("UNSTABLE CONNECTION")
+        case "offline": return qsTr("OFFLINE")
+        case "disconnected": return qsTr("DISCONNECTED")
+        case "online": return qsTr("ONLINE")
+        case "success": return qsTr("SUCCESS")
         case "complete":
-        case "completed": return qsTr("Complete")
-        case "submitted": return qsTr("Submitted")
-        case "pending": return qsTr("Pending")
-        case "warning": return qsTr("Warning")
+        case "completed": return qsTr("COMPLETE")
+        case "submitted": return qsTr("SUBMITTED")
+        case "pending": return qsTr("PENDING")
+        case "warning": return qsTr("WARNING")
         case "info":
-        case "information": return qsTr("Information")
+        case "information": return qsTr("INFORMATION")
         case "insufficient_credits":
-        case "insufficient-credits": return qsTr("Insufficient credits")
+        case "insufficient-credits": return qsTr("INSUFFICIENT CREDITS")
         default: return root.status
         }
     }
@@ -88,22 +88,24 @@ Rectangle {
         id: row
 
         anchors.centerIn: parent
-        spacing: root.showDot ? Metrics.spacingXs + Metrics.radiusXs : 0
+        spacing: root.showDot ? Metrics.spacingSm : 0
 
-        Rectangle {
-            width: Metrics.spacingXs + Metrics.radiusXs
-            height: width
-            radius: Metrics.radiusFull
-            color: root.accentColor
+        // Hex status dot (brand motif): a flat-top hexagon glyph replaces the
+        // circular dot, matching the original Obsidian Hex status pill.
+        Hexagon {
+            size: 9
+            lineWidth: 0
+            fillColor: root.accentColor
             visible: root.showDot
             anchors.verticalCenter: parent.verticalCenter
+            Accessible.ignored: true
         }
 
         Text {
             id: label
 
             width: Math.min(implicitWidth, Math.max(0, root.maxWidth - 2 * Metrics.spacingSm
-                    - (root.showDot ? Metrics.spacingXs + Metrics.radiusXs + row.spacing : 0)))
+                    - (root.showDot ? Metrics.spacingSm + row.spacing : 0)))
             text: root.effectiveText
             textFormat: Text.PlainText
             color: root.accentColor

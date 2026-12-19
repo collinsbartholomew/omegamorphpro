@@ -118,7 +118,7 @@ Rectangle {
                     Layout.fillWidth: true
                 }
                 Text {
-                    text: qsTr("Try again")
+                    text: qsTr("TRY AGAIN")
                     color: camRetryMa.containsMouse ? Colors.dangerHover : Colors.statusError
                     font.pixelSize: Theme.fontLabel.pixelSize
                     font.underline: true
@@ -247,7 +247,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 Text {
-                    text: qsTr("Swap Active")
+                    text: qsTr("SWAP ACTIVE")
                     color: Colors.accentHover
                     font.pixelSize: Theme.fontMonoTiny.pixelSize
                     font.capitalization: Font.AllUppercase
@@ -313,7 +313,7 @@ Rectangle {
                 anchors.top: parent.bottom
                 anchors.topMargin: 6
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("%1 credits · burns %2/sec").arg(Number(Auth.creditBalance + Auth.bonusBalance).toFixed(0)).arg(Session.creditsPerSecond.toFixed(0))
+                text: qsTr("%1 CREDITS · BURNS %2/SEC").arg(Number(Auth.creditBalance + Auth.bonusBalance).toFixed(0)).arg(Session.creditsPerSecond.toFixed(0))
                 shown: credPillMa.containsMouse
             }
         }
@@ -348,7 +348,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
             }
             Text {
-                text: obsChip.obsPaused ? qsTr("OBS Paused") : qsTr("OBS Stream Active")
+                text: obsChip.obsPaused ? qsTr("OBS PAUSED") : qsTr("OBS STREAM ACTIVE")
                 color: obsChip.obsPaused ? Colors.statusWarning : Colors.statusSuccess
                 font.pixelSize: Theme.fontMonoTiny.pixelSize
                 font.family: Theme.fontMono.family
@@ -372,7 +372,7 @@ Rectangle {
         opacity: root.hovered ? 0.4 : 0
         z: Theme.zLocal11
         Text {
-            text: qsTr("Double-click")
+            text: qsTr("DOUBLE-CLICK")
             color: Colors.white
             font.pixelSize: Theme.fontMicro.pixelSize
             font.family: Theme.fontMono.family
@@ -436,7 +436,7 @@ Rectangle {
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Your stage is ready")
+                text: qsTr("YOUR STAGE IS READY")
                 color: Colors.textPrimary
                 font: Theme.fontHeading
             }
@@ -446,7 +446,7 @@ Rectangle {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
-                text: qsTr("Pick a character in the workshop, then start the swap.")
+                text: qsTr("PICK A CHARACTER IN THE WORKSHOP, THEN START THE SWAP.")
                 color: Colors.textMuted
                 font.pixelSize: Theme.fontMono.pixelSize
                 lineHeight: 1.4
@@ -457,7 +457,7 @@ Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 6
                 Text {
-                    text: qsTr("Press")
+                    text: qsTr("PRESS")
                     color: Colors.textMuted
                     font.pixelSize: Theme.fontMono.pixelSize
                     anchors.verticalCenter: parent.verticalCenter
@@ -482,7 +482,7 @@ Rectangle {
                     }
                 }
                 Text {
-                    text: qsTr("to transform")
+                    text: qsTr("TO TRANSFORM")
                     color: Colors.textMuted
                     font.pixelSize: Theme.fontMono.pixelSize
                     anchors.verticalCenter: parent.verticalCenter
@@ -530,7 +530,9 @@ Rectangle {
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             visible: freezeImg.source.toString().length > 0
-            sourceSize: Qt.size(Math.ceil(width * 2), Math.ceil(height * 2))
+            // Constant decode cap — a width/height binding here re-decoded the
+            // snapshot on every resize step. The snapshot is ≤640px anyway.
+            sourceSize: Qt.size(640, 640)
         }
         function refreshFrozenFrame() {
             if (CameraCtrl.isActive)
@@ -608,7 +610,7 @@ Rectangle {
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: Session.reconnecting
-                          ? qsTr("Reconnecting…") : qsTr("Connecting…")
+                          ? qsTr("RECONNECTING…") : qsTr("CONNECTING…")
                     color: Colors.textPrimary
                     font.pixelSize: Theme.fontSmall.pixelSize
                     font.weight: Font.Bold
@@ -743,7 +745,7 @@ Rectangle {
                     Layout.alignment: Qt.AlignHCenter
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
-                    text: Session.statusText.length ? Session.statusText : qsTr("Something went wrong. Please try again.")
+                    text: Session.statusText.length ? Session.statusText : qsTr("SOMETHING WENT WRONG. PLEASE TRY AGAIN.")
                     textFormat: Text.PlainText // Session.statusText can carry server text — never rich text
                     color: Colors.textPrimary
                     font.pixelSize: Theme.fontUi.pixelSize
@@ -759,7 +761,7 @@ Rectangle {
                     // errorKind-driven, never prose sniffing — under a
                     // non-English locale a regex on statusText silently fails.
                     visible: root.isConnError
-                    text: qsTr("A VPN, firewall, or work/school wifi may be blocking it. Try another network. Or switch to the Standard engine in Settings, which works on most networks.")
+                    text: qsTr("A VPN, FIREWALL, OR WORK/SCHOOL WIFI MAY BE BLOCKING IT. TRY ANOTHER NETWORK. OR SWITCH TO THE STANDARD ENGINE IN SETTINGS, WHICH WORKS ON MOST NETWORKS.")
                     color: Colors.textSecondary
                     font.pixelSize: Theme.fontMono.pixelSize
                 }
@@ -779,7 +781,7 @@ Rectangle {
                     Text {
                         id: ncLbl
                         anchors.centerIn: parent
-                        text: qsTr("No credits charged")
+                        text: qsTr("NO CREDITS CHARGED")
                         color: Colors.textMuted
                         font.pixelSize: Theme.fontMonoTiny.pixelSize
                         font.family: Theme.fontMono.family
@@ -796,10 +798,10 @@ Rectangle {
                         // not retrying a session that cannot start.
                         text: (Session.status === SessionManager.InsufficientCredits
                                && Session.errorKind === SessionManager.ErrorKind.Credits)
-                              ? qsTr("Top up credits")
+                              ? qsTr("TOP UP CREDITS")
                               : (Session.cooldownActive
-                                 ? qsTr("Try again in %n second", "Try again in %n seconds", Session.cooldownRemainingSec)
-                                 : qsTr("Try again"))
+                                 ? qsTr("TRY AGAIN IN %n SECOND", "Try again in %n seconds", Session.cooldownRemainingSec)
+                                 : qsTr("TRY AGAIN"))
                         enabled: Session.status === SessionManager.InsufficientCredits
                                  || !Session.cooldownActive
                         onClicked: {
@@ -814,7 +816,7 @@ Rectangle {
                         }
                     }
                     GhostButton {
-                        text: qsTr("Dismiss")
+                        text: qsTr("DISMISS")
                         onClicked: root.errorDismissed = true
                     }
                 }
@@ -824,7 +826,7 @@ Rectangle {
                     visible: Session.statusText.length > 0 && !root.isConnError
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: Theme.gapCard
-                    text: qsTr("Contact support")
+                    text: qsTr("CONTACT SUPPORT")
                     color: supportLinkMa.containsMouse ? Colors.textPrimary : Colors.textSecondary
                     font.pixelSize: Theme.fontLabel.pixelSize
                     font.underline: true

@@ -192,7 +192,7 @@ Item {
             visible: toastModel.count > 1
             activeFocusOnTab: visible
             Accessible.role: Accessible.Button
-            Accessible.name: qsTr("Dismiss all notifications")
+            Accessible.name: qsTr("DISMISS ALL NOTIFICATIONS")
             Keys.onReturnPressed: root.dismiss()
             Keys.onSpacePressed: root.dismiss()
             width: dismissAllLbl.implicitWidth + 14
@@ -406,7 +406,7 @@ Item {
                             radius: Theme.radiusXs
                             activeFocusOnTab: true
                             Accessible.role: Accessible.Button
-                            Accessible.name: qsTr("Dismiss notification")
+                            Accessible.name: qsTr("DISMISS NOTIFICATION")
                             Keys.onReturnPressed: root.removeById(model.toastId)
                             Keys.onSpacePressed: root.removeById(model.toastId)
                             color: dismissMa.containsMouse || closeBtn.activeFocus ? Colors.white10 : Colors.transparent
@@ -430,7 +430,7 @@ Item {
                                 anchors.bottom: parent.top
                                 anchors.bottomMargin: 6
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: qsTr("Dismiss")
+                                text: qsTr("DISMISS")
                                 shown: dismissMa.containsMouse || closeBtn.activeFocus
                             }
                         }

@@ -224,7 +224,7 @@ void SessionController::wireServices()
             return;
         }
         const QString effectiveMessage = message.isEmpty()
-            ? tr("The prompt was rejected") : message;
+            ? tr("THE PROMPT WAS REJECTED") : message;
         setError(effectiveMessage, QStringLiteral("prompt_rejected"));
         emit commandRejected(QStringLiteral("prompt"), effectiveMessage);
         emit errorOccurred(effectiveMessage, m_errorCode);
@@ -239,7 +239,7 @@ void SessionController::wireServices()
             return;
         }
         const QString effectiveMessage = message.isEmpty()
-            ? tr("The reference image was rejected") : message;
+            ? tr("THE REFERENCE IMAGE WAS REJECTED") : message;
         setError(effectiveMessage, QStringLiteral("reference_rejected"));
         emit commandRejected(QStringLiteral("set_image"), effectiveMessage);
         emit errorOccurred(effectiveMessage, m_errorCode);
@@ -250,7 +250,7 @@ void SessionController::wireServices()
         const quint64 lifecycle = m_lifecycle;
         m_dialActive = false;
         setState(State::Reconnecting,
-                 tr("Reconnecting in %1 seconds").arg(qMax(0, delayMs) / 1000));
+                 tr("RECONNECTING IN %1 SECONDS").arg(qMax(0, delayMs) / 1000));
         if (!m_active || m_lifecycle != lifecycle)
             return;
         scheduleReconnect();
@@ -281,7 +281,7 @@ void SessionController::wireServices()
         m_answerReceived = false;
         m_targetsDirty = true;
         m_firstFrameTimer.stop();
-        setState(State::Reconnecting, tr("Media stalled"));
+        setState(State::Reconnecting, tr("MEDIA STALLED"));
         if (!m_active || m_lifecycle != lifecycle)
             return;
         scheduleReconnect();
@@ -291,8 +291,8 @@ void SessionController::wireServices()
         if (!m_active)
             return;
         const QString effectiveMessage = message.isEmpty()
-            ? tr("The realtime media peer failed")
-            : tr("The realtime media peer failed: %1").arg(message);
+            ? tr("THE REALTIME MEDIA PEER FAILED")
+            : tr("THE REALTIME MEDIA PEER FAILED: %1").arg(message);
         const quint64 lifecycle = m_lifecycle;
         setError(effectiveMessage, QStringLiteral("peer_error"));
         if (!m_active || m_lifecycle != lifecycle)
@@ -312,7 +312,7 @@ void SessionController::onServiceDestroyed()
 {
     if (!m_active || m_cleaningUp)
         return;
-    terminate(State::Error, tr("Realtime services are unavailable"),
+    terminate(State::Error, tr("REALTIME SERVICES ARE UNAVAILABLE"),
               QStringLiteral("service_unavailable"), QStringLiteral("service_unavailable"));
 }
 
@@ -354,28 +354,28 @@ void SessionController::setState(State state, const QString &statusText)
         } else {
             switch (state) {
             case State::Idle:
-                nextStatus = tr("Ready");
+                nextStatus = tr("READY");
                 break;
             case State::Connecting:
-                nextStatus = tr("Connecting");
+                nextStatus = tr("CONNECTING");
                 break;
             case State::Connected:
-                nextStatus = tr("Connected");
+                nextStatus = tr("CONNECTED");
                 break;
             case State::Generating:
-                nextStatus = tr("Generating");
+                nextStatus = tr("GENERATING");
                 break;
             case State::Reconnecting:
-                nextStatus = tr("Reconnecting");
+                nextStatus = tr("RECONNECTING");
                 break;
             case State::InsufficientCredits:
-                nextStatus = tr("Insufficient credits");
+                nextStatus = tr("INSUFFICIENT CREDITS");
                 break;
             case State::Error:
-                nextStatus = tr("Session error");
+                nextStatus = tr("SESSION ERROR");
                 break;
             case State::Maintenance:
-                nextStatus = tr("Realtime generation is under maintenance");
+                nextStatus = tr("REALTIME GENERATION IS UNDER MAINTENANCE");
                 break;
             }
         }
@@ -479,7 +479,7 @@ void SessionController::clearError()
     if (m_active || m_cleaningUp)
         return;
     clearErrorState();
-    setState(State::Idle, tr("Ready"));
+    setState(State::Idle, tr("READY"));
 }
 
 void SessionController::setAccessToken(const QString &token)
@@ -550,7 +550,7 @@ void SessionController::setFastHd(bool enabled)
 void SessionController::setPrompt(const QString &prompt)
 {
     if (prompt.size() > kMaxPromptCharacters) {
-        const QString message = tr("Prompts are limited to %1 characters").arg(kMaxPromptCharacters);
+        const QString message = tr("PROMPTS ARE LIMITED TO %1 CHARACTERS").arg(kMaxPromptCharacters);
         setError(message, QStringLiteral("prompt_too_long"));
         emit commandRejected(QStringLiteral("prompt"), message);
         emit errorOccurred(message, m_errorCode);
@@ -614,8 +614,8 @@ void SessionController::setReferenceImage(const QString &base64Image)
     }
     if (!valid) {
         const QString message = value.size() > kMaxReferenceCharacters
-            ? tr("The reference image is too large")
-            : tr("The reference image must be bounded PNG, JPEG, or WebP base64 data");
+            ? tr("THE REFERENCE IMAGE IS TOO LARGE")
+            : tr("THE REFERENCE IMAGE MUST BE BOUNDED PNG, JPEG, OR WEBP BASE64 DATA");
         setError(message, QStringLiteral("invalid_reference"));
         emit commandRejected(QStringLiteral("set_image"), message);
         emit errorOccurred(message, m_errorCode);
@@ -728,7 +728,7 @@ void SessionController::rejectRealtimeSelection(const QString &modelId, bool fas
     const ModelValidationResult validation = ModelRegistry::validateRealtimeSelection(
         QStringView{modelId}, realtimeSpeed(fastHd), ModelResolution::Hd720, m_bootstrap);
     const QString message = validation.message.isEmpty()
-        ? tr("The selected realtime model, resolution, or speed is unavailable")
+        ? tr("THE SELECTED REALTIME MODEL, RESOLUTION, OR SPEED IS UNAVAILABLE")
         : validation.message;
     QString code;
     switch (validation.error) {
@@ -753,7 +753,7 @@ void SessionController::rejectRealtimeSelection(const QString &modelId, bool fas
         return;
     }
     clearErrorState();
-    setState(State::Idle, tr("Ready"));
+    setState(State::Idle, tr("READY"));
     setError(message, code);
     setState(State::Error, message);
     emit errorOccurred(message, m_errorCode);
@@ -781,18 +781,18 @@ bool SessionController::startSession(const QString &model, const QString &charac
     const QString selectedTier = requestedTier.trimmed().isEmpty()
         ? tier() : requestedTier.trimmed().toLower();
     if (selectedModel.isEmpty() || selectedModel.size() > 64) {
-        const QString message = tr("A valid model must be selected");
+        const QString message = tr("A VALID MODEL MUST BE SELECTED");
         clearErrorState();
-        setState(State::Idle, tr("Ready"));
+        setState(State::Idle, tr("READY"));
         setError(message, QStringLiteral("invalid_model"));
         setState(State::Error, message);
         emit errorOccurred(message, m_errorCode);
         return false;
     }
     if (selectedTier != QLatin1String("standard") && selectedTier != QLatin1String("hd")) {
-        const QString message = tr("The session tier must be standard or HD");
+        const QString message = tr("THE SESSION TIER MUST BE STANDARD OR HD");
         clearErrorState();
-        setState(State::Idle, tr("Ready"));
+        setState(State::Idle, tr("READY"));
         setError(message, QStringLiteral("invalid_tier"));
         setState(State::Error, message);
         emit errorOccurred(message, m_errorCode);
@@ -806,9 +806,9 @@ bool SessionController::startSession(const QString &model, const QString &charac
     }
     const QString canonicalModel = selectedVersion->id;
     if (!m_api || !m_signaling || !m_media) {
-        const QString message = tr("Realtime services are unavailable");
+        const QString message = tr("REALTIME SERVICES ARE UNAVAILABLE");
         clearErrorState();
-        setState(State::Idle, tr("Ready"));
+        setState(State::Idle, tr("READY"));
         setError(message, QStringLiteral("service_unavailable"));
         setState(State::Error, message);
         emit errorOccurred(message, m_errorCode);
@@ -850,7 +850,7 @@ bool SessionController::startSession(const QString &model, const QString &charac
     m_active = true;
     updateReconnectAvailability();
     setReconnectAttempt(0);
-    setState(State::Connecting, tr("Creating realtime session"));
+    setState(State::Connecting, tr("CREATING REALTIME SESSION"));
     emit sessionIdChanged();
     emit realtimeSessionIdChanged();
     emit connectedChanged();
@@ -860,7 +860,7 @@ bool SessionController::startSession(const QString &model, const QString &charac
 
     if (m_applicationSuspended) {
         m_reconnectOnResume = true;
-        setState(State::Connecting, tr("The session will start when the application resumes"));
+        setState(State::Connecting, tr("THE SESSION WILL START WHEN THE APPLICATION RESUMES"));
         return true;
     }
     if (!m_applicationActive) {
@@ -877,7 +877,7 @@ bool SessionController::requestInitialCredential()
         return false;
     const quint64 lifecycle = m_lifecycle;
     if (!m_api || !m_signaling || !m_media) {
-        terminate(State::Error, tr("Realtime services are unavailable"),
+        terminate(State::Error, tr("REALTIME SERVICES ARE UNAVAILABLE"),
                   QStringLiteral("service_unavailable"), QStringLiteral("service_unavailable"));
         return false;
     }
@@ -899,12 +899,12 @@ bool SessionController::requestInitialCredential()
     m_startPending = true;
     m_answerReceived = false;
     m_targetsDirty = true;
-    setState(State::Connecting, tr("Creating realtime session"));
+    setState(State::Connecting, tr("CREATING REALTIME SESSION"));
     if (!m_active || m_lifecycle != lifecycle || m_applicationSuspended || !m_startPending)
         return false;
     m_startOperation = m_api->startStreamingSession(m_model, m_characterId, tier());
     if (m_startOperation == 0) {
-        terminate(State::Error, tr("The session intent could not be created"),
+        terminate(State::Error, tr("THE SESSION INTENT COULD NOT BE CREATED"),
                   QStringLiteral("intent_rejected"), QStringLiteral("intent_rejected"));
         return false;
     }
@@ -987,8 +987,8 @@ void SessionController::onRequestFinished(quint64 operationId, const ApiResult &
     if (!result.ok) {
         const QString message = !result.message.isEmpty()
             ? result.message
-            : rotatingCredential ? tr("Realtime credentials could not be refreshed")
-                                 : tr("The realtime session could not be created");
+            : rotatingCredential ? tr("REALTIME CREDENTIALS COULD NOT BE REFRESHED")
+                                 : tr("THE REALTIME SESSION COULD NOT BE CREATED");
         if (isMaintenance(result.code, message)) {
             terminate(State::Maintenance, message, result.code, QStringLiteral("maintenance"));
         } else if (isTerminalError(result.code, message) || result.httpStatus == 429) {
@@ -1031,7 +1031,7 @@ void SessionController::onRequestFinished(quint64 operationId, const ApiResult &
         || (rotatingCredential && resolvedVersion->id != expectedModel)) {
         if (!sessionId.isEmpty() && sessionId.size() <= 128 && sessionId != expectedSessionId)
             endIntent(sessionId, QStringLiteral("invalid_intent"));
-        terminate(State::Error, tr("The session intent returned an invalid response"),
+        terminate(State::Error, tr("THE SESSION INTENT RETURNED AN INVALID RESPONSE"),
                   QStringLiteral("invalid_response"), QStringLiteral("invalid_intent"));
         return;
     }
@@ -1041,7 +1041,7 @@ void SessionController::onRequestFinished(quint64 operationId, const ApiResult &
     // single-use handshake credential.
     if (!realtimeOriginTrusted(m_api ? m_api->baseUrl() : QString(), realtimeUrl)) {
         endIntent(sessionId, QStringLiteral("invalid_intent"));
-        terminate(State::Error, tr("The realtime origin is not trusted"),
+        terminate(State::Error, tr("THE REALTIME ORIGIN IS NOT TRUSTED"),
                   QStringLiteral("untrusted_realtime_url"), QStringLiteral("invalid_intent"));
         return;
     }
@@ -1100,12 +1100,12 @@ void SessionController::onRequestFinished(quint64 operationId, const ApiResult &
         m_reconnectOnResume = true;
         m_realtimeCredential.clear();
         setState(rotatingCredential ? State::Reconnecting : State::Connecting,
-                 tr("The connection will resume with fresh realtime credentials"));
+                 tr("THE CONNECTION WILL RESUME WITH FRESH REALTIME CREDENTIALS"));
         return;
     }
 
     setState(rotatingCredential ? State::Reconnecting : State::Connecting,
-             tr("Connecting realtime signaling"));
+             tr("CONNECTING REALTIME SIGNALING"));
     if (!resultIsCurrent())
         return;
     scheduleHandshakeRotation(
@@ -1129,11 +1129,11 @@ void SessionController::requestCredentialRotation()
     m_realtimeCredential.clear();
     if (m_applicationSuspended) {
         m_reconnectOnResume = true;
-        setState(State::Reconnecting, tr("Reconnection is paused while the application is suspended"));
+        setState(State::Reconnecting, tr("RECONNECTION IS PAUSED WHILE THE APPLICATION IS SUSPENDED"));
         return;
     }
     if (!m_api || !m_signaling || !m_media) {
-        terminate(State::Error, tr("Realtime services are unavailable"),
+        terminate(State::Error, tr("REALTIME SERVICES ARE UNAVAILABLE"),
                   QStringLiteral("service_unavailable"), QStringLiteral("reconnect_failed"));
         return;
     }
@@ -1153,13 +1153,13 @@ void SessionController::requestCredentialRotation()
     updateReconnectAvailability();
     if (!m_active || m_lifecycle != lifecycle || m_applicationSuspended || !m_startPending)
         return;
-    setState(State::Reconnecting, tr("Refreshing realtime credentials"));
+    setState(State::Reconnecting, tr("REFRESHING REALTIME CREDENTIALS"));
     if (!m_active || m_lifecycle != lifecycle || m_applicationSuspended || !m_startPending)
         return;
     m_startOperation = m_api->startStreamingSession(m_model, m_characterId, tier(),
                                                     m_intentSessionId);
     if (m_startOperation == 0) {
-        terminate(State::Error, tr("Realtime credentials could not be refreshed"),
+        terminate(State::Error, tr("REALTIME CREDENTIALS COULD NOT BE REFRESHED"),
                   QStringLiteral("credential_refresh_failed"), QStringLiteral("reconnect_failed"));
         return;
     }
@@ -1246,7 +1246,7 @@ void SessionController::scheduleReconnect()
         m_realtimeCredential.clear();
         m_firstFrameTimer.stop();
         m_connectTimer.stop();
-        setState(State::Reconnecting, tr("Reconnection is paused while the application is suspended"));
+        setState(State::Reconnecting, tr("RECONNECTION IS PAUSED WHILE THE APPLICATION IS SUSPENDED"));
         return;
     }
     if (m_startPending || m_reconnectTimer.isActive() || m_dialActive)
@@ -1255,7 +1255,7 @@ void SessionController::scheduleReconnect()
     m_connectTimer.stop();
     if (m_reconnectAttempt >= maxReconnectAttempts()) {
         terminate(State::Error,
-                  tr("Reconnection failed after %1 attempts").arg(maxReconnectAttempts()),
+                  tr("RECONNECTION FAILED AFTER %1 ATTEMPTS").arg(maxReconnectAttempts()),
                   QStringLiteral("reconnect_failed"), QStringLiteral("reconnect_failed"));
         return;
     }
@@ -1271,7 +1271,7 @@ void SessionController::scheduleReconnect()
     const int baseDelay = qMin(10000, 1000 << (attempt - 1));
     const int jitter = QRandomGenerator::global()->bounded(qMax(1, baseDelay * 3 / 10));
     setState(State::Reconnecting,
-             tr("Reconnecting, attempt %1 of %2").arg(attempt).arg(maxReconnectAttempts()));
+             tr("RECONNECTING, ATTEMPT %1 OF %2").arg(attempt).arg(maxReconnectAttempts()));
     if (!m_active || m_lifecycle != lifecycle || m_applicationSuspended)
         return;
     m_reconnectTimer.start(baseDelay + jitter);
@@ -1314,7 +1314,7 @@ void SessionController::reconnect()
         if (!guarded || !m_active || m_lifecycle != lifecycle)
             return;
     }
-    setState(State::Reconnecting, tr("Reconnecting"));
+    setState(State::Reconnecting, tr("RECONNECTING"));
     if (!guarded || !m_active || m_lifecycle != lifecycle)
         return;
     if (skipBackoff) {
@@ -1331,7 +1331,7 @@ void SessionController::onConnectTimeout()
     if (!m_active || m_applicationSuspended)
         return;
     const quint64 lifecycle = m_lifecycle;
-    const QString message = tr("The realtime connection timed out");
+    const QString message = tr("THE REALTIME CONNECTION TIMED OUT");
     const bool startPending = m_startPending;
     if (startPending) {
         if (m_intentSessionId.isEmpty()) {
@@ -1396,7 +1396,7 @@ void SessionController::onSignalingConnectedChanged()
         m_firstFrameTimer.stop();
         if (!m_startPending)
             m_connectTimer.stop();
-        setState(State::Reconnecting, tr("Realtime signaling disconnected"));
+        setState(State::Reconnecting, tr("REALTIME SIGNALING DISCONNECTED"));
         if (!m_active || m_lifecycle != lifecycle)
             return;
         scheduleReconnect();
@@ -1426,7 +1426,7 @@ void SessionController::onSignalingConnectedChanged()
     if (!m_active || m_lifecycle != lifecycle)
         return;
     if (!m_media->startPeer(m_fastHd ? QStringLiteral("high") : QStringLiteral("standard"))) {
-        terminate(State::Error, tr("The realtime media peer could not be started"),
+        terminate(State::Error, tr("THE REALTIME MEDIA PEER COULD NOT BE STARTED"),
                   QStringLiteral("peer_start_failed"), QStringLiteral("media_failed"));
         return;
     }
@@ -1453,7 +1453,7 @@ void SessionController::onSignalingConnectedChanged()
             return;
     }
     m_firstFrameTimer.start();
-    setState(State::Connected, tr("Connected"));
+    setState(State::Connected, tr("CONNECTED"));
     if (!m_active || m_lifecycle != lifecycle)
         return;
     applyTargets();
@@ -1477,7 +1477,7 @@ void SessionController::onGenerationStarted()
 {
     if (!m_active || !m_signalingConnected || m_state == State::Reconnecting)
         return;
-    setState(State::Generating, tr("Generating"));
+    setState(State::Generating, tr("GENERATING"));
 }
 
 void SessionController::onGenerationTick(double seconds)
@@ -1493,7 +1493,7 @@ void SessionController::onGenerationTick(double seconds)
     if (transientBillingError)
         clearErrorState();
     if (m_state == State::Connected || m_state == State::Connecting)
-        setState(State::Generating, tr("Generating"));
+        setState(State::Generating, tr("GENERATING"));
 }
 
 void SessionController::onGenerationEnded(double seconds, const QString &reason)
@@ -1503,7 +1503,7 @@ void SessionController::onGenerationEnded(double seconds, const QString &reason)
         return;
     setGenerationSeconds(seconds);
     if (m_state == State::Generating || m_state == State::Connected)
-        setState(State::Connected, reason.isEmpty() ? tr("Generation complete") : reason);
+        setState(State::Connected, reason.isEmpty() ? tr("GENERATION COMPLETE") : reason);
 }
 
 void SessionController::onQueuePositionChanged(int position, int queueSize)
@@ -1515,10 +1515,10 @@ void SessionController::onQueuePositionChanged(int position, int queueSize)
     if (position > 0) {
         if (m_state != State::Reconnecting) {
             setState(State::Connecting,
-                     tr("Queued at position %1 of %2").arg(m_queuePosition).arg(m_queueSize));
+                     tr("QUEUED AT POSITION %1 OF %2").arg(m_queuePosition).arg(m_queueSize));
         }
     } else if (m_state == State::Connecting && m_signalingConnected) {
-        setState(State::Connected, tr("Connected"));
+        setState(State::Connected, tr("CONNECTED"));
     }
 }
 
@@ -1546,14 +1546,14 @@ void SessionController::notifyFirstFrame()
     }
     if (m_state == State::Connected || m_state == State::Connecting
         || m_state == State::Reconnecting)
-        setState(State::Generating, tr("Generating"));
+        setState(State::Generating, tr("GENERATING"));
 }
 
 void SessionController::onFirstFrameTimeout()
 {
     if (!m_active || m_applicationSuspended || !m_signalingConnected || m_framesReceived != 0)
         return;
-    terminate(State::Error, tr("No video was received within 35 seconds"),
+    terminate(State::Error, tr("NO VIDEO WAS RECEIVED WITHIN 35 SECONDS"),
               QStringLiteral("no_output"), QStringLiteral("no_output"));
 }
 
@@ -1566,7 +1566,7 @@ void SessionController::onMediaConnectionChanged()
     m_answerReceived = false;
     m_targetsDirty = true;
     m_firstFrameTimer.stop();
-    setState(State::Reconnecting, tr("The media connection failed"));
+    setState(State::Reconnecting, tr("THE MEDIA CONNECTION FAILED"));
     if (!m_active || m_lifecycle != lifecycle)
         return;
     scheduleReconnect();
@@ -1682,7 +1682,7 @@ void SessionController::onSignalingError(const QString &message, const QString &
     if (!m_active || m_intentSessionId.isEmpty())
         return;
     const quint64 lifecycle = m_lifecycle;
-    const QString effectiveMessage = message.isEmpty() ? tr("Realtime signaling failed") : message;
+    const QString effectiveMessage = message.isEmpty() ? tr("REALTIME SIGNALING FAILED") : message;
     if (isInsufficientCredits(code, effectiveMessage)) {
         terminate(State::InsufficientCredits, effectiveMessage, code, QStringLiteral("credits"));
         return;
@@ -1818,7 +1818,7 @@ void SessionController::suspendSession()
     if (!guarded || !m_active || m_lifecycle != lifecycle)
         return;
     setState(m_intentSessionId.isEmpty() ? State::Connecting : State::Reconnecting,
-             tr("Session paused while the application is suspended"));
+             tr("SESSION PAUSED WHILE THE APPLICATION IS SUSPENDED"));
 }
 
 void SessionController::resumeSession()
@@ -1870,7 +1870,7 @@ void SessionController::reportError(const QString &message, const QString &code)
 {
     if (m_cleaningUp)
         return;
-    const QString effectiveMessage = message.isEmpty() ? tr("The session failed") : message;
+    const QString effectiveMessage = message.isEmpty() ? tr("THE SESSION FAILED") : message;
     if (m_active) {
         const State target = isInsufficientCredits(code, effectiveMessage)
             ? State::InsufficientCredits
@@ -1899,7 +1899,7 @@ void SessionController::stopSession(const QString &reason)
         if (m_state != State::Error && m_state != State::InsufficientCredits
             && m_state != State::Maintenance) {
             clearErrorState();
-            setState(State::Idle, tr("Ready"));
+            setState(State::Idle, tr("READY"));
         }
         return;
     }
@@ -2005,7 +2005,7 @@ void SessionController::cleanup(const QString &reason)
         return;
     if (m_state != State::Error && m_state != State::InsufficientCredits
         && m_state != State::Maintenance)
-        setState(State::Idle, tr("Ready"));
+        setState(State::Idle, tr("READY"));
     if (!guarded)
         return;
     if (hadSession)

@@ -84,7 +84,9 @@ pub fn order_revenue_usd(cfg: &Config, order: &PaymentOrder) -> f64 {
     if order.currency.eq_ignore_ascii_case("USD") {
         order.amount_subunit as f64 / 100.0
     } else if order.currency.eq_ignore_ascii_case("NGN") {
-        // amount_subunit is kobo (1/100 NGN); convert via the configured rate.
+        // Legacy rows only: new orders are charged in USD (see orders.rs), so
+        // this branch is kept for any pre-existing NGN rows and uses the
+        // configured rate as a defensive fallback.
         if cfg.usd_ngn_rate > 0.0 {
             order.amount_subunit as f64 / (cfg.usd_ngn_rate * 100.0)
         } else {
@@ -1627,7 +1629,7 @@ async fn apply_activation_to_key(
     let key_hash = if same_order_recovery {
         previous_key_hash.clone()
     } else if order.kind.as_deref() == Some("activation") {
-        crate::routes::auth::hash_token(&activation_plaintext_for_order(cfg, order)?)
+        crate::routes::auth::hash_token_purpose(crate::routes::auth::CRED_LICENSE, &activation_plaintext_for_order(cfg, order)?)
     } else {
         previous_key_hash.clone()
     };
@@ -1808,7 +1810,7 @@ async fn recover_activation_secret_with_document(
         return Ok(None);
     }
     let plaintext = activation_plaintext_for_order(cfg, &activation_order)?;
-    let derived_hash = crate::routes::auth::hash_token(&plaintext);
+    let derived_hash = crate::routes::auth::hash_token_purpose(crate::routes::auth::CRED_LICENSE, &plaintext);
     if key.get_str("key_hash").ok() == Some(derived_hash.as_str()) {
         return Ok(Some(plaintext));
     }
@@ -1928,7 +1930,7 @@ async fn ensure_activation_key(
     let plan = order.package_key.clone();
     let mut ak = AccessKey::new(&plan, order.credits);
     ak.key = activation_plaintext_for_order(cfg, order)?;
-    ak.key_hash = crate::routes::auth::hash_token(&ak.key);
+    ak.key_hash = crate::routes::auth::hash_token_purpose(crate::routes::auth::CRED_LICENSE, &ak.key);
     ak.user_id = user.id.clone();
     // Settlement already granted these credits. Activation is also anchored to
     // the paid transition and carries its idempotency marker atomically at

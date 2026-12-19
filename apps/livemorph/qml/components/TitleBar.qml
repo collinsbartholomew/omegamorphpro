@@ -62,7 +62,7 @@ Rectangle {
         }
 
         Text {
-            text: qsTr("LiveMorph")
+            text: qsTr("LIVEMORPH")
             color: Colors.textPrimary
             font.pixelSize: Theme.fontSmall.pixelSize
             font.weight: Font.Bold
@@ -92,7 +92,7 @@ Rectangle {
         }
 
         Text {
-            text: qsTr("v%1").arg(App.appVersion)
+            text: qsTr("V%1").arg(App.appVersion)
             color: Colors.textMuted
             font.pixelSize: Theme.fontMonoTiny.pixelSize
             font.family: Theme.fontMono.family
@@ -127,7 +127,7 @@ Rectangle {
 
         IconButton {
             name: "window-minimize"
-            accessibleName: qsTr("Minimize")
+            accessibleName: qsTr("MINIMIZE")
             iconSize: 14
             width: 48
             height: 40
@@ -137,7 +137,7 @@ Rectangle {
         }
         IconButton {
             name: "window-maximize"
-            accessibleName: qsTr("Maximize")
+            accessibleName: qsTr("MAXIMIZE")
             iconSize: 14
             width: 48
             height: 40
@@ -147,7 +147,7 @@ Rectangle {
         }
         IconButton {
             name: "x"
-            accessibleName: qsTr("Close")
+            accessibleName: qsTr("CLOSE")
             iconSize: 14
             emphasis: true
             width: 48

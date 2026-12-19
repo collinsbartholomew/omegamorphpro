@@ -22,8 +22,8 @@ Item {
     clip: true
 
     Accessible.role: Accessible.ProgressBar
-    Accessible.name: text.length > 0 ? text : qsTr("Loading")
-    Accessible.description: progress >= 0 ? qsTr("%1% complete").arg(Math.round(Math.max(0, Math.min(1, progress)) * 100)) : ""
+    Accessible.name: text.length > 0 ? text : qsTr("LOADING")
+    Accessible.description: progress >= 0 ? qsTr("%1% COMPLETE").arg(Math.round(Math.max(0, Math.min(1, progress)) * 100)) : ""
     Accessible.focusable: false
 
     RowLayout {

@@ -1,0 +1,14 @@
+[Unit]
+Description=LiveMorph backend update and config agent
+After=network-online.target
+
+[Service]
+Type=oneshot
+Environment=LM_PREFIX=/opt/livemorph-backend
+Environment=LM_SERVICE=livemorph-backend
+Environment=LM_ENV_FILE=/home/ubuntu/.livemorph-backend.env
+Environment=LM_HEALTH_PORT=3874
+ExecStart=/opt/livemorph-backend/update-agent.sh
+MemoryMax=64M
+Nice=10
+IOSchedulingClass=idle

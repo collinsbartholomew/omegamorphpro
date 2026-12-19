@@ -1013,7 +1013,7 @@ async fn session_start(
     let reconnect_intent = body.session_id.as_ref().map(|id| id.chars().take(128).collect::<String>());
     let sid = reconnect_intent.clone().unwrap_or_else(new_id);
     let handshake_token = format!("{}{}", new_id(), new_id());
-    let handshake_token_hash = crate::routes::auth::hash_token(&handshake_token);
+    let handshake_token_hash = crate::routes::auth::hash_token_purpose(crate::routes::auth::CRED_HANDSHAKE, &handshake_token);
     let handshake_expires_at = Utc::now() + chrono::Duration::seconds(300);
     let model_raw: String = body.model.clone().unwrap_or_else(|| cfg.decart_default_model.clone());
     let model = model_raw.trim().chars().take(64).collect::<String>();

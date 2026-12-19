@@ -298,7 +298,7 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(errors.count(), 1, 1000);
         QVERIFY(!camera.isActive());
         QVERIFY(!camera.isStarting());
-        QCOMPARE(camera.lastError(), QStringLiteral("Camera not active"));
+        QCOMPARE(camera.lastError(), QStringLiteral("CAMERA NOT ACTIVE"));
 
         camera.start();
         QCOMPARE(camera.startCalls, 2);
@@ -433,7 +433,7 @@ private slots:
         QSignalSpy errors(f.controller.get(), &AppController::errorOccurred);
         f.controller->startSwap();
         QCOMPARE(errors.count(), 1);
-        QCOMPARE(errors.last().at(0).toString(), QStringLiteral("Streaming unavailable"));
+        QCOMPARE(errors.last().at(0).toString(), QStringLiteral("STREAMING UNAVAILABLE"));
         QVERIFY(!f.session.isActive());
 
         f.streamingAvailable = true;
@@ -443,7 +443,7 @@ private slots:
         f.auth.applyBalance(0, 0);
         f.controller->startSwap();
         QCOMPARE(errors.count(), 2);
-        QCOMPARE(errors.last().at(0).toString(), QStringLiteral("Insufficient credits"));
+        QCOMPARE(errors.last().at(0).toString(), QStringLiteral("INSUFFICIENT CREDITS"));
         QVERIFY(f.controller->showBuyCredits());
         QVERIFY(!f.session.isActive());
         QCOMPARE(f.driver->connectCalls.load(), 0);

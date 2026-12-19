@@ -6,6 +6,7 @@
 //! scans the whole environ and hides these keys from any single inventory.
 //! Boolean flags accept only "1"/"true" (same semantics as before).
 
+use crate::product::ProductId;
 use std::sync::LazyLock;
 
 fn flag(raw: &str) -> bool {
@@ -19,8 +20,16 @@ fn cached(name: &str) -> &'static String {
                 "SUPPORT_EMAIL",
                 "APP_LATEST_VERSION",
                 "APP_DOWNLOAD_URL",
+                "LIVEMORPH_DOWNLOAD_URL",
+                "SECONDARY_DOWNLOAD_URL",
                 "APP_UPDATE_NOTES",
                 "APP_UPDATE_SHA256",
+                "LIVEMORPH_UPDATE_SHA256_LINUX",
+                "LIVEMORPH_UPDATE_SHA256_WINDOWS",
+                "LIVEMORPH_UPDATE_SHA256_MACOS",
+                "SECONDARY_UPDATE_SHA256_LINUX",
+                "SECONDARY_UPDATE_SHA256_WINDOWS",
+                "SECONDARY_UPDATE_SHA256_MACOS",
                 "APP_FORCE_UPDATE",
                 "APP_MAINTENANCE",
                 "DASHBOARD_NOTIFICATION_TITLE",
@@ -49,12 +58,42 @@ pub fn app_download_url() -> &'static str {
     cached("APP_DOWNLOAD_URL")
 }
 
+pub fn app_download_url_for(product: ProductId) -> &'static str {
+    let value = cached(match product {
+        ProductId::LiveMorph => "LIVEMORPH_DOWNLOAD_URL",
+        ProductId::Secondary => "SECONDARY_DOWNLOAD_URL",
+    });
+    if value.is_empty() {
+        app_download_url()
+    } else {
+        value
+    }
+}
+
 pub fn app_update_notes() -> &'static str {
     cached("APP_UPDATE_NOTES")
 }
 
 pub fn app_update_sha256() -> &'static str {
     cached("APP_UPDATE_SHA256")
+}
+
+pub fn app_update_sha256_for(product: ProductId, platform: &str) -> &'static str {
+    let key = match (product, platform) {
+        (ProductId::LiveMorph, "linux") => "LIVEMORPH_UPDATE_SHA256_LINUX",
+        (ProductId::LiveMorph, "windows") => "LIVEMORPH_UPDATE_SHA256_WINDOWS",
+        (ProductId::LiveMorph, "macos") => "LIVEMORPH_UPDATE_SHA256_MACOS",
+        (ProductId::Secondary, "linux") => "SECONDARY_UPDATE_SHA256_LINUX",
+        (ProductId::Secondary, "windows") => "SECONDARY_UPDATE_SHA256_WINDOWS",
+        (ProductId::Secondary, "macos") => "SECONDARY_UPDATE_SHA256_MACOS",
+        _ => return app_update_sha256(),
+    };
+    let value = cached(key);
+    if value.is_empty() {
+        app_update_sha256()
+    } else {
+        value
+    }
 }
 
 pub fn app_force_update() -> bool {

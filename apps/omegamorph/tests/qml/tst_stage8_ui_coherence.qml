@@ -92,7 +92,7 @@ TestCase {
         if (workspace === null)
             return
 
-        const tabs = root.findByAccessibleName(workspace, "Model workspace sections")
+        const tabs = root.findByAccessibleName(workspace, "MODEL WORKSPACE SECTIONS")
         verify(tabs !== null, "workspace section tabs not found")
         if (tabs !== null)
             compare(tabs.enabled, false)
@@ -233,7 +233,7 @@ TestCase {
         verify(firstRealtime !== null)
 
         verify(workspace.selectSurface("about"))
-        tryVerify(function() { return workspace.surfaceIndex === 3 })
+        tryVerify(function() { return workspace.surfaceIndex === 2 })
         verify(workspace.realtimeItem === firstRealtime,
                "leaving a sibling surface must not destroy the retained workspace")
         verify(workspace.selectSurface("realtime"))

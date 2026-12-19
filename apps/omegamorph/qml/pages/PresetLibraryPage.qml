@@ -28,14 +28,14 @@ Controls.Page {
     readonly property string currentSearch: root.presetModel !== null && root.presetModel !== undefined ? String(root.presetModel.searchText) : ""
     readonly property string currentModelFilter: root.presetModel !== null && root.presetModel !== undefined ? String(root.presetModel.modelFilter) : "all"
     readonly property string currentFolderFilter: root.presetModel !== null && root.presetModel !== undefined ? String(root.presetModel.folderFilter) : "all"
-    readonly property string errorText: root.presetModel !== null && root.presetModel !== undefined ? String(root.presetModel.lastError) : qsTr("The preset library is unavailable.")
+    readonly property string errorText: root.presetModel !== null && root.presetModel !== undefined ? String(root.presetModel.lastError) : qsTr("THE PRESET LIBRARY IS UNAVAILABLE.")
     readonly property bool loading: root.busy || root.presetModel === null || root.presetModel === undefined || root.presetModel.loaded !== true
     readonly property bool filtersActive: root.currentSearch.trim().length > 0 || root.currentModelFilter !== "all" || (root.currentFolderFilter !== "all" && root.currentFolderFilter.length > 0)
     readonly property bool authenticated: root.appController !== null && root.appController !== undefined && root.appController.authenticated !== undefined ? Boolean(root.appController.authenticated) : true
     readonly property var availableModels: root.presetModel !== null && root.presetModel !== undefined && root.presetModel.availableModels !== undefined ? root.presetModel.availableModels : ["lucy", "lucy-restyle", "lucy-vton"]
     readonly property var tabOptions: [
-        { value: "builtin", label: qsTr("Built-in (%1)").arg(root.builtInCount) },
-        { value: "mine", label: qsTr("My presets (%1)").arg(root.userCount) }
+        { value: "all", label: qsTr("ALL PRESETS (%1)").arg(root.totalCount) },
+        { value: "mine", label: qsTr("MY PRESETS (%1)").arg(root.userCount) }
     ]
 
     function notify(message, type) {
@@ -48,7 +48,7 @@ Controls.Page {
         if (root.appController !== null && root.appController !== undefined && typeof root.appController.openDialog === "function")
             root.appController.openDialog(dialogId, data)
         else
-            root.notify(qsTr("The requested preset dialog is unavailable."), "error")
+            root.notify(qsTr("THE REQUESTED PRESET DIALOG IS UNAVAILABLE."), "error")
     }
 
     function field(entry, names, fallback) {
@@ -84,8 +84,8 @@ Controls.Page {
         if (root.presetModel === null || root.presetModel === undefined)
             return
         let tab = String(root.presetModel.activeTab)
-        if (tab !== "builtin" && tab !== "mine") {
-            tab = "builtin"
+        if (tab !== "all" && tab !== "builtin" && tab !== "mine") {
+            tab = "all"
             root.presetModel.activeTab = tab
         }
         root.activeTab = tab
@@ -93,7 +93,7 @@ Controls.Page {
     }
 
     function selectTab(tab) {
-        if (root.presetModel === null || root.presetModel === undefined || (tab !== "builtin" && tab !== "mine"))
+        if (root.presetModel === null || root.presetModel === undefined || (tab !== "all" && tab !== "builtin" && tab !== "mine"))
             return
         root.presetModel.activeTab = tab
         root.activeTab = tab
@@ -167,13 +167,13 @@ Controls.Page {
         root.refreshSelectedPreset()
         root.ensureSelection()
         if (!loaded)
-            root.notify(qsTr("The local preset library could not be fully loaded."), "error")
+            root.notify(qsTr("THE LOCAL PRESET LIBRARY COULD NOT BE FULLY LOADED."), "error")
         return loaded
     }
 
     function openCreate() {
         const family = root.currentModelFilter === "all" ? "lucy" : root.currentModelFilter
-        const folderId = root.activeTab === "mine" && root.currentFolderFilter !== "all" && root.currentFolderFilter !== "none" && root.currentFolderFilter !== "ungrouped" ? root.currentFolderFilter : ""
+        const folderId = root.activeTab !== "builtin" && root.currentFolderFilter !== "all" && root.currentFolderFilter !== "none" && root.currentFolderFilter !== "ungrouped" ? root.currentFolderFilter : ""
         const draft = {
             name: "",
             prompt: "",
@@ -206,7 +206,7 @@ Controls.Page {
         if (!root.hasPresetEntry(source))
             return
         const sourceId = String(root.field(source, ["id", "presetId"], presetId))
-        const copyName = qsTr("%1 copy").arg(root.field(source, ["name"], qsTr("Preset")))
+        const copyName = qsTr("%1 COPY").arg(root.field(source, ["name"], qsTr("PRESET")))
         root.openDialog("save-preset", {
             mode: "save-as",
             presetId: "",
@@ -262,10 +262,10 @@ Controls.Page {
             return false
         const version = Number(root.presetModel.createVersion(String(presetId)))
         if (version <= 0) {
-            root.notify(qsTr("The local version could not be saved."), "error")
+            root.notify(qsTr("THE LOCAL VERSION COULD NOT BE SAVED."), "error")
             return false
         }
-        root.notify(qsTr("Version %1 saved on this device. The server character was not changed.").arg(version), "success")
+        root.notify(qsTr("VERSION %1 SAVED ON THIS DEVICE. THE SERVER CHARACTER WAS NOT CHANGED.").arg(version), "success")
         return true
     }
 
@@ -274,10 +274,10 @@ Controls.Page {
         if (!root.hasPresetEntry(entry) || root.isBuiltIn(entry) || Number(version) <= 0)
             return false
         if (!root.presetModel.rollback(String(presetId), Number(version))) {
-            root.notify(qsTr("The selected local version could not be restored."), "error")
+            root.notify(qsTr("THE SELECTED LOCAL VERSION COULD NOT BE RESTORED."), "error")
             return false
         }
-        root.notify(qsTr("Version %1 restored on this device. Review and sync character changes separately.").arg(Number(version)), "success")
+        root.notify(qsTr("VERSION %1 RESTORED ON THIS DEVICE. REVIEW AND SYNC CHARACTER CHANGES SEPARATELY.").arg(Number(version)), "success")
         return true
     }
 
@@ -287,10 +287,10 @@ Controls.Page {
             return false
         const publish = !Boolean(root.field(entry, ["published"], false))
         if (!root.presetModel.updatePreset(String(presetId), { published: publish })) {
-            root.notify(qsTr("The local publishing marker could not be changed."), "error")
+            root.notify(qsTr("THE LOCAL PUBLISHING MARKER COULD NOT BE CHANGED."), "error")
             return false
         }
-        root.notify(publish ? qsTr("Published locally. This does not share the preset or change server visibility.") : qsTr("Removed the local publishing marker. No server state was changed."), "success")
+        root.notify(publish ? qsTr("PUBLISHED LOCALLY. THIS DOES NOT SHARE THE PRESET OR CHANGE SERVER VISIBILITY.") : qsTr("REMOVED THE LOCAL PUBLISHING MARKER. NO SERVER STATE WAS CHANGED."), "success")
         return true
     }
 
@@ -312,12 +312,12 @@ Controls.Page {
         if (!root.hasPresetEntry(entry) || root.isBuiltIn(entry))
             return false
         if (!root.authenticated) {
-            root.notify(qsTr("Sign in to create or update a server character. Local presets remain available."), "info")
+            root.notify(qsTr("SIGN IN TO CREATE OR UPDATE A SERVER CHARACTER. LOCAL PRESETS REMAIN AVAILABLE."), "info")
             root.openAuthentication()
             return false
         }
         if (String(root.field(entry, ["prompt"], "")).trim().length === 0) {
-            root.notify(qsTr("Server characters require a prompt. Edit the preset before synchronizing."), "error")
+            root.notify(qsTr("SERVER CHARACTERS REQUIRE A PROMPT. EDIT THE PRESET BEFORE SYNCHRONIZING."), "error")
             return false
         }
         const serverId = String(root.field(entry, ["serverId"], ""))
@@ -325,19 +325,19 @@ Controls.Page {
         const serverPresent = Boolean(root.field(entry, ["serverPresent"], false))
         if (serverId.length > 0 && !localChanges) {
             if (serverPresent) {
-                root.notify(qsTr("There are no local character changes to synchronize."), "info")
+                root.notify(qsTr("THERE ARE NO LOCAL CHARACTER CHANGES TO SYNCHRONIZE."), "info")
                 return true
             }
-            root.notify(qsTr("The linked character is not confirmed on the server, and there are no changed fields to send. Edit the preset or reconcile server characters before retrying."), "info")
+            root.notify(qsTr("THE LINKED CHARACTER IS NOT CONFIRMED ON THE SERVER, AND THERE ARE NO CHANGED FIELDS TO SEND. EDIT THE PRESET OR RECONCILE SERVER CHARACTERS BEFORE RETRYING."), "info")
             return false
         }
         if (!root.presetModel.requestServerSync(String(presetId))) {
-            root.notify(qsTr("The character could not be queued for synchronization. Check its name, prompt, and remote image URL."), "error")
+            root.notify(qsTr("THE CHARACTER COULD NOT BE QUEUED FOR SYNCHRONIZATION. CHECK ITS NAME, PROMPT, AND REMOTE IMAGE URL."), "error")
             return false
         }
-        let message = serverId.length > 0 ? qsTr("Server character update requested. Wait for the server response before treating it as synced.") : qsTr("Server character creation requested. Wait for the server response before treating it as synced.")
+        let message = serverId.length > 0 ? qsTr("SERVER CHARACTER UPDATE REQUESTED. WAIT FOR THE SERVER RESPONSE BEFORE TREATING IT AS SYNCED.") : qsTr("SERVER CHARACTER CREATION REQUESTED. WAIT FOR THE SERVER RESPONSE BEFORE TREATING IT AS SYNCED.")
         if (root.hasLocalReference(entry))
-            message += " " + qsTr("Local image files are not uploaded by this operation.")
+            message += " " + qsTr("LOCAL IMAGE FILES ARE NOT UPLOADED BY THIS OPERATION.")
         root.notify(message, "info")
         return true
     }
@@ -367,10 +367,10 @@ Controls.Page {
             return false
         const hadServerCharacter = String(root.field(entry, ["serverId"], "")).length > 0
         if (!root.presetModel.removePreset(String(presetId))) {
-            root.notify(qsTr("The preset could not be deleted from this device."), "error")
+            root.notify(qsTr("THE PRESET COULD NOT BE DELETED FROM THIS DEVICE."), "error")
             return false
         }
-        root.notify(hadServerCharacter ? qsTr("Deleted from this device. The server character was not deleted.") : qsTr("Preset deleted from this device."), "success")
+        root.notify(hadServerCharacter ? qsTr("DELETED FROM THIS DEVICE. THE SERVER CHARACTER WAS NOT DELETED.") : qsTr("PRESET DELETED FROM THIS DEVICE."), "success")
         root.refreshSelectedPreset()
         root.ensureSelection()
         root.restoreLibraryFocus(null)
@@ -382,15 +382,15 @@ Controls.Page {
         if (!root.hasPresetEntry(entry) || root.isBuiltIn(entry))
             return false
         if (!root.authenticated) {
-            root.notify(qsTr("Sign in to delete a server character."), "info")
+            root.notify(qsTr("SIGN IN TO DELETE A SERVER CHARACTER."), "info")
             root.openAuthentication()
             return false
         }
         if (!root.presetModel.requestServerDelete(String(presetId))) {
-            root.notify(qsTr("No linked server character deletion could be requested."), "error")
+            root.notify(qsTr("NO LINKED SERVER CHARACTER DELETION COULD BE REQUESTED."), "error")
             return false
         }
-        root.notify(qsTr("Server character deletion requested. The local preset remains until a separate local delete or confirmed reconciliation."), "info")
+        root.notify(qsTr("SERVER CHARACTER DELETION REQUESTED. THE LOCAL PRESET REMAINS UNTIL A SEPARATE LOCAL DELETE OR CONFIRMED RECONCILIATION."), "info")
         return true
     }
 
@@ -433,36 +433,36 @@ Controls.Page {
 
     function stateTitle() {
         if (root.loading)
-            return qsTr("Loading preset library")
+            return qsTr("LOADING PRESET LIBRARY")
         if (root.errorText.length > 0 && root.totalCount === 0)
-            return qsTr("Preset library unavailable")
+            return qsTr("PRESET LIBRARY UNAVAILABLE")
         if (root.currentSearch.trim().length > 0)
-            return qsTr("No presets match “%1”").arg(root.currentSearch.trim())
+            return qsTr("NO PRESETS MATCH “%1”").arg(root.currentSearch.trim())
         if (root.filtersActive)
-            return qsTr("No presets in this filtered view")
-        return root.activeTab === "mine" ? qsTr("No custom presets yet") : qsTr("No built-in presets available")
+            return qsTr("NO PRESETS IN THIS FILTERED VIEW")
+        return root.activeTab === "mine" ? qsTr("NO CUSTOM PRESETS YET") : root.activeTab === "all" ? qsTr("NO PRESETS YET") : qsTr("NO BUILT-IN PRESETS AVAILABLE")
     }
 
     function stateBody() {
         if (root.loading)
-            return qsTr("Loading the bundled library and presets stored on this device.")
+            return qsTr("LOADING THE BUNDLED LIBRARY AND PRESETS STORED ON THIS DEVICE.")
         if (root.errorText.length > 0 && root.totalCount === 0)
             return root.errorText
         if (root.filtersActive)
-            return qsTr("Try another search or model family, or clear the filters to see the full tab.")
+            return qsTr("TRY ANOTHER SEARCH OR MODEL FAMILY, OR CLEAR THE FILTERS TO SEE THE FULL TAB.")
         if (root.activeTab === "mine")
-            return qsTr("Create a reusable prompt or reference preset, or save the prompt from any built-in as a new local preset.")
-        return qsTr("Reload the local library to restore the bundled presets.")
+            return qsTr("CREATE A REUSABLE PROMPT OR REFERENCE PRESET, OR SAVE THE PROMPT FROM ANY BUILT-IN AS A NEW LOCAL PRESET.")
+        return qsTr("RELOAD THE LOCAL LIBRARY TO RESTORE THE BUNDLED PRESETS.")
     }
 
     function stateActionText() {
         if (root.loading)
             return ""
         if (root.errorText.length > 0 && root.totalCount === 0)
-            return qsTr("Try again")
+            return qsTr("TRY AGAIN")
         if (root.filtersActive)
-            return qsTr("Clear filters")
-        return root.activeTab === "mine" ? qsTr("Create a preset") : qsTr("Reload library")
+            return qsTr("CLEAR FILTERS")
+        return root.activeTab === "mine" ? qsTr("CREATE A PRESET") : qsTr("RELOAD LIBRARY")
     }
 
     function runStateAction() {
@@ -486,8 +486,8 @@ Controls.Page {
     }
 
     Accessible.role: Accessible.Grouping
-    Accessible.name: qsTr("Preset Studio library")
-    Accessible.description: qsTr("Build and manage reusable local prompts, characters, styles, and garment references")
+    Accessible.name: qsTr("PRESET STUDIO LIBRARY")
+    Accessible.description: qsTr("BUILD AND MANAGE REUSABLE LOCAL PROMPTS, CHARACTERS, STYLES, AND GARMENT REFERENCES")
     Accessible.focusable: false
 
     function focusPage() {
@@ -577,7 +577,7 @@ Controls.Page {
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         Controls.ScrollBar.vertical: StyledScrollBar {
-            accessibleName: qsTr("Preset library vertical scroll bar")
+            accessibleName: qsTr("PRESET LIBRARY VERTICAL SCROLL BAR")
         }
 
         ColumnLayout {
@@ -603,7 +603,7 @@ Controls.Page {
 
                         Layout.fillWidth: true
                         activeFocusOnTab: false
-                        text: qsTr("Preset Studio")
+                        text: qsTr("PRESET STUDIO")
                         color: Colors.foreground
                         font: root.windowCompact ? Theme.fontHeading : Theme.fontHeadline
                         wrapMode: Text.WordWrap
@@ -616,7 +616,7 @@ Controls.Page {
 
                     Text {
                         Layout.fillWidth: true
-                        text: qsTr("Build a reusable library of prompts, characters, styles, and garment references.")
+                        text: qsTr("SAVE THE PROMPTS AND REFERENCE IMAGES YOU KEEP REUSING, SHARE THEM WITH YOUR TEAM, AND ROLL BACK TO ANY EARLIER VERSION. START FROM SCRATCH, OR BUILD ON A DECART PRESET, THEN TRY ANY PRESET IN THE MODEL PLAYGROUND.")
                         color: Colors.mutedForeground
                         font: Theme.fontBodyLarge
                         wrapMode: Text.WordWrap
@@ -632,10 +632,10 @@ Controls.Page {
                     Layout.fillWidth: root.windowCompact
                     Layout.maximumWidth: parent.width
                     Layout.preferredHeight: Metrics.minimumTouchTarget
-                    text: qsTr("New preset")
+                    text: qsTr("CREATE PRESET")
                     iconText: "+"
-                    Accessible.name: qsTr("Create a new local preset")
-                    accessibleDescription: qsTr("Create a reusable preset stored on this device")
+                    Accessible.name: qsTr("CREATE A NEW LOCAL PRESET")
+                    accessibleDescription: qsTr("CREATE A REUSABLE PRESET STORED ON THIS DEVICE")
                     onClicked: root.openCreate()
                 }
             }
@@ -651,7 +651,7 @@ Controls.Page {
                     currentValue: root.activeTab
                     equalWidths: true
                     variant: "toggle"
-                    accessibleName: qsTr("Preset library tabs")
+                    accessibleName: qsTr("PRESET LIBRARY TABS")
                     onActivated: function(value) {
                         root.selectTab(String(value))
                     }
@@ -679,18 +679,18 @@ Controls.Page {
 
                     Text {
                         Layout.fillWidth: true
-                        text: qsTr("%1 shown").arg(root.resultCount)
+                        text: qsTr("%1 SHOWN").arg(root.resultCount)
                         color: Colors.mutedForeground
                         font: Theme.fontSmall
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
-                        Accessible.name: qsTr("%1 presets shown").arg(root.resultCount)
+                        Accessible.name: qsTr("%1 PRESETS SHOWN").arg(root.resultCount)
                     }
 
                     Text {
                         Layout.fillWidth: root.windowCompact
                         Layout.alignment: root.windowCompact ? Qt.AlignLeft : Qt.AlignRight
-                        text: root.activeTab === "builtin" ? qsTr("Bundled with the app") : qsTr("Stored on this device")
+                        text: root.activeTab === "builtin" ? qsTr("BUNDLED WITH THE APP") : root.activeTab === "mine" ? qsTr("STORED ON THIS DEVICE") : qsTr("BUILT-IN AND LOCAL PRESETS")
                         color: Colors.mutedForeground
                         font: Theme.fontSmall
                         horizontalAlignment: root.windowCompact ? Text.AlignLeft : Text.AlignRight
@@ -705,9 +705,9 @@ Controls.Page {
                 Layout.fillWidth: true
                 visible: root.errorText.length > 0 && root.totalCount > 0
                 kind: "error"
-                title: qsTr("Some local preset data needs attention")
-                body: qsTr("%1 Built-in and available local presets remain usable.").arg(root.errorText)
-                actionText: qsTr("Reload local library")
+                title: qsTr("SOME LOCAL PRESET DATA NEEDS ATTENTION")
+                body: qsTr("%1 BUILT-IN AND AVAILABLE LOCAL PRESETS REMAIN USABLE.").arg(root.errorText)
+                actionText: qsTr("RELOAD LOCAL LIBRARY")
                 onAction: root.reloadLibrary()
             }
 
@@ -737,7 +737,7 @@ Controls.Page {
                         family: root.currentModelFilter
                         selectedPresetId: root.selectedPresetId
                         readOnly: root.activeTab === "builtin"
-                        showFolderActions: root.activeTab === "mine"
+                        showFolderActions: root.activeTab !== "builtin"
                         hideEmptyFolders: true
                         collapsible: true
                         onOpenRequested: function(presetId) {
@@ -768,7 +768,7 @@ Controls.Page {
                         title: root.stateTitle()
                         body: root.stateBody()
                         actionText: root.stateActionText()
-                        secondaryActionText: !root.loading && root.filtersActive && root.activeTab === "mine" ? qsTr("Create a preset") : ""
+                        secondaryActionText: !root.loading && root.filtersActive && root.activeTab === "mine" ? qsTr("CREATE A PRESET") : ""
                         onAction: root.runStateAction()
                         onSecondaryAction: root.openCreate()
                     }
@@ -835,7 +835,7 @@ Controls.Page {
 
                     Text {
                         Layout.fillWidth: true
-                        text: qsTr("Local library and server characters")
+                        text: qsTr("LOCAL LIBRARY AND SERVER CHARACTERS")
                         color: Colors.foreground
                         font: Theme.fontTitle
                         wrapMode: Text.WordWrap
@@ -846,7 +846,7 @@ Controls.Page {
 
                     Text {
                         Layout.fillWidth: true
-                        text: qsTr("Create, edit, folders, versions, rollback, notes, thumbnails, and publishing markers are persisted locally. Server synchronization uses only the existing character contracts and is confirmed only by a server response. Local publishing never creates organization or public sharing.")
+                        text: qsTr("CREATE, EDIT, FOLDERS, VERSIONS, ROLLBACK, NOTES, THUMBNAILS, AND PUBLISHING MARKERS ARE PERSISTED LOCALLY. SERVER SYNCHRONIZATION USES ONLY THE EXISTING CHARACTER CONTRACTS AND IS CONFIRMED ONLY BY A SERVER RESPONSE. LOCAL PUBLISHING NEVER CREATES ORGANIZATION OR PUBLIC SHARING.")
                         color: Colors.mutedForeground
                         font: Theme.fontSmall
                         lineHeight: Theme.leadingNormal

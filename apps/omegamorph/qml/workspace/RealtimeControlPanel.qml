@@ -11,6 +11,18 @@ ColumnLayout {
 
     readonly property bool compact: width < Metrics.mobileBreakpoint
 
+    // Transient "Stopping…" state (original vocabulary): armed when the stop
+    // button is pressed and cleared when the session actually ends or after
+    // a grace period so a failed stop never latches the label.
+    property bool stopping: false
+    readonly property bool sessionActive: Session.active === true
+    onSessionActiveChanged: if (!root.sessionActive) { root.stopping = false; stopGraceTimer.stop() }
+    Timer {
+        id: stopGraceTimer
+        interval: 5000
+        onTriggered: root.stopping = false
+    }
+
     property string modelFamily: "lucy"
     property string modelId: ""
     property var version: null
@@ -39,23 +51,23 @@ ColumnLayout {
     }
     readonly property string startDisabledReason: {
         if (root.modelId.length === 0)
-            return qsTr("Select a model version before starting")
+            return qsTr("SELECT A MODEL VERSION BEFORE STARTING")
         if (!root.generationSupported)
             return root.generationDisabledReason()
         if (root.maintenance)
-            return App.maintenanceMessage !== undefined && String(App.maintenanceMessage).length > 0 ? String(App.maintenanceMessage) : qsTr("Realtime generation is temporarily unavailable")
+            return App.maintenanceMessage !== undefined && String(App.maintenanceMessage).length > 0 ? String(App.maintenanceMessage) : qsTr("REALTIME GENERATION IS TEMPORARILY UNAVAILABLE")
         if (Session.stateName === "maintenance")
-            return Session.lastError.length > 0 ? Session.lastError : qsTr("Realtime generation is under maintenance")
+            return Session.lastError.length > 0 ? Session.lastError : qsTr("REALTIME GENERATION IS UNDER MAINTENANCE")
         if (Session.stateName === "insufficient_credits")
-            return Session.lastError.length > 0 ? Session.lastError : qsTr("Not enough credits to start a realtime session")
+            return Session.lastError.length > 0 ? Session.lastError : qsTr("NOT ENOUGH CREDITS TO START A REALTIME SESSION")
         if (!root.authenticated)
-            return qsTr("Sign in before starting a realtime session")
+            return qsTr("SIGN IN BEFORE STARTING A REALTIME SESSION")
         if (!root.rtcAvailable)
-            return typeof Config.capabilityUnavailableReason === "function" ? Config.capabilityUnavailableReason("rtc") : qsTr("Realtime media is unavailable in this build")
+            return typeof Config.capabilityUnavailableReason === "function" ? Config.capabilityUnavailableReason("rtc") : qsTr("REALTIME MEDIA IS UNAVAILABLE IN THIS BUILD")
         if (root.requireInput && !Media.sourceActive)
-            return qsTr("Choose a camera, uploaded video, or bundled example before starting")
+            return qsTr("CHOOSE A CAMERA, UPLOADED VIDEO, OR BUNDLED EXAMPLE BEFORE STARTING")
         if (Session.canStart !== undefined && !Session.canStart && !Session.active)
-            return qsTr("The session is not ready to start")
+            return qsTr("THE SESSION IS NOT READY TO START")
         return ""
     }
     readonly property bool canStart: root.startDisabledReason.length === 0 && !Session.active
@@ -64,19 +76,18 @@ ColumnLayout {
         if (root.standardRate <= 0)
             return ""
         if (root.supportsFastHd && root.fastRate > 0)
-            return qsTr("720p: %1 credits/sec standard, %2 credits/sec Fast HD").arg(root.rateText(root.standardRate)).arg(root.rateText(root.fastRate))
-        return qsTr("720p: %1 credits/sec").arg(root.rateText(root.standardRate))
+            return qsTr("720P: %1 CREDITS/SEC STANDARD, %2 CREDITS/SEC FAST HD").arg(root.rateText(root.standardRate)).arg(root.rateText(root.fastRate))
+        return qsTr("720P: %1 CREDITS/SEC").arg(root.rateText(root.standardRate))
     }
     readonly property string sessionDetail: {
         if (Session.queuePosition !== undefined && Session.queuePosition > 0)
-            return qsTr("Queue position %1 of %2").arg(Session.queuePosition).arg(Session.queueSize)
+            return qsTr("QUEUE POSITION %1 OF %2").arg(Session.queuePosition).arg(Session.queueSize)
         if (Session.reconnecting && Session.reconnectAttempt !== undefined)
-            return qsTr("Reconnect attempt %1 of %2").arg(Session.reconnectAttempt).arg(Session.maxReconnectAttempts)
+            return qsTr("RECONNECT ATTEMPT %1 OF %2").arg(Session.reconnectAttempt).arg(Session.maxReconnectAttempts)
         if (Session.generationSeconds !== undefined && Number(Session.generationSeconds) > 0)
-            return qsTr("Generated %1 seconds").arg(Math.round(Number(Session.generationSeconds)))
+            return qsTr("GENERATED %1 SECONDS").arg(Math.round(Number(Session.generationSeconds)))
         return ""
     }
-
     signal startRequested()
     signal signInRequested()
     signal addCreditsRequested()
@@ -99,7 +110,7 @@ ColumnLayout {
 
     function generationDisabledReason() {
         const reason = String(root.versionField(["generationDisabledReason", "disabledReason", "unavailableReason"], ""))
-        return reason.length > 0 ? reason : qsTr("This model version does not support realtime generation")
+        return reason.length > 0 ? reason : qsTr("THIS MODEL VERSION DOES NOT SUPPORT REALTIME GENERATION")
     }
 
     function creditRate(fast) {
@@ -200,9 +211,10 @@ ColumnLayout {
         PrimaryButton {
             visible: !Session.active
             height: root.compact ? Metrics.minimumTouchTarget : implicitHeight
-            text: qsTr("Start realtime")
+            text: qsTr("START SESSION")
+            accessibleName: qsTr("START REALTIME")
             enabled: root.canStart
-            accessibleDescription: root.canStart ? qsTr("Start the selected native realtime session") : root.startDisabledReason
+            accessibleDescription: root.canStart ? qsTr("START THE SELECTED NATIVE REALTIME SESSION") : root.startDisabledReason
             onClicked: root.startRequested()
         }
 
@@ -210,17 +222,22 @@ ColumnLayout {
             objectName: "controlStopButton"
             visible: Session.active
             height: root.compact ? Metrics.minimumTouchTarget : implicitHeight
-            text: qsTr("Stop session")
-            accessibleName: qsTr("Stop session")
-            accessibleDescription: qsTr("Stop the realtime session and its recording")
-            onClicked: root.stopRequested()
+            text: root.stopping ? qsTr("STOPPING…") : qsTr("STOP SESSION")
+            enabled: !root.stopping
+            accessibleName: qsTr("STOP SESSION")
+            accessibleDescription: qsTr("STOP THE REALTIME SESSION AND ITS RECORDING")
+            onClicked: {
+                root.stopping = true
+                stopGraceTimer.restart()
+                root.stopRequested()
+            }
         }
 
         SecondaryButton {
             visible: !root.authenticated
             height: root.compact ? Metrics.minimumTouchTarget : implicitHeight
-            text: qsTr("Sign in")
-            accessibleDescription: qsTr("Open the account page before starting realtime generation")
+            text: qsTr("SIGN IN")
+            accessibleDescription: qsTr("OPEN THE ACCOUNT PAGE BEFORE STARTING REALTIME GENERATION")
             onClicked: {
                 root.signInRequested()
                 if (typeof App.openAuth === "function")
@@ -231,8 +248,8 @@ ColumnLayout {
         SecondaryButton {
             visible: Session.stateName === "insufficient_credits"
             height: root.compact ? Metrics.minimumTouchTarget : implicitHeight
-            text: qsTr("Add credits")
-            accessibleDescription: qsTr("Open billing to resolve the insufficient credit state")
+            text: qsTr("ADD CREDITS")
+            accessibleDescription: qsTr("OPEN BILLING TO RESOLVE THE INSUFFICIENT CREDIT STATE")
             onClicked: {
                 root.addCreditsRequested()
                 if (typeof App.openBilling === "function")
@@ -244,9 +261,9 @@ ColumnLayout {
             objectName: "reconnectNowButton"
             visible: Session.active && Session.reconnecting
             height: root.compact ? Metrics.minimumTouchTarget : implicitHeight
-            text: qsTr("Reconnect now")
+            text: qsTr("RECONNECT NOW")
             enabled: root.reconnectNowAvailable
-            accessibleDescription: enabled ? qsTr("Skip the remaining reconnect delay and retry the native realtime connection") : qsTr("Realtime credentials are already being refreshed, or reconnection is paused while the application is suspended")
+            accessibleDescription: enabled ? qsTr("SKIP THE REMAINING RECONNECT DELAY AND RETRY THE NATIVE REALTIME CONNECTION") : qsTr("REALTIME CREDENTIALS ARE ALREADY BEING REFRESHED, OR RECONNECTION IS PAUSED WHILE THE APPLICATION IS SUSPENDED")
             onClicked: Session.reconnect()
         }
     }
@@ -271,7 +288,7 @@ ColumnLayout {
         wrapMode: Text.WordWrap
         textFormat: Text.PlainText
         Accessible.role: Accessible.AlertMessage
-        Accessible.name: qsTr("Session error: %1").arg(Session.lastError)
+        Accessible.name: qsTr("SESSION ERROR: %1").arg(Session.lastError)
     }
 
     RealtimePromptComposer {
@@ -283,7 +300,7 @@ ColumnLayout {
         showImageReference: root.supportsReference
         showFastHd: root.supportsFastHd
         disabled: !root.generationSupported
-        placeholderText: root.modelFamily === "lucy-vton" ? qsTr("Describe the garment or accessory to try on…") : root.modelFamily === "lucy-restyle" ? qsTr("Describe the style (e.g. Cyberpunk city)") : qsTr("Describe how you want to edit the video…")
+        placeholderText: root.modelFamily === "lucy-vton" ? qsTr("DESCRIBE THE CHANGES YOU WANT TO MAKE...") : root.modelFamily === "lucy-restyle" ? qsTr("DESCRIBE THE STYLE YOU WANT TO APPLY...") : qsTr("DESCRIBE THE EDITS YOU WANT TO APPLY...")
         onSubmitted: function(prompt, accepted) {
             if (typeof Session.notifyUserActivity === "function")
                 Session.notifyUserActivity()
@@ -309,11 +326,20 @@ ColumnLayout {
         Text {
             Layout.fillWidth: root.compact
             visible: Session.active && Session.creditsPerSecond !== undefined && Session.creditsPerSecond > 0
-            text: qsTr("Live rate: %1 credits/sec").arg(root.rateText(Session.creditsPerSecond))
+            text: qsTr("LIVE RATE: %1 CREDITS/SEC").arg(root.rateText(Session.creditsPerSecond))
             color: Colors.foreground
             font: Theme.fontSmall
             wrapMode: Text.WordWrap
             textFormat: Text.PlainText
+        }
+
+        // Persistent credit balance beside the live rate (original
+        // "Credits: " / "Credit Balance" header).
+        CreditBalance {
+            Layout.fillWidth: root.compact
+            visible: root.authenticated
+            showLabel: true
+            credits: Billing.totalCredits
         }
     }
 
@@ -330,39 +356,39 @@ ColumnLayout {
 
         SecondaryButton {
             height: root.compact ? Metrics.minimumTouchTarget : implicitHeight
-            text: qsTr("Change input")
-            accessibleDescription: qsTr("Choose a camera, uploaded video, or bundled example")
+            text: qsTr("CHANGE INPUT")
+            accessibleDescription: qsTr("CHOOSE A CAMERA, UPLOADED VIDEO, OR BUNDLED EXAMPLE")
             onClicked: root.changeInputRequested()
         }
 
         SecondaryButton {
             visible: Media.sourceActive && (Media.sourceType === "upload" || Media.sourceType === "example")
             height: root.compact ? Metrics.minimumTouchTarget : implicitHeight
-            text: Media.playing ? qsTr("Pause input") : qsTr("Play input")
-            accessibleDescription: qsTr("Control playback of the local input video")
+            text: Media.playing ? qsTr("PAUSE INPUT") : qsTr("PLAY INPUT")
+            accessibleDescription: qsTr("CONTROL PLAYBACK OF THE LOCAL INPUT VIDEO")
             onClicked: Media.playing ? Media.pause() : Media.play()
         }
 
         SecondaryButton {
             visible: Media.cameraActive !== undefined && Media.cameraActive
             height: root.compact ? Metrics.minimumTouchTarget : implicitHeight
-            text: qsTr("Turn camera off")
-            accessibleDescription: qsTr("Stop the active camera without stopping the realtime session")
+            text: qsTr("TURN CAMERA OFF")
+            accessibleDescription: qsTr("STOP THE ACTIVE CAMERA WITHOUT STOPPING THE REALTIME SESSION")
             onClicked: Media.stopCamera()
         }
 
         CheckBox {
             visible: Media.sourceType === "camera"
             height: root.compact ? Metrics.minimumTouchTarget : implicitHeight
-            text: qsTr("Mirror camera")
+            text: qsTr("MIRROR CAMERA")
             checked: Media.mirrored !== undefined ? Media.mirrored : true
             enabled: Media.sourceType === "camera"
             font: Theme.fontSmall
             Accessible.role: Accessible.CheckBox
             Accessible.checkable: true
             Accessible.checked: Media.mirrored !== undefined ? Media.mirrored : true
-            Accessible.name: qsTr("Mirror camera preview")
-            Accessible.description: qsTr("Flip only the local camera preview horizontally")
+            Accessible.name: qsTr("MIRROR CAMERA PREVIEW")
+            Accessible.description: qsTr("FLIP ONLY THE LOCAL CAMERA PREVIEW HORIZONTALLY")
             onClicked: Media.mirrored = checked
         }
     }
@@ -376,13 +402,13 @@ ColumnLayout {
         PrimaryButton {
             visible: !Media.recording
             height: root.compact ? Metrics.minimumTouchTarget : implicitHeight
-            text: qsTr("Start recording")
+            text: qsTr("START RECORDING")
             enabled: root.recordingAvailable && Session.active
             normalBackground: Colors.secondary
             hoveredBackground: Colors.surfaceHover
             pressedBackground: Colors.surfaceActive
             foregroundColor: Colors.foreground
-            accessibleDescription: !root.recordingAvailable ? root.recordingUnavailableReason : Session.active ? qsTr("Record remote output frames for up to five minutes") : qsTr("Start a realtime session before recording")
+            accessibleDescription: !root.recordingAvailable ? root.recordingUnavailableReason : Session.active ? qsTr("RECORD REMOTE OUTPUT FRAMES FOR UP TO FIVE MINUTES") : qsTr("START A REALTIME SESSION BEFORE RECORDING")
             onClicked: {
                 if (!root.toggleRecording() && Media.lastError.length > 0)
                     App.notify(Media.lastError, "error")
@@ -392,22 +418,22 @@ ColumnLayout {
         SecondaryButton {
             visible: Media.recording
             height: root.compact ? Metrics.minimumTouchTarget : implicitHeight
-            text: qsTr("Stop recording")
-            accessibleDescription: qsTr("Finish and save the current recording")
+            text: qsTr("STOP RECORDING")
+            accessibleDescription: qsTr("FINISH AND SAVE THE CURRENT RECORDING")
             onClicked: root.toggleRecording()
         }
 
         SecondaryButton {
             visible: !Media.recording && Media.recordingPath.length > 0
             height: root.compact ? Metrics.minimumTouchTarget : implicitHeight
-            text: qsTr("Open recording")
-            accessibleDescription: qsTr("Open the saved local recording")
+            text: qsTr("DOWNLOAD RECORDING")
+            accessibleDescription: qsTr("OPEN THE SAVED LOCAL RECORDING")
             onClicked: root.openRecording()
         }
 
         Text {
             width: Math.min(parent.width, implicitWidth)
-            text: Media.recording ? qsTr("Recording output; five-minute maximum") : Media.recordingPath.length > 0 ? qsTr("Recording saved locally") : root.recordingAvailable ? qsTr("Recording is available during a realtime session") : root.recordingUnavailableReason
+            text: Media.recording ? qsTr("RECORDING OUTPUT; FIVE-MINUTE MAXIMUM") : Media.recordingPath.length > 0 ? qsTr("RECORDING SAVED LOCALLY") : root.recordingAvailable ? qsTr("RECORDING IS AVAILABLE DURING A REALTIME SESSION") : root.recordingUnavailableReason
             color: Media.recording ? Colors.success : Colors.mutedForeground
             font: Theme.fontSmall
             wrapMode: Text.WordWrap
@@ -448,16 +474,17 @@ ColumnLayout {
 
             Text {
                 Layout.fillWidth: true
-                text: qsTr("Still there? Confirm to keep the realtime session connected (%1s).").arg(Session.idleSecondsRemaining)
+                text: qsTr("STILL THERE? CONFIRM TO KEEP THE REALTIME SESSION CONNECTED (%1S).").arg(Session.idleSecondsRemaining)
                 color: Colors.foreground
                 font: Theme.fontSmall
                 wrapMode: Text.WordWrap
+                textFormat: Text.PlainText
             }
 
             PrimaryButton {
                 Layout.fillWidth: root.compact
                 Layout.preferredHeight: root.compact ? Metrics.minimumTouchTarget : implicitHeight
-                text: qsTr("Keep session")
+                text: qsTr("KEEP SESSION")
                 compact: true
                 onClicked: Session.confirmActive()
             }

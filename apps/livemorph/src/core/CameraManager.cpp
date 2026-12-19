@@ -39,7 +39,7 @@ CameraManager::CameraManager(QObject *parent)
     });
     m_readinessTimer.setSingleShot(true);
     connect(&m_readinessTimer, &QTimer::timeout, this, [this]() {
-        failCapture(tr("Camera not active"));
+        failCapture(tr("CAMERA NOT ACTIVE"));
     });
 
     m_frameThrottle.start();
@@ -91,7 +91,7 @@ CameraManager::CameraManager(QObject *parent)
                 stop();
             m_currentId.clear();
             emit currentDeviceChanged();
-            reportCaptureError(tr("No camera available"));
+            reportCaptureError(tr("NO CAMERA AVAILABLE"));
             return;
         }
         if (!prev.isEmpty() && m_deviceIds.contains(prev))
@@ -152,7 +152,7 @@ QString CameraManager::currentMicName() const
 {
     const auto input = QMediaDevices::defaultAudioInput();
     const QString name = input.description();
-    return name.isEmpty() ? tr("Default microphone") : name;
+    return name.isEmpty() ? tr("DEFAULT MICROPHONE") : name;
 }
 
 void CameraManager::setMirrored(bool v)
@@ -168,7 +168,7 @@ void CameraManager::refreshDevices()
     m_deviceNames.clear();
     for (const QCameraDevice &dev : QMediaDevices::videoInputs()) {
         m_deviceIds << QString::fromUtf8(dev.id());
-        m_deviceNames << (dev.description().isEmpty() ? tr("Camera %1").arg(m_deviceNames.size() + 1)
+        m_deviceNames << (dev.description().isEmpty() ? tr("CAMERA %1").arg(m_deviceNames.size() + 1)
                                                      : dev.description());
     }
     // Preserve a valid live selection; otherwise restore the saved device.
@@ -357,7 +357,7 @@ void CameraManager::clearLastError()
 
 void CameraManager::reportCaptureError(const QString &message)
 {
-    const QString text = message.isEmpty() ? tr("No camera available") : message;
+    const QString text = message.isEmpty() ? tr("NO CAMERA AVAILABLE") : message;
     // error() owns lastError for existing stage/PiP bindings. captureError()
     // lets AppController distinguish device loss from local recorder failures.
     emit error(text);
@@ -401,7 +401,7 @@ void CameraManager::handleCameraActiveChanged(bool active)
         emit isActiveChanged();
     }
     if (wasActive && !m_stopRequested)
-        reportCaptureError(tr("Camera not active"));
+        reportCaptureError(tr("CAMERA NOT ACTIVE"));
 }
 
 void CameraManager::handleCameraError(const QString &description)
@@ -427,7 +427,7 @@ void CameraManager::start()
         return;
     clearLastError();
     if (!setupCamera()) {
-        reportCaptureError(tr("No camera available"));
+        reportCaptureError(tr("NO CAMERA AVAILABLE"));
         return;
     }
     // A frame left by the previous device/start attempt is not readiness proof
@@ -470,7 +470,7 @@ QImage CameraManager::grabFrame() const
 QString CameraManager::startLocalRecording(const QString &outputPath)
 {
     if (outputPath.isEmpty()) {
-        emit localRecordingFailed(tr("No output path"));
+        emit localRecordingFailed(tr("NO OUTPUT PATH"));
         return {};
     }
     // Containment: this slot is QML-reachable, and QMediaRecorder would
@@ -516,13 +516,13 @@ QString CameraManager::startLocalRecording(const QString &outputPath)
         }
     }
     if (!contained) {
-        emit localRecordingFailed(tr("Refusing to record outside the user's folders"));
+        emit localRecordingFailed(tr("REFUSING TO RECORD OUTSIDE THE USER'S FOLDERS"));
         return {};
     }
     if (!m_active && !m_starting)
         start();
     if (!m_active && !m_starting) {
-        emit localRecordingFailed(tr("Camera not active"));
+        emit localRecordingFailed(tr("CAMERA NOT ACTIVE"));
         return {};
     }
     ensureRecorder();

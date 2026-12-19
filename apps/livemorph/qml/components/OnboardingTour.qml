@@ -71,52 +71,52 @@ Item {
     readonly property var steps: [
         {
             // Electron onboarding.welcome
-            title: qsTr("Welcome to LiveMorph"),
-            body: qsTr("This is the Stage. Your swapped video plays here, and everything you need sits around it."),
+            title: qsTr("WELCOME TO LIVEMORPH"),
+            body: qsTr("THIS IS THE STAGE. YOUR SWAPPED VIDEO PLAYS HERE, AND EVERYTHING YOU NEED SITS AROUND IT."),
             key: "center"
         },
         {
             // Electron onboarding.addCharacter (act: become)
-            title: qsTr("Who you become"),
-            body: qsTr("Drop in a photo of any face or character to become it, or pick one of the ready-made characters above."),
+            title: qsTr("WHO YOU BECOME"),
+            body: qsTr("DROP IN A PHOTO OF ANY FACE OR CHARACTER TO BECOME IT, OR PICK ONE OF THE READY-MADE CHARACTERS ABOVE."),
             key: "workshop"
         },
         {
             // Electron onboarding.hitBeginSwap (act: go live)
-            title: qsTr("One button, live"),
-            body: qsTr("Begin Swap starts the transformation. Your camera drops to a corner and the swapped output takes the Stage."),
+            title: qsTr("ONE BUTTON, LIVE"),
+            body: qsTr("BEGIN SWAP STARTS THE TRANSFORMATION. YOUR CAMERA DROPS TO A CORNER AND THE SWAPPED OUTPUT TAKES THE STAGE."),
             key: "action"
         },
         {
             // Electron onboarding.swapModes (act: go live) — interpolates live rates
-            title: qsTr("Standard or HD"),
-            body: qsTr("Standard costs %1 credits/sec. HD delivers smooth 30fps at %2 credits/sec. Switch engines between swaps.")
+            title: qsTr("STANDARD OR HD"),
+            body: qsTr("STANDARD COSTS %1 CREDITS/SEC. HD DELIVERS SMOOTH 30FPS AT %2 CREDITS/SEC. SWITCH ENGINES BETWEEN SWAPS.")
                 .arg(Backend.creditsPerSecond.toFixed(0))
                 .arg((Backend.creditsPerSecond * (Backend.hdMultiplier || 1)).toFixed(0)),
             key: "engine"
         },
         {
             // Electron onboarding.liveEdit (act: go live)
-            title: qsTr("Change it mid-swap"),
-            body: qsTr("Open the prompt bar to adjust your look without stopping, and the background bar to put yourself somewhere else. Both apply to the live swap."),
+            title: qsTr("CHANGE IT MID-SWAP"),
+            body: qsTr("OPEN THE PROMPT BAR TO ADJUST YOUR LOOK WITHOUT STOPPING, AND THE BACKGROUND BAR TO PUT YOURSELF SOMEWHERE ELSE. BOTH APPLY TO THE LIVE SWAP."),
             key: "prompts"
         },
         {
             // Electron onboarding.privacy (act: become)
-            title: qsTr("Private by default"),
-            body: qsTr("This keeps your real camera off the output between swaps, so viewers only ever see the swapped result."),
+            title: qsTr("PRIVATE BY DEFAULT"),
+            body: qsTr("THIS KEEPS YOUR REAL CAMERA OFF THE OUTPUT BETWEEN SWAPS, SO VIEWERS ONLY EVER SEE THE SWAPPED RESULT."),
             key: "privacy"
         },
         {
             // Electron onboarding.streamOBS (act: on stream)
-            title: qsTr("Straight into your stream"),
-            body: qsTr("The OBS button starts a stream your broadcast app can capture, or drag it straight into an OBS scene. The output also works as a virtual camera in Zoom and Discord."),
+            title: qsTr("STRAIGHT INTO YOUR STREAM"),
+            body: qsTr("THE OBS BUTTON STARTS A STREAM YOUR BROADCAST APP CAN CAPTURE, OR DRAG IT STRAIGHT INTO AN OBS SCENE. THE OUTPUT ALSO WORKS AS A VIRTUAL CAMERA IN ZOOM AND DISCORD."),
             key: "obs"
         },
         {
             // Electron onboarding.credits (act: on stream) — opens the account menu
-            title: qsTr("You pay for frames, not time"),
-            body: qsTr("The meter runs only while swapped video is actually on screen. Warmup and idle cost nothing. Your balance and top-ups live here."),
+            title: qsTr("YOU PAY FOR FRAMES, NOT TIME"),
+            body: qsTr("THE METER RUNS ONLY WHILE SWAPPED VIDEO IS ACTUALLY ON SCREEN. WARMUP AND IDLE COST NOTHING. YOUR BALANCE AND TOP-UPS LIVE HERE."),
             key: "top"
         }
     ]
@@ -136,7 +136,7 @@ Item {
         }
     }
     // Act chips (Electron onboarding.acts.*)
-    readonly property var acts: [qsTr("Become"), qsTr("Go live"), qsTr("On stream")]
+    readonly property var acts: [qsTr("BECOME"), qsTr("GO LIVE"), qsTr("ON STREAM")]
     function actIndexForStep(i) {
         // mirrors actForStep: 0,1,5 → 0(become); 2,3,4 → 1(go live); 6,7 → 2(on stream)
         if (i === 0 || i === 1 || i === 5) return 0
@@ -504,7 +504,7 @@ Item {
                     name: "x"
                     iconSize: 14
                     emphasis: true
-                    accessibleName: qsTr("Skip tour")
+                    accessibleName: qsTr("SKIP TOUR")
                     onClicked: {
                         Config.onboardingDone = true
                         root.open = false
@@ -578,13 +578,13 @@ Item {
                     id: backTourButton
                     name: "chevron-left"
                     iconSize: 16
-                    accessibleName: qsTr("Previous step")
+                    accessibleName: qsTr("PREVIOUS STEP")
                     enabled: root.step > 0
                     onClicked: root.step = Math.max(0, root.step - 1)
                 }
                 GhostButton {
                     id: skipTourButton
-                    text: qsTr("Skip tour")
+                    text: qsTr("SKIP TOUR")
                     implicitHeight: 40
                     onClicked: {
                         Config.onboardingDone = true
@@ -594,7 +594,7 @@ Item {
                 Item { Layout.fillWidth: true }
                 PrimaryButton {
                     id: nextButton
-                    text: root.step === root.steps.length - 1 ? qsTr("Got it") : qsTr("Next")
+                    text: root.step === root.steps.length - 1 ? qsTr("GOT IT") : qsTr("NEXT")
                     implicitHeight: 40
                     onClicked: {
                         if (root.step >= root.steps.length - 1) {
@@ -611,7 +611,7 @@ Item {
     }
 
     Timer {
-        interval: 250
+        interval: 500
         repeat: true
         running: root.open
         onTriggered: root.refreshHole()

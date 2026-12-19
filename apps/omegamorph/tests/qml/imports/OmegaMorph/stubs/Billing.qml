@@ -202,6 +202,31 @@ QtObject {
         setSelectedProvider(value)
     }
 
+    // Flutterwave v4 card rail (plaintext fields over TLS; the backend
+    // encrypts server-side — no key material ships in this app). The stub
+    // mirrors the real BillingModel contract: a validate-and-normalize call
+    // returning {ok, card|error}.
+    function validateFlutterwaveCard(cardNumber, expiryMonth, expiryYear, cvv) {
+        const digits = String(cardNumber).replace(/[^0-9]/g, "")
+        const month = String(expiryMonth).replace(/[^0-9]/g, "")
+        const year = String(expiryYear).replace(/[^0-9]/g, "")
+        const code = String(cvv).replace(/[^0-9]/g, "")
+        if (digits.length < 12 || month.length < 1 || year.length < 2 || code.length < 3)
+            return { ok: false, error: "card_number" }
+        let yy = year
+        if (yy.length === 4 && yy.startsWith("20"))
+            yy = yy.slice(2)
+        return {
+            ok: true,
+            card: {
+                card_number: digits,
+                expiry_month: month.padStart(2, "0"),
+                expiry_year: yy,
+                cvv: code
+            }
+        }
+    }
+
     function createOrder() {
         if (paymentPending || orderBusy || !canCheckout)
             return false

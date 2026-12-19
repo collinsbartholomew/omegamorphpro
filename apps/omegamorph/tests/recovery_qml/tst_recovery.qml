@@ -100,7 +100,7 @@ TestCase {
         verify(button !== null, "Reconnect now action must exist")
         tryVerify(function() { return button.visible }, 2000)
         compare(button.enabled, true)
-        verify(button.accessibleDescription.indexOf("Skip") >= 0,
+        verify(button.accessibleDescription.indexOf("SKIP") >= 0,
                "The enabled action must explain that it skips the remaining delay")
 
         button.clicked()
@@ -110,9 +110,9 @@ TestCase {
         Session.canReconnectNow = false
         tryVerify(function() { return !button.enabled }, 2000)
         const disabledDescription = button.accessibleDescription
-        verify(disabledDescription.indexOf("already being refreshed") >= 0,
+        verify(disabledDescription.indexOf("ALREADY BEING REFRESHED") >= 0,
                "The disabled credential-refresh phase must be explained")
-        verify(disabledDescription.indexOf("suspended") >= 0,
+        verify(disabledDescription.indexOf("SUSPENDED") >= 0,
                "The disabled description must also cover the OS-suspension pause")
     }
 
@@ -123,13 +123,13 @@ TestCase {
         Session.reconnectAttempt = 3
         const panel = createTemporaryObject(controlPanelComponent, root)
         verify(panel !== null)
-        tryVerify(function() { return panel.sessionDetail.indexOf("Reconnect attempt 3 of 5") === 0 },
+        tryVerify(function() { return panel.sessionDetail.indexOf("RECONNECT ATTEMPT 3 OF 5") === 0 },
                   2000)
 
         // The queue position wins over the reconnect counter while it is live.
         Session.queuePosition = 2
         Session.queueSize = 7
-        tryVerify(function() { return panel.sessionDetail.indexOf("Queue position 2 of 7") === 0 },
+        tryVerify(function() { return panel.sessionDetail.indexOf("QUEUE POSITION 2 OF 7") === 0 },
                   2000)
 
         // After the stream recovers, the same slot reports generation progress.
@@ -137,7 +137,7 @@ TestCase {
         Session.stateName = "generating"
         Session.queuePosition = 0
         Session.generationSeconds = 121.4
-        tryVerify(function() { return panel.sessionDetail.indexOf("Generated 121 seconds") === 0 },
+        tryVerify(function() { return panel.sessionDetail.indexOf("GENERATED 121 SECONDS") === 0 },
                   2000)
     }
 
@@ -147,19 +147,19 @@ TestCase {
         Session.stateName = "connected"
         Session.reconnecting = false
         Session.connectionQuality = "good"
-        compare(pill.label, "Good connection")
+        compare(pill.label, "GOOD CONNECTION")
         compare(pill.barCount, 4)
 
         Session.reconnecting = true
-        compare(pill.label, "Reconnecting…")
-        verify(pill.detail.indexOf("Connection lost") === 0,
+        compare(pill.label, "RECONNECTING…")
+        verify(pill.detail.indexOf("CONNECTION LOST") === 0,
                "The reconnecting detail must explain that the stream resumes")
         compare(pill.barCount, 0)
 
         Session.reconnecting = false
         Session.stateName = "error"
         Session.lastError = "The credential service is warming up"
-        compare(pill.label, "Connection error")
+        compare(pill.label, "CONNECTION ERROR")
         compare(pill.detail, "The credential service is warming up",
                 "The error pill must surface the session error verbatim")
         compare(pill.barCount, 0)

@@ -304,21 +304,21 @@ TestCase {
         verify(chart !== null)
 
         chart.groupBy = "day"
-        compare(chart.groupName("day"), "day")
-        compare(chart.accessiblePeriodLabel({ label: "2026-11-24" }), "Day 2026-11-24")
+        compare(chart.groupName("day"), "DAY")
+        compare(chart.accessiblePeriodLabel({ label: "2026-11-24" }), "DAY 2026-11-24")
         compare(chart.compactPeriodLabel({ label: "2026-11-24" }), "11-24")
 
         chart.groupBy = "week"
-        compare(chart.groupName("week"), "week")
-        compare(chart.accessiblePeriodLabel({ label: "2026-11-24" }), "Week of 2026-11-24")
+        compare(chart.groupName("week"), "WEEK")
+        compare(chart.accessiblePeriodLabel({ label: "2026-11-24" }), "WEEK OF 2026-11-24")
         compare(chart.compactPeriodLabel({ label: "2026-11-24" }), "2026-11-24",
                 "week buckets are sparse enough to keep their full label")
 
         chart.groupBy = "month"
-        compare(chart.groupName("month"), "month")
-        compare(chart.accessiblePeriodLabel({ label: "2026-11" }), "Month 2026-11")
+        compare(chart.groupName("month"), "MONTH")
+        compare(chart.accessiblePeriodLabel({ label: "2026-11" }), "MONTH 2026-11")
         compare(chart.compactPeriodLabel({ label: "2026-11" }), "2026-11")
-        verify(chart.Accessible.name.indexOf("month") >= 0, chart.Accessible.name)
+        verify(chart.Accessible.name.indexOf("MONTH") >= 0, chart.Accessible.name)
         chart.destroy()
     }
 
@@ -329,7 +329,7 @@ TestCase {
             chartSeries: [
                 { id: "lucy", dataKey: "lucy", name: "Lucy" },
                 { id: "restyle", dataKey: "restyle", name: "Restyle" },
-                { id: "unattributed", dataKey: "unattributed", name: "Unattributed" },
+                { id: "unattributed", dataKey: "unattributed", name: "UNATTRIBUTED" },
                 { id: "lucy-vton", dataKey: "lucy-vton", name: "Try-On" },
                 { id: "extra", dataKey: "extra", name: "Extra" }
             ],
@@ -345,7 +345,7 @@ TestCase {
             verify(chart.seriesColor({ id: "series-" + index }, index) === Colors.chart1 || true)
         }
         // Unattributed spend is functional status, not a saturated series hue.
-        compare(chart.seriesColor({ id: "unattributed", name: "Unattributed" }, 0), Colors.mutedForeground)
+        compare(chart.seriesColor({ id: "unattributed", name: "UNATTRIBUTED" }, 0), Colors.mutedForeground)
         // A translatable native name must not be required to detect it.
         compare(chart.seriesColor({ id: "unattributed", name: "" }, 0), Colors.mutedForeground)
         chart.destroy()
@@ -376,7 +376,7 @@ TestCase {
         let legend = null
         const listGroups = findAllByRole(chart, Accessible.List)
         for (let index = 0; index < listGroups.length; ++index) {
-            if (listGroups[index].Accessible.name === "Model legend")
+            if (listGroups[index].Accessible.name === "MODEL LEGEND")
                 legend = listGroups[index]
         }
         verify(legend !== null, "legend list missing")
@@ -401,8 +401,8 @@ TestCase {
         const bar = find(chart, "usageBar")
         verify(bar !== null)
         compare(bar.Accessible.role, Accessible.ListItem)
-        verify(bar.Accessible.name.indexOf("Day 2026-11-24") === 0, bar.Accessible.name)
-        verify(bar.Accessible.description.indexOf("Total: 125.5 credits") >= 0, bar.Accessible.description)
+        verify(bar.Accessible.name.indexOf("DAY 2026-11-24") === 0, bar.Accessible.name)
+        verify(bar.Accessible.description.indexOf("TOTAL: 125.5 CREDITS") >= 0, bar.Accessible.description)
         verify(bar.width >= Metrics.minimumTouchTarget, "bar hit target below touch minimum")
         chart.destroy()
     }
@@ -413,9 +413,9 @@ TestCase {
         waitForRendering(chart)
         compare(chart.periodCount, 0)
         compare(chart.maximumValue, 0)
-        verify(chart.accessibleSummary.indexOf("No credit spending periods are available") === 0,
+        verify(chart.accessibleSummary.indexOf("NO CREDIT SPENDING PERIODS ARE AVAILABLE") === 0,
                chart.accessibleSummary)
-        verify(chart.visibleSummary.indexOf("0 credits across 0 periods") === 0, chart.visibleSummary)
+        verify(chart.visibleSummary.indexOf("0 CREDITS ACROSS 0 PERIODS") === 0, chart.visibleSummary)
         const scroller = find(chart, "usageChartScroll")
         verify(scroller !== null)
         verify(find(chart, "usageBar") === null, "no bar may be invented for an empty ledger")
@@ -426,7 +426,7 @@ TestCase {
         waitForRendering(zero)
         compare(zero.maximumValue, 0)
         const zeroBar = find(zero, "usageBar")
-        verify(zeroBar !== null && zeroBar.Accessible.name.indexOf("0 credits") >= 0, zeroBar.Accessible.name)
+        verify(zeroBar !== null && zeroBar.Accessible.name.indexOf("0 CREDITS") >= 0, zeroBar.Accessible.name)
         zero.destroy()
     }
 
@@ -487,7 +487,7 @@ TestCase {
     }
 
     function test_filter_unavailable_state_is_disabled_and_explains_itself() {
-        const reason = "The latest ledger entries contain no verifiable model attribution."
+        const reason = "THE LATEST LEDGER ENTRIES CONTAIN NO VERIFIABLE MODEL ATTRIBUTION."
         const filter = createFilter({
             label: "Model",
             options: [{ value: "all", label: "All models" }],
@@ -503,7 +503,7 @@ TestCase {
         compare(combo.Accessible.description, reason)
         const hidden = allText(filter)
         verify(hidden.indexOf("All models") >= 0, hidden)
-        verify(hidden.indexOf("no verifiable model attribution") < 0,
+        verify(hidden.indexOf("NO VERIFIABLE MODEL ATTRIBUTION") < 0,
                 "an unavailable filter must not show its own reason twice as a detail line")
         filter.destroy()
 
@@ -518,7 +518,7 @@ TestCase {
         verify(disclosed !== null)
         waitForRendering(disclosed)
         const shown = allText(disclosed)
-        verify(shown.indexOf("no verifiable model attribution") >= 0,
+        verify(shown.indexOf("NO VERIFIABLE MODEL ATTRIBUTION") >= 0,
                 "the unavailable reason must reach sighted users as text")
         disclosed.destroy()
     }
@@ -532,13 +532,13 @@ TestCase {
             ],
             selectedValue: "all",
             available: true,
-            detailText: "Some spend entries have no verifiable API key attribution. Selecting a key excludes unattributed spend."
+            detailText: "SOME SPEND ENTRIES HAVE NO VERIFIABLE API KEY ATTRIBUTION. SELECTING A KEY EXCLUDES UNATTRIBUTED SPEND."
         })
         verify(filter !== null)
         waitForRendering(filter)
         const combo = find(filter, "usageFilterCombo")
         compare(combo.enabled, true)
-        compare(combo.Accessible.description.indexOf("excludes unattributed spend") >= 0, true,
+        compare(combo.Accessible.description.indexOf("EXCLUDES UNATTRIBUTED SPEND") >= 0, true,
                 "partial attribution must stay visible to assistive technology")
         filter.destroy()
     }
@@ -596,7 +596,7 @@ TestCase {
         compare(page.displayState, "error")
         const error = find(page, "usageErrorState")
         verify(error !== null)
-        verify(error.Accessible.name.indexOf("Unable to load usage") >= 0, error.Accessible.name)
+        verify(error.Accessible.name.indexOf("UNABLE TO LOAD USAGE") >= 0, error.Accessible.name)
         verify(error.Accessible.description.indexOf("could not be loaded") >= 0, error.Accessible.description)
         error.retry()
         compare(Billing.ledgerError.length, 0, "retry must clear the failed state")
@@ -629,7 +629,7 @@ TestCase {
         compare(page.ledgerCount, 0)
         const empty = visibleStateNamed(page, "usageEmptyState")
         verify(empty !== null)
-        verify(page.emptyStateBody().indexOf("no recent credit-ledger entries") >= 0, page.emptyStateBody())
+        verify(page.emptyStateBody().indexOf("NO RECENT CREDIT-LEDGER ENTRIES") >= 0, page.emptyStateBody())
         compare(page.formattedTotalSpend, "0")
         compare(visibleStateNamed(page, "usageChart"), null, "no chart may be invented without spend")
 
@@ -638,14 +638,14 @@ TestCase {
         Usage.purchaseEntryCount = 1
         Usage.totalPurchases = 25
         compare(page.displayState, "empty")
-        verify(page.emptyStateBody().indexOf("contain no credit spending") >= 0, page.emptyStateBody())
+        verify(page.emptyStateBody().indexOf("CONTAIN NO CREDIT SPENDING") >= 0, page.emptyStateBody())
 
         // A filter selection that matches nothing.
         Usage.setModelFilter("lucy-restyle-2")
         Usage.canFilterByModel = true
         Usage.models = ["lucy", "lucy-restyle-2"]
         compare(page.hasActiveFilters, true)
-        verify(page.emptyStateBody().indexOf("No credit spending matches the selected model") >= 0,
+        verify(page.emptyStateBody().indexOf("NO CREDIT SPENDING MATCHES THE SELECTED MODEL") >= 0,
                 page.emptyStateBody())
         page.destroy()
     }
@@ -659,8 +659,8 @@ TestCase {
         verify(control !== null)
         compare(control.currentValue, "day")
         compare(control.count, 3)
-        compare(control.labelAt(1), "Week")
-        compare(control.labelAt(2), "Month")
+        compare(control.labelAt(1), "WEEK")
+        compare(control.labelAt(2), "MONTH")
         control.activateIndex(2)
         compare(page.groupBy, "month")
         compare(Usage.groupBy, "month")
@@ -693,14 +693,14 @@ TestCase {
 
         Usage.hasPartialModelAttribution = true
         Usage.hasPartialKeyAttribution = true
-        verify(page.modelFilterDetail().indexOf("excludes unattributed spend") >= 0, page.modelFilterDetail())
-        verify(page.keyFilterDetail().indexOf("excludes unattributed spend") >= 0, page.keyFilterDetail())
+        verify(page.modelFilterDetail().indexOf("EXCLUDES UNATTRIBUTED SPEND") >= 0, page.modelFilterDetail())
+        verify(page.keyFilterDetail().indexOf("EXCLUDES UNATTRIBUTED SPEND") >= 0, page.keyFilterDetail())
 
         Usage.hasPartialModelAttribution = false
         Usage.hasPartialKeyAttribution = false
         Usage.canFilterByModel = false
-        Usage.modelFilterUnavailableReason = "The latest ledger entries contain no verifiable model attribution."
-        verify(page.modelFilterDetail().indexOf("no verifiable model attribution") >= 0,
+        Usage.modelFilterUnavailableReason = "THE LATEST LEDGER ENTRIES CONTAIN NO VERIFIABLE MODEL ATTRIBUTION."
+        verify(page.modelFilterDetail().indexOf("NO VERIFIABLE MODEL ATTRIBUTION") >= 0,
                 page.modelFilterDetail())
         compare(page.modelOptions.length > 1, false,
                 "a model list must never be fabricated when attribution is missing")
@@ -759,14 +759,14 @@ TestCase {
         compare(page.licenseFound, true)
         compare(page.licenseValid, true)
         compare(page.statusKind, "active")
-        compare(page.statusText, "Active")
+        compare(page.statusText, "ACTIVE")
         compare(page.planText, "pro")
         compare(page.totalCreditsText, "240")
         compare(page.purchasedCreditsText, "200")
         compare(page.bonusCreditsText, "40")
-        compare(page.deviceText, "Bound to this device")
+        compare(page.deviceText, "BOUND TO THIS DEVICE")
         compare(page.expiryText.indexOf("2030") >= 0, true, page.expiryText)
-        verify(page.expiryDetail.indexOf("Expires in") === 0, page.expiryDetail)
+        verify(page.expiryDetail.indexOf("EXPIRES IN") === 0, page.expiryDetail)
         verify(page.displayedSecret.indexOf("TES") >= 0, page.displayedSecret)
         page.destroy()
     }
@@ -778,8 +778,8 @@ TestCase {
         waitForRendering(page)
         compare(page.licenseValid, false)
         compare(page.statusKind, "warning")
-        compare(page.statusText, "Expired")
-        verify(page.expiryDetail.indexOf("Expired") === 0, page.expiryDetail)
+        compare(page.statusText, "EXPIRED")
+        verify(page.expiryDetail.indexOf("EXPIRED") === 0, page.expiryDetail)
         page.destroy()
 
         resetLane()
@@ -789,9 +789,9 @@ TestCase {
         waitForRendering(mismatch)
         compare(mismatch.licenseValid, false)
         compare(mismatch.statusKind, "error")
-        compare(mismatch.statusText, "Wrong device")
-        compare(mismatch.deviceText, "Bound to another device")
-        compare(mismatch.expiryText, "Never",
+        compare(mismatch.statusText, "WRONG DEVICE")
+        compare(mismatch.deviceText, "BOUND TO ANOTHER DEVICE")
+        compare(mismatch.expiryText, "NEVER",
                 "an expiry field answered without a value is a non-expiring license")
         verify(mismatch.expiryDetail.length === 0, "an absent expiry must not be summarised")
         mismatch.destroy()
@@ -801,7 +801,7 @@ TestCase {
         const unknown = createAccessPage()
         verify(unknown !== null)
         waitForRendering(unknown)
-        compare(unknown.expiryText, "Not returned")
+        compare(unknown.expiryText, "NOT RETURNED")
         unknown.destroy()
     }
 
@@ -814,8 +814,8 @@ TestCase {
         verify(page !== null)
         waitForRendering(page)
         compare(page.licenseFound, false)
-        compare(page.statusText, "Not activated")
-        compare(page.deviceText, "Not activated")
+        compare(page.statusText, "NOT ACTIVATED")
+        compare(page.deviceText, "NOT ACTIVATED")
         const errors = findAllByRole(page, Accessible.AlertMessage)
         verify(errors.length >= 1, "a failed status read must be announced")
         page.destroy()
@@ -875,9 +875,9 @@ TestCase {
         const labels = []
         for (let index = 0; index < page.recordRows.length; ++index)
             labels.push(page.recordRows[index].label)
-        verify(labels.indexOf("Credits used") >= 0, "per-key attribution must stay visible as CONTRACT")
-        verify(labels.indexOf("Credit limit") >= 0, "quotas must stay visible as CONTRACT")
-        verify(labels.indexOf("Last used") >= 0, "unsupported source fields must stay visible")
+        verify(labels.indexOf("CREDITS USED") >= 0, "per-key attribution must stay visible as CONTRACT")
+        verify(labels.indexOf("CREDIT LIMIT") >= 0, "quotas must stay visible as CONTRACT")
+        verify(labels.indexOf("LAST USED") >= 0, "unsupported source fields must stay visible")
         let unavailable = 0
         for (let index = 0; index < page.recordRows.length; ++index) {
             if (page.recordRows[index].unavailable === true) {
@@ -907,13 +907,13 @@ TestCase {
         field.text = "   "
         dialog.submit()
         compare(License.activationCalls, 0)
-        verify(dialog.visibleValidationError.indexOf("Enter a product license key") >= 0,
+        verify(dialog.visibleValidationError.indexOf("ENTER A PRODUCT LICENSE KEY") >= 0,
                 dialog.visibleValidationError)
 
         field.text = "AB CD"
         dialog.submit()
         compare(License.activationCalls, 0, "a key with spaces must never reach the service")
-        verify(dialog.visibleValidationError.indexOf("without spaces") >= 0,
+        verify(dialog.visibleValidationError.indexOf("WITHOUT SPACES") >= 0,
                 dialog.visibleValidationError)
 
         field.text = "AB✓CD"
@@ -1040,16 +1040,16 @@ TestCase {
         verify(notice !== null)
         waitForRendering(notice)
         compare(notice.objectName, "accessKeysContractNotice")
-        verify(notice.Accessible.name.indexOf("Generic API-key administration unavailable") >= 0,
+        verify(notice.Accessible.name.indexOf("GENERIC API-KEY ADMINISTRATION UNAVAILABLE") >= 0,
                 notice.Accessible.name)
-        verify(notice.reason.indexOf("activation, lookup, and status only") >= 0, notice.reason)
+        verify(notice.reason.indexOf("ACTIVATION, LOOKUP, AND STATUS ONLY") >= 0, notice.reason)
         const badges = findAllOfType(notice, "Badge")
         verify(badges.length >= 1, "the CONTRACT badge must remain a rendered badge")
         compare(badges[0].text, "CONTRACT")
         verify(badges[0].Accessible.name.length > 0, "the badge must keep an accessible name")
         const text = allText(notice)
         verify(text.indexOf("CONTRACT") >= 0, text)
-        verify(text.indexOf("no administrator credential") >= 0, text)
+        verify(text.indexOf("NO ADMINISTRATOR CREDENTIAL") >= 0, text)
         notice.destroy()
     }
 
@@ -1126,9 +1126,9 @@ TestCase {
         })
         verify(details !== null)
         waitForRendering(details)
-        verify(findByAccessibleName(details, "Credit balance unavailable") !== null,
+        verify(findByAccessibleName(details, "CREDIT BALANCE UNAVAILABLE") !== null,
                 "an unavailable balance must be announced instead of showing zero")
-        verify(findByAccessibleName(details, "Refreshing credit balance") !== null,
+        verify(findByAccessibleName(details, "REFRESHING CREDIT BALANCE") !== null,
                 "the in-flight balance refresh must be announced")
         details.destroy()
     }
@@ -1264,7 +1264,7 @@ TestCase {
         details.totalCredits = 0
         compare(total.color, Colors.statusError)
         compare(nudge.visible, true, "at zero the out-of-credits nudge is shown")
-        verify(nudge.text.indexOf("You're out of credits") === 0, nudge.text)
+        verify(nudge.text.indexOf("YOU'RE OUT OF CREDITS") === 0, nudge.text)
         details.destroy()
     }
 

@@ -21,13 +21,13 @@ Flow {
 
     function labelFor(family) {
         if (family === "all")
-            return qsTr("All models")
+            return qsTr("ALL MODELS")
         if (family === "lucy")
-            return qsTr("Lucy")
+            return qsTr("LUCY")
         if (family === "lucy-restyle")
-            return qsTr("Restyle")
+            return qsTr("RESTYLE")
         if (family === "lucy-vton")
-            return qsTr("Try-On")
+            return qsTr("TRY-ON")
         return String(family)
     }
 
@@ -56,8 +56,8 @@ Flow {
     spacing: Metrics.spacingSm
 
     Accessible.role: Accessible.PageTabList
-    Accessible.name: qsTr("Filter presets by model family")
-    Accessible.description: qsTr("Use the left and right arrow keys to change the model filter. Home and End select the first and last filters.")
+    Accessible.name: qsTr("FILTER PRESETS BY MODEL FAMILY")
+    Accessible.description: qsTr("USE THE LEFT AND RIGHT ARROW KEYS TO CHANGE THE MODEL FILTER. HOME AND END SELECT THE FIRST AND LAST FILTERS.")
 
     Repeater {
         id: filterRepeater
@@ -83,7 +83,7 @@ Flow {
             hoverEnabled: true
             Accessible.role: Accessible.PageTab
             Accessible.name: text
-            Accessible.description: qsTr("%1 of %2").arg(index + 1).arg(root.families.length)
+            Accessible.description: qsTr("%1 OF %2").arg(index + 1).arg(root.families.length)
             Accessible.checked: checked
             Accessible.selected: checked
             Accessible.focusable: enabled
@@ -131,6 +131,7 @@ Flow {
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
                 Accessible.ignored: true
+                textFormat: Text.PlainText
             }
         }
     }

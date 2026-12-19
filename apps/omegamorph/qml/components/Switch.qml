@@ -24,7 +24,7 @@ Item {
     Accessible.checkable: true
     Accessible.checked: root.checked
     Accessible.name: root.accessibleName
-    Accessible.description: root.checked ? qsTr("On") : qsTr("Off")
+    Accessible.description: root.checked ? qsTr("ON") : qsTr("OFF")
     Accessible.onPressAction: root.requestToggle()
     Accessible.onToggleAction: root.requestToggle()
 
@@ -99,6 +99,7 @@ Item {
             radius: Metrics.radiusFull
             color: !root.enabled ? Colors.disabledForeground
                     : root.checked ? Colors.textOnPrimary : Colors.foreground
+            Accessible.ignored: true
         }
     }
 

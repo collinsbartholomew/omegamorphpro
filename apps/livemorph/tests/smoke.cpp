@@ -182,8 +182,8 @@ void LmSmokeTest::catalog_filter_shrinks_results() {
 	m.load();
 	const int total = m.rowCount();
 	QVERIFY(total > 1);
-	// Fantasy only has Crimson Knight — filtering must reduce the count.
-	m.setFilterCategory(QStringLiteral("Fantasy"));
+	// FANTASY only has CRIMSON KNIGHT — filtering must reduce the count.
+	m.setFilterCategory(QStringLiteral("FANTASY"));
 	QVERIFY(m.rowCount() < total);
 }
 

@@ -50,6 +50,13 @@ class LicenseController final : public QObject
     Q_PROPERTY(double totalCredits READ totalCredits NOTIFY creditsChanged)
     Q_PROPERTY(double balance READ totalCredits NOTIFY creditsChanged)
 
+    // Caller's own key list (GET /user/api-keys/list). Plaintext secrets are
+    // never served by the backend, so entries carry ids, plans, device
+    // bindings and expiry only.
+    Q_PROPERTY(QVariantList apiKeys READ apiKeys NOTIFY apiKeysChanged)
+    Q_PROPERTY(bool apiKeysLoading READ apiKeysLoading NOTIFY apiKeysOperationChanged)
+    Q_PROPERTY(QString apiKeysError READ apiKeysError NOTIFY apiKeysErrorChanged)
+
     Q_PROPERTY(bool genericKeyAdminSupported READ genericKeyAdminSupported CONSTANT)
     Q_PROPERTY(bool genericKeyAdminAvailable READ genericKeyAdminAvailable CONSTANT)
     Q_PROPERTY(QString genericKeyAdminUnavailableReason READ genericKeyAdminUnavailableReason CONSTANT)
@@ -90,6 +97,10 @@ public:
     double bonusBalance() const;
     double totalCredits() const;
 
+    QVariantList apiKeys() const { return m_apiKeys; }
+    bool apiKeysLoading() const { return m_apiKeysOperation != 0; }
+    QString apiKeysError() const { return m_apiKeysError; }
+
     bool genericKeyAdminSupported() const { return false; }
     bool genericKeyAdminAvailable() const { return false; }
     QString genericKeyAdminUnavailableReason() const;
@@ -117,6 +128,7 @@ public slots:
     quint64 activate(const QString &key);
     quint64 activateLicenseKey(const QString &key);
     quint64 refreshCredits();
+    quint64 refreshApiKeys();
     bool refresh();
 
     // The activation response's plaintext is never exposed as a Q_PROPERTY or
@@ -142,6 +154,9 @@ signals:
     void creditsChanged();
     void creditsLoadingChanged();
     void creditsErrorChanged();
+    void apiKeysChanged();
+    void apiKeysOperationChanged();
+    void apiKeysErrorChanged();
 
     void activationSucceeded();
     void statusRefreshed();
@@ -155,6 +170,10 @@ private:
 
     quint64 startStatusRequest(const QString &key, StatusRequestKind kind);
     void handleApiResult(quint64 operationId, const ApiResult &result);
+    void handleApiKeysResult(const ApiResult &result);
+    void setApiKeys(const QVariantList &keys);
+    void setApiKeysError(const QString &error);
+    void clearApiKeysOperation();
     void handleStatusResult(const ApiResult &result);
     void handleActivationResult(const ApiResult &result);
     bool parseLicense(const QVariantMap &data, bool activation, QVariantMap &parsed,
@@ -183,6 +202,8 @@ private:
     QPointer<BillingModel> m_billing;
     QVariantMap m_license;
     QVariantMap m_creditSnapshot;
+    QVariantList m_apiKeys;
+    QString m_apiKeysError;
     QString m_maskedSecret;
     QString m_pendingActivationMask;
     QString m_statusError;
@@ -193,6 +214,8 @@ private:
     StatusRequestKind m_statusRequestKind = StatusRequestKind::Status;
     quint64 m_statusOperation = 0;
     quint64 m_activationOperation = 0;
+    quint64 m_apiKeysOperation = 0;
+    quint64 m_apiKeysEpoch = 0;
     quint64 m_epoch = 1;
     quint64 m_statusEpoch = 0;
     quint64 m_activationEpoch = 0;

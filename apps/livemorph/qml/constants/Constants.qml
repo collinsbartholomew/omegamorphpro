@@ -10,7 +10,7 @@ QtObject {
     id: root
 
     // ── App identity ────────────────────────────────────────────────
-    readonly property string appName: "LiveMorph"
+    readonly property string appName: "LIVEMORPH"
     // Last-resort fallback only — App.appVersion (from the CMake project
     // version) is authoritative everywhere else. Keep in sync with
     // CMakeLists.txt project(LiveMorph VERSION ...).
@@ -36,10 +36,10 @@ QtObject {
     readonly property int authLockoutSecs: 60
 
     // ── Credits ─────────────────────────────────────────────────────
-    readonly property real defaultCreditsPerSecond: 2.0
-    readonly property real minCreditsToStart: 5.0
-    readonly property real hdCreditMultiplier: 1.5
-    readonly property real signupBonusCredits: 100.0
+    // Credit RATES are backend-owned: credits/sec, the HD multiplier and the
+    // start gate arrive on /api/v1/bootstrap (Backend.creditsPerSecond /
+    // Backend.hdMultiplier / Session.minCreditsToStart). No client-side
+    // default rate may shadow them - a stale one only mislabels durations.
     // Below this balance the UI flips to the low-credit (warning) treatment.
     readonly property int lowCreditThreshold: 600
     // Below this the balance is treated as critically low (error treatment).
@@ -89,12 +89,14 @@ QtObject {
     // ── Payment packages (fallback until the first /payments/packages response;
     //    values mirror the backend TokenPackage catalog — basic/starter/mid/pro —
     //    so prices and credits never disagree with what the server grants.
-    //    "per" assumes the default 2 credits/s burn rate) ────────────────────
+    //    Swap durations are deliberately NOT stored here: they need the live
+    //    burn rate, so BuyCreditsDrawer derives them from the server value on
+    //    every recompute and this fallback can never carry a stale rate.)
     readonly property var creditPackages: [
-        { key: "basic",   name: "Spark",   credits: "500",   per: qsTr("4 min"),  priceUsd: "$5",  priceNgn: "₦7,500",   popular: false },
-        { key: "starter", name: "Creator", credits: "1,200", per: qsTr("10 min"), priceUsd: "$10", priceNgn: "₦15,000",  popular: false },
-        { key: "mid",     name: "Studio",  credits: "3,000", per: qsTr("25 min"), priceUsd: "$20", priceNgn: "₦30,000",  popular: true  },
-        { key: "pro",     name: "Stage",   credits: "8,000", per: qsTr("1h 6m"),  priceUsd: "$45", priceNgn: "₦67,500",  popular: false }
+        { key: "basic",   name: "SPARK",   credits: "500",  priceUsd: "$5",  priceNgn: "₦7,500",   popular: false },
+        { key: "starter", name: "CREATOR", credits: "1,200", priceUsd: "$10", priceNgn: "₦15,000",  popular: false },
+        { key: "mid",     name: "STUDIO",  credits: "3,000", priceUsd: "$20", priceNgn: "₦30,000",  popular: true  },
+        { key: "pro",     name: "STAGE",   credits: "8,000",  priceUsd: "$45", priceNgn: "₦67,500",  popular: false }
     ]
 
     // Electron: HD is available on the Starter pack and above
@@ -115,14 +117,14 @@ QtObject {
         "ton":   { "color": "#0098EA", "symbol": "T" }
     })
 
-    readonly property string tagline: qsTr("Live AI character transformation")
-    readonly property string productLine: qsTr("LiveMorph Desktop")
+    readonly property string tagline: qsTr("LIVE AI CHARACTER TRANSFORMATION")
+    readonly property string productLine: qsTr("LIVEMORPH DESKTOP")
 
-    readonly property var catalogCategories: ["All", "Fantasy", "Horror", "Sci-Fi", "Realistic"]
+    readonly property var catalogCategories: ["ALL", "FANTASY", "HORROR", "SCI-FI", "REALISTIC"]
 
     readonly property string shortcutRecord: "F12"
-    readonly property string shortcutPreview: "Ctrl+P"
-    readonly property string shortcutPopout: "Ctrl+Shift+P"
+    readonly property string shortcutPreview: "CTRL+P"
+    readonly property string shortcutPopout: "CTRL+SHIFT+P"
 
     readonly property int maxNotifications: 50
     readonly property int defaultStreamPort: 4789

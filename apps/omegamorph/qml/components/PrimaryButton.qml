@@ -55,7 +55,7 @@ Controls.Button {
                                                       : control.text.length > 0 ? control.text
                                                                                 : control.icon.name
     Accessible.description: control.accessibleDescription.length > 0 ? control.accessibleDescription
-                                                                    : control.busy ? qsTr("Busy") : ""
+                                                                    : control.busy ? qsTr("BUSY") : ""
     Accessible.focusable: control.enabled
     Accessible.checkable: control.checkable || control.selected
     Accessible.checked: control.selected
@@ -115,6 +115,18 @@ Controls.Button {
             border.color: Colors.focusRingStrong
             visible: control.visualFocus
         }
+
+        // Hex-tech corner frame (signature motif from the original panels).
+        CornerTicks {
+            anchors.fill: parent
+            visible: control.enabled && !control.quiet
+            inset: 5
+            tickSize: control.compact ? 6 : 8
+            thickness: 1
+            color: control.contentColor
+            opacity: control.hovered || control.pressed || control.visualFocus ? 0.8 : 0.3
+            Accessible.ignored: true
+        }
     }
 
     contentItem: RowLayout {
@@ -123,8 +135,19 @@ Controls.Button {
         spacing: control.compact ? Metrics.spacingXs : Metrics.spacingSm
         Accessible.ignored: true
 
+        Hexagon {
+            visible: !control.busy && !control.hasIcon && control.text.length > 0
+                    && control.display !== Controls.AbstractButton.IconOnly
+            size: control.compact ? 9 : 11
+            lineWidth: 1.5
+            lineColor: control.contentColor
+            Layout.alignment: Qt.AlignVCenter
+            Accessible.ignored: true
+        }
+
         Image {
             visible: !control.busy && String(control.icon.source).length > 0 && control.display !== Controls.AbstractButton.TextOnly
+            asynchronous: true
             source: control.icon.source
             sourceSize.width: control.icon.width > 0 ? control.icon.width : control.iconSize
             sourceSize.height: control.icon.height > 0 ? control.icon.height : control.iconSize
@@ -146,6 +169,7 @@ Controls.Button {
             Layout.preferredWidth: control.iconSize
             Layout.preferredHeight: control.iconSize
             Layout.alignment: Qt.AlignVCenter
+            textFormat: Text.PlainText
         }
 
         Item {
@@ -182,6 +206,7 @@ Controls.Button {
             maximumLineCount: 1
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
+            textFormat: Text.PlainText
         }
     }
 }

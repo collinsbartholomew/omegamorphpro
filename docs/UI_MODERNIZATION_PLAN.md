@@ -3,7 +3,7 @@
 > **Scope:** every QML file (51) and the C++ presentation/logic layer (`apps/livemorph/src`, 16 classes).
 > **Goal:** a bolder, slicker, modern "Nocturne Prism, sharpened" direction with **production readiness as the highest-priority constraint** and the **no-motion directive upheld**.
 > **Status:** implementation in progress. Each proposed change lists its risk and its verification.
-> **Companion reading:** `AGENTS.md` (architecture/gotchas), `docs/PARITY_MATRIX.md` (screen matrix).
+> **Companion reading:** `AGENTS.md` (architecture/gotchas), `docs/README.md` (repository layout).
 
 ## Implementation log
 

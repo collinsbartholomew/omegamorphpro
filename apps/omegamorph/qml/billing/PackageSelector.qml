@@ -8,21 +8,24 @@ Card {
 
     property var billing: Billing
     readonly property int packageColumns: width < Metrics.mobileBreakpoint ? 1 : width < Metrics.tabletBreakpoint ? 2 : 3
+    // Payment rails are wider than packs because they carry a tagline and
+    // method chips, so they settle at two columns one breakpoint earlier.
+    readonly property int providerColumns: width < Metrics.mobileBreakpoint ? 1 : width < Metrics.tabletBreakpoint ? 1 : 2
     readonly property string checkoutHint: root.billing.checkoutUnavailableReason.length > 0
             ? root.billing.checkoutUnavailableReason
-            : !root.billing.canCheckout && root.billing.orderBusy ? qsTr("A payment request is in progress.") : ""
-    signal checkoutRequested()
+            : !root.billing.canCheckout && root.billing.orderBusy ? qsTr("A PAYMENT REQUEST IS IN PROGRESS.") : ""
+    signal checkoutRequested(var flutterwaveCard)
 
     function providerLabel(provider) {
         switch (String(provider).toLowerCase()) {
         case "paystack":
-            return qsTr("Paystack")
+            return qsTr("PAYSTACK")
         case "nowpayments":
-            return qsTr("Crypto")
+            return qsTr("CRYPTO")
         case "flutterwave":
-            return qsTr("Flutterwave")
+            return qsTr("FLUTTERWAVE")
         case "manual":
-            return qsTr("Manual verification")
+            return qsTr("MANUAL VERIFICATION")
         default:
             return String(provider).replace(/[_-]+/g, " ").toUpperCase()
         }
@@ -36,6 +39,58 @@ Card {
             options.push({ "value": provider, "label": providerLabel(provider) })
         }
         return options
+    }
+
+    // What each rail actually accepts, so the payment screen explains the
+    // choice instead of showing four identical buttons. The provider only
+    // appears here once its key is set on the server. Flutterwave v4 has no
+    // hosted checkout — the card fields are collected in this app and encrypted
+    // server-side by our backend (the merchant key never ships here).
+    function providerTagline(provider) {
+        switch (String(provider).toLowerCase()) {
+        case "paystack":
+            return qsTr("CARDS, BANK TRANSFER AND USSD")
+        case "flutterwave":
+            return qsTr("INTERNATIONAL CARD, ENCRYPTED BY OUR PAYMENT SERVER")
+        case "nowpayments":
+            return qsTr("USDT, BITCOIN AND OTHER COINS")
+        case "manual":
+            return qsTr("CREDITS ARE ADDED BY AN OPERATOR")
+        default:
+            return ""
+        }
+    }
+
+    function providerChips(provider) {
+        switch (String(provider).toLowerCase()) {
+        case "paystack":
+            return [qsTr("CARDS"), qsTr("BANK TRANSFER"), qsTr("USSD")]
+        case "flutterwave":
+            return [qsTr("CARDS"), qsTr("ENCRYPTED SERVER-SIDE")]
+        case "nowpayments":
+            return [qsTr("USDT"), qsTr("BTC"), qsTr("ETH")]
+        case "manual":
+            return [qsTr("OPERATOR REVIEW")]
+        default:
+            return []
+        }
+    }
+
+    function providerNote(provider) {
+        const currency = String(root.billing.currency || "")
+        switch (String(provider).toLowerCase()) {
+        case "paystack":
+        case "flutterwave":
+            return currency.length > 0
+                    ? qsTr("CHARGED IN %1.").arg(currency)
+                    : qsTr("CHARGED IN YOUR LOCAL CURRENCY.")
+        case "nowpayments":
+            return qsTr("BILLED IN US DOLLARS; THE COIN IS CHOSEN AT CHECKOUT.")
+        case "manual":
+            return qsTr("NO CARD OR CRYPTO IS CHARGED.")
+        default:
+            return ""
+        }
     }
 
     function selectPackage(packageKey) {
@@ -73,12 +128,12 @@ Card {
     }
 
     readonly property string currencyHint: root.billing.currency.length > 0
-            ? qsTr("Package prices are shown in USD and charged in %1.").arg(root.billing.currency) : ""
+            ? qsTr("PACKAGE PRICES ARE SHOWN IN USD AND CHARGED IN %1.").arg(root.billing.currency) : ""
 
     objectName: "billingPackageSelector"
     contentPadding: Metrics.cardPadding
     implicitHeight: layout.implicitHeight + 2 * contentPadding
-    Accessible.name: qsTr("Credit packages and payment provider")
+    Accessible.name: qsTr("CREDIT PACKAGES AND PAYMENT PROVIDER")
 
     ColumnLayout {
         id: layout
@@ -98,7 +153,7 @@ Card {
 
                 Text {
                     Layout.fillWidth: true
-                    text: qsTr("Add credits")
+                    text: qsTr("ADD CREDITS")
                     color: Colors.foreground
                     font: Theme.fontTitle
                     wrapMode: Text.WordWrap
@@ -109,7 +164,9 @@ Card {
 
                 Text {
                     Layout.fillWidth: true
-                    text: qsTr("Packages and payment methods are supplied by the billing service. Payment details are completed with the selected provider, never in this app.")
+                    text: String(root.billing.selectedProvider).toLowerCase() === "flutterwave"
+                            ? qsTr("CARD DETAILS ARE ENTERED HERE AND ENCRYPTED BY OUR PAYMENT SERVER; THE CHARGE IS COMPLETED BY FLUTTERWAVE.")
+                            : qsTr("PACKAGES AND PAYMENT METHODS ARE SUPPLIED BY THE BILLING SERVICE. PAYMENT DETAILS ARE COMPLETED WITH THE SELECTED PROVIDER, NEVER IN THIS APP.")
                     color: Colors.mutedForeground
                     font: Theme.fontSmall
                     wrapMode: Text.WordWrap
@@ -120,7 +177,7 @@ Card {
 
             SecondaryButton {
                 objectName: "billingRefreshPackagesButton"
-                text: qsTr("Reload")
+                text: qsTr("RELOAD")
                 busy: root.billing.packagesLoading
                 onClicked: root.billing.refreshPackages()
             }
@@ -132,14 +189,14 @@ Card {
             running: visible
             size: Metrics.iconXl
             strokeWidth: Metrics.borderWidthStrong
-            text: qsTr("Loading credit packages")
+            text: qsTr("LOADING CREDIT PACKAGES")
         }
 
         ErrorState {
             Layout.fillWidth: true
             visible: root.billing.packagesError.length > 0
             framed: false
-            title: qsTr("Credit packages could not be loaded")
+            title: qsTr("CREDIT PACKAGES COULD NOT BE LOADED")
             message: root.billing.packagesError
             retryBusy: root.billing.packagesLoading
             onRetry: root.billing.refreshPackages()
@@ -149,9 +206,9 @@ Card {
             Layout.fillWidth: true
             visible: root.billing.packagesLoaded && root.billing.packages.length === 0
             framed: false
-            title: qsTr("No credit packages are available")
-            body: qsTr("The billing service did not return any packages. Custom checkout is unavailable, so no purchase can be started.")
-            actionText: qsTr("Check again")
+            title: qsTr("NO CREDIT PACKAGES ARE AVAILABLE")
+            body: qsTr("THE BILLING SERVICE DID NOT RETURN ANY PACKAGES. CUSTOM CHECKOUT IS UNAVAILABLE, SO NO PURCHASE CAN BE STARTED.")
+            actionText: qsTr("CHECK AGAIN")
             actionBusy: root.billing.packagesLoading
             onAction: root.billing.refreshPackages()
         }
@@ -202,7 +259,7 @@ Card {
             spacing: Metrics.spacingSm
 
             Text {
-                text: qsTr("Custom amount in USD")
+                text: qsTr("CUSTOM AMOUNT IN USD")
                 color: Colors.foreground
                 font: Theme.fontLabel
                 textFormat: Text.PlainText
@@ -216,8 +273,8 @@ Card {
                 Layout.fillWidth: true
                 Layout.maximumWidth: Metrics.contentWidthNarrow
                 text: root.billing.customAmountUsd > 0 ? String(root.billing.customAmountUsd) : ""
-                placeholderText: qsTr("%1 to %2").arg(root.billing.customMinUsd).arg(root.billing.customMaxUsd)
-                accessibleName: qsTr("Custom purchase amount in US dollars")
+                placeholderText: qsTr("%1 TO %2").arg(root.billing.customMinUsd).arg(root.billing.customMaxUsd)
+                accessibleName: qsTr("CUSTOM PURCHASE AMOUNT IN US DOLLARS")
                 accessibleDescription: root.billing.customAmountHint
                 inputMethodHints: Qt.ImhFormattedNumbersOnly
                 maximumLength: String(root.billing.customMaxUsd).length + 1
@@ -264,7 +321,7 @@ Card {
             spacing: Metrics.spacingSm
 
             Text {
-                text: qsTr("Payment provider")
+                text: qsTr("PAYMENT PROVIDER")
                 color: Colors.foreground
                 font: Theme.fontLabel
                 textFormat: Text.PlainText
@@ -282,29 +339,33 @@ Card {
                 Accessible.ignored: true
             }
 
-            Flow {
+            GridLayout {
                 Layout.fillWidth: true
                 visible: root.billing.providers.length > 0
-                spacing: Metrics.spacingSm
+                columns: root.providerColumns
+                columnSpacing: Metrics.spacingMd
+                rowSpacing: Metrics.spacingMd
                 objectName: "billingProviderSelector"
                 Accessible.role: Accessible.PageTabList
-                Accessible.name: qsTr("Available payment providers")
+                Accessible.name: qsTr("AVAILABLE PAYMENT PROVIDERS")
 
                 Repeater {
                     model: root.providerOptions()
 
-                    delegate: SecondaryButton {
+                    delegate: PaymentMethodCard {
                         required property var modelData
                         required property int index
 
+                        Layout.fillWidth: true
+                        Layout.columnSpan: 1
                         objectName: "billingProvider_" + modelData.value
-                        text: modelData.label
-                        compact: true
+                        providerValue: modelData.value
+                        providerName: modelData.label
+                        providerTagline: root.providerTagline(modelData.value)
+                        providerChips: root.providerChips(modelData.value)
+                        providerNote: root.providerNote(modelData.value)
                         selected: root.billing.selectedProvider === modelData.value
                         enabled: !root.billing.paymentPending && !root.billing.orderBusy
-                        accessibleName: qsTr("Pay with %1").arg(modelData.label)
-                        Accessible.role: Accessible.RadioButton
-                        Accessible.checked: selected
                         onClicked: root.billing.setSelectedProvider(modelData.value)
                     }
                 }
@@ -313,13 +374,26 @@ Card {
             Text {
                 Layout.fillWidth: true
                 visible: root.billing.providers.length === 0
-                text: qsTr("No payment provider is currently available. Checkout remains disabled.")
+                text: qsTr("NO PAYMENT PROVIDER IS CURRENTLY AVAILABLE. CHECKOUT REMAINS DISABLED.")
                 color: Colors.warning
                 font: Theme.fontSmall
                 wrapMode: Text.WordWrap
                 textFormat: Text.PlainText
                 Accessible.ignored: true
             }
+        }
+
+        // Flutterwave v4 has no hosted checkout: the card fields are collected
+        // here and posted over TLS when the order is created; the backend
+        // encrypts them AES-256-GCM server-side (the merchant key never ships
+        // to this device). Only rendered for the rail that needs it, and only
+        // once packages proved the provider exists.
+        FlutterwaveCardForm {
+            id: flutterwaveCardForm
+            Layout.fillWidth: true
+            Layout.topMargin: Metrics.spacingSm
+            visible: root.billing.packagesLoaded && String(root.billing.selectedProvider).toLowerCase() === "flutterwave"
+                    && !root.billing.paymentPending && !root.billing.orderBusy
         }
 
         ColumnLayout {
@@ -330,14 +404,26 @@ Card {
             PrimaryButton {
                 objectName: "billingCheckoutButton"
                 Layout.fillWidth: true
-                text: root.billing.customSelected ? qsTr("Custom checkout unavailable")
-                        : root.billing.paymentPending ? qsTr("Payment in progress") : qsTr("Continue to payment")
+                text: root.billing.customSelected ? qsTr("CUSTOM CHECKOUT UNAVAILABLE")
+                        : root.billing.paymentPending ? qsTr("PAYMENT IN PROGRESS") : qsTr("CONTINUE TO PAYMENT")
                 enabled: root.billing.canCheckout
                 busy: root.billing.orderStateName === "creating"
                 accessibleDescription: root.billing.canCheckout
-                        ? qsTr("Create an order with the selected server-provided package and payment provider")
+                        ? qsTr("CREATE AN ORDER WITH THE SELECTED SERVER-PROVIDED PACKAGE AND PAYMENT PROVIDER")
                         : root.checkoutHint
-                onClicked: root.checkoutRequested()
+                onClicked: {
+                    if (String(root.billing.selectedProvider).toLowerCase() === "flutterwave") {
+                        // Validate the card FIRST; a validation failure leaves
+                        // the form's inline error visible and creates NO order.
+                        // The backend encrypts the plaintext fields server-side.
+                        var card = flutterwaveCardForm.tryCard()
+                        if (!card || Object.keys(card).length === 0)
+                            return
+                        root.checkoutRequested(card)
+                    } else {
+                        root.checkoutRequested({})
+                    }
+                }
             }
 
             Text {

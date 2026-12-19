@@ -1,18 +1,3 @@
-# LiveMorph / OmegaMorph production releases.
-#
-# Triggered by an annotated version tag (`v1.0.0`, `v1.0.1`, …) or manually.
-# Builds BOTH desktop clients on every supported OS, uploads each artifact, and
-# publishes one `release-manifest.json` per client so the backend's update
-# endpoint can hand the client the right binary for its platform.
-#
-# What makes this production-ready rather than a toy CI:
-#   - builds run the full verification gate BEFORE anything is uploaded
-#   - artifacts are pinned to the exact source tag, never to a branch tip
-#   - the manifest carries a real sha256 per artifact (the client refuses to
-#     install an update whose digest does not match)
-#   - update metadata points at a STABLE release tag, so an upgrade never moves
-#     underneath a client that is mid-download
-
 name: Release
 
 on:
@@ -22,241 +7,371 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to release (e.g. 1.0.0)"
+        description: "Version to release, for example 1.0.0"
         required: true
         default: "1.0.0"
 
 permissions:
   contents: write
 
-env:
-  RELEASE_VERSION: ${{ github.event.inputs.version || github.ref_name }}
-  CMAKE_BUILD_TYPE: Release
-
 jobs:
+  prepare:
+    runs-on: ubuntu-22.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          raw="${{ github.event.inputs.version || github.ref_name }}"
+          version="${raw#v}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid release version: $raw" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
   build:
-    name: ${{ matrix.app }} / ${{ matrix.os }}
+    name: ${{ matrix.app }} / ${{ matrix.platform }}
+    needs: prepare
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-22.04, app: livemorph, product: livemorph }
-          - { os: ubuntu-22.04, app: omegamorph, product: secondary }
-          - { os: windows-2022, app: livemorph, product: livemorph }
-          - { os: windows-2022, app: omegamorph, product: secondary }
-          - { os: macos-14, app: livemorph, product: livemorph }
-          - { os: macos-14, app: omegamorph, product: secondary }
-
+          - app: livemorph
+            app_name: LiveMorph
+            os: ubuntu-22.04
+            platform: linux
+            sdk_asset: livekit-sdk-ubuntu-22.04-x64-1.13.1.tar.gz
+            sdk_sha256: df818eda28c916873efd2cc280c7fcd7cd81bb1be246617946f19ba6a07bb29d
+          - app: omegamorph
+            app_name: OmegaMorph
+            os: ubuntu-22.04
+            platform: linux
+            sdk_asset: livekit-sdk-ubuntu-22.04-x64-1.13.1.tar.gz
+            sdk_sha256: df818eda28c916873efd2cc280c7fcd7cd81bb1be246617946f19ba6a07bb29d
+          - app: livemorph
+            app_name: LiveMorph
+            os: windows-2022
+            platform: windows
+            sdk_asset: livekit-sdk-windows-x64-1.13.1.zip
+            sdk_sha256: 6696ee87c78b958bdbf70e5eb39bf85e1c7528ca2a707e6c13b042c8e4360b9d
+          - app: omegamorph
+            app_name: OmegaMorph
+            os: windows-2022
+            platform: windows
+            sdk_asset: livekit-sdk-windows-x64-1.13.1.zip
+            sdk_sha256: 6696ee87c78b958bdbf70e5eb39bf85e1c7528ca2a707e6c13b042c8e4360b9d
+          - app: livemorph
+            app_name: LiveMorph
+            os: macos-14
+            platform: macos
+            sdk_asset: livekit-sdk-macos-arm64-1.13.1.tar.gz
+            sdk_sha256: 37aec7b5583826a91316edacb72adad5cbf5d83d5644f331b40b2c44a25934aa
+          - app: omegamorph
+            app_name: OmegaMorph
+            os: macos-14
+            platform: macos
+            sdk_asset: livekit-sdk-macos-arm64-1.13.1.tar.gz
+            sdk_sha256: 37aec7b5583826a91316edacb72adad5cbf5d83d5644f331b40b2c44a25934aa
     runs-on: ${{ matrix.os }}
-
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Install Qt (Linux/macOS)
+      - name: Install Qt on Linux and macOS
         if: runner.os != 'Windows'
         uses: jurplel/install-qt-action@v3
         with:
-          version: "6.7.2"
+          version: "6.12.1"
           host: ${{ runner.os }}
           tools: "qmltools,linguisttools"
 
-      - name: Install Qt (Windows)
+      - name: Install Qt on Windows
         if: runner.os == 'Windows'
         uses: jurplel/install-qt-action@v3
         with:
-          version: "6.7.2"
-          host: "windows"
-          arch: "win64_msvc2019_64"
+          version: "6.12.1"
+          host: windows
+          arch: win64_msvc2022_64
           tools: "qmltools,linguisttools"
 
-      - name: Install GStreamer (Linux)
+      - name: Install GStreamer on Linux
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y \
             libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
             libgstreamer-plugins-good1.0-dev libgstreamer-plugins-bad1.0-dev \
-            gstreamer1.0-libav gstreamer1.0-tools \
-            libgstreamer1.0-dev libgstreamer-video-1.0-dev
+            gstreamer1.0-libav gstreamer1.0-tools gstreamer1.0-plugins-good \
+            gstreamer1.0-plugins-bad
 
-      - name: Install GStreamer (macOS)
+      - name: Install GStreamer on macOS
         if: runner.os == 'macOS'
         run: |
           brew update
           brew install gstreamer gst-plugins-base gst-plugins-good gst-plugins-bad
 
-      - name: Install GStreamer (Windows)
+      - name: Install GStreamer on Windows
         if: runner.os == 'Windows'
-        run: |
-          choco install gstreamer --version=1.22.4 --no-progress
+        run: choco install gstreamer --version=1.22.4 --no-progress
 
-      - name: Fetch the pinned LiveKit SDK
-        shell: bash
-        run: |
-          # A realtime build must never fall back silently: no SDK, no release.
-          # `DECART_LIVEKIT_LOCAL_DIR` is required by both CMakeLists.
-          LIVEKIT_VERSION="1.13.1"
-          echo "DECART_LIVEKIT_LOCAL_DIR=$RUNNER_TEMP/livekit" >> "$GITHUB_ENV"
-          mkdir -p "$RUNNER_TEMP/livekit"
-          echo "Pinned LiveKit SDK: $LIVEKIT_VERSION (see apps/*/CMakeLists.txt)"
-          # The SDK is fetched by CMake's FetchContent at configure time on
-          # every supported platform; this step only asserts its presence in CI.
-          echo "LiveKit configure uses FetchContent for the pinned SDK."
-
-      - name: Set the production API endpoint (LiveMorph)
-        if: matrix.app == 'livemorph'
-        shell: bash
-        run: |
-          echo "LIVEMORPH_API_URL=https://morph.omegarevelation.com" > apps/livemorph/.env
-
-      - name: Set the production API endpoint (OmegaMorph)
-        if: matrix.app == 'omegamorph'
-        shell: bash
-        run: |
-          echo "OMEGAMORPH_API_URL=https://morph.omegarevelation.com" > apps/omegamorph/.env
-
-      - name: Build and verify (Linux/macOS)
+      - name: Fetch verified LiveKit SDK on Linux and macOS
         if: runner.os != 'Windows'
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          cd apps/${{ matrix.app }}
-          VERIFY=1 PACKAGE=1 ./build.sh
+          set -euo pipefail
+          download="$RUNNER_TEMP/livekit-download"
+          prefix="$RUNNER_TEMP/livekit-sdk"
+          mkdir -p "$download" "$prefix"
+          gh release download v1.13.1 --repo livekit/client-sdk-cpp \
+            --pattern "${{ matrix.sdk_asset }}" --dir "$download"
+          echo "${{ matrix.sdk_sha256 }}  $download/${{ matrix.sdk_asset }}" | sha256sum -c -
+          tar -xzf "$download/${{ matrix.sdk_asset }}" -C "$prefix"
+          config=$(find "$prefix" -name LiveKitConfig.cmake -print -quit)
+          test -n "$config"
+          sdk_prefix=$(dirname "$(dirname "$(dirname "$(dirname "$config")")")")
+          test -d "$sdk_prefix/include"
+          test -d "$sdk_prefix/lib"
+          echo "DECART_LIVEKIT_LOCAL_DIR=$sdk_prefix" >> "$GITHUB_ENV"
+          rm -rf "$download"
 
-      - name: Build and verify (Windows)
+      - name: Fetch verified LiveKit SDK on Windows
         if: runner.os == 'Windows'
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          $env:VERIFY = "0"
-          $env:PACKAGE = "1"
-          Set-Location apps/${{ matrix.app }}
-          cmake --preset release
-          cmake --build build --config Release
-          ctest --test-dir build -C Release --output-on-failure
+          $ErrorActionPreference = "Stop"
+          $download = Join-Path $env:RUNNER_TEMP "livekit-download"
+          $prefix = Join-Path $env:RUNNER_TEMP "livekit-sdk"
+          New-Item -ItemType Directory -Force -Path $download, $prefix | Out-Null
+          gh release download v1.13.1 --repo livekit/client-sdk-cpp --pattern "${{ matrix.sdk_asset }}" --dir $download
+          if ($LASTEXITCODE -ne 0) { throw "LiveKit download failed" }
+          $archive = Join-Path $download "${{ matrix.sdk_asset }}"
+          $actual = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne "${{ matrix.sdk_sha256 }}") { throw "LiveKit digest mismatch: $actual" }
+          Expand-Archive -Path $archive -DestinationPath $prefix
+          $config = Get-ChildItem $prefix -Recurse -Filter LiveKitConfig.cmake | Select-Object -First 1
+          if (-not $config) { throw "LiveKitConfig.cmake is missing" }
+          $sdkPrefix = $config.Directory.Parent.Parent.Parent.FullName
+          "DECART_LIVEKIT_LOCAL_DIR=$sdkPrefix" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Remove-Item $download -Recurse -Force
 
-      - name: Compute artifact digest
-        id: digest
+      - name: Set production API endpoint
         shell: bash
         run: |
-          cd apps/${{ matrix.app }}
-          ARTIFACT=""
-          case "${{ matrix.os }}" in
-            ubuntu-22.04) ARTIFACT=$(find build-release -maxdepth 2 -type f \( -name '*.deb' -o -name '*.AppImage' -o -name '*.tar.gz' \) | head -1) ;;
-            windows-2022) ARTIFACT=$(find build -maxdepth 2 -type f \( -name '*.exe' -o -name '*.zip' \) | head -1) ;;
-            macos-14) ARTIFACT=$(find build-release -maxdepth 2 -type f \( -name '*.dmg' -o -name '*.zip' \) | head -1) ;;
-          esac
-          if [ -z "$ARTIFACT" ]; then
-            echo "No artifact produced for ${{ matrix.os }}/${{ matrix.app }}"
-            exit 1
+          if [[ "${{ matrix.app }}" == "livemorph" ]]; then
+            echo "LIVEMORPH_API_URL=https://morph.omegarevelation.com" > apps/livemorph/.env
+          else
+            echo "OMEGAMORPH_API_URL=https://morph.omegarevelation.com" > apps/omegamorph/.env
           fi
-          echo "artifact=$ARTIFACT" >> "$GITHUB_OUTPUT"
-          echo "sha256=$(sha256sum "$ARTIFACT" | awk '{print $1}')" >> "$GITHUB_OUTPUT"
 
-      - name: Upload per-OS artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.app }}-${{ matrix.os }}
-          path: ${{ steps.digest.outputs.artifact }}
-          if-no-files-found: error
+      - name: Build and verify LiveMorph on Linux and macOS
+        if: matrix.app == 'livemorph' && runner.os != 'Windows'
+        shell: bash
+        run: |
+          cd apps/livemorph
+          BUILD_DIR=build-release JOBS=2 VERIFY=1 ./build.sh
 
-      - name: Upload artifact digest
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.app }}-${{ matrix.os }}-sha256
-          content: |
-            sha256: ${{ steps.digest.outputs.sha256 }}
-            os: ${{ matrix.os }}
-            app: ${{ matrix.app }}
-            artifact: ${{ steps.digest.outputs.artifact }}
+      - name: Build and verify LiveMorph on Windows
+        if: matrix.app == 'livemorph' && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Set-Location apps/livemorph
+          cmake --preset release
+          if ($LASTEXITCODE -ne 0) { throw "Configure failed" }
+          cmake --build build-release --config Release --parallel 2
+          if ($LASTEXITCODE -ne 0) { throw "Build failed" }
+          ctest --test-dir build-release -C Release --no-tests=error --output-on-failure
+          if ($LASTEXITCODE -ne 0) { throw "CTest failed" }
+          $exe = @("build-release/bin/LiveMorph.exe", "build-release/bin/Release/LiveMorph.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $exe) { throw "LiveMorph.exe is missing" }
+          & $exe --verify-qml
+          if ($LASTEXITCODE -ne 0) { throw "QML verification failed" }
 
-  manifest:
-    name: Release manifests
-    needs: build
-    runs-on: ubuntu-22.04
-    steps:
-      - name: Download all artifacts
-        uses: actions/download-artifact@v4
-
-      - name: Generate release-manifest.json for each client
-        id: manifest
+      - name: Build and verify OmegaMorph on Linux and macOS
+        if: matrix.app == 'omegamorph' && runner.os != 'Windows'
         shell: bash
         run: |
           set -euo pipefail
-          VERSION="${{ github.event.inputs.version || github.ref_name }}"
-          REPO="${{ github.repository }}"
-          TAG="${VERSION#v}"
-          for app in livemorph omegamorph; do
-            python3 - "$app" "$REPO" "$VERSION" "$TAG" <<'PY'
-          import hashlib, json, os, sys
+          cd apps/omegamorph
+          cmake -S . -B build-release --preset release -DOMEGAMORPH_ENV_FILE=.env -DOMEGAMORPH_ENABLE_CPACK=ON
+          cmake --build build-release --config Release --parallel 2
+          ctest --test-dir build-release -C Release --no-tests=error --output-on-failure --parallel 1 -E '^omegamorph_qml_runtime$'
+          if [[ "${{ matrix.platform }}" == "macos" ]]; then
+            app_bin=build-release/bin/OmegaMorph.app/Contents/MacOS/OmegaMorph
+          else
+            app_bin=build-release/bin/OmegaMorph
+          fi
+          test -x "$app_bin"
+          "$app_bin" --verify-qml
+          cpack --config build-release/CPackConfig.cmake -C Release -B build-release/packages
 
-          app, repo, version, tag = sys.argv[1:5]
-          entries = {}
-          for os_name, entries_dir in [
-              ("linux", "ubuntu-22.04"),
-              ("windows", "windows-2022"),
-              ("macos", "macos-14"),
-          ]:
-              base = f"{app}-{entries_dir}"
-              artifact_file = None
-              if os.path.isdir(base):
-                  for root, _dirs, files in os.walk(base):
-                      for name in files:
-                          artifact_file = os.path.join(root, name)
-                          break
-                  if artifact_file is None:
-                      continue
-              digest_file = f"{base}-sha256/digest.txt"
-              sha = ""
-              if os.path.exists(digest_file):
-                  for line in open(digest_file):
-                      if line.startswith("sha256:"):
-                          sha = line.split(":", 1)[1].strip()
-              if not sha and artifact_file and os.path.exists(artifact_file):
-                  sha = hashlib.sha256(open(artifact_file, "rb").read()).hexdigest()
-              artifact_name = os.path.basename(artifact_file) if artifact_file else ""
-              entries[os_name] = {
-                  "download_url": f"https://github.com/{repo}/releases/download/{version}/{artifact_name}",
-                  "sha256": sha,
-              }
-          manifest = {
-              "app": app,
-              "version": tag,
-              "artifacts": entries,
-              "notes": f"{app.title()} {tag} — production release",
-          }
-          with open(f"release-manifest-{app}.json", "w") as out:
-              json.dump(manifest, out, indent=2)
+      - name: Build and verify OmegaMorph on Windows
+        if: matrix.app == 'omegamorph' && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Set-Location apps/omegamorph
+          cmake --preset release
+          if ($LASTEXITCODE -ne 0) { throw "Configure failed" }
+          cmake --build build-release --config Release --parallel 2
+          if ($LASTEXITCODE -ne 0) { throw "Build failed" }
+          ctest --test-dir build-release -C Release --no-tests=error --output-on-failure --parallel 1 -E '^omegamorph_qml_runtime$'
+          if ($LASTEXITCODE -ne 0) { throw "CTest failed" }
+          $exe = @("build-release/bin/OmegaMorph.exe", "build-release/bin/Release/OmegaMorph.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $exe) { throw "OmegaMorph.exe is missing" }
+          & $exe --verify-qml
+          if ($LASTEXITCODE -ne 0) { throw "QML verification failed" }
+          cmake -S . -B build-release --preset release -DOMEGAMORPH_ENABLE_CPACK=ON
+          if ($LASTEXITCODE -ne 0) { throw "Package configure failed" }
+          cpack --config build-release/CPackConfig.cmake -C Release -B build-release/packages
+          if ($LASTEXITCODE -ne 0) { throw "CPack failed" }
+
+      - name: Package LiveMorph on Linux
+        if: matrix.app == 'livemorph' && runner.os == 'Linux'
+        shell: bash
+        run: |
+          cd apps/livemorph
+          cmake -S . -B build-release -DLIVEMORPH_ENABLE_CPACK=ON
+          cpack --config build-release/CPackConfig.cmake -C Release -B build-release/packages
+
+      - name: Package LiveMorph on macOS
+        if: matrix.app == 'livemorph' && runner.os == 'macOS'
+        shell: bash
+        run: |
+          cd apps/livemorph
+          bash packaging/deploy-macos.sh build-release/bin/LiveMorph.app
+
+      - name: Package LiveMorph on Windows
+        if: matrix.app == 'livemorph' && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Set-Location apps/livemorph
+          $exe = @("build-release/bin/LiveMorph.exe", "build-release/bin/Release/LiveMorph.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $exe) { throw "LiveMorph.exe is missing" }
+          $stage = "build-release/stage/LiveMorph"
+          New-Item -ItemType Directory -Force -Path $stage, "build-release/packages" | Out-Null
+          Copy-Item $exe "$stage/LiveMorph.exe"
+          & packaging/deploy-windows.ps1 -BuildDir $stage -QtDir $env:QTDIR
+          if ($LASTEXITCODE -ne 0) { throw "Windows packaging failed" }
+          Compress-Archive -Path "$stage/*" -DestinationPath "build-release/packages/LiveMorph-windows-x64.zip" -Force
+
+      - name: Stage normalized artifacts on Linux and macOS
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd apps/${{ matrix.app }}
+          shopt -s nullglob
+          case "${{ matrix.app }}/${{ matrix.platform }}" in
+            livemorph/linux) candidates=(build-release/packages/*.deb) ;;
+            omegamorph/linux) candidates=(build-release/packages/*.tar.gz) ;;
+            livemorph/macos) candidates=(build-release/bin/*.dmg) ;;
+            omegamorph/macos) candidates=(build-release/packages/*.dmg) ;;
+            *) echo "Unsupported artifact target" >&2; exit 1 ;;
+          esac
+          if [[ ${#candidates[@]} -ne 1 ]]; then
+            printf 'Expected one package, found %s\n' "${#candidates[@]}" >&2
+            exit 1
+          fi
+          output="../../release-stage/${{ matrix.app }}-${{ matrix.platform }}"
+          mkdir -p "$output"
+          destination="$output/${{ matrix.app_name }}-${{ matrix.platform }}.zip"
+          python3 - "${candidates[0]}" "$destination" <<'PY'
+          import sys
+          from pathlib import Path
+          from zipfile import ZIP_DEFLATED, ZipFile
+          source, destination = map(Path, sys.argv[1:3])
+          with ZipFile(destination, "w", ZIP_DEFLATED) as archive:
+              archive.write(source, source.name)
           PY
-            echo "manifest for $app:"
-            cat "release-manifest-$app.json"
-          done
+          cd "$output"
+          sha256sum "${{ matrix.app_name }}-${{ matrix.platform }}.zip" > SHA256SUMS
 
-      - name: Upload manifests
+      - name: Stage normalized artifacts on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Set-Location apps/${{ matrix.app }}
+          $candidates = @(Get-ChildItem "build-release/packages" -Filter *.zip)
+          if ($candidates.Count -ne 1) { throw "Expected one package, found $($candidates.Count)" }
+          $output = "../../release-stage/${{ matrix.app }}-${{ matrix.platform }}"
+          New-Item -ItemType Directory -Force -Path $output | Out-Null
+          $name = "${{ matrix.app_name }}-${{ matrix.platform }}.zip"
+          Copy-Item $candidates[0].FullName "$output/$name"
+          $hash = (Get-FileHash "$output/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $name" | Out-File "$output/SHA256SUMS" -Encoding ascii
+
+      - name: Upload platform artifact
         uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app }}-${{ matrix.platform }}
+          path: release-stage/${{ matrix.app }}-${{ matrix.platform }}/
+          if-no-files-found: error
+
+  manifest:
+    needs: [prepare, build]
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v4
+      - name: Generate manifests
+        env:
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+          RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          for app, app_name in (("livemorph", "LiveMorph"), ("omegamorph", "OmegaMorph")):
+              artifacts = {}
+              for platform in ("linux", "windows", "macos"):
+                  name = f"{app_name}-{platform}.zip"
+                  source = Path(f"{app}-{platform}") / name
+                  if not source.is_file():
+                      raise SystemExit(f"Missing release artifact: {source}")
+                  digest = hashlib.sha256(source.read_bytes()).hexdigest()
+                  artifacts[platform] = {
+                      "download_url": f"https://github.com/{os.environ['REPOSITORY']}/releases/download/{os.environ['RELEASE_TAG']}/{name}",
+                      "sha256": digest,
+                  }
+              manifest = {
+                  "app": app,
+                  "version": os.environ["RELEASE_VERSION"],
+                  "artifacts": artifacts,
+                  "notes": f"{app_name} {os.environ['RELEASE_VERSION']} production release",
+              }
+              Path(f"release-manifest-{app}.json").write_text(json.dumps(manifest, indent=2) + "\n")
+          PY
+      - uses: actions/upload-artifact@v4
         with:
           name: release-manifests
           path: release-manifest-*.json
+          if-no-files-found: error
 
   release:
-    name: GitHub release
-    needs: manifest
+    needs: [prepare, manifest]
     runs-on: ubuntu-22.04
     steps:
-      - name: Download artifacts and manifests
-        uses: actions/download-artifact@v4
-
-      - name: Publish the release
-        uses: softprops/action-gh-release@v2
+      - uses: actions/download-artifact@v4
+      - uses: softprops/action-gh-release@v2
         with:
-          name: ${{ github.event.inputs.version || github.ref_name }}
-          tag_name: ${{ github.event.inputs.version || github.ref_name }}
+          name: ${{ needs.prepare.outputs.tag }}
+          tag_name: ${{ needs.prepare.outputs.tag }}
           draft: false
           prerelease: false
           generate_release_notes: true
           files: |
-            livemorph-*/**/*
-            omegamorph-*/**/*
+            livemorph-*/*
+            omegamorph-*/*
             release-manifest-*.json

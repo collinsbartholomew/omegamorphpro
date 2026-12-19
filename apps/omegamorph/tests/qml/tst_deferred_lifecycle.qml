@@ -337,7 +337,7 @@ TestCase {
             // so same-turn destruction can only strand a plain shell request.
             compare(findDialog(panel), null,
                     "the preset panel must not embed a dialog the shell would have to clean up")
-            const trigger = findByAccessibleName(panel, "Save as preset")
+            const trigger = findByAccessibleName(panel, "SAVE AS PRESET")
             verify(trigger !== null)
             trigger.forceActiveFocus()
             tryVerify(function() { return trigger.activeFocus }, 1000)
@@ -378,7 +378,7 @@ TestCase {
                 "a pending initial-focus timer must be cancelled when the dialog closes before it fires")
         wait(50)
         tryVerify(function() { return !dialog.opened })
-        const cancel = findByAccessibleName(dialog.contentItem, "Cancel")
+        const cancel = findByAccessibleName(dialog.contentItem, "CANCEL")
         verify(cancel !== null)
         compare(cancel.activeFocus, false,
                 "the cancelled initial focus must never move focus into the closed dialog")
@@ -404,7 +404,7 @@ TestCase {
         dialog.exit = null
         invoker.forceActiveFocus()
         dialog.open()
-        const cancel = findByAccessibleName(dialog.contentItem, "Cancel")
+        const cancel = findByAccessibleName(dialog.contentItem, "CANCEL")
         verify(cancel !== null)
         tryVerify(function() { return dialog.opened && cancel.activeFocus }, 2000)
         dialog.close()
@@ -462,7 +462,7 @@ TestCase {
             if (route.indexOf("/models/") === 0 && win.pageItem.workspaceItem !== undefined
                     && win.pageItem.workspaceItem !== null) {
                 const workspace = win.pageItem.workspaceItem
-                for (const surface of ["batch", "api", "about", "realtime"])
+                for (const surface of ["batch", "about", "realtime"])
                     workspace.selectSurface(surface)
             }
             win.destroy()

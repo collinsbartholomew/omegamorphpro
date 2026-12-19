@@ -22,7 +22,7 @@ Item {
     visible: open
     z: Theme.zDrawer
     Accessible.role: Accessible.Dialog
-    Accessible.name: qsTr("Help")
+    Accessible.name: qsTr("HELP")
 
     onOpenChanged: {
         if (open) {
@@ -48,92 +48,92 @@ Item {
     // dataPrivacy, contactSupport)
     readonly property var faq: [
         {
-            q: qsTr("How does Swap Mode work?"),
-            a: qsTr("Your webcam feed is streamed to our AI model, which transforms you into a chosen character in real time. The swapped video plays on the Stage, and you can send it to OBS, a virtual camera, or popout windows.")
+            q: qsTr("HOW DOES SWAP MODE WORK?"),
+            a: qsTr("YOUR WEBCAM FEED IS STREAMED TO OUR AI MODEL, WHICH TRANSFORMS YOU INTO A CHOSEN CHARACTER IN REAL TIME. THE SWAPPED VIDEO PLAYS ON THE STAGE, AND YOU CAN SEND IT TO OBS, A VIRTUAL CAMERA, OR POPOUT WINDOWS.")
         },
         {
-            q: qsTr("Can I change the swap engine or remove the watermark?"),
-            a: qsTr("Standard is watermark-free at %1 credits/sec. HD adds smooth 30fps at %2 credits/sec (the HD multiplier). Switch engines between swaps from the stage controls.").arg(Backend.creditsPerSecond.toFixed(0)).arg((Backend.creditsPerSecond * Math.max(1, Backend.hdMultiplier)).toFixed(0))
+            q: qsTr("CAN I CHANGE THE SWAP ENGINE OR REMOVE THE WATERMARK?"),
+            a: qsTr("STANDARD IS WATERMARK-FREE AT %1 CREDITS/SEC. HD ADDS SMOOTH 30FPS AT %2 CREDITS/SEC (THE HD MULTIPLIER). SWITCH ENGINES BETWEEN SWAPS FROM THE STAGE CONTROLS.").arg(Backend.creditsPerSecond.toFixed(0)).arg((Backend.creditsPerSecond * Math.max(1, Backend.hdMultiplier)).toFixed(0))
         },
         {
-            q: qsTr("What are credits and how do they work?"),
-            a: qsTr("Credits are the currency for live swaps. %1 credits = 1 second of swapped video at Standard rate. The meter only runs while swapped frames are actually on screen — warmup and idle cost nothing.").arg(Backend.creditsPerSecond.toFixed(0))
+            q: qsTr("WHAT ARE CREDITS AND HOW DO THEY WORK?"),
+            a: qsTr("CREDITS ARE THE CURRENCY FOR LIVE SWAPS. %1 CREDITS = 1 SECOND OF SWAPPED VIDEO AT STANDARD RATE. THE METER ONLY RUNS WHILE SWAPPED FRAMES ARE ACTUALLY ON SCREEN — WARMUP AND IDLE COST NOTHING.").arg(Backend.creditsPerSecond.toFixed(0))
         },
         {
-            q: qsTr("How do I capture LiveMorph in OBS?"),
-            a: qsTr("Start the OBS stream from the action bar, then add a Browser Source in OBS pointing at the MJPEG stream URL shown in the status bar. You can also drag the popout window straight into an OBS scene, or capture the Preview window (1280×720, OBS-capturable) — use Clean Mode (Ctrl+Shift+C) to hide its chrome.")
+            q: qsTr("HOW DO I CAPTURE LIVEMORPH IN OBS?"),
+            a: qsTr("START THE OBS STREAM FROM THE ACTION BAR, THEN ADD A BROWSER SOURCE IN OBS POINTING AT THE MJPEG STREAM URL SHOWN IN THE STATUS BAR. YOU CAN ALSO DRAG THE POPOUT WINDOW STRAIGHT INTO AN OBS SCENE, OR CAPTURE THE PREVIEW WINDOW (1280×720, OBS-CAPTURABLE) — USE CLEAN MODE (CTRL+SHIFT+C) TO HIDE ITS CHROME.")
         },
         {
-            q: qsTr("The preview is black / I see nothing"),
-            a: qsTr("A black Stage usually means the camera feed hasn't reached the engine yet. Check that no other app is using the camera, that the connection pill shows connected, and give the first frame up to 35 seconds to arrive.")
+            q: qsTr("THE PREVIEW IS BLACK / I SEE NOTHING"),
+            a: qsTr("A BLACK STAGE USUALLY MEANS THE CAMERA FEED HASN'T REACHED THE ENGINE YET. CHECK THAT NO OTHER APP IS USING THE CAMERA, THAT THE CONNECTION PILL SHOWS CONNECTED, AND GIVE THE FIRST FRAME UP TO 35 SECONDS TO ARRIVE.")
         },
         {
-            q: qsTr("Sign-in keeps failing"),
-            a: qsTr("Check your spam folder and make sure the email address is correct. Codes expire after a few minutes. If you still can't sign in, request a new code — the previous link keeps working until it expires.")
+            q: qsTr("SIGN-IN KEEPS FAILING"),
+            a: qsTr("CHECK YOUR SPAM FOLDER AND MAKE SURE THE EMAIL ADDRESS IS CORRECT. CODES EXPIRE AFTER A FEW MINUTES. IF YOU STILL CAN'T SIGN IN, REQUEST A NEW CODE — THE PREVIOUS LINK KEEPS WORKING UNTIL IT EXPIRES.")
         },
         {
-            q: qsTr("I paid but credits did not arrive"),
-            a: qsTr("Reopen the app and wait about 30 seconds — crypto settlements can take a few minutes to confirm on the network. If credits still haven't landed, contact support with your payment reference and we'll resolve it manually.")
+            q: qsTr("I PAID BUT CREDITS DID NOT ARRIVE"),
+            a: qsTr("REOPEN THE APP AND WAIT ABOUT 30 SECONDS — CRYPTO SETTLEMENTS CAN TAKE A FEW MINUTES TO CONFIRM ON THE NETWORK. IF CREDITS STILL HAVEN'T LANDED, CONTACT SUPPORT WITH YOUR PAYMENT REFERENCE AND WE'LL RESOLVE IT MANUALLY.")
         },
         {
-            q: qsTr("The stream disconnects mid-session"),
-            a: qsTr("You pay for frames, not time. If the connection drops before frames reached your screen, the warmup period is free; if you were mid-swap the meter stops the moment frames stop. Reconnect and the session resumes fresh.")
+            q: qsTr("THE STREAM DISCONNECTS MID-SESSION"),
+            a: qsTr("YOU PAY FOR FRAMES, NOT TIME. IF THE CONNECTION DROPS BEFORE FRAMES REACHED YOUR SCREEN, THE WARMUP PERIOD IS FREE; IF YOU WERE MID-SWAP THE METER STOPS THE MOMENT FRAMES STOP. RECONNECT AND THE SESSION RESUMES FRESH.")
         },
         {
-            q: qsTr("Can I get a refund?"),
-            a: qsTr("Credits are non-refundable once delivered, but we review billing issues case by case. If a payment failed but you were charged, or a technical fault burned credits, contact support with your order reference and we'll make it right.")
+            q: qsTr("CAN I GET A REFUND?"),
+            a: qsTr("CREDITS ARE NON-REFUNDABLE ONCE DELIVERED, BUT WE REVIEW BILLING ISSUES CASE BY CASE. IF A PAYMENT FAILED BUT YOU WERE CHARGED, OR A TECHNICAL FAULT BURNED CREDITS, CONTACT SUPPORT WITH YOUR ORDER REFERENCE AND WE'LL MAKE IT RIGHT.")
         },
         {
-            q: qsTr("Where is my data stored? Is it private?"),
-            a: qsTr("Camera frames are processed in real time to produce the swap and are not stored. Your reference images are kept only as reusable characters you control — delete them from your library anytime.")
+            q: qsTr("WHERE IS MY DATA STORED? IS IT PRIVATE?"),
+            a: qsTr("CAMERA FRAMES ARE PROCESSED IN REAL TIME TO PRODUCE THE SWAP AND ARE NOT STORED. YOUR REFERENCE IMAGES ARE KEPT ONLY AS REUSABLE CHARACTERS YOU CONTROL — DELETE THEM FROM YOUR LIBRARY ANYTIME.")
         },
         {
-            q: qsTr("How do I contact support?"),
-            a: qsTr("Use the Contact support link in this drawer's footer. For bugs, tap Report a bug - it copies a diagnostics summary that you can paste straight into the support page.")
+            q: qsTr("HOW DO I CONTACT SUPPORT?"),
+            a: qsTr("USE THE CONTACT SUPPORT LINK IN THIS DRAWER'S FOOTER. FOR BUGS, TAP REPORT A BUG - IT COPIES A DIAGNOSTICS SUMMARY THAT YOU CAN PASTE STRAIGHT INTO THE SUPPORT PAGE.")
         },
         {
-            q: qsTr("How do I record my swap?"),
-            a: qsTr("Press F12 (or the REC button in the action bar) to start/stop recording the morphed output. Files save to your chosen recordings folder (Settings > Recording) as .mp4, with crash recovery that re-offers orphaned .part files on next launch.")
+            q: qsTr("HOW DO I RECORD MY SWAP?"),
+            a: qsTr("PRESS F12 (OR THE REC BUTTON IN THE ACTION BAR) TO START/STOP RECORDING THE MORPHED OUTPUT. FILES SAVE TO YOUR CHOSEN RECORDINGS FOLDER (SETTINGS > RECORDING) AS .MP4, WITH CRASH RECOVERY THAT RE-OFFERS ORPHANED .PART FILES ON NEXT LAUNCH.")
         },
         {
-            q: qsTr("How do I use the virtual camera?"),
-            a: qsTr("Settings > Stream > Start Virtual Camera exposes the swapped video as a system camera (v4l2loopback on Linux, OBS Virtual Camera on Windows). Pick it as the camera in Zoom, Meet, Discord, etc.")
+            q: qsTr("HOW DO I USE THE VIRTUAL CAMERA?"),
+            a: qsTr("SETTINGS > STREAM > START VIRTUAL CAMERA EXPOSES THE SWAPPED VIDEO AS A SYSTEM CAMERA (V4L2LOOPBACK ON LINUX, OBS VIRTUAL CAMERA ON WINDOWS). PICK IT AS THE CAMERA IN ZOOM, MEET, DISCORD, ETC.")
         },
         {
-            q: qsTr("How do I add my own character?"),
-            a: qsTr("In the workshop, drop an image into an empty slot (or use Customize > Save as character). Accept the upload consent once; the image is stored as a reusable character you can rename, delete, or hide.")
+            q: qsTr("HOW DO I ADD MY OWN CHARACTER?"),
+            a: qsTr("IN THE WORKSHOP, DROP AN IMAGE INTO AN EMPTY SLOT (OR USE CUSTOMIZE > SAVE AS CHARACTER). ACCEPT THE UPLOAD CONSENT ONCE; THE IMAGE IS STORED AS A REUSABLE CHARACTER YOU CAN RENAME, DELETE, OR HIDE.")
         },
         {
-            q: qsTr("What are presets and prompts?"),
-            a: qsTr("Presets are saved prompt styles. The prompt bar under the stage commits your text prompt to the engine; scene mode adds a background scene on top of the character. The Customize panel has style/scene chips and a reference-image dropzone.")
+            q: qsTr("WHAT ARE PRESETS AND PROMPTS?"),
+            a: qsTr("PRESETS ARE SAVED PROMPT STYLES. THE PROMPT BAR UNDER THE STAGE COMMITS YOUR TEXT PROMPT TO THE ENGINE; SCENE MODE ADDS A BACKGROUND SCENE ON TOP OF THE CHARACTER. THE CUSTOMIZE PANEL HAS STYLE/SCENE CHIPS AND A REFERENCE-IMAGE DROPZONE.")
         },
         {
-            q: qsTr("Keyboard shortcuts?"),
-            a: qsTr("Space = start/stop swap, F12 = record, Ctrl+P = preview window, Ctrl+Shift+P = popout window, ? = this shortcuts sheet, Esc = close topmost overlay. In the preview window: Ctrl+Shift+C toggles clean mode, F11 fullscreen.")
+            q: qsTr("KEYBOARD SHORTCUTS?"),
+            a: qsTr("SPACE = START/STOP SWAP, F12 = RECORD, CTRL+P = PREVIEW WINDOW, CTRL+SHIFT+P = POPOUT WINDOW, ? = THIS SHORTCUTS SHEET, ESC = CLOSE TOPMOST OVERLAY. IN THE PREVIEW WINDOW: CTRL+SHIFT+C TOGGLES CLEAN MODE, F11 FULLSCREEN.")
         },
         {
-            q: qsTr("What is the camera PiP?"),
-            a: qsTr("The draggable picture-in-picture shows your local camera over the stage. Drag it to any corner to dock. Settings > General > Input camera PiP controls when it shows (always / only while swapping / never). It is forced visible until your first successful swap.")
+            q: qsTr("WHAT IS THE CAMERA PIP?"),
+            a: qsTr("THE DRAGGABLE PICTURE-IN-PICTURE SHOWS YOUR LOCAL CAMERA OVER THE STAGE. DRAG IT TO ANY CORNER TO DOCK. SETTINGS > GENERAL > INPUT CAMERA PIP CONTROLS WHEN IT SHOWS (ALWAYS / ONLY WHILE SWAPPING / NEVER). IT IS FORCED VISIBLE UNTIL YOUR FIRST SUCCESSFUL SWAP.")
         },
         {
-            q: qsTr("Standard vs HD engine?"),
-            a: qsTr("Standard is the default engine. HD (smooth 30fps) is available on paid tiers and can be picked from the stage controls (ENGINE segment). HD burns credits at the HD multiplier shown in the rate pill.")
+            q: qsTr("STANDARD VS HD ENGINE?"),
+            a: qsTr("STANDARD IS THE DEFAULT ENGINE. HD (SMOOTH 30FPS) UNLOCKS WITH AN ELIGIBLE CREDIT PACK AND CAN BE PICKED FROM THE STAGE CONTROLS (ENGINE SEGMENT). HD BURNS CREDITS AT THE HD MULTIPLIER SHOWN IN THE RATE PILL.")
         },
         {
-            q: qsTr("Why did my session stop or cool down?"),
-            a: qsTr("Sessions stop when credits run out, the connection fails, or no video frame arrives within 35s. After a failed swap there is a short cooldown (shown on the button) before you can start again.")
+            q: qsTr("WHY DID MY SESSION STOP OR COOL DOWN?"),
+            a: qsTr("SESSIONS STOP WHEN CREDITS RUN OUT, THE CONNECTION FAILS, OR NO VIDEO FRAME ARRIVES WITHIN 35S. AFTER A FAILED SWAP THERE IS A SHORT COOLDOWN (SHOWN ON THE BUTTON) BEFORE YOU CAN START AGAIN.")
         },
         {
-            q: qsTr("Where are my downloads and recordings?"),
-            a: qsTr("The Downloads icon in the top bar lists tutorial videos and downloads from the platform. Recordings live in your recordings folder (Settings > Recording) and appear in the notification center when saved.")
+            q: qsTr("WHERE ARE MY DOWNLOADS AND RECORDINGS?"),
+            a: qsTr("THE DOWNLOADS ICON IN THE TOP BAR LISTS TUTORIAL VIDEOS AND DOWNLOADS FROM THE PLATFORM. RECORDINGS LIVE IN YOUR RECORDINGS FOLDER (SETTINGS > RECORDING) AND APPEAR IN THE NOTIFICATION CENTER WHEN SAVED.")
         },
         {
-            q: qsTr("How do I change language or appearance?"),
-            a: qsTr("Settings > General > Language switches the interface language (translated live, cached locally). Compact chrome collapses the bars on small windows automatically.")
+            q: qsTr("HOW DO I CHANGE LANGUAGE OR APPEARANCE?"),
+            a: qsTr("SETTINGS > GENERAL > LANGUAGE SWITCHES THE INTERFACE LANGUAGE (TRANSLATED LIVE, CACHED LOCALLY). COMPACT CHROME COLLAPSES THE BARS ON SMALL WINDOWS AUTOMATICALLY.")
         },
         {
-            q: qsTr("How do I update or check the version?"),
-            a: qsTr("Settings > About shows the current version and has a Check for updates button. The app also notifies you when a new version is available.")
+            q: qsTr("HOW DO I UPDATE OR CHECK THE VERSION?"),
+            a: qsTr("SETTINGS > ABOUT SHOWS THE CURRENT VERSION AND HAS A CHECK FOR UPDATES BUTTON. THE APP ALSO NOTIFIES YOU WHEN A NEW VERSION IS AVAILABLE.")
         }
     ]
 
@@ -239,7 +239,7 @@ Item {
                         iconColor: Colors.accentHover
                     }
                     Text {
-                        text: qsTr("Help")
+                        text: qsTr("HELP")
                         color: Colors.textPrimary
                         font.family: Theme.fontHeading.family
                         font.pixelSize: Theme.fontHeading.pixelSize
@@ -251,7 +251,7 @@ Item {
                         name: "x"
                         iconSize: 14
                         emphasis: true
-                        accessibleName: qsTr("Close help")
+                        accessibleName: qsTr("CLOSE HELP")
                         Layout.alignment: Qt.AlignVCenter
                         onClicked: root.open = false
                     }
@@ -295,8 +295,8 @@ Item {
                                 Accessible.role: Accessible.Button
                                 Accessible.name: faqItem.item.q
                                 Accessible.description: faqItem.expanded
-                                    ? qsTr("Expanded. Activate to collapse.")
-                                    : qsTr("Collapsed. Activate to expand.")
+                                    ? qsTr("EXPANDED. ACTIVATE TO COLLAPSE.")
+                                    : qsTr("COLLAPSED. ACTIVATE TO EXPAND.")
                                 onClicked: root.expandedIndex = faqItem.expanded ? -1 : faqItem.index
                                 background: Rectangle {
                                     radius: Theme.radiusMd
@@ -409,21 +409,21 @@ Item {
 
                     GhostButton {
                         height: 40
-                        text: qsTr("Contact support")
+                        text: qsTr("CONTACT SUPPORT")
                         iconName: "mail"
                         onClicked: Backend.openExternal(Constants.urlSupport)
                     }
                     GhostButton {
                         height: 40
-                        text: root.bugReportFlash.length ? qsTr("Copied!") : qsTr("Report a bug")
+                        text: root.bugReportFlash.length ? qsTr("COPIED!") : qsTr("REPORT A BUG")
                         iconName: root.bugReportFlash.length ? "check" : "copy"
                         onClicked: {
                             Backend.copyToClipboard(
-                                qsTr("LiveMorph v%1 · %2 · device %3")
+                                qsTr("LIVEMORPH V%1 · %2 · DEVICE %3")
                                     .arg(App.appVersion || Backend.appVersion)
                                     .arg(Qt.platform.os)
                                     .arg(Backend.deviceId))
-                            root.bugReportFlash = qsTr("Copied!")
+                            root.bugReportFlash = qsTr("COPIED!")
                             flashTimer.restart()
                         }
                     }
@@ -433,7 +433,7 @@ Item {
                         compact: true
                         destructive: true
                         height: 40
-                        text: qsTr("Report content")
+                        text: qsTr("REPORT CONTENT")
                         iconName: "shield-alert"
                         onClicked: Backend.openExternal(Constants.urlReport)
                     }
@@ -442,7 +442,7 @@ Item {
                     // policy.
                     GhostButton {
                         height: 40
-                        text: qsTr("Read AUP")
+                        text: qsTr("READ AUP")
                         iconName: "file-text"
                         onClicked: Backend.openExternal(Constants.urlAup)
                     }

@@ -132,7 +132,7 @@ RecordingManager::RecordingManager(ConfigManager *config, BackendClient *backend
                     emit recordingSaved(m_lastPath);
                 else
                     emit recordingFailed(m_lastError.isEmpty()
-                                             ? tr("Recording kept as .part — recover it from Settings")
+                                             ? tr("RECORDING KEPT AS .PART — RECOVER IT FROM SETTINGS")
                                              : m_lastError);
                 listRecent();
                 return;
@@ -154,7 +154,7 @@ RecordingManager::RecordingManager(ConfigManager *config, BackendClient *backend
                     emit recordingSaved(m_lastPath);
                 else
                     emit recordingFailed(m_lastError.isEmpty()
-                                             ? tr("Recording kept as .part — recover it from Settings")
+                                             ? tr("RECORDING KEPT AS .PART — RECOVER IT FROM SETTINGS")
                                              : m_lastError);
                 if (m_backend && m_backend->reachable())
                     m_backend->stopRecording(QStringLiteral("camera_stopped"));
@@ -185,7 +185,7 @@ RecordingManager::RecordingManager(ConfigManager *config, BackendClient *backend
             }
             // Failed at start / mid-recording (device unplugged etc.).
             if (m_recording && m_captureSource == CaptureSource::Camera) {
-                setError(tr("Camera recording failed: %1").arg(msg));
+                setError(tr("CAMERA RECORDING FAILED: %1").arg(msg));
                 stopRecording(QStringLiteral("camera_error"));
             }
         });
@@ -297,13 +297,13 @@ bool RecordingManager::startRecording(const QString &characterId)
     // (renames it to the OLD recording's final name). Block until finalize
     // completes — the user can retry a moment later.
     if (m_cameraFinalizePending) {
-        setError(tr("Previous recording is still finalizing — try again in a moment"));
+        setError(tr("PREVIOUS RECORDING IS STILL FINALIZING — TRY AGAIN IN A MOMENT"));
         emit recordingFailed(m_lastError);
         return false;
     }
     clearError();
     if (m_outputDir.isEmpty() || !QDir().mkpath(m_outputDir)) {
-        setError(tr("Recording folder is not writable"));
+        setError(tr("RECORDING FOLDER IS NOT WRITABLE"));
         emit recordingFailed(m_lastError);
         return false;
     }
@@ -345,7 +345,7 @@ bool RecordingManager::startRecording(const QString &characterId)
                                          : QStringLiteral("balanced");
         const int bitrateKbps = (quality == QLatin1String("high")) ? 4000 : 2700;
         if (!m_morphRec->open(m_currentPath, fps, bitrateKbps, &recErr)) {
-            setError(tr("Recorder pipeline failed to start: %1").arg(recErr));
+            setError(tr("RECORDER PIPELINE FAILED TO START: %1").arg(recErr));
             delete m_morphRec;
             m_morphRec = nullptr;
             emit recordingFailed(m_lastError);
@@ -359,14 +359,14 @@ bool RecordingManager::startRecording(const QString &characterId)
         m_tempPath = m_currentPath + QStringLiteral(".part");
         const QString path = m_camera->startLocalRecording(m_tempPath);
         if (path.isEmpty()) {
-            setError(tr("Could not start local camera recording"));
+            setError(tr("COULD NOT START LOCAL CAMERA RECORDING"));
             m_tempPath.clear();
             emit recordingFailed(m_lastError);
             return false;
         }
         m_captureSource = CaptureSource::Camera;
     } else {
-        setError(tr("Nothing to record — start a morph session first"));
+        setError(tr("NOTHING TO RECORD — START A MORPH SESSION FIRST"));
         emit recordingFailed(m_lastError);
         return false;
     }
@@ -404,7 +404,7 @@ bool RecordingManager::startRecording(const QString &characterId)
         m_maxDurationTimer->setSingleShot(true);
         connect(m_maxDurationTimer, &QTimer::timeout, this, [this]() {
             if (m_recording) {
-                setError(tr("Recording stopped — 45 minute limit reached"));
+                setError(tr("RECORDING STOPPED — 45 MINUTE LIMIT REACHED"));
                 stopRecording(QStringLiteral("max_duration"));
             }
         });
@@ -454,7 +454,7 @@ bool RecordingManager::promoteTempFile()
         m_tempPath.clear();
         return true;
     }
-    setError(tr("Could not finalize recording — kept as .part for recovery"));
+    setError(tr("COULD NOT FINALIZE RECORDING — KEPT AS .PART FOR RECOVERY"));
     return false;
 }
 
@@ -496,7 +496,7 @@ void RecordingManager::stopRecording(const QString &reason)
                 emit recordingSaved(m_lastPath);
             else
                 emit recordingFailed(m_lastError.isEmpty()
-                                         ? tr("Recording kept as .part — recover it from Settings")
+                                         ? tr("RECORDING KEPT AS .PART — RECOVER IT FROM SETTINGS")
                                          : m_lastError);
             listRecent();
         });
@@ -507,7 +507,7 @@ void RecordingManager::stopRecording(const QString &reason)
             emit recordingSaved(m_lastPath);
         else
             emit recordingFailed(m_lastError.isEmpty()
-                                    ? tr("Recording kept as .part — recover it from Settings")
+                                    ? tr("RECORDING KEPT AS .PART — RECOVER IT FROM SETTINGS")
                                     : m_lastError);
     }
 

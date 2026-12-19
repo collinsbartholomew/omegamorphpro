@@ -68,10 +68,10 @@ TestCase {
     function test_grid_model_options_and_labels() {
         const grid = createTemporaryObject(gridComp, root)
         compare(grid.modelOptions, ["all", "lucy", "lucy-restyle", "lucy-vton"])
-        compare(grid.modelLabel("all"), "All models")
-        compare(grid.modelLabel("lucy"), "Lucy")
-        compare(grid.modelLabel("lucy-restyle"), "Lucy Restyle")
-        compare(grid.modelLabel("lucy-vton"), "Lucy Try-On")
+        compare(grid.modelLabel("all"), "ALL MODELS")
+        compare(grid.modelLabel("lucy"), "LUCY")
+        compare(grid.modelLabel("lucy-restyle"), "LUCY RESTYLE")
+        compare(grid.modelLabel("lucy-vton"), "LUCY TRY-ON")
         compare(grid.modelLabel("custom"), "custom")
         grid.selectModel("lucy")
         compare(grid.modelFilter, "lucy")
@@ -116,7 +116,7 @@ TestCase {
         compare(tile.effectiveName, "Cyber")
         compare(tile.effectivePrompt, "neon")
         compare(tile.effectiveModel, "lucy")
-        compare(tile.modelLabel, "Lucy")
+        compare(tile.modelLabel, "LUCY")
         compare(tile.effectiveVisibility, "org")
         compare(tile.builtIn, true)
         tile.presetId = "override"
@@ -124,18 +124,18 @@ TestCase {
         tile.preset = null
         tile.presetId = ""
         tile.presetName = ""
-        compare(tile.effectiveName, "Untitled preset")
+        compare(tile.effectiveName, "UNTITLED PRESET")
         compare(tile.effectiveVisibility, "private")
         compare(tile.builtIn, false)
     }
 
     function test_tile_model_labels() {
         const tile = createTemporaryObject(tileComp, root)
-        compare(tile.labelForModel("lucy"), "Lucy")
-        compare(tile.labelForModel("lucy-restyle"), "Lucy Restyle")
-        compare(tile.labelForModel("lucy-vton"), "Lucy Try-On")
-        compare(tile.labelForModel("general"), "Any model")
-        compare(tile.labelForModel(""), "Any model")
+        compare(tile.labelForModel("lucy"), "LUCY")
+        compare(tile.labelForModel("lucy-restyle"), "LUCY RESTYLE")
+        compare(tile.labelForModel("lucy-vton"), "LUCY TRY-ON")
+        compare(tile.labelForModel("general"), "ANY MODEL")
+        compare(tile.labelForModel(""), "ANY MODEL")
         compare(tile.labelForModel("other"), "other")
     }
 
@@ -164,7 +164,7 @@ TestCase {
         verify(keys.indexOf("f1") >= 0)
         compare(keys.indexOf("f2"), -1)
         const general = data[keys.indexOf("default")]
-        compare(general.name, "General")
+        compare(general.name, "GENERAL")
         compare(general.items.length, 2)
         const fav = data[keys.indexOf("f1")]
         compare(fav.name, "Favorites")

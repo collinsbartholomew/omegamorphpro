@@ -1878,7 +1878,7 @@ private slots:
         // The client polls until the browser callback lands a ticket, then exchanges it.
         QTRY_VERIFY_WITH_TIMEOUT(pollCount >= 1, 4000);
         QTRY_VERIFY_WITH_TIMEOUT(!fixture.session->isGoogleAuthPending(), 8000);
-        QVERIFY(fixture.session->isAuthenticated());
+        QVERIFY2(fixture.session->isAuthenticated(), qPrintable(fixture.session->errorMessage()));
         QCOMPARE(fixture.session->accessToken(), accessGoogle);
         QCOMPARE(storedRefreshToken(), refreshGoogle);
         QCOMPARE(signedIn.size(), 1);

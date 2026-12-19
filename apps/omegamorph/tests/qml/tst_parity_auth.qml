@@ -141,17 +141,17 @@ TestCase {
     function test_mode_transitions_and_titles() {
         const page = makePage()
         compare(page.mode, "login")
-        compare(page.title, "Welcome back")
+        compare(page.title, "WELCOME BACK")
         verify(page.setMode("register"))
         compare(page.mode, "register")
-        compare(page.title, "Create your account")
+        compare(page.title, "CREATE YOUR ACCOUNT")
         verify(page.setMode("reset-request"))
-        compare(page.title, "Reset your password")
+        compare(page.title, "RESET YOUR PASSWORD")
         verify(page.setMode("reset"))
         compare(page.mode, "reset")
         verify(page.setMode("code"))
         compare(page.mode, "code")
-        compare(page.title, "Check your email")
+        compare(page.title, "CHECK YOUR EMAIL")
         compare(page.setMode("bogus"), false)
         compare(page.setMode("login"), true)
         // Mode switches are blocked while a credential operation is pending.
@@ -164,22 +164,22 @@ TestCase {
 
     function test_login_validation_and_field_focus() {
         const page = makePage()
-        const emailInput = findNamed(page, "Email address")
-        const passwordInput = findNamed(page, "Password")
+        const emailInput = findNamed(page, "EMAIL ADDRESS")
+        const passwordInput = findNamed(page, "PASSWORD")
         verify(emailInput !== null)
         verify(passwordInput !== null)
 
         page.emailInput.text = "not-an-email"
         verify(!page.submitLogin())
         compare(page.errorField, "email")
-        compare(page.fieldError, "Enter a valid email address.")
+        compare(page.fieldError, "ENTER A VALID EMAIL ADDRESS.")
         tryVerify(function() { return emailInput.activeFocus }, 1000)
 
         page.emailInput.text = "ada@example.com"
         page.passwordInput.text = "short"
         verify(!page.submitLogin())
         compare(page.errorField, "password")
-        compare(page.fieldError, "Password must be 8 to 72 UTF-8 bytes.")
+        compare(page.fieldError, "PASSWORD MUST BE 8 TO 72 UTF-8 BYTES.")
         tryVerify(function() { return passwordInput.activeFocus }, 1000)
 
         page.passwordInput.text = "long-enough-password"
@@ -188,7 +188,7 @@ TestCase {
         compare(page.pendingAction, "login")
         compare(Auth.lastLoginEmail, "ada@example.com")
         compare(page.controlsLocked, true)
-        compare(findButton(page, "Signing in").enabled, false)
+        compare(findButton(page, "SIGNING IN").enabled, false)
 
         // A server error clears the pending state and is surfaced.
         Auth.errorMessage = "Email or password is incorrect."
@@ -206,12 +206,12 @@ TestCase {
     function test_registration_validation_terms_and_focus() {
         const page = makePage()
         verify(page.setMode("register"))
-        const displayName = findNamed(page, "Display name (optional)")
-        const emailInput = findNamed(page, "Email address")
-        const passwordInput = findNamed(page, "Password")
-        const confirmInput = findNamed(page, "Confirm password")
-        const referralInput = findNamed(page, "Referral code (optional)")
-        const terms = findNamed(page, "I accept the Terms and Conditions")
+        const displayName = findNamed(page, "DISPLAY NAME (OPTIONAL)")
+        const emailInput = findNamed(page, "EMAIL ADDRESS")
+        const passwordInput = findNamed(page, "PASSWORD")
+        const confirmInput = findNamed(page, "CONFIRM PASSWORD")
+        const referralInput = findNamed(page, "REFERRAL CODE (OPTIONAL)")
+        const terms = findNamed(page, "I ACCEPT THE TERMS AND CONDITIONS")
         verify(displayName !== null && emailInput !== null && passwordInput !== null)
         verify(confirmInput !== null && referralInput !== null && terms !== null)
 
@@ -220,7 +220,7 @@ TestCase {
         confirmInput.text = "password-2"
         verify(!page.submitRegistration())
         compare(page.errorField, "confirmPassword")
-        compare(page.fieldError, "Passwords do not match.")
+        compare(page.fieldError, "PASSWORDS DO NOT MATCH.")
         tryVerify(function() { return confirmInput.activeFocus }, 1000)
 
         confirmInput.text = "password-1"
@@ -245,10 +245,10 @@ TestCase {
         compare(Auth.lastRegistrationEmail, "ada@example.com")
         Auth.registrationCompleted()
         compare(page.pendingAction, "")
-        verify(page.successMessage.indexOf("Account created") === 0)
+        verify(page.successMessage.indexOf("ACCOUNT CREATED") === 0)
         compare(page.passwordInput.text, "")
         compare(displayName.text, "")
-        compare(findNamed(page, "Referral code (optional)").text, "")
+        compare(findNamed(page, "REFERRAL CODE (OPTIONAL)").text, "")
     }
 
     function test_password_reset_request_and_complete() {
@@ -260,9 +260,9 @@ TestCase {
         compare(Auth.lastResetEmail, "ada@example.com")
         // The stub answers synchronously, so the pending action is already cleared.
         compare(page.pendingAction, "")
-        verify(page.successMessage.indexOf("Reset instructions") === 0)
+        verify(page.successMessage.indexOf("RESET INSTRUCTIONS") === 0)
 
-        const haveToken = findButton(page, "I have a reset token")
+        const haveToken = findButton(page, "I HAVE A RESET TOKEN")
         verify(haveToken !== null)
         haveToken.clicked()
         compare(page.mode, "reset")
@@ -271,17 +271,17 @@ TestCase {
         page.resetToken = "short"
         verify(!page.submitCurrent())
         compare(page.errorField, "resetToken")
-        compare(page.fieldError, "Enter the complete password reset token.")
-        const tokenInput = findNamed(page, "Reset token")
+        compare(page.fieldError, "ENTER THE COMPLETE PASSWORD RESET TOKEN.")
+        const tokenInput = findNamed(page, "RESET TOKEN")
         tryVerify(function() { return tokenInput.activeFocus }, 1000)
 
         const resetFixture = "reset-token-0123456789abcdef"
         page.resetToken = resetFixture
-        findNamed(page, "New password").text = "new-password-1"
-        findNamed(page, "Confirm new password").text = "different-1"
+        findNamed(page, "NEW PASSWORD").text = "new-password-1"
+        findNamed(page, "CONFIRM NEW PASSWORD").text = "different-1"
         verify(!page.submitCurrent())
         compare(page.errorField, "confirmNewPassword")
-        findNamed(page, "Confirm new password").text = "new-password-1"
+        findNamed(page, "CONFIRM NEW PASSWORD").text = "new-password-1"
 
         const op = page.submitCurrent()
         verify(op > 0)
@@ -290,14 +290,14 @@ TestCase {
 
         Auth.passwordResetCompleted()
         compare(page.mode, "login")
-        verify(page.successMessage.indexOf("Password updated") === 0)
+        verify(page.successMessage.indexOf("PASSWORD UPDATED") === 0)
         compare(page.resetToken, "")
         compare(page.passwordInput.text, "")
     }
 
     function test_email_code_mode_request_verify_and_email_change() {
         const page = makePage()
-        const codeLink = findButton(page, "Email me a sign-in code")
+        const codeLink = findButton(page, "EMAIL ME A SIGN-IN CODE")
         verify(codeLink !== null)
         codeLink.clicked()
         compare(page.mode, "code")
@@ -317,17 +317,17 @@ TestCase {
         compare(page.pendingAction, "")
         verify(page.successMessage.indexOf("ada@example.com") >= 0)
         verify(page.subtitle.indexOf("ada@example.com") >= 0)
-        compare(page.primaryText(), "Verify code")
-        const codeInput = findNamed(page, "Sign-in code")
+        compare(page.primaryText(), "VERIFY CODE")
+        const codeInput = findNamed(page, "SIGN-IN CODE")
         verify(codeInput !== null)
         tryVerify(function() { return codeInput.activeFocus }, 1000)
-        verify(findButton(page, "Resend code") !== null)
+        verify(findButton(page, "RESEND CODE") !== null)
 
         // Too-short code is rejected locally on the code field.
         codeInput.text = "12"
         verify(!page.submitCurrent())
         compare(page.errorField, "code")
-        compare(page.fieldError, "Enter the sign-in code from your email.")
+        compare(page.fieldError, "ENTER THE SIGN-IN CODE FROM YOUR EMAIL.")
         tryVerify(function() { return codeInput.activeFocus }, 1000)
 
         codeInput.text = "246810"
@@ -337,7 +337,7 @@ TestCase {
         compare(Auth.lastOtpVerify, "ada@example.com|246810")
         Auth.otpCodeVerified()
         compare(page.pendingAction, "")
-        verify(page.successMessage.indexOf("Code verified") === 0)
+        verify(page.successMessage.indexOf("CODE VERIFIED") === 0)
         compare(page.codeInput.text, "")
 
         // A different email must request a new code, not verify against the old one.
@@ -345,7 +345,7 @@ TestCase {
         Auth.pendingOtpEmail = "ada@example.com"
         page.emailInput.text = "bob@example.com"
         compare(page.codeSentForEmail, false)
-        compare(page.primaryText(), "Email me a code")
+        compare(page.primaryText(), "EMAIL ME A CODE")
         const resendOp = page.submitCurrent()
         verify(resendOp > 0)
         compare(page.pendingAction, "code-request")
@@ -354,7 +354,7 @@ TestCase {
         Auth.otpCodeRequested("bob@example.com")
         compare(page.codeSentForEmail, true)
 
-        findButton(page, "Back to sign in").clicked()
+        findButton(page, "BACK TO SIGN IN").clicked()
         compare(page.mode, "login")
         compare(page.passwordInput.visible, true)
     }
@@ -378,8 +378,8 @@ TestCase {
         Auth.errorChanged()
         compare(page.pendingAction, "")
         verify(findNamed(page, "That code is incorrect or expired. Request a new one.") !== null)
-        compare(page.primaryText(), "Email me a code")
-        compare(findButton(page, "Resend code"), null)
+        compare(page.primaryText(), "EMAIL ME A CODE")
+        compare(findButton(page, "RESEND CODE"), null)
 
         // Expired code and OTP-unavailable are surfaced too.
         Auth.errorMessage = "The code expired. Request a new one."
@@ -400,10 +400,10 @@ TestCase {
         compare(page.pendingAction, "login")
         compare(page.controlsLocked, true)
         compare(page.readyToSubmit(), false)
-        compare(findNamed(page, "Email address").enabled, false)
-        compare(findNamed(page, "Password").enabled, false)
-        compare(findButton(page, "Forgot password?").enabled, false)
-        compare(findButton(page, "Email me a sign-in code").enabled, false)
+        compare(findNamed(page, "EMAIL ADDRESS").enabled, false)
+        compare(findNamed(page, "PASSWORD").enabled, false)
+        compare(findButton(page, "FORGOT PASSWORD?").enabled, false)
+        compare(findButton(page, "EMAIL ME A SIGN-IN CODE").enabled, false)
         // Double submit is refused while pending.
         verify(!page.submitLogin())
         Auth.loginCompleted()
@@ -434,7 +434,7 @@ TestCase {
         verify(!page.submitLogin())
         verify(!page.submitCodeRequest())
         verify(!page.startGoogleSignIn())
-        const primary = findButton(page, "Sign in")
+        const primary = findButton(page, "SIGN IN")
         verify(primary !== null)
         compare(primary.enabled, false)
         verify(findNamed(page, "Too many attempts. Wait before trying again.") !== null)
@@ -448,12 +448,12 @@ TestCase {
     function test_google_sign_in_gating_and_flow() {
         const page = makePage()
         // Server-gated: no button and no start while unavailable.
-        compare(findButton(page, "Continue with Google"), null)
+        compare(findButton(page, "CONTINUE WITH GOOGLE"), null)
         verify(!page.startGoogleSignIn())
 
         Auth.googleAuthAvailable = true
         Auth.googleAuthAvailabilityChanged()
-        const googleButton = findButton(page, "Continue with Google")
+        const googleButton = findButton(page, "CONTINUE WITH GOOGLE")
         verify(googleButton !== null)
         compare(googleButton.Accessible.description.length > 0, true)
 
@@ -496,7 +496,7 @@ TestCase {
         Auth.googleAuthAvailable = false
         Auth.googleAuthAvailabilityChanged()
         compare(page.pendingAction, "")
-        compare(findButton(page, "Continue with Google"), null)
+        compare(findButton(page, "CONTINUE WITH GOOGLE"), null)
     }
 
     function test_session_expired_and_tenant_mismatch_surfaces() {
@@ -505,7 +505,7 @@ TestCase {
         Auth.sessionExpired()
         compare(page.mode, "login")
         compare(page.noticeKind, "warning")
-        verify(page.noticeMessage.indexOf("session expired") >= 0)
+        verify(page.noticeMessage.indexOf("SESSION EXPIRED") >= 0)
 
         Auth.errorMessage = "This session belongs to a different product."
         Auth.errorCode = "tenant_mismatch"
@@ -519,24 +519,24 @@ TestCase {
         compare(Auth.logoutCalls, 1)
         compare(page.pendingAction, "")
         compare(page.mode, "login")
-        verify(page.successMessage.indexOf("Signed out on this device") === 0)
+        verify(page.successMessage.indexOf("SIGNED OUT ON THIS DEVICE") === 0)
         page.logoutAll()
         compare(Auth.logoutAllCalls, 1)
         compare(page.pendingAction, "")
-        verify(page.successMessage.indexOf("Signed out on all devices") === 0)
+        verify(page.successMessage.indexOf("SIGNED OUT ON ALL DEVICES") === 0)
     }
 
     function test_focus_order_and_focus_return_per_mode() {
         const page = makePage()
-        const emailInput = findNamed(page, "Email address")
+        const emailInput = findNamed(page, "EMAIL ADDRESS")
         page.focusCurrent()
         tryVerify(function() { return emailInput.activeFocus }, 1000)
 
         verify(page.setMode("register"))
-        tryVerify(function() { return findNamed(page, "Display name (optional)").activeFocus }, 1000)
+        tryVerify(function() { return findNamed(page, "DISPLAY NAME (OPTIONAL)").activeFocus }, 1000)
 
         verify(page.setMode("reset"))
-        tryVerify(function() { return findNamed(page, "Reset token").activeFocus }, 1000)
+        tryVerify(function() { return findNamed(page, "RESET TOKEN").activeFocus }, 1000)
 
         verify(page.setMode("code"))
         tryVerify(function() { return emailInput.activeFocus }, 1000)
@@ -571,13 +571,13 @@ TestCase {
 
         const details = findAll(account, function(entry) {
             return entry.Accessible !== undefined && entry.Accessible !== null
-                && entry.Accessible.name !== undefined && entry.Accessible.name.indexOf("Available credits:") === 0
+                && entry.Accessible.name !== undefined && entry.Accessible.name.indexOf("AVAILABLE CREDITS:") === 0
         })
         compare(details.length, 1)
-        compare(details[0].Accessible.name, "Available credits: 120")
+        compare(details[0].Accessible.name, "AVAILABLE CREDITS: 120")
         const tierDetail = findAll(account, function(entry) {
             return entry.Accessible !== undefined && entry.Accessible !== null
-                && entry.Accessible.name === "Tier: pro"
+                && entry.Accessible.name === "TIER: pro"
         })
         compare(tierDetail.length, 1)
 
@@ -588,9 +588,9 @@ TestCase {
 
         const refreshSpy = createTemporaryObject(spyComp, root, { target: account, signalName: "refreshRequested" })
         const logoutSpy = createTemporaryObject(spyComp, root, { target: account, signalName: "logoutRequested" })
-        const refreshButton = findButton(account, "Refresh the native session")
-        const signOutButton = findButton(account, "Sign out on this device")
-        const signOutAllButton = findButton(account, "Sign out on all devices")
+        const refreshButton = findButton(account, "REFRESH THE NATIVE SESSION")
+        const signOutButton = findButton(account, "SIGN OUT ON THIS DEVICE")
+        const signOutAllButton = findButton(account, "SIGN OUT ON ALL DEVICES")
         verify(refreshButton !== null && signOutButton !== null && signOutAllButton !== null)
         compare(refreshButton.enabled, true)
         refreshButton.clicked()
@@ -623,7 +623,7 @@ TestCase {
         const menu = createTemporaryObject(accountMenuComp, root, { profile: Auth.profile })
         compare(menu.displayName, "Ada Lovelace")
         compare(menu.tierText, "PRO")
-        compare(menu.Accessible.name, "Account menu for Ada Lovelace")
+        compare(menu.Accessible.name, "ACCOUNT MENU FOR Ada Lovelace")
 
         menu.openMenu(false)
         const popup = popupOf(menu)
@@ -642,7 +642,7 @@ TestCase {
 
         // The credits card is the reference's clickable balance: it opens top-up.
         const credits = byName["accountCredits"]
-        verify(credits.Accessible.name.indexOf("Credits balance:") === 0)
+        verify(credits.Accessible.name.indexOf("CREDITS BALANCE:") === 0)
         verify(credits.Accessible.description.length > 0)
         credits.triggered()
         compare(App.activeDialog, "add-credits")
@@ -685,13 +685,13 @@ TestCase {
         compare(input.maximumLength, -1)
 
         field.password = true
-        const toggle = findNamed(field, "Show password")
+        const toggle = findNamed(field, "SHOW PASSWORD")
         verify(toggle !== null)
         compare(input.echoMode, TextInput.Password)
         toggle.clicked()
         compare(field.passwordVisible, true)
         compare(input.echoMode, TextInput.Normal)
-        compare(findNamed(field, "Hide password") !== null, true)
+        compare(findNamed(field, "HIDE PASSWORD") !== null, true)
         toggle.clicked()
         compare(field.passwordVisible, false)
 
@@ -734,7 +734,7 @@ TestCase {
         compare(detail.displayValue, "ada@example.com")
         compare(detail.Accessible.name, "Email address: ada@example.com")
         detail.value = "   "
-        compare(detail.displayValue, "Not provided")
-        compare(detail.Accessible.name, "Email address: Not provided")
+        compare(detail.displayValue, "NOT PROVIDED")
+        compare(detail.Accessible.name, "Email address: NOT PROVIDED")
     }
 }

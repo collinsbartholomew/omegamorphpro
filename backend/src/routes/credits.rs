@@ -1,5 +1,5 @@
 use crate::auth::middleware::require_user;
-use crate::routes::auth::hash_token;
+use crate::routes::auth::{hash_token_purpose, CRED_CREDIT};
 use crate::config::Config;
 use crate::db::{new_id, Db};
 use crate::error::{AppError, AppResult};
@@ -132,7 +132,7 @@ async fn admin_add(
             .find_one(doc! { "_id": &auth.user_id })
             .await?
             .ok_or_else(|| AppError::NotFound("user".into()))?;
-        let key_hash = hash_token(&key);
+        let key_hash = hash_token_purpose(CRED_CREDIT, &key);
         let keys = credit_keys_coll(&db, product);
         let kd = keys
             .find_one(doc! { "key_hash": &key_hash, "product": product.as_str() })
@@ -470,7 +470,7 @@ async fn credits_keys_issue(
         let full = format!("CK-{}-{}", key, crate::models::access_key::random_key_part());
         let doc = doc! {
             "_id": new_id(),
-            "key_hash": hash_token(&full),
+            "key_hash": hash_token_purpose(CRED_CREDIT, &full),
             "credits": credits,
             "product": product.as_str(),
             "used": false,

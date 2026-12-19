@@ -54,7 +54,7 @@ ScrollView {
                     return String(value[names[field]])
             }
         }
-        return qsTr("Example %1").arg(index + 1)
+        return qsTr("EXAMPLE %1").arg(index + 1)
     }
 
     function selectCamera(deviceId) {
@@ -97,7 +97,7 @@ ScrollView {
     }
 
     Accessible.role: Accessible.Grouping
-    Accessible.name: qsTr("Select video input")
+    Accessible.name: qsTr("SELECT VIDEO INPUT")
 
     Component.onCompleted: Media.refreshDevices()
 
@@ -117,7 +117,7 @@ ScrollView {
 
                 Text {
                     Layout.fillWidth: true
-                    text: qsTr("Select video input")
+                    text: qsTr("SELECT VIDEO INPUT")
                     color: Colors.foreground
                     font: Theme.fontTitle
                     wrapMode: Text.WordWrap
@@ -128,7 +128,7 @@ ScrollView {
 
                 Text {
                     Layout.fillWidth: true
-                    text: qsTr("Use a camera, a local video, or one of the bundled examples.")
+                    text: qsTr("PRESS PLAY TO START WITH CAMERA")
                     color: Colors.mutedForeground
                     font: Theme.fontSmall
                     wrapMode: Text.WordWrap
@@ -142,8 +142,8 @@ ScrollView {
                 Layout.minimumWidth: root.compact ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
                 Layout.minimumHeight: root.compact ? Metrics.minimumTouchTarget : Metrics.desktopTargetMin
                 iconText: "×"
-                accessibleName: qsTr("Close input selection")
-                accessibleDescription: qsTr("Return to the realtime stage")
+                accessibleName: qsTr("CLOSE INPUT SELECTION")
+                accessibleDescription: qsTr("RETURN TO THE REALTIME STAGE")
                 onClicked: root.closeRequested()
             }
         }
@@ -158,18 +158,25 @@ ScrollView {
                 objectName: "openCameraButton"
                 Layout.fillWidth: true
                 Layout.minimumHeight: Metrics.minimumTouchTarget
-                text: qsTr("Open camera")
+                text: qsTr("START CAMERA STREAMING")
                 enabled: Media.deviceCount > 0
-                accessibleDescription: Media.deviceCount === 0 ? qsTr("No camera is available") : root.permissionDenied ? qsTr("Recheck camera and microphone access after changing system settings") : qsTr("Start the selected camera")
+                accessibleDescription: Media.deviceCount === 0 ? qsTr("NO CAMERA IS AVAILABLE") : root.permissionDenied ? qsTr("RECHECK CAMERA AND MICROPHONE ACCESS AFTER CHANGING SYSTEM SETTINGS") : qsTr("START THE SELECTED CAMERA")
                 onClicked: root.selectCamera(Media.currentDeviceId)
             }
 
             SecondaryButton {
                 Layout.fillWidth: true
                 Layout.minimumHeight: Metrics.minimumTouchTarget
-                text: qsTr("Upload video")
-                accessibleDescription: qsTr("Choose an MP4, WebM, or MOV video up to 500 MiB")
-                onClicked: uploadDialog.open()
+                text: App.authenticated === false ? qsTr("SIGN IN TO UPLOAD VIDEO") : qsTr("UPLOAD VIDEO")
+                accessibleDescription: App.authenticated === false ? qsTr("SIGN IN BEFORE UPLOADING A VIDEO") : qsTr("CHOOSE AN MP4, WEBM, OR MOV VIDEO UP TO 500 MIB")
+                onClicked: {
+                    if (App.authenticated === false) {
+                        if (typeof App.openAuth === "function")
+                            App.openAuth()
+                        return
+                    }
+                    uploadDialog.open()
+                }
             }
         }
 
@@ -184,11 +191,11 @@ ScrollView {
             textRole: "name"
             valueRole: "id"
             currentIndex: root.cameraIndex()
-            displayText: Media.currentDeviceName.length > 0 ? Media.currentDeviceName : qsTr("Choose camera")
+            displayText: Media.currentDeviceName.length > 0 ? Media.currentDeviceName : qsTr("CHOOSE CAMERA")
             font: Theme.fontSmall
             Accessible.role: Accessible.ComboBox
-            Accessible.name: qsTr("Camera device")
-            Accessible.description: qsTr("Select which camera to open. Use the up and down arrow keys to change the selection.")
+            Accessible.name: qsTr("CAMERA DEVICE")
+            Accessible.description: qsTr("SELECT WHICH CAMERA TO OPEN. USE THE UP AND DOWN ARROW KEYS TO CHANGE THE SELECTION.")
             onActivated: function(index) {
                 const deviceId = cameraCombo.valueAt(index)
                 if (deviceId !== undefined)
@@ -238,7 +245,7 @@ ScrollView {
         Text {
             Layout.fillWidth: true
             visible: root.permissionDenied
-            text: qsTr("Camera or microphone access is denied. Allow access in system settings, then retry. You can still upload a video or choose an example.")
+            text: qsTr("CAMERA OR MICROPHONE ACCESS IS DENIED. ALLOW ACCESS IN SYSTEM SETTINGS, THEN RETRY. YOU CAN STILL UPLOAD A VIDEO OR CHOOSE AN EXAMPLE.")
             color: Colors.warning
             font: Theme.fontSmall
             wrapMode: Text.WordWrap
@@ -248,7 +255,7 @@ ScrollView {
         Text {
             Layout.fillWidth: true
             visible: root.permissionUndetermined
-            text: qsTr("Camera and microphone access has not been decided yet. Grant access to use your camera, or upload a video instead.")
+            text: qsTr("CAMERA AND MICROPHONE ACCESS HAS NOT BEEN DECIDED YET. GRANT ACCESS TO USE YOUR CAMERA, OR UPLOAD A VIDEO INSTEAD.")
             color: Colors.warning
             font: Theme.fontSmall
             wrapMode: Text.WordWrap
@@ -263,8 +270,8 @@ ScrollView {
             SecondaryButton {
                 objectName: "requestPermissionsButton"
                 Layout.minimumHeight: Metrics.minimumTouchTarget
-                text: qsTr("Request access")
-                accessibleDescription: qsTr("Ask the system for camera and microphone access, then open the selected camera")
+                text: qsTr("REQUEST ACCESS")
+                accessibleDescription: qsTr("ASK THE SYSTEM FOR CAMERA AND MICROPHONE ACCESS, THEN OPEN THE SELECTED CAMERA")
                 onClicked: {
                     if (typeof Media.requestCameraPermission === "function")
                         Media.requestCameraPermission()
@@ -284,8 +291,8 @@ ScrollView {
             SecondaryButton {
                 objectName: "retryPermissionsButton"
                 Layout.minimumHeight: Metrics.minimumTouchTarget
-                text: qsTr("Retry permissions")
-                accessibleDescription: qsTr("Recheck camera and microphone access and open the selected camera if access is now granted")
+                text: qsTr("RETRY PERMISSIONS")
+                accessibleDescription: qsTr("RECHECK CAMERA AND MICROPHONE ACCESS AND OPEN THE SELECTED CAMERA IF ACCESS IS NOW GRANTED")
                 onClicked: {
                     if (!root.selectCamera(Media.currentDeviceId) && Media.lastError.length > 0)
                         App.notify(Media.lastError, "error")
@@ -295,8 +302,8 @@ ScrollView {
             SecondaryButton {
                 objectName: "openPermissionSettingsButton"
                 Layout.minimumHeight: Metrics.minimumTouchTarget
-                text: qsTr("Open settings")
-                accessibleDescription: qsTr("Open system settings to allow camera and microphone access")
+                text: qsTr("OPEN SETTINGS")
+                accessibleDescription: qsTr("OPEN SYSTEM SETTINGS TO ALLOW CAMERA AND MICROPHONE ACCESS")
                 onClicked: {
                     if (!Media.openPermissionSettings() && Media.lastError.length > 0)
                         App.notify(Media.lastError, "error")
@@ -316,9 +323,10 @@ ScrollView {
             }
 
             Text {
-                text: qsTr("Bundled examples")
+                text: qsTr("BUNDLED EXAMPLES")
                 color: Colors.mutedForeground
                 font: Theme.fontSmall
+                textFormat: Text.PlainText
             }
 
             Rectangle {
@@ -346,8 +354,8 @@ ScrollView {
                     Layout.minimumHeight: Metrics.controlHeightTouch
                     text: root.exampleLabel(modelData, index)
                     enabled: root.exampleUrl(modelData).length > 0
-                    accessibleName: qsTr("Use example: %1").arg(root.exampleLabel(modelData, index))
-                    accessibleDescription: enabled ? qsTr("Load this bundled video as realtime input") : qsTr("This example has no local video source")
+                    accessibleName: qsTr("USE EXAMPLE: %1").arg(root.exampleLabel(modelData, index))
+                    accessibleDescription: enabled ? qsTr("LOAD THIS BUNDLED VIDEO AS REALTIME INPUT") : qsTr("THIS EXAMPLE HAS NO LOCAL VIDEO SOURCE")
                     onClicked: root.selectExample(root.exampleUrl(modelData))
                 }
             }
@@ -362,16 +370,16 @@ ScrollView {
             wrapMode: Text.WordWrap
             textFormat: Text.PlainText
             Accessible.role: Accessible.AlertMessage
-            Accessible.name: qsTr("Input error: %1").arg(Media.lastError)
+            Accessible.name: qsTr("INPUT ERROR: %1").arg(Media.lastError)
         }
     }
 
     FileDialog {
         id: uploadDialog
 
-        title: qsTr("Choose a video")
+        title: qsTr("CHOOSE A VIDEO")
         fileMode: FileDialog.OpenFile
-        nameFilters: [qsTr("Video files (*.mp4 *.webm *.mov)")]
+        nameFilters: [qsTr("VIDEO FILES (*.MP4 *.WEBM *.MOV)")]
         onAccepted: root.selectUpload(selectedFile)
     }
 }

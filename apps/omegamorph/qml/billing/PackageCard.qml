@@ -54,28 +54,28 @@ Controls.Button {
         if (!isFinite(total) || total < 0)
             return ""
         if (total < 60)
-            return qsTr("%1 min").arg(total)
+            return qsTr("%1 MIN").arg(total)
         const hours = Math.floor(total / 60)
         const minutes = total % 60
-        return minutes > 0 ? qsTr("%1h %2m").arg(hours).arg(minutes) : qsTr("%1h").arg(hours)
+        return minutes > 0 ? qsTr("%1H %2M").arg(hours).arg(minutes) : qsTr("%1H").arg(hours)
     }
 
     readonly property string packageKey: root.customPack ? "custom" : String(root.packageData.key || "")
-    readonly property string packageName: root.customPack ? qsTr("Custom amount") : String(root.packageData.name || root.packageKey)
+    readonly property string packageName: root.customPack ? qsTr("CUSTOM AMOUNT") : String(root.packageData.name || root.packageKey)
     readonly property string creditsText: root.customPack
-            ? qsTr("Whole-dollar purchase")
-            : qsTr("%1 credits").arg(formatNumber(root.packageData.credits, 2))
+            ? qsTr("WHOLE-DOLLAR PURCHASE")
+            : qsTr("%1 CREDITS").arg(formatNumber(root.packageData.credits, 2))
     readonly property string priceText: root.customPack
-            ? root.customAmountUsd > 0 ? qsTr("%1 USD").arg(formatNumber(root.customAmountUsd, 2)) : qsTr("Set an amount below")
+            ? root.customAmountUsd > 0 ? qsTr("%1 USD").arg(formatNumber(root.customAmountUsd, 2)) : qsTr("SET AN AMOUNT BELOW")
             : qsTr("%1 USD").arg(formatNumber(root.packageData.price_usd, 2))
     readonly property string localPriceText: !root.customPack && Number(root.packageData.price_ngn_kobo) > 0
             ? qsTr("%1 NGN").arg(formatNumber(Number(root.packageData.price_ngn_kobo) / 100, 2)) : ""
     readonly property string estimateText: root.estimateMinutes >= 0
-            ? qsTr("About %1 of generation").arg(root.formatDuration(root.estimateMinutes)) : ""
+            ? qsTr("ABOUT %1 OF GENERATION").arg(root.formatDuration(root.estimateMinutes)) : ""
     readonly property string hdEstimateText: root.hdEstimateMinutes >= 0
-            ? qsTr("About %1 at the HD rate").arg(root.formatDuration(root.hdEstimateMinutes)) : ""
+            ? qsTr("ABOUT %1 AT THE HD RATE").arg(root.formatDuration(root.hdEstimateMinutes)) : ""
     readonly property string savingsText: !root.customPack && root.savingsPercent > 0
-            ? qsTr("Save %1%").arg(Math.round(root.savingsPercent)) : ""
+            ? qsTr("SAVE %1%").arg(Math.round(root.savingsPercent)) : ""
     readonly property string accessibleLabel: {
         const parts = [root.packageName, root.creditsText, root.priceText]
         if (root.estimateText.length > 0)
@@ -88,7 +88,7 @@ Controls.Button {
     }
     readonly property string customUnavailableText: root.customUnavailableReason.length > 0
             ? root.customUnavailableReason
-            : qsTr("Custom checkout is unavailable with the current billing service")
+            : qsTr("CUSTOM CHECKOUT IS UNAVAILABLE WITH THE CURRENT BILLING SERVICE")
 
     objectName: root.customPack ? "billingCustomPackageCard" : "billingPackageCard_" + root.packageKey
     implicitHeight: contentColumn.implicitHeight + topPadding + bottomPadding
@@ -163,7 +163,7 @@ Controls.Button {
 
             Badge {
                 visible: !root.customPack && root.packageData.popular === true
-                text: qsTr("Popular")
+                text: qsTr("POPULAR")
                 variant: "secondary"
                 Accessible.ignored: true
             }
@@ -173,7 +173,7 @@ Controls.Button {
                 text: root.savingsText
                 variant: "outline"
                 maxWidth: Metrics.contentWidthNarrow / 4
-                Accessible.name: qsTr("%1 compared with the smallest package").arg(root.savingsText)
+                Accessible.name: qsTr("%1 COMPARED WITH THE SMALLEST PACKAGE").arg(root.savingsText)
             }
         }
 
@@ -233,7 +233,7 @@ Controls.Button {
         Text {
             Layout.fillWidth: true
             visible: root.customPack
-            text: qsTr("Selection only; checkout is contract-disabled")
+            text: qsTr("SELECTION ONLY; CHECKOUT IS CONTRACT-DISABLED")
             color: Colors.warning
             font: Theme.fontSmall
             wrapMode: Text.WordWrap

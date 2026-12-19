@@ -1,0 +1,18 @@
+[Unit]
+Description=LiveMorph MongoDB 8
+After=network.target
+Before=livemorph-backend.service
+
+[Service]
+Type=simple
+User=mongodb
+Group=mongodb
+EnvironmentFile=-/etc/mongodb.conf.env
+ExecStart=/opt/mongodb/bin/mongod --config /etc/mongodb.conf
+Restart=always
+RestartSec=3
+LimitNOFILE=65536
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

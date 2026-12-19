@@ -9,22 +9,22 @@ Card {
     property var billing: Billing
     readonly property var limitations: [
         {
-            "title": qsTr("Automatic top-up"),
+            "title": qsTr("AUTOMATIC TOP-UP"),
             "reason": root.billing.autoTopUpUnavailableReason,
             "visible": !root.billing.autoTopUpSupported
         },
         {
-            "title": qsTr("Hosted invoices"),
-            "reason": qsTr("Hosted invoices and receipts are not available with this billing service."),
+            "title": qsTr("HOSTED INVOICES"),
+            "reason": qsTr("HOSTED INVOICES AND RECEIPTS ARE NOT AVAILABLE WITH THIS BILLING SERVICE."),
             "visible": !root.billing.receiptsSupported
         },
         {
-            "title": qsTr("Hosted billing portal"),
+            "title": qsTr("HOSTED BILLING PORTAL"),
             "reason": root.billing.billingPortalUnavailableReason,
             "visible": !root.billing.billingPortalSupported
         },
         {
-            "title": qsTr("Self-service refunds"),
+            "title": qsTr("SELF-SERVICE REFUNDS"),
             "reason": root.billing.refundsUnavailableReason,
             "visible": !root.billing.refundsSupported
         }
@@ -33,8 +33,8 @@ Card {
     objectName: "billingContractLimits"
     contentPadding: Metrics.cardPadding
     implicitHeight: layout.implicitHeight + 2 * contentPadding
-    Accessible.name: qsTr("Billing service limitations")
-    Accessible.description: qsTr("Unsupported billing capabilities are disabled by the current service contract")
+    Accessible.name: qsTr("BILLING SERVICE LIMITATIONS")
+    Accessible.description: qsTr("UNSUPPORTED BILLING CAPABILITIES ARE DISABLED BY THE CURRENT SERVICE CONTRACT")
 
     ColumnLayout {
         id: layout
@@ -46,7 +46,7 @@ Card {
 
         Text {
             Layout.fillWidth: true
-            text: qsTr("Billing service limits")
+            text: qsTr("BILLING SERVICE LIMITS")
             color: Colors.foreground
             font: Theme.fontTitle
             wrapMode: Text.WordWrap
@@ -57,7 +57,7 @@ Card {
 
         Text {
             Layout.fillWidth: true
-            text: qsTr("These capabilities are not part of the current payment contract. No settings, invoices, receipts, portal sessions, or refunds are created locally.")
+            text: qsTr("THESE CAPABILITIES ARE NOT PART OF THE CURRENT PAYMENT CONTRACT. NO SETTINGS, INVOICES, RECEIPTS, PORTAL SESSIONS, OR REFUNDS ARE CREATED LOCALLY.")
             color: Colors.mutedForeground
             font: Theme.fontSmall
             wrapMode: Text.WordWrap
@@ -84,7 +84,7 @@ Card {
                 opacity: Theme.disabledOpacity
                 Accessible.role: Accessible.Grouping
                 Accessible.name: modelData.title
-                Accessible.description: qsTr("Contract disabled. %1").arg(modelData.reason)
+                Accessible.description: qsTr("CONTRACT DISABLED. %1").arg(modelData.reason)
 
                 ColumnLayout {
                     id: limitationLayout
@@ -110,7 +110,7 @@ Card {
                         }
 
                         Badge {
-                            text: qsTr("Contract disabled")
+                            text: qsTr("CONTRACT DISABLED")
                             variant: "outline"
                             maxWidth: Metrics.contentWidthNarrow / 2
                             Accessible.ignored: true

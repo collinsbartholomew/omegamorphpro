@@ -263,13 +263,13 @@ TestCase {
         verify(studio !== null, "the mid package card must render from server data")
         verify(basic.Accessible.checked === false, "the popular package must be the selected card")
         compare(studio.Accessible.checked, true)
-        verify(findText(selector, "500 credits") !== null)
+        verify(findText(selector, "500 CREDITS") !== null)
         verify(findText(selector, "5 USD") !== null)
         verify(findText(selector, "7,500 NGN") !== null)
-        verify(findText(selector, "3,000 credits") !== null)
+        verify(findText(selector, "3,000 CREDITS") !== null)
         verify(findText(selector, "20 USD") !== null)
         verify(findText(selector, "30,000 NGN") !== null)
-        verify(findText(selector, "Popular") !== null, "the popular flag comes from the server payload")
+        verify(findText(selector, "POPULAR") !== null, "the popular flag comes from the server payload")
         verify(findText(selector, "Spark") !== null)
         verify(findText(selector, "Studio") !== null)
 
@@ -279,7 +279,7 @@ TestCase {
         ]
         waitForRendering(selector)
         verify(findText(selector, "Nova") !== null)
-        verify(findText(selector, "1 credits") !== null)
+        verify(findText(selector, "1 CREDITS") !== null)
         verify(findText(selector, "1 USD") !== null)
         verify(findText(selector, "15 NGN") !== null)
         verify(findText(selector, "Spark") === null, "a stale package must not survive a catalog refresh")
@@ -293,31 +293,31 @@ TestCase {
         const selector = makeLane("billing/PackageSelector.qml", root, { width: 900, height: 700 })
         verify(selector !== null)
         waitForRendering(selector)
-        verify(findShownText(selector, "About 25 min of generation") === null,
+        verify(findShownText(selector, "ABOUT 25 MIN OF GENERATION") === null,
                 "without a published rate the estimate must be omitted")
 
         App.billingCreditsPerSecond = 2.0
         waitForRendering(selector)
-        verify(findShownText(selector, "About 25 min of generation") !== null)
-        verify(findShownText(selector, "About 4 min of generation") !== null)
-        verify(findShownText(selector, "About 12 min at the HD rate") === null,
+        verify(findShownText(selector, "ABOUT 25 MIN OF GENERATION") !== null)
+        verify(findShownText(selector, "ABOUT 4 MIN OF GENERATION") !== null)
+        verify(findShownText(selector, "ABOUT 12 MIN AT THE HD RATE") === null,
                 "the HD estimate requires a published HD multiplier")
 
         App.billingHdMultiplier = 2.0
         waitForRendering(selector)
-        verify(findShownText(selector, "About 12 min at the HD rate") !== null)
-        verify(findShownText(selector, "About 2 min at the HD rate") !== null)
+        verify(findShownText(selector, "ABOUT 12 MIN AT THE HD RATE") !== null)
+        verify(findShownText(selector, "ABOUT 2 MIN AT THE HD RATE") !== null)
 
         const studio = findByObjectName(selector, "billingPackageCard_mid")
         verify(studio !== null)
         compare(studio.Accessible.name,
-                "Studio, 3,000 credits, 20 USD, About 25 min of generation, About 12 min at the HD rate, Save 33%")
+                "Studio, 3,000 CREDITS, 20 USD, ABOUT 25 MIN OF GENERATION, ABOUT 12 MIN AT THE HD RATE, SAVE 33%")
 
         App.billingHdMultiplier = 0.0
         App.billingCreditsPerSecond = 0.0
         waitForRendering(selector)
-        verify(findShownText(selector, "About 25 min of generation") === null)
-        verify(findShownText(selector, "About 12 min at the HD rate") === null)
+        verify(findShownText(selector, "ABOUT 25 MIN OF GENERATION") === null)
+        verify(findShownText(selector, "ABOUT 12 MIN AT THE HD RATE") === null)
     }
 
     function test_savings_badge_is_derived_from_the_server_catalogue() {
@@ -328,7 +328,7 @@ TestCase {
         const studio = findByObjectName(selector, "billingPackageCard_mid")
         verify(studio !== null)
         compare(studio.savingsPercent, 33)
-        verify(findText(selector, "Save 33%") !== null)
+        verify(findText(selector, "SAVE 33%") !== null)
 
         const basic = findByObjectName(selector, "billingPackageCard_basic")
         verify(basic !== null)
@@ -357,6 +357,41 @@ TestCase {
                 "selecting an advertised provider must reach the billing model")
     }
 
+    function test_payment_method_cards_explain_each_rail() {
+        Billing.providers = ["paystack", "nowpayments", "flutterwave"]
+        const selector = makeLane("billing/PackageSelector.qml", root, { width: 1100, height: 700 })
+        verify(selector !== null)
+        waitForRendering(selector)
+
+        for (const provider of ["paystack", "nowpayments", "flutterwave"]) {
+            const card = findByObjectName(selector, "billingProvider_" + provider)
+            verify(card !== null, "the " + provider + " rail must render as a card")
+            verify(card.providerValue === provider,
+                    "the card must carry its machine id for the accessibility label")
+            verify(card.providerName.length > 0,
+                    provider + ": the rail needs a headline, not just a button label")
+            verify(card.providerTagline.length > 0,
+                    provider + ": the rail must say what it accepts")
+            verify(card.providerChips.length > 0,
+                    provider + ": the rail must list concrete methods")
+            verify(card.Accessible.role === Accessible.RadioButton,
+                    provider + ": the rail is an exclusive single choice")
+        }
+
+        // Rails differ: crypto is not the same offer as a card rail, and the
+        // copy must not collapse them into three identical buttons.
+        const paystack = findByObjectName(selector, "billingProvider_paystack")
+        const crypto = findByObjectName(selector, "billingProvider_nowpayments")
+        verify(paystack.providerTagline !== crypto.providerTagline,
+                "card and crypto rails must describe different settlement paths")
+        verify(crypto.providerNote.indexOf("US DOLLARS") >= 0,
+                "crypto must state the billing currency")
+
+        // Two columns on a wide lane keeps the cards readable instead of
+        // stacking four full-width rows.
+        compare(selector.providerColumns, 2, "wide lanes get two rail columns")
+    }
+
     function test_no_provider_disables_checkout_with_an_honest_reason() {
         Billing.providers = []
         Billing.selectedProvider = ""
@@ -365,7 +400,7 @@ TestCase {
         const selector = makeLane("billing/PackageSelector.qml", root, { width: 900, height: 700 })
         verify(selector !== null)
         waitForRendering(selector)
-        verify(findText(selector, "No payment provider is currently available. Checkout remains disabled.") !== null)
+        verify(findText(selector, "NO PAYMENT PROVIDER IS CURRENTLY AVAILABLE. CHECKOUT REMAINS DISABLED.") !== null)
         const checkout = findByObjectName(selector, "billingCheckoutButton")
         verify(checkout !== null)
         compare(checkout.enabled, false)
@@ -377,7 +412,7 @@ TestCase {
         const selector = makeLane("billing/PackageSelector.qml", root, { width: 900, height: 700 })
         verify(selector !== null)
         waitForRendering(selector)
-        verify(findText(selector, "Package prices are shown in USD and charged in NGN.") !== null)
+        verify(findText(selector, "PACKAGE PRICES ARE SHOWN IN USD AND CHARGED IN NGN.") !== null)
     }
 
     function test_custom_package_is_selection_only_without_a_fake_checkout() {
@@ -390,7 +425,7 @@ TestCase {
         verify(custom !== null)
         compare(custom.Accessible.description,
                 "Custom purchases are unavailable with this billing service. Choose a listed package.")
-        verify(findText(selector, "Selection only; checkout is contract-disabled") !== null)
+        verify(findText(selector, "SELECTION ONLY; CHECKOUT IS CONTRACT-DISABLED") !== null)
 
         Billing.selectCustomPack()
         Billing.canCheckout = false
@@ -398,7 +433,7 @@ TestCase {
         waitForRendering(selector)
         const checkout = findByObjectName(selector, "billingCheckoutButton")
         verify(checkout !== null)
-        compare(checkout.text, "Custom checkout unavailable")
+        compare(checkout.text, "CUSTOM CHECKOUT UNAVAILABLE")
         compare(checkout.enabled, false)
         Billing.clearCustomAmount()
     }
@@ -409,7 +444,7 @@ TestCase {
 
         setOrderState("creating", "creating")
         waitForRendering(card)
-        compare(card.titleText, "Creating payment order")
+        compare(card.titleText, "CREATING PAYMENT ORDER")
         compare(card.cancelActionAvailable, false, "an order the server has not created cannot be cancelled")
         verify(findByObjectName(card, "billingVerifyOrderButton") !== null)
 
@@ -417,7 +452,7 @@ TestCase {
         Billing.authorizationUrl = "http://127.0.0.1:3999/checkout/order_lane_test"
         Billing.pendingProviderRef = "ref_lane_test"
         waitForRendering(card)
-        compare(card.titleText, "Payment pending")
+        compare(card.titleText, "PAYMENT PENDING")
         compare(card.checkoutActionAvailable, true)
         verify(findByObjectName(card, "billingOpenCheckoutButton") !== null)
         verify(findByObjectName(card, "billingCancelOrderButton") !== null)
@@ -425,12 +460,12 @@ TestCase {
         setOrderState("returning", "pending")
         Billing.pendingDeepLink = true
         waitForRendering(card)
-        compare(card.titleText, "Payment return received")
-        verify(findText(card, "Return state: the native app supplied this order to BillingModel. A return link alone never marks a payment as successful.") !== null)
+        compare(card.titleText, "PAYMENT RETURN RECEIVED")
+        verify(findText(card, "RETURN STATE: THE NATIVE APP SUPPLIED THIS ORDER TO BILLINGMODEL. A RETURN LINK ALONE NEVER MARKS A PAYMENT AS SUCCESSFUL.") !== null)
 
         setOrderState("verifying", "pending")
         waitForRendering(card)
-        compare(card.titleText, "Verifying payment")
+        compare(card.titleText, "VERIFYING PAYMENT")
         compare(card.stateName, "verifying")
         const verifyButton = findByObjectName(card, "billingVerifyOrderButton")
         verify(verifyButton !== null)
@@ -438,51 +473,51 @@ TestCase {
 
         setOrderState("paid", "paid")
         waitForRendering(card)
-        compare(card.titleText, "Payment received")
+        compare(card.titleText, "PAYMENT RECEIVED")
         compare(card.cancelActionAvailable, false,
                 "a provider-settled order must not offer a cancellation the server rejects")
 
         setOrderState("provisioning", "provisioning")
         waitForRendering(card)
-        compare(card.titleText, "Adding credits")
+        compare(card.titleText, "ADDING CREDITS")
 
         setOrderState("provisioned", "provisioned", false)
         waitForRendering(card)
-        compare(card.titleText, "Payment complete")
+        compare(card.titleText, "PAYMENT COMPLETE")
         compare(card.statusTone, "success")
         compare(card.successState, true)
         const doneButton = findByObjectName(card, "billingDismissOrderButton")
         verify(doneButton !== null)
-        compare(doneButton.text, "Done")
+        compare(doneButton.text, "DONE")
         compare(card.canVerifyVisible, undefined,
                 "only the documented exports are exercised")
 
         setOrderState("cancelled", "cancelled", false)
         waitForRendering(card)
-        compare(card.titleText, "Payment cancelled")
+        compare(card.titleText, "PAYMENT CANCELLED")
 
         setOrderState("failed", "failed", false)
         waitForRendering(card)
-        compare(card.titleText, "Payment failed")
+        compare(card.titleText, "PAYMENT FAILED")
 
         setOrderState("expired", "expired", false)
         waitForRendering(card)
-        compare(card.titleText, "Payment expired")
+        compare(card.titleText, "PAYMENT EXPIRED")
 
         setOrderState("refunded", "refunded", false)
         waitForRendering(card)
-        compare(card.titleText, "Payment refunded")
+        compare(card.titleText, "PAYMENT REFUNDED")
 
         setOrderState("error", "pending")
         setPaymentError("The billing service is unreachable.", "request_failed", 503, 42, false)
         waitForRendering(card)
-        compare(card.titleText, "Payment needs attention")
+        compare(card.titleText, "PAYMENT NEEDS ATTENTION")
         verify(findText(card, "The billing service is unreachable.") !== null)
-        verify(findText(card, "Error code request_failed · HTTP 503 · Operation 42") !== null)
+        verify(findText(card, "ERROR CODE request_failed · HTTP 503 · OPERATION 42") !== null)
 
         setOrderState("idle", "", false)
         waitForRendering(card)
-        compare(card.titleText, "Payment update")
+        compare(card.titleText, "PAYMENT UPDATE")
         Billing.clearPaymentError()
     }
 
@@ -500,7 +535,7 @@ TestCase {
         verify(findText(card, "20.50000000") !== null)
         verify(findText(card, "usdttrc20") !== null)
         verify(findText(card, "TRC20") !== null)
-        verify(findText(card, "Provider status: confirming") !== null)
+        verify(findText(card, "PROVIDER STATUS: confirming") !== null)
         verify(findByObjectName(card, "billingCopyPaymentAddressButton") !== null)
         Billing.clearCompletedOrder()
     }
@@ -593,7 +628,7 @@ TestCase {
                 "a return link must never mark the order paid on its own")
         verify(Billing.paymentPending)
         waitForRendering(page)
-        verify(findShownText(page, "Return state: the native app supplied this order to BillingModel. A return link alone never marks a payment as successful.") !== null)
+        verify(findShownText(page, "RETURN STATE: THE NATIVE APP SUPPLIED THIS ORDER TO BILLINGMODEL. A RETURN LINK ALONE NEVER MARKS A PAYMENT AS SUCCESSFUL.") !== null)
 
         Billing.clearCompletedOrder()
         verify(page.handlePaymentReturn("order_return_2", "ref_return_2"))
@@ -619,7 +654,7 @@ TestCase {
         Billing.paymentPending = true
         Billing.pendingOrderRestored = true
         waitForRendering(page)
-        verify(findShownText(page, "This pending order was restored from this device. Verify its current server state before paying again.") !== null)
+        verify(findShownText(page, "THIS PENDING ORDER WAS RESTORED FROM THIS DEVICE. VERIFY ITS CURRENT SERVER STATE BEFORE PAYING AGAIN.") !== null)
         Billing.reset()
     }
 
@@ -628,16 +663,16 @@ TestCase {
         verify(card !== null)
         waitForRendering(card)
         compare(card.limitations.length, 4)
-        compare(card.limitations[0].title, "Automatic top-up")
+        compare(card.limitations[0].title, "AUTOMATIC TOP-UP")
         compare(card.limitations[0].reason, Billing.autoTopUpUnavailableReason)
         compare(card.limitations[0].visible, true)
-        compare(card.limitations[1].title, "Hosted invoices")
+        compare(card.limitations[1].title, "HOSTED INVOICES")
         compare(card.limitations[1].visible, true)
-        compare(card.limitations[2].title, "Hosted billing portal")
+        compare(card.limitations[2].title, "HOSTED BILLING PORTAL")
         compare(card.limitations[2].reason, Billing.billingPortalUnavailableReason)
-        compare(card.limitations[3].title, "Self-service refunds")
+        compare(card.limitations[3].title, "SELF-SERVICE REFUNDS")
         compare(card.limitations[3].reason, Billing.refundsUnavailableReason)
-        verify(findText(card, "Contract disabled") !== null)
+        verify(findText(card, "CONTRACT DISABLED") !== null)
 
         const page = makePage()
         verify(page !== null)
@@ -663,7 +698,7 @@ TestCase {
         waitForRendering(selector)
         let busy = null
         walk(selector, function(entry) {
-            if (busy === null && entry.running !== undefined && entry.visible === true && entry.text === "Loading credit packages")
+            if (busy === null && entry.running !== undefined && entry.visible === true && entry.text === "LOADING CREDIT PACKAGES")
                 busy = entry
         })
         verify(busy !== null, "package loading must be announced")
@@ -673,9 +708,9 @@ TestCase {
         Billing.packagesLoaded = true
         Billing.packagesError = "The package request timed out."
         waitForRendering(selector)
-        verify(findText(selector, "Credit packages could not be loaded") !== null)
+        verify(findText(selector, "CREDIT PACKAGES COULD NOT BE LOADED") !== null)
         verify(findText(selector, "The package request timed out.") !== null)
-        const retry = findButtonByName(selector, "Try again")
+        const retry = findButtonByName(selector, "TRY AGAIN")
         verify(retry !== null, "a failed package load must offer a retry")
         mouseClick(retry)
         compare(Billing.packagesError, "", "the retry must re-request the catalog")
@@ -683,9 +718,9 @@ TestCase {
         Billing.packagesError = ""
         Billing.packages = []
         waitForRendering(selector)
-        verify(findText(selector, "No credit packages are available") !== null)
-        verify(findText(selector, "The billing service did not return any packages. Custom checkout is unavailable, so no purchase can be started.") !== null)
-        const reload = findButtonByName(selector, "Check again")
+        verify(findText(selector, "NO CREDIT PACKAGES ARE AVAILABLE") !== null)
+        verify(findText(selector, "THE BILLING SERVICE DID NOT RETURN ANY PACKAGES. CUSTOM CHECKOUT IS UNAVAILABLE, SO NO PURCHASE CAN BE STARTED.") !== null)
+        const reload = findButtonByName(selector, "CHECK AGAIN")
         verify(reload !== null)
         mouseClick(reload)
         compare(Billing.packagesLoaded, true)
@@ -701,14 +736,14 @@ TestCase {
 
         App.billingCreditsPerSecond = 2.0
         waitForRendering(card)
-        compare(card.remainingText, "About 1 min of generation remaining")
-        verify(findText(card, "About 1 min of generation remaining") !== null)
+        compare(card.remainingText, "ABOUT 1 MIN OF GENERATION REMAINING")
+        verify(findText(card, "ABOUT 1 MIN OF GENERATION REMAINING") !== null)
 
         Billing.balanceError = "The balance request failed."
         waitForRendering(card)
-        verify(findText(card, "Balance unavailable") !== null)
+        verify(findText(card, "BALANCE UNAVAILABLE") !== null)
         verify(findText(card, "The balance request failed.") !== null)
-        const retry = findButtonByName(card, "Try again")
+        const retry = findButtonByName(card, "TRY AGAIN")
         verify(retry !== null)
         mouseClick(retry)
         compare(Billing.balanceError, "")
@@ -722,11 +757,11 @@ TestCase {
         Billing.transactions = []
         Billing.ledgerLoaded = true
         waitForRendering(card)
-        verify(findText(card, "No transactions yet") !== null)
+        verify(findText(card, "NO TRANSACTIONS FOUND") !== null)
 
         Billing.ledgerError = "The ledger request timed out."
         waitForRendering(card)
-        verify(findText(card, "Transaction history could not be loaded") !== null)
+        verify(findText(card, "TRANSACTION HISTORY COULD NOT BE LOADED") !== null)
 
         Billing.ledgerError = ""
         Billing.transactions = [
@@ -740,8 +775,8 @@ TestCase {
         verify(findText(card, "Credit purchase") !== null)
         verify(findText(card, "−12") !== null)
         verify(findText(card, "+300") !== null)
-        verify(findText(card, "Balance 88") !== null)
-        verify(findText(card, "Sign-up bonus") !== null, "an entry without a note falls back to the ledger kind")
+        verify(findText(card, "BALANCE 88") !== null)
+        verify(findText(card, "SIGN-UP BONUS") !== null, "an entry without a note falls back to the ledger kind")
         const reference = findByObjectName(card, "billingTransactionReference_l1")
         verify(reference === null, "references are plain text, not invented controls")
 
@@ -752,10 +787,10 @@ TestCase {
         })
         verify(row !== null)
         verify(root.effectivelyVisible(row), "the ledger row must be rendered")
-        verify(row.Accessible.description.indexOf("credits") >= 0,
+        verify(row.Accessible.description.indexOf("CREDITS") >= 0,
                 "the row must describe its change: " + row.Accessible.description)
-        compare(card.formatDate("2026-12-01T10:20:00Z").indexOf("Date unavailable"), -1)
-        compare(card.formatDate(""), "Date unavailable")
+        compare(card.formatDate("2026-12-01T10:20:00Z").indexOf("DATE UNAVAILABLE"), -1)
+        compare(card.formatDate(""), "DATE UNAVAILABLE")
     }
 
     function test_payment_error_offers_retry_only_when_the_request_is_retryable() {
@@ -764,13 +799,13 @@ TestCase {
         setOrderState("error", "pending")
         setPaymentError("The billing service timed out.", "request_failed", 408, 7, false)
         waitForRendering(card)
-        const offered = findButtonByName(card, "Try again")
+        const offered = findButtonByName(card, "TRY AGAIN")
         verify(offered === null || !root.effectivelyVisible(offered),
                 "a non-retryable error must not offer a retry")
 
         setPaymentError("The billing service timed out.", "request_failed", 408, 7, true)
         waitForRendering(card)
-        const retry = findButtonByName(card, "Try again")
+        const retry = findButtonByName(card, "TRY AGAIN")
         verify(retry !== null, "a retryable payment error must offer a retry")
         const spy = createTemporaryObject(spyComponent, root, { target: card, signalName: "retryRequested" })
         verify(spy !== null)
@@ -798,7 +833,7 @@ TestCase {
         tryVerify(function() { return dialog.opened }, 2000)
         waitForRendering(host.contentItem)
         compare(dialog.contextMessage, "Top up to keep generating.")
-        compare(dialog.title, "Add credits")
+        compare(dialog.title, "ADD CREDITS")
 
         const close = findByObjectName(dialog.contentItem, "addCreditsCloseButton")
         verify(close !== null)
@@ -871,7 +906,7 @@ TestCase {
         const page = makePage()
         verify(page !== null)
         waitForRendering(page)
-        const heading = findText(page, "Billing")
+        const heading = findText(page, "BILLING")
         verify(heading !== null)
         compare(heading.Accessible.role, Accessible.Heading)
         page.focusPage()
@@ -919,15 +954,15 @@ TestCase {
         })
         verify(card !== null)
         waitForRendering(card)
-        verify(findText(card, "1,250 credits") !== null)
+        verify(findText(card, "1,250 CREDITS") !== null)
         verify(findText(card, "12.50 USD") !== null)
         verify(findText(card, "187.50 NGN") !== null)
         card.packageData = { key: "duo", name: "Twin", credits: 2, price_usd: 0.5, price_ngn_kobo: 750, popular: true }
         waitForRendering(card)
-        verify(findText(card, "2 credits") !== null)
+        verify(findText(card, "2 CREDITS") !== null)
         verify(findText(card, "0.50 USD") !== null)
         verify(findText(card, "Twin") !== null)
-        verify(findText(card, "1,250 credits") === null)
+        verify(findText(card, "1,250 CREDITS") === null)
         compare(card.objectName, "billingPackageCard_duo")
     }
 
@@ -983,7 +1018,7 @@ TestCase {
         waitForRendering(card)
         compare(total.color, Colors.statusError)
         compare(nudge.visible, true, "at zero the out-of-credits nudge is shown")
-        verify(nudge.text.indexOf("You're out of credits") === 0, nudge.text)
+        verify(nudge.text.indexOf("YOU'RE OUT OF CREDITS") === 0, nudge.text)
         compare(nudge.color, Colors.statusWarning)
 
         Billing.totalCredits = 120
@@ -1020,7 +1055,7 @@ TestCase {
         balance.credits = 0
         compare(value.color, Colors.statusError)
         compare(balance.outOfCredits, true)
-        verify(value.text.indexOf("You're out of credits") === 0, value.text)
+        verify(value.text.indexOf("YOU'RE OUT OF CREDITS") === 0, value.text)
         balance.destroy()
     }
 }

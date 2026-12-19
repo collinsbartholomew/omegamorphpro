@@ -90,8 +90,9 @@ fn shared_payments(cfg: &Config) -> Value {
 		"paystack": cfg.paystack_secret_key.as_ref().map(|s| !s.is_empty()).unwrap_or(false),
 		"paystack_public_key": cfg.paystack_public_key,
 		"nowpayments": cfg.nowpayments_api_key.as_ref().map(|s| !s.is_empty()).unwrap_or(false),
-		"flutterwave": cfg.flutterwave_secret_key.as_ref().map(|s| !s.is_empty()).unwrap_or(false),
-		"flutterwave_public_key": cfg.flutterwave_public_key,
+		// v4 is the only Flutterwave rail: availability is the OAuth client
+		// credentials. v4 has no client-facing public key.
+		"flutterwave": crate::services::flutterwave_v4::is_configured(cfg),
 		"currency": cfg.paystack_currency,
 		"usd_ngn_rate": cfg.usd_ngn_rate,
 	})

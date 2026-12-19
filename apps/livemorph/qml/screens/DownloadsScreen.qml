@@ -34,7 +34,7 @@ Item {
     }
 
     Accessible.role: Accessible.Dialog
-    Accessible.name: qsTr("Downloads")
+    Accessible.name: qsTr("DOWNLOADS")
     Keys.onTabPressed: closeButton.forceActiveFocus()
     Keys.onBacktabPressed: closeButton.forceActiveFocus()
 
@@ -114,7 +114,7 @@ Item {
                         }
                         Text {
                             width: parent.width
-                            text: qsTr("Downloads")
+                            text: qsTr("DOWNLOADS")
                             color: Colors.textPrimary
                             font.family: Theme.fontHeadline.family
                             font.pixelSize: Theme.fontHeadline.pixelSize
@@ -123,7 +123,7 @@ Item {
                         }
                         Text {
                             width: parent.width
-                            text: qsTr("Guides, exports, and files from your workspace.")
+                            text: qsTr("GUIDES, EXPORTS, AND FILES FROM YOUR WORKSPACE.")
                             color: Colors.textSecondary
                             font.family: Theme.fontUi.family
                             font.pixelSize: Theme.fontUi.pixelSize
@@ -134,7 +134,7 @@ Item {
                     IconButton {
                         id: closeButton
                         name: "x"
-                        accessibleName: qsTr("Close downloads")
+                        accessibleName: qsTr("CLOSE DOWNLOADS")
                         Layout.alignment: Qt.AlignTop
                         Layout.topMargin: 16
                         onClicked: App.closeDownloads()
@@ -192,7 +192,7 @@ Item {
                             spacing: 3
                             Text {
                                 width: parent.width
-                                text: modelData.name || modelData.filename || qsTr("File")
+                                text: modelData.name || modelData.filename || qsTr("FILE")
                                 color: Colors.textPrimary
                                 font.family: Theme.fontUi.family
                                 font.pixelSize: Theme.fontUi.pixelSize
@@ -201,7 +201,7 @@ Item {
                             }
                             Text {
                                                                 width: parent.width
-                                text: modelData.size || qsTr("External resource")
+                                text: modelData.size || qsTr("EXTERNAL RESOURCE")
                                 color: Colors.textMuted
                                 font.family: Theme.fontMono.family
                                 font.pixelSize: Theme.fontMonoTiny.pixelSize
@@ -238,7 +238,7 @@ Item {
                             if (root.isAllowedDownloadUrl(url))
                                 Backend.openExternal(url)
                             else
-                                Notifier.push(qsTr("Download link unavailable"), qsTr("Only https links can be opened."), "warning")
+                                Notifier.push(qsTr("DOWNLOAD LINK UNAVAILABLE"), qsTr("ONLY HTTPS LINKS CAN BE OPENED."), "warning")
                         }
                     }
                 }
@@ -264,7 +264,7 @@ Item {
                     running: true
                 }
                 Text {
-                    text: qsTr("Loading your resource library")
+                    text: qsTr("LOADING YOUR RESOURCE LIBRARY")
                     color: Colors.textSecondary
                     font.family: Theme.fontUi.family
                     font.pixelSize: Theme.fontUi.pixelSize
@@ -284,9 +284,9 @@ Item {
                 Layout.margins: 32
                 iconName: "alert-circle"
                 badgeSize: 54
-                title: qsTr("Couldn't load your downloads")
+                title: qsTr("COULDN'T LOAD YOUR DOWNLOADS")
                 body: Backend.downloadsError
-                actionText: qsTr("Retry")
+                actionText: qsTr("RETRY")
                 onAction: Backend.fetchDownloads()
             }
 
@@ -298,11 +298,11 @@ Item {
                 Layout.margins: 32
                 iconName: Backend.reachable ? "download" : "alert-circle"
                 badgeSize: 54
-                title: Backend.reachable ? qsTr("No downloads yet") : qsTr("The library is offline")
+                title: Backend.reachable ? qsTr("NO DOWNLOADS YET") : qsTr("THE LIBRARY IS OFFLINE")
                 body: Backend.reachable
-                      ? qsTr("Finished recordings, exports, and shared resources appear here.")
-                      : qsTr("Reconnect to the LiveMorph service, then try loading the library again.")
-                actionText: qsTr("Refresh")
+                      ? qsTr("FINISHED RECORDINGS, EXPORTS, AND SHARED RESOURCES APPEAR HERE.")
+                      : qsTr("RECONNECT TO THE LIVEMORPH SERVICE, THEN TRY LOADING THE LIBRARY AGAIN.")
+                actionText: qsTr("REFRESH")
                 onAction: Backend.fetchDownloads()
             }
 
@@ -327,7 +327,7 @@ Item {
                     Text {
                         Layout.fillWidth: true
                         text: Backend.downloadsModel && Backend.downloadsModel.length > 0
-                              ? qsTr("%n file(s)", "", Backend.downloadsModel.length)
+                              ? qsTr("%n FILE(S)", "", Backend.downloadsModel.length)
                               : qsTr("RESOURCE LIBRARY")
                         color: Colors.textMuted
                         font.family: Theme.fontMono.family
@@ -336,12 +336,12 @@ Item {
                     }
                     GhostButton {
                         iconName: "refresh"
-                        text: qsTr("Refresh")
+                        text: qsTr("REFRESH")
                         enabled: !Backend.downloadsLoading
                         onClicked: Backend.fetchDownloads()
                     }
                     SecondaryButton {
-                        text: qsTr("Done")
+                        text: qsTr("DONE")
                         onClicked: App.closeDownloads()
                     }
                 }

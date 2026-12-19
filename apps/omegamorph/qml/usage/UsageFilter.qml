@@ -111,6 +111,7 @@ FocusScope {
                 color: Colors.mutedForeground
                 font: Theme.fontBody
                 Accessible.ignored: true
+                textFormat: Text.PlainText
             }
 
             background: Rectangle {

@@ -117,10 +117,10 @@ TestCase {
         compare(grid.entryId(null), "")
         grid.model = null
         compare(grid.effectiveModel, grid.presets)
-        compare(grid.modelLabel("all"), "All models")
-        compare(grid.modelLabel("lucy"), "Lucy")
-        compare(grid.modelLabel("lucy-restyle"), "Lucy Restyle")
-        compare(grid.modelLabel("lucy-vton"), "Lucy Try-On")
+        compare(grid.modelLabel("all"), "ALL MODELS")
+        compare(grid.modelLabel("lucy"), "LUCY")
+        compare(grid.modelLabel("lucy-restyle"), "LUCY RESTYLE")
+        compare(grid.modelLabel("lucy-vton"), "LUCY TRY-ON")
         compare(grid.modelLabel("custom"), "custom")
     }
 
@@ -151,7 +151,7 @@ TestCase {
         compare(tile.effectiveName, "Cyber")
         compare(tile.effectivePrompt, "neon")
         compare(tile.effectiveModel, "lucy")
-        compare(tile.modelLabel, "Lucy")
+        compare(tile.modelLabel, "LUCY")
         compare(tile.effectiveVisibility, "org")
         compare(tile.builtIn, true)
         tile.presetId = "override"
@@ -159,7 +159,7 @@ TestCase {
         tile.preset = null
         tile.presetId = ""
         tile.presetName = ""
-        compare(tile.effectiveName, "Untitled preset")
+        compare(tile.effectiveName, "UNTITLED PRESET")
         compare(tile.effectiveVisibility, "private")
         compare(tile.builtIn, false)
     }
@@ -208,7 +208,7 @@ TestCase {
         verify(keys.indexOf("f1") >= 0)
         compare(keys.indexOf("f2"), -1)
         const general = data[keys.indexOf("default")]
-        compare(general.name, "General")
+        compare(general.name, "GENERAL")
         compare(general.items.length, 3)
         const fav = data[keys.indexOf("f1")]
         compare(fav.name, "Favorites")
@@ -272,10 +272,10 @@ TestCase {
         ff.families = ["all", "lucy", "lucy-restyle", "lucy-vton"]
         ff.currentFamily = "lucy"
         compare(ff.selectedIndex, 1)
-        compare(ff.labelFor("all"), "All models")
-        compare(ff.labelFor("lucy"), "Lucy")
-        compare(ff.labelFor("lucy-restyle"), "Restyle")
-        compare(ff.labelFor("lucy-vton"), "Try-On")
+        compare(ff.labelFor("all"), "ALL MODELS")
+        compare(ff.labelFor("lucy"), "LUCY")
+        compare(ff.labelFor("lucy-restyle"), "RESTYLE")
+        compare(ff.labelFor("lucy-vton"), "TRY-ON")
         const activatedSpy = make(spyComp, { target: ff, signalName: "familySelected" })
         waitForRendering(ff)
         ff.activateFamily(2)
@@ -284,29 +284,29 @@ TestCase {
         // activateFamily emits familySelected; the page/shell owns currentFamily
         ff.currentFamily = "lucy-restyle"
         compare(ff.selectedIndex, 2)
-        verify(ff.Accessible.name.indexOf("model family") >= 0)
+        verify(ff.Accessible.name.indexOf("MODEL FAMILY") >= 0)
     }
 
     // ── LibraryStateView ──
     function test_state_view_states() {
         const empty = load(studioDir + "LibraryStateView.qml")
         empty.kind = "empty"
-        empty.title = qsTr("No custom presets yet")
-        empty.body = qsTr("Create a reusable prompt or reference preset.")
-        empty.actionText = qsTr("Create a preset")
+        empty.title = qsTr("NO CUSTOM PRESETS YET")
+        empty.body = qsTr("CREATE A REUSABLE PROMPT OR REFERENCE PRESET.")
+        empty.actionText = qsTr("CREATE A PRESET")
         compare(empty.Accessible.role, Accessible.Grouping)
-        compare(empty.Accessible.name, qsTr("No custom presets yet"))
+        compare(empty.Accessible.name, qsTr("NO CUSTOM PRESETS YET"))
 
         const loading = load(studioDir + "LibraryStateView.qml")
         loading.kind = "loading"
-        loading.title = qsTr("Loading preset library")
-        compare(loading.title, qsTr("Loading preset library"))
+        loading.title = qsTr("LOADING PRESET LIBRARY")
+        compare(loading.title, qsTr("LOADING PRESET LIBRARY"))
 
         const error = load(studioDir + "LibraryStateView.qml")
         error.kind = "error"
-        error.title = qsTr("Preset library unavailable")
-        error.body = qsTr("The preset library is unavailable.")
-        error.actionText = qsTr("Try again")
+        error.title = qsTr("PRESET LIBRARY UNAVAILABLE")
+        error.body = qsTr("THE PRESET LIBRARY IS UNAVAILABLE.")
+        error.actionText = qsTr("TRY AGAIN")
         compare(error.kind, "error")
     }
 
@@ -321,24 +321,24 @@ TestCase {
         compare(pane.builtIn, false)
         compare(pane.serverPresent, true)
         compare(pane.localChanges, false)
-        compare(pane.syncLabel(), qsTr("Synced character"))
+        compare(pane.syncLabel(), qsTr("SYNCED CHARACTER"))
         compare(pane.family, "lucy")
-        compare(pane.familyLabel("lucy-vton"), qsTr("Lucy Try-On"))
+        compare(pane.familyLabel("lucy-vton"), qsTr("LUCY TRY-ON"))
         verify(pane.Accessible.name.indexOf("Synced character preset") >= 0)
     }
 
     function test_preview_pane_local_changes_and_missing() {
         const pane = load(studioDir + "LibraryPreviewPane.qml")
         pane.preset = { id: "x", name: "Changed", isBuiltIn: false, syncState: "local_changes", serverPresent: false, localChanges: true }
-        compare(pane.syncLabel(), qsTr("Local changes"))
+        compare(pane.syncLabel(), qsTr("LOCAL CHANGES"))
 
         const missing = load(studioDir + "LibraryPreviewPane.qml")
         missing.preset = { id: "x", name: "Missing", isBuiltIn: false, syncState: "missing", serverPresent: false, serverId: "" }
-        compare(missing.syncLabel(), qsTr("Missing on server"))
+        compare(missing.syncLabel(), qsTr("MISSING ON SERVER"))
 
         const conflict = load(studioDir + "LibraryPreviewPane.qml")
         conflict.preset = { id: "x", name: "Conflict", isBuiltIn: false, syncState: "conflict", serverPresent: true, localChanges: true }
-        compare(conflict.syncLabel(), qsTr("Sync conflict"))
+        compare(conflict.syncLabel(), qsTr("SYNC CONFLICT"))
     }
 
     function test_preview_pane_no_fake_thumbnail() {
@@ -374,7 +374,7 @@ TestCase {
         dlg.promptValue = "A prompt"
         dlg.modelValue = "lucy"
         compare(dlg.validForm(), false)
-        compare(dlg.nameError(), qsTr("Name is required"))
+        compare(dlg.nameError(), qsTr("NAME IS REQUIRED"))
         const savedSpy = make(spyComp, { target: dlg, signalName: "saved" })
         dlg.save()
         compare(savedSpy.count, 0)
@@ -593,7 +593,7 @@ TestCase {
         const dlg = load(studioDir + "LibraryFolderDialog.qml", { presetModel: Presets, mode: "create", folderId: "", initialName: "" })
         dlg.loadContext({ mode: "create", folderId: "", name: "", presetModel: Presets })
         dlg.submit()
-        compare(dlg.errorText, qsTr("Enter a folder name."))
+        compare(dlg.errorText, qsTr("ENTER A FOLDER NAME."))
     }
 
     function test_folder_dialog_requires_preset_model() {
@@ -715,15 +715,15 @@ TestCase {
     function test_page_state_title_body() {
         const page = load(pagesDir + "PresetLibraryPage.qml", { presetModel: Presets, appController: App })
         page.busy = true
-        compare(page.stateTitle(), qsTr("Loading preset library"))
+        compare(page.stateTitle(), qsTr("LOADING PRESET LIBRARY"))
         page.busy = false
         Presets.lastError = "boom"
         Presets.totalCount = 0
-        compare(page.stateTitle(), qsTr("Preset library unavailable"))
+        compare(page.stateTitle(), qsTr("PRESET LIBRARY UNAVAILABLE"))
         Presets.lastError = ""
         Presets.totalCount = 2
         page.activeTab = "mine"
         page.setSearch("zzz")
-        compare(page.stateTitle(), qsTr("No presets match “zzz”"))
+        compare(page.stateTitle(), qsTr("NO PRESETS MATCH “zzz”"))
     }
 }

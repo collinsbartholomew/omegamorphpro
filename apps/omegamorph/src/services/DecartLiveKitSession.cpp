@@ -226,7 +226,7 @@ void DecartLiveKitSession::start()
     if (state->shuttingDown.load() || state->running.load())
         return;
     if (m_config.credential.isEmpty() || m_config.baseUrl.isEmpty()) {
-        setError(QStringLiteral("Realtime session credentials are missing"), QStringLiteral("missing_credentials"));
+        setError(QStringLiteral("REALTIME SESSION CREDENTIALS ARE MISSING"), QStringLiteral("missing_credentials"));
         return;
     }
 
@@ -365,7 +365,7 @@ void DecartLiveKitSession::workerMain(std::shared_ptr<ThreadState> state)
             reportError(state, QString::fromUtf8(error.what()), QStringLiteral("connection_failed"),
                         job.generation);
         } catch (...) {
-            reportError(state, QStringLiteral("Unknown Decart driver error"),
+            reportError(state, QStringLiteral("UNKNOWN DECART DRIVER ERROR"),
                         QStringLiteral("connection_failed"), job.generation);
         }
     }
@@ -694,7 +694,7 @@ void DecartLiveKitSession::sendSetImage(const QString &base64Image, const QStrin
     if (state->shuttingDown.load())
         return;
     if (base64Image.size() > 6 * 1024 * 1024) {
-        setError(QStringLiteral("Reference image too large — not sent"), QStringLiteral("outbound_backpressure"));
+        setError(QStringLiteral("REFERENCE IMAGE TOO LARGE — NOT SENT"), QStringLiteral("outbound_backpressure"));
         return;
     }
     const bool preservePrompt = prompt.isEmpty();
@@ -888,9 +888,9 @@ void DecartLiveKitSession::captureMain(std::shared_ptr<ThreadState> state,
     } catch (const std::exception &error) {
         captureError = QString::fromUtf8(error.what());
         if (captureError.isEmpty())
-            captureError = QStringLiteral("Frame capture failed");
+            captureError = QStringLiteral("FRAME CAPTURE FAILED");
     } catch (...) {
-        captureError = QStringLiteral("Unknown frame capture error");
+        captureError = QStringLiteral("UNKNOWN FRAME CAPTURE ERROR");
     }
     if (!captureError.isEmpty()) {
         requestCaptureStop(state, generation + 1);

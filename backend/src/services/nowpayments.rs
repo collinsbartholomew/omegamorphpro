@@ -115,10 +115,19 @@ pub async fn create_invoice(
     pay_currency: &str,
 ) -> AppResult<CryptoInvoice> {
     let key = api_key(cfg)?;
+    // ONLY the dedicated IPN URL. The old fallback was
+    // PAYSTACK_CALLBACK_URL, which is a GET browser-return endpoint, so
+    // POSTed IPNs never reached webhook_nowpayments and crypto orders
+    // silently relied on the poller. Fall back to the derived
+    // PUBLIC_BASE_URL webhook path instead.
+    let derived_ipn = format!(
+        "{}/api/v1/payments/webhook/nowpayments",
+        cfg.public_base_url.trim_end_matches('/')
+    );
     let callback = cfg
         .nowpayments_ipn_callback_url
         .as_deref()
-        .or(cfg.paystack_callback_url.as_deref());
+        .unwrap_or(derived_ipn.as_str());
 
     let body = CreatePaymentBody {
         price_amount: price_usd,
@@ -126,7 +135,7 @@ pub async fn create_invoice(
         pay_currency,
         order_id,
         order_description: description,
-        ipn_callback_url: callback,
+        ipn_callback_url: Some(callback),
         success_url: None,
         cancel_url: None,
     };
@@ -260,14 +269,9 @@ pub fn verify_ipn_signature(secret: &str, body: &[u8], signature_hex: &str) -> b
     };
     mac.update(&payload);
     let expected = hex::encode(mac.finalize().into_bytes());
-    if expected.len() != signature_hex.len() {
-        return false;
-    }
-    expected
-        .bytes()
-        .zip(signature_hex.bytes())
-        .fold(0u8, |acc, (a, b)| acc | (a ^ b))
-        == 0
+    use subtle::ConstantTimeEq;
+    expected.len() == signature_hex.len()
+        && bool::from(expected.as_bytes().ct_eq(signature_hex.as_bytes()))
 }
 
 fn sort_json(v: &serde_json::Value) -> serde_json::Value {

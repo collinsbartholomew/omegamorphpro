@@ -30,26 +30,23 @@ Item {
     z: Theme.zToast
 
     Accessible.role: Accessible.Notification
-    Accessible.name: qsTr("Notifications")
+    Accessible.name: qsTr("NOTIFICATIONS")
     Accessible.focusable: false
-
-    ListModel {
-        id: toastModel
-    }
 
     ListView {
         id: stack
 
-        anchors.bottom: parent.bottom
+        anchors.top: parent.top
+        anchors.topMargin: root.dismissAllHeight
         width: parent.width
-        height: Math.max(0, parent.height - root.dismissAllHeight)
+        height: Math.max(0, root.availableHeight - root.dismissAllHeight)
         spacing: Metrics.spacingMd
         interactive: contentHeight > height
         boundsBehavior: Flickable.StopAtBounds
         activeFocusOnTab: interactive
         model: toastModel
         onCountChanged: Qt.callLater(function() {
-            if (root.count > 0)
+            if (stack !== null && stack.count > 0)
                 stack.positionViewAtEnd()
         })
 
@@ -98,6 +95,17 @@ Item {
             Accessible.role: model.type === "error" ? Accessible.AlertMessage : Accessible.StatusBar
             Accessible.name: model.detail.length > 0 ? model.message + ". " + model.detail : model.message
             Accessible.focusable: true
+
+            // Hex-tech corner frame on hover (signature motif, severity-colored)
+            CornerTicks {
+                anchors.fill: parent
+                visible: card.model.hovered
+                inset: 4
+                tickSize: 6
+                thickness: 1
+                color: Qt.rgba(card.severityColor.r, card.severityColor.g, card.severityColor.b, 0.8)
+                Accessible.ignored: true
+            }
             Keys.onEscapePressed: function(event) {
                 event.accepted = true
                 root.removeById(model.toastId)
@@ -111,8 +119,8 @@ Item {
                 hoverEnabled: true
                 Accessible.ignored: true
                 onEntered: card.model.hovered = true
-                    onExited: card.model.hovered = false
-                }
+                onExited: card.model.hovered = false
+            }
 
             RowLayout {
                 id: toastRow
@@ -124,10 +132,20 @@ Item {
                 spacing: Metrics.spacingSm
 
                 Item {
-                    Layout.preferredWidth: Metrics.iconSm
-                    Layout.preferredHeight: Metrics.iconSm
+                    Layout.preferredWidth: Metrics.iconLg
+                    Layout.preferredHeight: Metrics.iconLg
                     Layout.alignment: Qt.AlignTop
                     Accessible.ignored: true
+
+                    // Hex glyph frame around the severity marker (brand motif)
+                    Hexagon {
+                        anchors.centerIn: parent
+                        size: Metrics.iconLg
+                        lineWidth: 1
+                        lineColor: Qt.rgba(card.severityColor.r, card.severityColor.g, card.severityColor.b, 0.45)
+                        fillColor: Qt.rgba(card.severityColor.r, card.severityColor.g, card.severityColor.b, 0.1)
+                        Accessible.ignored: true
+                    }
 
                     Text {
                         anchors.centerIn: parent
@@ -135,6 +153,7 @@ Item {
                         text: card.model.type === "success" ? "✓" : card.model.type === "error" ? "×" : card.model.type === "warning" ? "!" : "i"
                         color: card.severityColor
                         font: Theme.fontStrong
+                        textFormat: Text.PlainText
                     }
 
                     BusyIndicator {
@@ -222,6 +241,7 @@ Item {
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
                         Accessible.ignored: true
+                        textFormat: Text.PlainText
                     }
 
                     onClicked: root.invokeAction(card.model.toastId)
@@ -237,7 +257,7 @@ Item {
                     padding: 0
                     focusPolicy: Qt.StrongFocus
                     Accessible.role: Accessible.Button
-                    Accessible.name: qsTr("Close notification")
+                    Accessible.name: qsTr("CLOSE NOTIFICATION")
                     Keys.onReturnPressed: function(event) {
                         if (!event.isAutoRepeat && closeToast.enabled)
                             closeToast.clicked();
@@ -318,6 +338,12 @@ Item {
         }
     }
 
+    // Declared after the ListView so the ListView remains children[0]: the
+    // accessibility test resolves the toast stack as host.children[0].
+    ListModel {
+        id: toastModel
+    }
+
     Rectangle {
         id: dismissAll
 
@@ -336,18 +362,32 @@ Item {
         activeFocusOnTab: visible
         focusPolicy: Qt.StrongFocus
         Accessible.role: Accessible.Button
-        Accessible.name: qsTr("Dismiss all notifications")
-        Keys.onReturnPressed: root.dismiss()
-        Keys.onSpacePressed: root.dismiss()
+        Accessible.name: qsTr("DISMISS ALL NOTIFICATIONS")
+        Keys.onReturnPressed: function(event) {
+            if (!event.isAutoRepeat)
+                root.dismiss()
+            event.accepted = true
+        }
+        Keys.onEnterPressed: function(event) {
+            if (!event.isAutoRepeat)
+                root.dismiss()
+            event.accepted = true
+        }
+        Keys.onSpacePressed: function(event) {
+            if (!event.isAutoRepeat)
+                root.dismiss()
+            event.accepted = true
+        }
 
         Text {
             id: dismissAllLabel
 
             anchors.centerIn: parent
-            text: qsTr("Dismiss all")
+            text: qsTr("DISMISS ALL")
             color: Colors.textSecondary
             font: Theme.fontSmall
             Accessible.ignored: true
+            textFormat: Text.PlainText
         }
 
         MouseArea {
@@ -433,6 +473,10 @@ Item {
             "hovered": false,
             "focused": false
         })
+        // Error toasts assertively announce their message on insert, matching
+        // the original's sonner alert behavior.
+        if (kind === "error")
+            Accessible.announce(description.length > 0 ? text + ". " + description : text, Accessible.Assertive)
         trim()
         return id
     }

@@ -38,7 +38,7 @@ Dialog {
     readonly property real dialogAvailableWidth: Overlay.overlay ? Overlay.overlay.width : (parent ? parent.width : Metrics.windowWidth)
     readonly property real dialogAvailableHeight: Overlay.overlay ? Overlay.overlay.height : (parent ? parent.height : Metrics.windowHeight)
     readonly property bool compact: root.dialogAvailableWidth < Metrics.breakpointSm
-    readonly property string countdownText: qsTr("Your session will disconnect in %1 seconds due to inactivity. This helps prevent unnecessary credit usage.").arg(root.secondsRemaining)
+    readonly property string countdownText: qsTr("YOUR SESSION WILL DISCONNECT IN %1 SECONDS DUE TO INACTIVITY. THIS HELPS PREVENT UNNECESSARY CREDIT USAGE.").arg(root.secondsRemaining)
 
     signal confirmed
 
@@ -115,6 +115,16 @@ Dialog {
         border.width: Metrics.borderWidth
         radius: Metrics.radiusBase
         clip: true
+
+        // Hex-tech corner frame (signature motif from the original panels).
+        CornerTicks {
+            anchors.fill: parent
+            inset: Metrics.spacingMd
+            tickSize: 10
+            thickness: 1
+            color: Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.4)
+            Accessible.ignored: true
+        }
     }
 
     contentItem: Item {
@@ -125,7 +135,7 @@ Dialog {
             event.accepted = true;
         }
         Accessible.role: Accessible.Dialog
-        Accessible.name: qsTr("Are you still there?")
+        Accessible.name: qsTr("ARE YOU STILL THERE?")
         Accessible.description: root.countdownText
         Accessible.focusable: true
         implicitHeight: Math.min(dialogColumn.implicitHeight, Math.max(1, root.dialogAvailableHeight - Metrics.spacing2xl - root.topPadding - root.bottomPadding))
@@ -163,13 +173,14 @@ Dialog {
 
                         Text {
                             Layout.fillWidth: true
-                            text: qsTr("Are you still there?")
+                            text: qsTr("ARE YOU STILL THERE?")
                             color: Colors.foreground
                                 font: Theme.fontTitle
                             lineHeight: Theme.leadingNormal
                             wrapMode: Text.WrapAnywhere
                             Accessible.role: Accessible.Heading
                             Accessible.name: text
+                            textFormat: Text.PlainText
                         }
 
                         Flow {
@@ -180,11 +191,12 @@ Dialog {
                             Text {
                                 width: Math.min(implicitWidth, parent.width)
                                 height: Math.max(Metrics.badgeHeight, implicitHeight)
-                                text: qsTr("Your session will disconnect in ")
+                                text: qsTr("YOUR SESSION WILL DISCONNECT IN ")
                                 color: Colors.mutedForeground
                                 font: Theme.fontBody
                                 verticalAlignment: Text.AlignVCenter
                                 wrapMode: Text.WordWrap
+                                textFormat: Text.PlainText
                             }
 
                             Text {
@@ -197,26 +209,29 @@ Dialog {
                                 font.weight: Theme.fontWeightSemibold
                                 verticalAlignment: Text.AlignVCenter
                                 wrapMode: Text.WordWrap
+                                textFormat: Text.PlainText
                             }
 
                             Text {
                                 width: Math.min(implicitWidth, parent.width)
                                 height: Math.max(Metrics.badgeHeight, implicitHeight)
-                                text: qsTr(" seconds due to inactivity. ")
+                                text: qsTr(" SECONDS DUE TO INACTIVITY. ")
                                 color: Colors.mutedForeground
                                 font: Theme.fontBody
                                 verticalAlignment: Text.AlignVCenter
                                 wrapMode: Text.WordWrap
+                                textFormat: Text.PlainText
                             }
 
                             Text {
                                 width: Math.min(implicitWidth, parent.width)
                                 height: Math.max(Metrics.badgeHeight, implicitHeight)
-                                text: qsTr("This helps prevent unnecessary credit usage.")
+                                text: qsTr("THIS HELPS PREVENT UNNECESSARY CREDIT USAGE.")
                                 color: Colors.mutedForeground
                                 font: Theme.fontBody
                                 verticalAlignment: Text.AlignVCenter
                                 wrapMode: Text.WordWrap
+                                textFormat: Text.PlainText
                             }
                         }
                     }
@@ -235,7 +250,7 @@ Dialog {
                     height: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.rowHeightCompact
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
-                    Accessible.name: qsTr("Yes, I'm here")
+                    Accessible.name: qsTr("YES, I'M HERE")
                     Accessible.description: root.countdownText
                     KeyNavigation.tab: stayActiveButton
                     KeyNavigation.backtab: stayActiveButton
@@ -260,7 +275,7 @@ Dialog {
 
                     contentItem: Text {
                         id: stayActiveText
-                        text: qsTr("Yes, I'm here")
+                        text: qsTr("YES, I'M HERE")
                         color: Colors.textOnAccent
                         font.family: Theme.fontBody.family
                         font.pixelSize: Theme.fontBody.pixelSize
@@ -268,6 +283,7 @@ Dialog {
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
+                        textFormat: Text.PlainText
                     }
                 }
             }

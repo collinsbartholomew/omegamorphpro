@@ -151,14 +151,25 @@ void DecartCppDriver::captureFrame(const QImage &image)
 {
     if (!m_source)
         return;
-    const QImage normalized = normalizeFrame(image, m_width, m_height);
-    if (normalized.isNull())
-        return;
-    auto frame = livekit::VideoFrame::create(m_width, m_height, livekit::VideoBufferType::RGBA);
+    // Reuse the canvas and the native frame instead of allocating four
+    // full-frame buffers per captured frame. The scaled/converted temporaries
+    // are unavoidable because QImage::scaled and convertToFormat return new
+    // images, but the canvas and the native frame are retained across frames.
+    const QImage scaled = image.scaled(m_width, m_height, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    if (m_normalizedFrame.width() != m_width || m_normalizedFrame.height() != m_height)
+        m_normalizedFrame = QImage(m_width, m_height, QImage::Format_RGBA8888);
+    m_normalizedFrame.fill(Qt::black);
+    const QImage converted = scaled.convertToFormat(QImage::Format_RGBA8888);
+    const int x = (m_width - scaled.width()) / 2;
+    const int y = (m_height - scaled.height()) / 2;
+    for (int row = 0; row < scaled.height(); ++row)
+        std::memcpy(m_normalizedFrame.scanLine(y + row) + x * 4, converted.constScanLine(row), static_cast<size_t>(scaled.width()) * 4);
+    if (m_videoFrame.data() == nullptr)
+        m_videoFrame = livekit::VideoFrame::create(m_width, m_height, livekit::VideoBufferType::RGBA);
     const size_t rowBytes = static_cast<size_t>(m_width) * 4;
     for (int row = 0; row < m_height; ++row)
-        std::memcpy(frame.data() + row * rowBytes, normalized.constScanLine(row), rowBytes);
-    m_source->captureFrame(frame);
+        std::memcpy(m_videoFrame.data() + row * rowBytes, m_normalizedFrame.constScanLine(row), rowBytes);
+    m_source->captureFrame(m_videoFrame);
 }
 #else
 namespace {
@@ -168,7 +179,7 @@ public:
     void connect(const DecartConnectConfig &, const DecartDriverCallbacks &callbacks) override
     {
         if (callbacks.onError)
-            callbacks.onError(QStringLiteral("Decart C++ SDK support is not built"),
+            callbacks.onError(QStringLiteral("DECART C++ SDK SUPPORT IS NOT BUILT"),
                               QStringLiteral("decart_sdk_unavailable"));
     }
     void disconnect() override {}

@@ -39,9 +39,9 @@ TestCase {
         dialog.lastName = "Lovelace"
         dialog.email = "ada@example.com"
         dialog.companyName = "Omega"
-        dialog.industry = "AI/Technology"
+        dialog.industry = "AI/TECHNOLOGY"
         dialog.companySize = "1-50"
-        dialog.products = ["Lucy Realtime"]
+        dialog.products = ["LUCY REALTIME"]
         dialog.message = "Please help with our native realtime integration."
     }
 
@@ -65,19 +65,19 @@ TestCase {
         Session.connectionQuality = "good"
         Session.roundTripTimeMs = 42.4
         const pill = createTemporaryObject(connectionComp, root)
-        compare(pill.label, "Good connection")
+        compare(pill.label, "GOOD CONNECTION")
         compare(pill.barCount, 4)
-        compare(pill.latencyDetail, "Round trip: 42 ms")
+        compare(pill.latencyDetail, "ROUND TRIP: 42 MS")
         Session.connectionQuality = "poor"
-        compare(pill.label, "Unstable connection")
+        compare(pill.label, "UNSTABLE CONNECTION")
         compare(pill.barCount, 2)
         Session.reconnecting = true
-        verify(pill.label.indexOf("Reconnecting") >= 0)
+        verify(pill.label.indexOf("RECONNECTING") >= 0)
         compare(pill.barCount, 0)
         Session.reconnecting = false
         Session.stateName = "error"
         Session.lastError = "platform_budget_exhausted"
-        compare(pill.label, "Connection error")
+        compare(pill.label, "CONNECTION ERROR")
         compare(pill.detail, "platform_budget_exhausted")
         compare(pill.barCount, 0)
     }
@@ -119,9 +119,9 @@ TestCase {
         compare(dialog.submitting, true)
         verify(dialog.pendingOperation > 0)
         compare(Api.lastRequest.path, "/api/v1/support/tickets")
-        compare(Api.lastRequest.subject, "Contact inquiry")
+        compare(Api.lastRequest.subject, "CONTACT INQUIRY")
         verify(Api.lastRequest.message.indexOf("Ada") >= 0)
-        verify(Api.lastRequest.message.indexOf("Lucy Realtime") >= 0)
+        verify(Api.lastRequest.message.indexOf("LUCY REALTIME") >= 0)
         const operation = dialog.pendingOperation
         Api.finish(operation, { ok: true })
         compare(dialog.submitting, false)
@@ -221,13 +221,13 @@ TestCase {
 
         // The password-free email-code flow replaces the password form.
         page.emailInput.text = "ada@example.com"
-        const codeLink = findNamed(page, "Email me a sign-in code")
+        const codeLink = findNamed(page, "EMAIL ME A SIGN-IN CODE")
         verify(codeLink !== null)
         codeLink.clicked()
         compare(page.mode, "code")
         compare(page.passwordInput.visible, false)
 
-        const sendButton = findNamed(page, "Email me a code")
+        const sendButton = findNamed(page, "EMAIL ME A CODE")
         verify(sendButton !== null)
         sendButton.clicked()
         compare(Auth.lastOtpEmail, "ada@example.com")
@@ -239,7 +239,7 @@ TestCase {
         compare(page.pendingAction, "")
         compare(page.subtitle.indexOf("ada@example.com") >= 0, true)
         page.codeInput.text = " 246 810 "
-        const verifyButton = findNamed(page, "Verify code")
+        const verifyButton = findNamed(page, "VERIFY CODE")
         verify(verifyButton !== null)
         verifyButton.clicked()
         // The page forwards the raw code; the C++ service normalizes pasted
@@ -256,7 +256,7 @@ TestCase {
         // browser, and surfaces the waiting notice.
         Auth.googleAuthAvailable = true
         Auth.googleAuthAvailabilityChanged()
-        const googleButton = findNamed(page, "Continue with Google")
+        const googleButton = findNamed(page, "CONTINUE WITH GOOGLE")
         verify(googleButton !== null)
         Platform.openedUrls = []
         googleButton.clicked()

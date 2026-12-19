@@ -8,37 +8,34 @@ TestCase {
     visible: true
 
     readonly property var routePages: [
-        { route: "/", source: "HomePage.qml", objectName: "homePage", accessibleName: "Home" },
-        { route: "/models/lucy", source: "LucyModelPage.qml", objectName: "lucyModelPage", accessibleName: "Lucy" },
-        { route: "/models/lucy-restyle", source: "RestyleModelPage.qml", objectName: "restyleModelPage", accessibleName: "Lucy Restyle" },
-        { route: "/models/lucy-vton", source: "TryOnModelPage.qml", objectName: "tryOnModelPage", accessibleName: "Lucy Virtual Try-On" },
-        { route: "/studio", source: "PresetLibraryPage.qml", objectName: "", accessibleName: "Preset Studio library" },
-        { route: "/api-keys", source: "AccessKeysPage.qml", objectName: "accessKeysPage", accessibleName: "Access keys" },
-        { route: "/usage", source: "UsagePage.qml", objectName: "usagePage", accessibleName: "Usage" },
-        { route: "/billing", source: "BillingPage.qml", objectName: "billingPage", accessibleName: "Billing" },
-        { route: "/auth", source: "AuthPage.qml", objectName: "authPage", accessibleName: "Welcome back" }
+        { route: "/", source: "HomePage.qml", objectName: "homePage", accessibleName: "HOME" },
+        { route: "/models/lucy", source: "LucyModelPage.qml", objectName: "lucyModelPage", accessibleName: "LUCY" },
+        { route: "/models/lucy-restyle", source: "RestyleModelPage.qml", objectName: "restyleModelPage", accessibleName: "LUCY RESTYLE" },
+        { route: "/models/lucy-vton", source: "TryOnModelPage.qml", objectName: "tryOnModelPage", accessibleName: "LUCY VIRTUAL TRY-ON" },
+        { route: "/studio", source: "PresetLibraryPage.qml", objectName: "", accessibleName: "PRESET STUDIO LIBRARY" },
+        { route: "/api-keys", source: "AccessKeysPage.qml", objectName: "accessKeysPage", accessibleName: "ACCESS KEYS" },
+        { route: "/usage", source: "UsagePage.qml", objectName: "usagePage", accessibleName: "USAGE" },
+        { route: "/billing", source: "BillingPage.qml", objectName: "billingPage", accessibleName: "BILLING" },
+        { route: "/auth", source: "AuthPage.qml", objectName: "authPage", accessibleName: "WELCOME BACK" }
     ]
 
     readonly property var modelFamilies: [
         {
             route: "/models/lucy",
-            title: "Lucy",
+            title: "LUCY",
             version: "lucy-2.6",
-            panel: "lucyDocumentationPanel",
             supportsReference: true
         },
         {
             route: "/models/lucy-restyle",
-            title: "Lucy Restyle",
+            title: "LUCY RESTYLE",
             version: "lucy-restyle-2",
-            panel: "restyleDocumentationPanel",
             supportsReference: false
         },
         {
             route: "/models/lucy-vton",
-            title: "Lucy Virtual Try-On",
+            title: "LUCY VIRTUAL TRY-ON",
             version: "lucy-vton-3.6",
-            panel: "tryOnDocumentationPanel",
             supportsReference: true
         }
     ]
@@ -180,7 +177,6 @@ TestCase {
     }
 
     Component { id: lucyComp; LucyRegistry {} }
-    Component { id: pricingComp; ModelPricingTable {} }
     Component { id: restyleComp; RestyleRegistry {} }
     Component { id: tryonComp; TryOnRegistry {} }
     Component { id: batchComp; BatchEditor {} }
@@ -228,7 +224,7 @@ TestCase {
 
         compare(workspace.versionOptions.length, 2)
         compare(workspace.selectedVersionId, "lucy-vton-3.6")
-        compare(workspace.versionLabel(workspace.selectedVersion), "Lucy Virtual Try-On 3.6")
+        compare(workspace.versionLabel(workspace.selectedVersion), "LUCY VIRTUAL TRY-ON 3.6")
 
         App.tenantValidated = true
         App.setAllowedModelIds(["lucy-2.6", "lucy-restyle-2"])
@@ -243,13 +239,10 @@ TestCase {
         compare(workspace.selectedVersionId, "lucy-vton-3.6")
         verify(workspace.selectVersion("lucy-vton-3.5"))
         compare(App.currentVersion, "lucy-vton-3.5")
-        App.currentSurface = "api"
+        App.currentSurface = "about"
         compare(workspace.versionOptions.length, 2)
         compare(workspace.selectedVersionId, "lucy-vton-3.5")
         verify(workspace.selectVersion("lucy-vton-3.6"))
-        App.currentSurface = "about"
-        compare(workspace.versionOptions.length, 2)
-        compare(workspace.selectedVersionId, "lucy-vton-3.6")
 
         App.currentSurface = "realtime"
         compare(workspace.versionOptions.length, 0)
@@ -258,7 +251,7 @@ TestCase {
         compare(workspace.versionOptions.length, 1)
         compare(workspace.versionId(workspace.versionOptions[0]), "lucy-vton-3.5")
         compare(workspace.selectedVersionId, "lucy-vton-3.5")
-        compare(workspace.versionLabel(workspace.selectedVersion), "Lucy Virtual Try-On 3.5")
+        compare(workspace.versionLabel(workspace.selectedVersion), "LUCY VIRTUAL TRY-ON 3.5")
         verify(workspace.selectVersion("lucy-vton-3.5"))
         compare(App.currentVersion, "lucy-vton-3.5")
         verify(!workspace.selectVersion("lucy-vton-3.6"))
@@ -303,7 +296,7 @@ TestCase {
         compare(App.allowedModelIds.join(","), "lucy-2.6")
         compare(workspace.versionOptions.length, 1)
         compare(workspace.selectedVersionId, "lucy-2.6")
-        compare(workspace.versionLabel(workspace.selectedVersion), "Lucy 2.6")
+        compare(workspace.versionLabel(workspace.selectedVersion), "LUCY 2.6")
         verify(workspace.selectVersion("lucy-latest"))
         compare(App.currentVersion, "lucy-2.6")
 
@@ -327,9 +320,6 @@ TestCase {
         App.currentSurface = "batch"
         compare(workspace.versionOptions.length, 3)
         compare(workspace.selectedVersionId, "lucy-2.6")
-        App.currentSurface = "api"
-        compare(workspace.versionOptions.length, 3)
-        compare(workspace.selectedVersionId, "lucy-2.6")
         App.currentSurface = "about"
         compare(workspace.versionOptions.length, 3)
         compare(workspace.selectedVersionId, "lucy-2.6")
@@ -339,7 +329,7 @@ TestCase {
         App.tenantValidated = false
         compare(workspace.versionOptions.length, 3)
         compare(workspace.selectedVersionId, "lucy-2.6")
-        compare(workspace.versionLabel(workspace.selectedVersion), "Lucy 2.6")
+        compare(workspace.versionLabel(workspace.selectedVersion), "LUCY 2.6")
         verify(workspace.selectVersion("lucy-2.5"))
         compare(App.currentVersion, "lucy-2.5")
     }
@@ -349,15 +339,15 @@ TestCase {
         const suites = [
             {
                 registry: createTemporaryObject(lucyComp, root),
-                dimensions: ({ "lucy-2.6": "1280x720", "lucy-2.5": "1280x720", "lucy-2.1": "1088x624" })
+                dimensions: ({ "lucy-2.6": "1280X720", "lucy-2.5": "1280X720", "lucy-2.1": "1088X624" })
             },
             {
                 registry: createTemporaryObject(restyleComp, root),
-                dimensions: ({ "lucy-restyle-2": "1280x704" })
+                dimensions: ({ "lucy-restyle-2": "1280X704" })
             },
             {
                 registry: createTemporaryObject(tryonComp, root),
-                dimensions: ({ "lucy-vton-3.6": "1280x720", "lucy-vton-3.5": "1280x720" })
+                dimensions: ({ "lucy-vton-3.6": "1280X720", "lucy-vton-3.5": "1280X720" })
             }
         ]
         for (const suite of suites) {
@@ -370,11 +360,11 @@ TestCase {
                 compare(version.api.documentationKey, version.key)
                 compare(version.api.endpoints.length, version.supportsReferenceImages ? 5 : 4, version.key)
 
-                const start = registryEndpoint(version, "Declare realtime session")
-                const signaling = registryEndpoint(version, "Open realtime signaling")
-                const prompt = registryEndpoint(version, "Submit prompt")
-                const reference = registryEndpoint(version, "Set reference image")
-                const end = registryEndpoint(version, "End realtime session")
+                const start = registryEndpoint(version, "DECLARE REALTIME SESSION")
+                const signaling = registryEndpoint(version, "OPEN REALTIME SIGNALING")
+                const prompt = registryEndpoint(version, "SUBMIT PROMPT")
+                const reference = registryEndpoint(version, "SET REFERENCE IMAGE")
+                const end = registryEndpoint(version, "END REALTIME SESSION")
                 verify(start !== null && signaling !== null && prompt !== null && end !== null, version.key)
                 if (start === null || signaling === null || prompt === null || end === null)
                     continue
@@ -390,8 +380,8 @@ TestCase {
                     compare(tier.defaultValue, "standard", version.key)
                     compare(tier.description,
                             version.supportsFastMode
-                            ? "Speed selection: standard or HD; HD represents fast mode."
-                            : "Speed selection: standard; fast/HD is unavailable for this model.",
+                            ? "SPEED SELECTION: STANDARD OR HD; HD REPRESENTS FAST MODE."
+                            : "SPEED SELECTION: STANDARD; FAST/HD IS UNAVAILABLE FOR THIS MODEL.",
                             version.key)
                 }
 
@@ -399,7 +389,7 @@ TestCase {
                 compare(signaling.transport, "websocket", version.key)
                 compare(signaling.method, "connect", version.key)
                 compare(signaling.summary,
-                        "Opens Decart SDK signaling by appending /v1/stream to the session-start realtime_base_url; LiveKit carries media.",
+                        "OPENS DECART SDK SIGNALING BY APPENDING /v1/stream TO THE SESSION-START realtime_base_url; LIVEKIT CARRIES MEDIA.",
                         version.key)
                 compare(signaling.parameters.map(function(parameter) { return parameter.name }).join(","),
                         "api_key,model,user_agent,stream", version.key)
@@ -413,7 +403,7 @@ TestCase {
                 if (stream !== null) {
                     verify(stream.description.indexOf(suite.dimensions[version.id]) >= 0,
                            version.key + ": " + stream.description)
-                    verify(stream.description.indexOf("30 frames per second") >= 0, version.key)
+                    verify(stream.description.indexOf("30 FRAMES PER SECOND") >= 0, version.key)
                 }
 
                 compare(prompt.pathTemplate, streamPath, version.key)
@@ -448,7 +438,7 @@ TestCase {
                 reference: true,
                 promptRequired: false,
                 promptOrReference: true,
-                about: "Edit entire videos with text prompts and optional reference images. Lucy supports videos up to 30 minutes, making it easy to edit full videos from start to finish in a single workflow."
+                about: "EDIT ENTIRE VIDEOS WITH TEXT PROMPTS AND OPTIONAL REFERENCE IMAGES. LUCY SUPPORTS VIDEOS UP TO 30 MINUTES, MAKING IT EASY TO EDIT FULL VIDEOS FROM START TO FINISH IN A SINGLE WORKFLOW."
             },
             {
                 registry: createTemporaryObject(restyleComp, root),
@@ -456,7 +446,7 @@ TestCase {
                 reference: false,
                 promptRequired: true,
                 promptOrReference: false,
-                about: "Apply a new visual style to entire videos - not just short scenes. LSD Long-Form supports videos of any length up to 30 minutes, making it easy to restyle full videos from start to finish in a single workflow."
+                about: "APPLY A NEW VISUAL STYLE TO ENTIRE VIDEOS - NOT JUST SHORT SCENES. LSD LONG-FORM SUPPORTS VIDEOS OF ANY LENGTH UP TO 30 MINUTES, MAKING IT EASY TO RESTYLE FULL VIDEOS FROM START TO FINISH IN A SINGLE WORKFLOW."
             },
             {
                 registry: createTemporaryObject(tryonComp, root),
@@ -464,7 +454,7 @@ TestCase {
                 reference: true,
                 promptRequired: false,
                 promptOrReference: true,
-                about: "Apply garments to a full-length video in one shot. Upload a video of a person along with a reference image of the outfit — or describe it with a prompt — and Lucy Virtual Try-On dresses the subject realistically, preserving motion, body shape, and the surrounding scene from the original clip."
+                about: "APPLY GARMENTS TO A FULL-LENGTH VIDEO IN ONE SHOT. UPLOAD A VIDEO OF A PERSON ALONG WITH A REFERENCE IMAGE OF THE OUTFIT — OR DESCRIBE IT WITH A PROMPT — AND LUCY VIRTUAL TRY-ON DRESSES THE SUBJECT REALISTICALLY, PRESERVING MOTION, BODY SHAPE, AND THE SURROUNDING SCENE FROM THE ORIGINAL CLIP."
             }
         ]
         for (const suite of suites) {
@@ -700,14 +690,13 @@ TestCase {
             let versionControl = null
             visitItems(workspace, function(item) {
                 if (versionControl === null && item.Accessible !== undefined
-                        && item.Accessible.name === "Model version")
+                        && item.Accessible.name === "MODEL VERSION")
                     versionControl = item
             }, [])
             verify(versionControl !== null, family.route + ": version selector missing")
             verify(versionControl.contentItem.implicitWidth <= versionControl.contentItem.width + 1,
                    family.route + ": version selector elides its current label")
             compare(workspace.batchItem, null, family.route)
-            compare(workspace.documentationItem, null, family.route)
             compare(workspace.aboutItem, null, family.route)
             verify(workspace.realtimeItem !== null, family.route + ": realtime surface missing")
             compare(workspace.realtimeItem.splitControls,
@@ -724,16 +713,9 @@ TestCase {
             compare(batch.supportsReference, family.supportsReference, family.route)
             compare(batch.inputReady, false, family.route)
 
-            verify(workspace.selectSurface("api"), family.route + ": api surface switch")
-            compare(workspace.batchItem, batch, family.route + ": batch surface must be retained")
-            verify(workspace.documentationItem !== null, family.route + ": documentation surface missing")
-            compare(workspace.documentationItem.objectName, family.panel, family.route)
-            const firstDocumentation = workspace.documentationItem
-
             verify(workspace.selectSurface("about"), family.route + ": about surface switch")
-            compare(workspace.documentationItem, firstDocumentation, family.route + ": documentation surface must be retained")
+            compare(workspace.batchItem, batch, family.route + ": batch surface must be retained")
             verify(workspace.aboutItem !== null, family.route + ": about surface missing")
-            compare(workspace.aboutItem.objectName, family.panel, family.route)
         }
         compare(titles.length, modelFamilies.length)
         App.currentSurface = "realtime"
@@ -781,49 +763,5 @@ TestCase {
             assertPageTouchTargetsAndContainment(page, surface, Metrics.desktopTargetMin,
                                                  "desktop " + spec.route)
         }
-    }
-
-    function collectRateRows(table) {
-        let standardRow = null
-        let fastRow = null
-        for (const row of table.rows) {
-            if (row.fast === true)
-                fastRow = row
-            else
-                standardRow = row
-        }
-        return { standard: standardRow, fast: fastRow }
-    }
-
-    function test_pricing_rates_follow_backend_bootstrap() {
-        const lucy = createTemporaryObject(lucyComp, root)
-        verify(lucy !== null)
-        let version = null
-        for (const candidate of lucy.registry.versions) {
-            if (candidate.key === "lucy-2.6|realtime")
-                version = candidate
-        }
-        verify(version !== null)
-        const fallback = createTemporaryObject(pricingComp, root, { modelVersion: version })
-        verify(fallback !== null)
-        let rows = collectRateRows(fallback)
-        verify(rows.standard !== null)
-        verify(rows.fast !== null)
-        compare(rows.standard.credits, 2, "registry fallback before bootstrap")
-        compare(rows.fast.credits, 4, "registry fallback before bootstrap")
-
-        App.billingCreditsPerSecond = 6.0
-        App.billingHdMultiplier = 1.5
-        rows = collectRateRows(fallback)
-        compare(rows.standard.credits, 6, "backend credits per second")
-        compare(rows.fast.credits, 9, "backend hd multiplier applied")
-
-        App.billingCreditsPerSecond = 0.0
-        App.billingHdMultiplier = 0.0
-        rows = collectRateRows(fallback)
-        compare(rows.standard.credits, 2, "registry values return without bootstrap")
-        compare(rows.fast.credits, 4, "registry values return without bootstrap")
-        fallback.destroy()
-        lucy.destroy()
     }
 }

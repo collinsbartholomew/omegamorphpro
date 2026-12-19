@@ -252,7 +252,7 @@ private:
     QPointer<MediaController> m_media;
 
     State m_state = State::Idle;
-    QString m_statusText = tr("Ready");
+    QString m_statusText = tr("READY");
     bool m_active = false;
     bool m_signalingConnected = false;
     bool m_answerReceived = false;

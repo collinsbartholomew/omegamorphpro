@@ -8,6 +8,7 @@ import QtQuick.Window
 Dialog {
     id: root
 
+    objectName: "watermarkDialog"
     property string dialogId: "watermark-disclosure"
     property var status: App.dialogData
     property bool loading: false
@@ -43,11 +44,57 @@ Dialog {
     readonly property real dialogAvailableHeight: Overlay.overlay ? Overlay.overlay.height : (parent ? parent.height : Metrics.windowHeight)
     readonly property bool compact: root.dialogAvailableWidth < Metrics.breakpointSm
     readonly property real actionHeight: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.rowHeightCompact
+    readonly property string requestStatus: {
+        if (!root.status)
+            return "";
+        const request = root.status.request;
+        if (request !== undefined && request !== null && request.status !== undefined && request.status !== null)
+            return String(request.status).trim().toLowerCase();
+        if (root.status.requestStatus !== undefined && root.status.requestStatus !== null)
+            return String(root.status.requestStatus).trim().toLowerCase();
+        return "";
+    }
     readonly property bool grandfathered: root.boolValue(root.status ? root.status.grandfathered : false)
     readonly property bool watermarkActive: root.boolValue(root.status ? root.status.active : false)
     readonly property bool statusLoading: root.loading || root.boolValue(root.status ? root.status.isLoading : false)
-    readonly property string titleText: root.grandfathered ? qsTr("Watermark turns on June 8, 2026") : qsTr("Your realtime output carries a watermark")
-    readonly property string descriptionText: root.grandfathered ? qsTr("Starting June 8, 2026, OmegaMorph's \"AI generated\" watermark applies to new realtime sessions. You can apply for removal now to skip it.") : qsTr("Realtime output from your account is marked with an \"AI generated\" label in the corners. You can apply to have it removed.")
+    readonly property bool requestPending: root.requestStatus === "pending"
+    readonly property bool requestDeclined: root.requestStatus === "declined"
+    readonly property bool requestRevoked: root.requestStatus === "revoked"
+    readonly property bool requestResolved: root.requestPending || root.requestDeclined || root.requestRevoked
+    // Mirrors the upstream five-state disclosure: grandfathered wins over the
+    // request status, then pending / declined / revoked, then the default
+    // watermark-active state.
+    readonly property string watermarkState: root.grandfathered
+            ? "grandfathered"
+            : root.requestPending ? "pending"
+            : root.requestDeclined ? "declined"
+            : root.requestRevoked ? "revoked"
+            : "active"
+    readonly property string titleText: root.grandfathered
+            ? qsTr("WATERMARK TURNS ON JUNE 8, 2026")
+            : root.requestPending ? qsTr("WATERMARK REMOVAL REQUEST UNDER REVIEW.")
+            : root.requestDeclined ? qsTr("YOUR WATERMARK REMOVAL REQUEST WAS DECLINED.")
+            : root.requestRevoked ? qsTr("YOUR WATERMARK REMOVAL WAS REVOKED.")
+            : qsTr("YOUR REALTIME OUTPUT CARRIES A WATERMARK")
+    readonly property string descriptionText: root.grandfathered
+            ? qsTr("STARTING JUNE 8, 2026, OMEGAMORPH'S \"AI GENERATED\" WATERMARK APPLIES TO NEW REALTIME SESSIONS. YOU CAN APPLY FOR REMOVAL NOW TO SKIP IT.")
+            : root.requestPending ? qsTr("WE'LL LET YOU KNOW ONCE IT'S REVIEWED.")
+            : root.requestDeclined ? qsTr("YOU CAN RESUBMIT WITH MORE DETAILS.")
+            : root.requestRevoked ? qsTr("REAPPLY FOR REMOVAL IN A COUPLE OF CLICKS.")
+            : qsTr("REALTIME OUTPUT FROM YOUR ACCOUNT IS MARKED WITH AN \"AI GENERATED\" LABEL IN THE CORNERS. YOU CAN APPLY TO HAVE IT REMOVED.")
+    readonly property string continueButtonText: root.grandfathered || root.requestResolved
+            ? qsTr("GOT IT") : qsTr("CONTINUE WITH WATERMARK")
+    readonly property string applyButtonText: root.requestPending
+            ? qsTr("VIEW STATUS")
+            : root.requestDeclined ? qsTr("RESUBMIT")
+            : root.requestRevoked ? qsTr("REAPPLY")
+            : root.grandfathered ? qsTr("APPLY NOW")
+            : qsTr("APPLY TO REMOVE")
+    readonly property string applyButtonDescription: root.grandfathered
+            ? qsTr("APPLY NOW TO KEEP YOUR OUTPUT WATERMARK-FREE.")
+            : root.watermarkActive && !root.requestResolved
+              ? qsTr("APPLY FOR REMOVAL IN A COUPLE OF CLICKS.")
+              : qsTr("OPENS THE CONTACT FORM SO OUR TEAM CAN REVIEW THIS REQUEST.")
 
     signal applyRequested
 
@@ -135,7 +182,10 @@ Dialog {
         if (!root.acknowledge())
             return;
         root.applyRequested();
-        App.openDialog("contact");
+        // No self-service watermark-removal endpoint exists in the backend
+        // contract, so every apply / view / resubmit / reapply affordance hands
+        // the request to the existing support flow instead of faking a result.
+        App.openDialog("contact", { "topic": "watermark-removal" });
     }
 
     onStatusChanged: root.syncDialog()
@@ -230,6 +280,7 @@ Dialog {
                         spacing: Metrics.spacingSm
 
                         Text {
+                            objectName: "watermarkTitle"
                             Layout.fillWidth: true
                             text: root.titleText
                             color: Colors.foreground
@@ -238,15 +289,18 @@ Dialog {
                             wrapMode: Text.WrapAnywhere
                             Accessible.role: Accessible.Heading
                             Accessible.name: text
+                            textFormat: Text.PlainText
                         }
 
                         Text {
+                            objectName: "watermarkDescription"
                             Layout.fillWidth: true
                             text: root.descriptionText
                             color: Colors.mutedForeground
                             font: Theme.fontBody
                             lineHeight: Theme.leadingNormal
                             wrapMode: Text.WordWrap
+                            textFormat: Text.PlainText
                         }
                     }
 
@@ -255,8 +309,8 @@ Dialog {
                         Layout.preferredWidth: Math.min(320, bodyColumn.width)
                         Layout.preferredHeight: width * 9 / 16
                         Accessible.role: Accessible.Graphic
-                        Accessible.name: qsTr("Watermark example")
-                        Accessible.description: qsTr("Example realtime output with an AI generated label in the corner.")
+                        Accessible.name: qsTr("WATERMARK EXAMPLE")
+                        Accessible.description: qsTr("EXAMPLE REALTIME OUTPUT WITH AN AI GENERATED LABEL IN THE CORNER.")
 
                         Rectangle {
                             anchors.fill: parent
@@ -290,13 +344,14 @@ Dialog {
                                 Text {
                                     id: watermarkText
                                     anchors.centerIn: parent
-                                    text: qsTr("AI generated")
+                                    text: qsTr("AI GENERATED")
                                     color: Colors.whiteMuted
                                     Accessible.ignored: true
                                     font.family: Theme.fontSmall.family
                                     font.pixelSize: Theme.fontSizeSmall
                                     font.weight: Theme.fontWeightMedium
                                     font.letterSpacing: 0.25
+                                    textFormat: Text.PlainText
                                 }
                             }
                         }
@@ -326,7 +381,7 @@ Dialog {
                     enabled: !root.statusLoading
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
-                    Accessible.name: root.grandfathered ? qsTr("Got it") : qsTr("Continue with watermark")
+                    Accessible.name: root.continueButtonText
                     KeyNavigation.tab: applyButton
                     KeyNavigation.backtab: applyButton
                     Keys.onReturnPressed: function(event) {
@@ -350,7 +405,7 @@ Dialog {
 
                     contentItem: Text {
                         id: continueText
-                        text: root.grandfathered ? qsTr("Got it") : qsTr("Continue with watermark")
+                        text: root.continueButtonText
                         color: Colors.foreground
                         font.family: Theme.fontBody.family
                         font.pixelSize: Theme.fontBody.pixelSize
@@ -358,6 +413,7 @@ Dialog {
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
+                        textFormat: Text.PlainText
                     }
                 }
 
@@ -372,7 +428,8 @@ Dialog {
                     enabled: !root.statusLoading
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
-                    Accessible.name: root.grandfathered ? qsTr("Apply now") : qsTr("Apply to remove")
+                    Accessible.name: root.applyButtonText
+                    Accessible.description: root.applyButtonDescription
                     KeyNavigation.tab: continueButton
                     KeyNavigation.backtab: continueButton
                     Keys.onReturnPressed: function(event) {
@@ -396,7 +453,7 @@ Dialog {
 
                     contentItem: Text {
                         id: applyText
-                        text: root.grandfathered ? qsTr("Apply now") : qsTr("Apply to remove")
+                        text: root.applyButtonText
                         color: Colors.textOnAccent
                         font.family: Theme.fontBody.family
                         font.pixelSize: Theme.fontBody.pixelSize
@@ -404,6 +461,7 @@ Dialog {
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
+                        textFormat: Text.PlainText
                     }
                 }
             }

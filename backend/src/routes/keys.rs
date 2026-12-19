@@ -292,7 +292,7 @@ async fn validate_license_key_inner(
         ));
     }
     // Keys are stored hashed at rest; all lookups go through key_hash.
-    let key_hash = crate::routes::auth::hash_token(&key);
+    let key_hash = crate::routes::auth::hash_token_purpose(crate::routes::auth::CRED_LICENSE, &key);
     let device_id = resolve_device_id(&req, body.device_id.as_deref());
     if device_id.is_empty() {
         return Err(AppError::BadRequest(
@@ -677,7 +677,7 @@ async fn keys_lookup(
     let key_hash = if key.is_empty() {
         None
     } else {
-        Some(crate::routes::auth::hash_token(&key))
+        Some(crate::routes::auth::hash_token_purpose(crate::routes::auth::CRED_LICENSE, &key))
     };
     let mut ak = if let Some(ref kh) = key_hash {
         db.access_keys_secondary()
@@ -787,7 +787,7 @@ async fn keys_status_impl(
         .filter(|d| !d.is_empty());
     let key = key_raw.as_deref().map(|s| s.trim().to_uppercase());
     let key_supplied = key.as_ref().map(|k| !k.is_empty()).unwrap_or(false);
-    let key_hash = key.as_deref().filter(|k| !k.is_empty()).map(crate::routes::auth::hash_token);
+    let key_hash = key.as_deref().filter(|k| !k.is_empty()).map(|k| crate::routes::auth::hash_token_purpose(crate::routes::auth::CRED_LICENSE, k));
     let ak = if let Some(ref kh) = key_hash {
         db.access_keys_secondary()
             .find_one(doc! { "key_hash": kh, "active": true })

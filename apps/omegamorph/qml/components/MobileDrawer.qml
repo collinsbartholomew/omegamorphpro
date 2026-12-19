@@ -30,7 +30,7 @@ Item {
     enabled: root.open && root.mobile
     clip: true
     Accessible.role: Accessible.Dialog
-    Accessible.name: qsTr("Navigation")
+    Accessible.name: qsTr("NAVIGATION")
     Accessible.ignored: !root.open || !root.mobile
     Accessible.focusable: root.open && root.mobile
 
@@ -70,7 +70,7 @@ Item {
             anchors.fill: parent
             enabled: root.open && root.mobile
             Accessible.role: Accessible.Button
-            Accessible.name: qsTr("Close navigation")
+            Accessible.name: qsTr("CLOSE NAVIGATION")
             Accessible.onPressAction: App.closeMobileSidebar()
             onClicked: App.closeMobileSidebar()
         }
@@ -85,6 +85,17 @@ Item {
         y: Platform.safeAreaInsets.top
         color: Colors.sidebar
         Accessible.ignored: !root.open || !root.mobile
+
+        // Hex-tech corner frame (signature motif from the original drawer).
+        CornerTicks {
+            anchors.fill: parent
+            inset: Metrics.spacingMd
+            tickSize: 10
+            thickness: 1
+            color: Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.4)
+            z: Theme.zSticky
+            Accessible.ignored: true
+        }
 
         MouseArea {
             anchors.fill: parent

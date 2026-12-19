@@ -92,13 +92,13 @@ Item {
 
     function modelLabel(family) {
         if (family === "all")
-            return qsTr("All models")
+            return qsTr("ALL MODELS")
         if (family === "lucy")
-            return qsTr("Lucy")
+            return qsTr("LUCY")
         if (family === "lucy-restyle")
-            return qsTr("Lucy Restyle")
+            return qsTr("LUCY RESTYLE")
         if (family === "lucy-vton")
-            return qsTr("Lucy Try-On")
+            return qsTr("LUCY TRY-ON")
         return family
     }
 
@@ -254,9 +254,9 @@ Item {
 
                 Repeater {
                     model: [
-                        { value: "all", label: qsTr("All presets") },
-                        { value: "builtin", label: qsTr("Built-in") },
-                        { value: "mine", label: qsTr("Mine") }
+                        { value: "all", label: qsTr("ALL PRESETS") },
+                        { value: "builtin", label: qsTr("BUILT-IN") },
+                        { value: "mine", label: qsTr("MINE") }
                     ]
 
                     Button {
@@ -322,14 +322,14 @@ Item {
                 Layout.columnSpan: root.showTabs || root.showModelFilter ? 1 : 2
                 Layout.preferredHeight: Math.max(Metrics.inputHeight, root.targetHeight)
                 text: root.searchText
-                placeholderText: qsTr("Search all presets…")
+                placeholderText: qsTr("SEARCH ALL PRESETS...")
                 maximumLength: 500
                 rightPadding: clearSearchButton.width + 2 * Metrics.spacingXs
                 color: Colors.foreground
                 placeholderTextColor: Colors.mutedForeground
                 font: Theme.fontBody
-                Accessible.name: qsTr("Search presets")
-                Accessible.description: qsTr("Filter presets by name, prompt, or note")
+                Accessible.name: qsTr("SEARCH PRESETS")
+                Accessible.description: qsTr("FILTER PRESETS BY NAME, PROMPT, OR NOTE")
                 onTextChanged: root.searchText = text
                 Keys.onEscapePressed: function(event) {
                     root.clearSearch()
@@ -354,7 +354,7 @@ Item {
                     visible: searchField.text.length > 0
                     text: "×"
                     Accessible.role: Accessible.Button
-                    Accessible.name: qsTr("Clear search")
+                    Accessible.name: qsTr("CLEAR SEARCH")
                     Keys.onReturnPressed: function(event) {
                         if (!event.isAutoRepeat && clearSearchButton.enabled)
                             clearSearchButton.clicked();
@@ -380,6 +380,7 @@ Item {
                         font: Theme.fontTitle
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
+                        textFormat: Text.PlainText
                     }
                 }
             }
@@ -394,8 +395,8 @@ Item {
                 model: root.modelOptions
                 displayText: root.modelLabel(root.modelFilter)
                 Accessible.role: Accessible.ComboBox
-                Accessible.description: qsTr("Use the up and down arrow keys to change the model filter")
-                Accessible.name: qsTr("Filter presets by model")
+                Accessible.description: qsTr("USE THE UP AND DOWN ARROW KEYS TO CHANGE THE MODEL FILTER")
+                Accessible.name: qsTr("FILTER PRESETS BY MODEL")
                 onActivated: function(index) {
                     root.selectModel(String(root.modelOptions[index]))
                 }
@@ -421,6 +422,7 @@ Item {
                     font: Theme.fontBody
                     verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
+                    textFormat: Text.PlainText
                 }
 
                 background: Rectangle {
@@ -463,7 +465,7 @@ Item {
             }
             Component.onCompleted: currentIndex = count > 0 ? 0 : -1
             Accessible.role: Accessible.List
-            Accessible.name: qsTr("Presets")
+            Accessible.name: qsTr("PRESETS")
 
             delegate: PresetTile {
                 required property int index
@@ -534,7 +536,7 @@ Item {
             Text {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.maximumWidth: Math.max(0, root.width - Metrics.spacing2xl)
-                text: root.busy ? qsTr("Loading presets…") : root.searchText.trim().length > 0 ? qsTr("No presets match “%1”.").arg(root.searchText.trim()) : qsTr("No presets yet.")
+                text: root.busy ? qsTr("LOADING PRESETS…") : root.searchText.trim().length > 0 ? qsTr("NO PRESETS MATCH “%1”.").arg(root.searchText.trim()) : qsTr("NO PRESETS YET.")
                 color: Colors.mutedForeground
                 font: Theme.fontBody
                 horizontalAlignment: Text.AlignHCenter
@@ -548,9 +550,9 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.minimumHeight: root.targetHeight
                 visible: !root.busy && root.searchText.length > 0
-                text: qsTr("Clear search")
+                text: qsTr("CLEAR SEARCH")
                 Accessible.role: Accessible.Button
-                Accessible.name: qsTr("Clear search")
+                Accessible.name: qsTr("CLEAR SEARCH")
                 Keys.onReturnPressed: function(event) {
                     if (!event.isAutoRepeat && clearSearchEmptyButton.enabled)
                         clearSearchEmptyButton.clicked();
@@ -570,9 +572,9 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.minimumHeight: root.targetHeight
                 visible: !root.busy && root.searchText.length === 0 && root.showCreateAction && root.activeTab !== "builtin"
-                text: qsTr("Create a preset")
+                text: qsTr("CREATE A PRESET")
                 Accessible.role: Accessible.Button
-                Accessible.name: qsTr("Create a preset")
+                Accessible.name: qsTr("CREATE A PRESET")
                 Keys.onReturnPressed: function(event) {
                     if (!event.isAutoRepeat && createPresetButton.enabled)
                         createPresetButton.clicked();

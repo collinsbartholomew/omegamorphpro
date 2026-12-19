@@ -17,15 +17,15 @@ Rectangle {
                 && !Session.hasFrames)))
     readonly property string warmupText: {
         if (root.cameraStarting)
-            return qsTr("Contacting engine")
+            return qsTr("CONTACTING ENGINE")
         if (root.reconnecting)
-            return qsTr("Reconnecting")
+            return qsTr("RECONNECTING")
         var seconds = Session.elapsedSec
         if (seconds < 4)
-            return qsTr("Contacting engine")
+            return qsTr("CONTACTING ENGINE")
         if (seconds < 14)
-            return qsTr("Warming character")
-        return qsTr("First frames incoming")
+            return qsTr("WARMING CHARACTER")
+        return qsTr("FIRST FRAMES INCOMING")
     }
     readonly property bool actionable: Session.isActive || App.swapStartPending
         || (!Session.cooldownActive && Auth.isAuthenticated && CameraCtrl.isActive)
@@ -62,12 +62,12 @@ Rectangle {
             return
         }
         if (!Auth.isAuthenticated) {
-            App.notify(qsTr("Sign in to start a swap"), "warning")
+            App.notify(qsTr("SIGN IN TO START A SWAP"), "warning")
             App.navigateTo("auth")
             return
         }
         if (!CameraCtrl.isActive) {
-            App.notify(qsTr("Enable a camera before starting the swap"), "warning")
+            App.notify(qsTr("ENABLE A CAMERA BEFORE STARTING THE SWAP"), "warning")
             // Preserve the device-picker workflow, but also retain the user's
             // swap intent. AppController starts RTC only after actual capture
             // readiness; selecting a device below retries the same start path.
@@ -76,11 +76,11 @@ Rectangle {
             return
         }
         if (Session.cooldownActive) {
-            App.notify(qsTr("Please wait %n second before trying again", "Please wait %n seconds before trying again", Session.cooldownRemainingSec), "warning")
+            App.notify(qsTr("PLEASE WAIT %n SECOND BEFORE TRYING AGAIN", "Please wait %n seconds before trying again", Session.cooldownRemainingSec), "warning")
             return
         }
         if (root.lowCredits) {
-            App.notify(qsTr("You need at least %1 credits to start. Choose a top-up to continue.").arg(Math.ceil(Session.minCreditsToStart)), "warning")
+            App.notify(qsTr("YOU NEED AT LEAST %1 CREDITS TO START. CHOOSE A TOP-UP TO CONTINUE.").arg(Math.ceil(Session.minCreditsToStart)), "warning")
             App.openBuyCredits()
             return
         }
@@ -109,7 +109,7 @@ Rectangle {
 
             IconButton {
                 name: "settings"
-                accessibleName: qsTr("Open settings")
+                accessibleName: qsTr("OPEN SETTINGS")
                 iconSize: Theme.iconMd
                 width: 36
                 height: 36
@@ -162,11 +162,11 @@ Rectangle {
                 Text {
                     width: parent.width
                     text: Backend.updateDownloading ? Math.round(Backend.updateProgress) + "%"
-                          : Backend.updateDownloadedPath.length > 0 ? qsTr("Open update folder")
-                          : root.warmingUp ? qsTr("No credits used yet")
+                          : Backend.updateDownloadedPath.length > 0 ? qsTr("OPEN UPDATE FOLDER")
+                          : root.warmingUp ? qsTr("NO CREDITS USED YET")
                           : Session.isActive && Session.hasFrames
-                            ? qsTr("%1 cr").arg(root.formatNumber(Math.floor(Session.elapsedSec) * Session.creditsPerSecond))
-                            : qsTr("%1 / %2 cr per sec").arg(Session.hdActive ? "HD" : "STANDARD").arg(Session.creditsPerSecond.toFixed(0))
+                            ? qsTr("%1 CR").arg(root.formatNumber(Math.floor(Session.elapsedSec) * Session.creditsPerSecond))
+                            : qsTr("%1 / %2 CR PER SEC").arg(Session.hdActive ? "HD" : "STANDARD").arg(Session.creditsPerSecond.toFixed(0))
                     color: Colors.textPrimary
                     font.family: Theme.fontSmall.family; font.pixelSize: Theme.fontSmall.pixelSize
                     font.weight: Font.Bold
@@ -177,7 +177,7 @@ Rectangle {
             IconButton {
                 visible: Backend.updateDownloading || Backend.updateDownloadedPath.length > 0
                 name: Backend.updateDownloadedPath.length > 0 ? "folder-open" : "download"
-                accessibleName: Backend.updateDownloadedPath.length > 0 ? qsTr("Open downloaded update folder") : qsTr("Update downloading")
+                accessibleName: Backend.updateDownloadedPath.length > 0 ? qsTr("OPEN DOWNLOADED UPDATE FOLDER") : qsTr("UPDATE DOWNLOADING")
                 enabled: Backend.updateDownloadedPath.length > 0
                 width: 32
                 height: 32
@@ -195,13 +195,13 @@ Rectangle {
             Layout.alignment: Qt.AlignCenter
             cta: true
             iconName: Session.isActive ? "square" : "play"
-            text: Session.isActive ? qsTr("Stop swap  %1").arg(root.elapsedText())
-                  : Session.cooldownActive ? qsTr("Cooldown  %1s").arg(Session.cooldownRemainingSec)
-                  : !Auth.isAuthenticated ? qsTr("Sign in to begin")
-                  : root.cameraStarting ? qsTr("Contacting engine")
-                  : !CameraCtrl.isActive ? qsTr("Enable camera to begin")
-                  : root.lowCredits ? qsTr("Top up to begin swap")
-                  : qsTr("Begin swap")
+            text: Session.isActive ? qsTr("STOP SWAP  %1").arg(root.elapsedText())
+                  : Session.cooldownActive ? qsTr("COOLDOWN  %1S").arg(Session.cooldownRemainingSec)
+                  : !Auth.isAuthenticated ? qsTr("SIGN IN TO BEGIN")
+                  : root.cameraStarting ? qsTr("CONTACTING ENGINE")
+                  : !CameraCtrl.isActive ? qsTr("ENABLE CAMERA TO BEGIN")
+                  : root.lowCredits ? qsTr("TOP UP TO BEGIN SWAP")
+                  : qsTr("BEGIN SWAP")
             stateBg: root.actionable ? undefined : Colors.surfaceElevated
             stateBorder: root.actionable ? undefined : Colors.surfaceBorder
             stateFg: root.actionable ? undefined : Colors.textSecondary
@@ -210,11 +210,11 @@ Rectangle {
                 anchors.bottom: parent.top
                 anchors.bottomMargin: 8
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: Session.cooldownActive ? qsTr("The engine needs a short cooldown")
-                      : !Auth.isAuthenticated ? qsTr("Sign in to start")
-                      : !CameraCtrl.isActive ? qsTr("Turn on or connect a camera")
-                      : root.lowCredits ? qsTr("Choose a credit pack to continue")
-                      : Session.isActive ? qsTr("Stop the current swap") : qsTr("Start the live transformation")
+                text: Session.cooldownActive ? qsTr("THE ENGINE NEEDS A SHORT COOLDOWN")
+                      : !Auth.isAuthenticated ? qsTr("SIGN IN TO START")
+                      : !CameraCtrl.isActive ? qsTr("TURN ON OR CONNECT A CAMERA")
+                      : root.lowCredits ? qsTr("CHOOSE A CREDIT PACK TO CONTINUE")
+                      : Session.isActive ? qsTr("STOP THE CURRENT SWAP") : qsTr("START THE LIVE TRANSFORMATION")
                 shown: parent.hovered
             }
         }
@@ -258,9 +258,9 @@ Rectangle {
                     height: 52
                     hoverEnabled: true
                     enabled: !isRec || !Recording.transitioning
-                    Accessible.name: isRec ? qsTr("Toggle recording")
-                             : isObs ? qsTr("Pause or resume OBS stream output")
-                             : modelData.key === "preview" ? qsTr("Open preview window") : qsTr("Open popout window")
+                    Accessible.name: isRec ? qsTr("TOGGLE RECORDING")
+                             : isObs ? qsTr("PAUSE OR RESUME OBS STREAM OUTPUT")
+                             : modelData.key === "preview" ? qsTr("OPEN PREVIEW WINDOW") : qsTr("OPEN POPOUT WINDOW")
                     onClicked: {
                         if (isRec) {
                             if (Recording.isRecording)
@@ -321,12 +321,12 @@ Rectangle {
                         anchors.bottom: parent.top
                         anchors.bottomMargin: 8
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: quickButton.isRec ? Recording.isRecording ? qsTr("Stop recording (F12)") : qsTr("Start recording (F12)")
+                        text: quickButton.isRec ? Recording.isRecording ? qsTr("STOP RECORDING (F12)") : qsTr("START RECORDING (F12)")
                               : quickButton.isObs
-                                ? (!StreamServer.running ? qsTr("Start OBS stream output")
-                                   : StreamServer.paused ? qsTr("Resume OBS stream output")
-                                   : qsTr("Pause OBS stream output · %1").arg(StreamServer.urlDisplay))
-                              : modelData.key === "preview" ? qsTr("Open a clean preview window") : qsTr("Pop out the live stage")
+                                ? (!StreamServer.running ? qsTr("START OBS STREAM OUTPUT")
+                                   : StreamServer.paused ? qsTr("RESUME OBS STREAM OUTPUT")
+                                   : qsTr("PAUSE OBS STREAM OUTPUT · %1").arg(StreamServer.urlDisplay))
+                              : modelData.key === "preview" ? qsTr("OPEN A CLEAN PREVIEW WINDOW") : qsTr("POP OUT THE LIVE STAGE")
                         shown: quickButton.hovered
                     }
                 }

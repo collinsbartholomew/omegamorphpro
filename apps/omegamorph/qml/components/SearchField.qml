@@ -6,8 +6,8 @@ TextField {
 
     signal cleared()
 
-    placeholderText: qsTr("Search")
-    accessibleName: qsTr("Search")
+    placeholderText: qsTr("SEARCH")
+    accessibleName: qsTr("SEARCH")
     leftPadding: Metrics.spacing2xl + Metrics.spacingXs
     rightPadding: clearButton.visible ? clearButton.width + 2 * Metrics.spacingXs : Metrics.spacingMd
     Accessible.searchEdit: true
@@ -35,7 +35,7 @@ TextField {
         visible: control.text.length > 0 && control.enabled && !control.readOnly
         iconText: "×"
         iconSize: Metrics.iconXs
-        accessibleName: qsTr("Clear search")
+        accessibleName: qsTr("CLEAR SEARCH")
         onClicked: {
             control.clear()
             control.forceActiveFocus()

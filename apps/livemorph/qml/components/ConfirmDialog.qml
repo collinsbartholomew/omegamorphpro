@@ -14,8 +14,8 @@ Dialog {
     id: root
     property string modalId: "confirm-dialog"
     property string message: ""
-    property string confirmText: qsTr("Confirm")
-    property string cancelText: qsTr("Cancel")
+    property string confirmText: qsTr("CONFIRM")
+    property string cancelText: qsTr("CANCEL")
     property bool destructive: true // Electron confirm dialogs are destructive
     modal: true
     // Center on the window overlay, not the declaring item: callers embed
@@ -72,7 +72,7 @@ Dialog {
 
     contentItem: Item {
         Accessible.role: Accessible.Dialog
-        Accessible.name: root.title.length ? root.title : qsTr("Confirm")
+        Accessible.name: root.title.length ? root.title : qsTr("CONFIRM")
         implicitWidth: Math.min(380, (Overlay.overlay ? Overlay.overlay.width : 1024) * 0.94)
         // Dialog height derives from contentItem.implicitHeight. Bound it so
         // a very long message scrolls inside the body instead of pushing the
@@ -89,7 +89,7 @@ Dialog {
             name: "x"
             iconSize: 14
             emphasis: true
-            accessibleName: qsTr("Cancel and close")
+            accessibleName: qsTr("CANCEL AND CLOSE")
             onClicked: root.reject()
             z: Theme.zLocal5
         }
@@ -127,7 +127,7 @@ Dialog {
                 // Title (leave room for the floating X on the first line)
                 Text {
                     width: parent.width - 40
-                    text: root.title.length ? root.title : qsTr("Confirm")
+                    text: root.title.length ? root.title : qsTr("CONFIRM")
                     color: Colors.textPrimary
                     font.family: Theme.fontHeading.family
                     font.pixelSize: Theme.fontHeading.pixelSize

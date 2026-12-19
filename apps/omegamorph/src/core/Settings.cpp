@@ -448,15 +448,15 @@ bool Settings::configurationValid() const
 QString Settings::configurationError() const
 {
     if (productId().isEmpty())
-        return tr("The build product identifier is invalid.");
+        return tr("THE BUILD PRODUCT IDENTIFIER IS INVALID.");
     if (qEnvironmentVariableIsSet("OMEGAMORPH_API_URL")
         && normalizeApiBaseUrl(qEnvironmentVariable("OMEGAMORPH_API_URL")).isEmpty()) {
-        return tr("OMEGAMORPH_API_URL is not a valid API origin.");
+        return tr("OMEGAMORPH_API_URL IS NOT A VALID API ORIGIN.");
     }
     if (buildApiBaseUrl().isEmpty() && apiBaseUrl().isEmpty())
-        return tr("The configured build API origin is invalid.");
+        return tr("THE CONFIGURED BUILD API ORIGIN IS INVALID.");
     if (apiBaseUrl().isEmpty())
-        return tr("No valid API origin is configured.");
+        return tr("NO VALID API ORIGIN IS CONFIGURED.");
     return {};
 }
 
@@ -549,24 +549,24 @@ QString Settings::capabilityUnavailableReason(const QString &name) const
     if (hasCapability(name))
         return {};
     if (name == QLatin1String("rtc"))
-        return tr("Realtime media support is disabled in this build.");
+        return tr("REALTIME MEDIA SUPPORT IS DISABLED IN THIS BUILD.");
     if (name == QLatin1String("obs_mjpeg"))
-        return tr("OBS and MJPEG output are unavailable on this platform or in this build.");
+        return tr("OBS AND MJPEG OUTPUT ARE UNAVAILABLE ON THIS PLATFORM OR IN THIS BUILD.");
     if (name == QLatin1String("recording"))
-        return tr("Recording support is disabled in this build.");
+        return tr("RECORDING SUPPORT IS DISABLED IN THIS BUILD.");
     if (name == QLatin1String("global_shortcuts"))
-        return tr("Global shortcuts are unavailable on this platform or in this build.");
+        return tr("GLOBAL SHORTCUTS ARE UNAVAILABLE ON THIS PLATFORM OR IN THIS BUILD.");
     if (name == QLatin1String("reveal_files"))
-        return tr("Revealing files is unavailable on this platform.");
+        return tr("REVEALING FILES IS UNAVAILABLE ON THIS PLATFORM.");
     if (name == QLatin1String("native_file_pickers"))
-        return tr("Native file pickers are unavailable on this platform.");
+        return tr("NATIVE FILE PICKERS ARE UNAVAILABLE ON THIS PLATFORM.");
     if (name == QLatin1String("deep_links"))
-        return tr("Deep link delivery is available only on desktop platforms.");
+        return tr("DEEP LINK DELIVERY IS AVAILABLE ONLY ON DESKTOP PLATFORMS.");
     if (name == QLatin1String("safe_area") || name == QLatin1String("background_suspension"))
-        return tr("This capability is available only on mobile platforms.");
+        return tr("THIS CAPABILITY IS AVAILABLE ONLY ON MOBILE PLATFORMS.");
     if (name == QLatin1String("native_window") || name == QLatin1String("rich_camera_controls"))
-        return tr("This capability requires a supported desktop realtime build.");
-    return tr("The requested capability is unavailable.");
+        return tr("THIS CAPABILITY REQUIRES A SUPPORTED DESKTOP REALTIME BUILD.");
+    return tr("THE REQUESTED CAPABILITY IS UNAVAILABLE.");
 }
 
 bool Settings::rtcEnabled()

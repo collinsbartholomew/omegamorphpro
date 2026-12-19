@@ -36,6 +36,7 @@ pub fn configure(cfg: &mut web::ServiceConfig) {
 pub fn configure_webhooks(cfg: &mut web::ServiceConfig) {
     cfg.service(webhook_paystack)
         .service(webhook_nowpayments)
+        .service(webhook_flutterwave_v4)
         .service(paystack_browser_callback);
 }
 
@@ -47,6 +48,155 @@ async fn webhook_paystack(
     body: web::Bytes,
 ) -> AppResult<HttpResponse> {
     webhook_paystack_impl(db, cfg, req, body).await
+}
+
+#[post("/payments/webhook/flutterwave-v4")]
+async fn webhook_flutterwave_v4(
+    db: web::Data<Db>,
+    cfg: web::Data<Arc<Config>>,
+    req: HttpRequest,
+    body: web::Bytes,
+) -> AppResult<HttpResponse> {
+    // Per-IP rate limit: unauthenticated endpoint (signature-checked below,
+    // but the HMAC still costs CPU and the handler does Mongo reads), same
+    // rationale as the Paystack/NOWPayments webhooks.
+    {
+        let ip = crate::auth::client_ip(&req);
+        if !crate::auth::check_rate_limit(&ip, "webhook-flutterwave-v4", 120, 60) {
+            return Err(AppError::RateLimited("too many webhook calls".into(), None));
+        }
+    }
+    // v4 webhooks are signed with Base64 HMAC-SHA256 of the raw request body
+    // using the dashboard webhook secret hash, not the v3 plaintext verif-hash.
+    let secret = cfg
+        .flutterwave_webhook_secret_hash
+        .as_deref()
+        .unwrap_or("")
+        .trim();
+    if secret.is_empty() {
+        return Err(AppError::BadRequest(
+            "flutterwave v4 webhook secret hash is not configured".into(),
+        ));
+    }
+    let signature = req
+        .headers()
+        .get("flutterwave-signature")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or_default();
+    if !crate::services::flutterwave_v4::verify_v4_webhook_signature(secret, &body, signature) {
+        return Err(AppError::Unauthorized("invalid flutterwave v4 webhook signature".into()));
+    }
+    let payload: serde_json::Value = serde_json::from_slice(&body)
+        .map_err(|_| AppError::BadRequest("invalid flutterwave v4 webhook JSON".into()))?;
+
+    // Only charge.completed can settle an order. Other events (charge.failed,
+    // subscription.*, etc.) are acked and ignored — the sweeper still covers
+    // them if they matter.
+    let event = payload.get("type").and_then(|v| v.as_str()).unwrap_or("");
+    if event != "charge.completed" {
+        return Ok(HttpResponse::Ok().json(json!({ "ok": true, "ignored": true, "event": event })));
+    }
+    let charge_id = payload
+        .pointer("/data/id")
+        .and_then(|v| v.as_str())
+        .filter(|id| !id.is_empty())
+        .ok_or_else(|| AppError::BadRequest("no charge id".into()))?;
+
+    // Find the order by the chg_ id stored at charge creation, across both
+    // product stores (webhooks carry no product header).
+    let Some((mut order, is_secondary)) =
+        find_order_any_db(&db, doc! { "provider_ref": charge_id }).await?
+    else {
+        return Err(AppError::NotFound("order".into()));
+    };
+    if order.provider != "flutterwave" {
+        return Err(AppError::BadRequest(
+            "order is not a flutterwave order".into(),
+        ));
+    }
+    if order.status == "provisioned" {
+        let storage = if is_secondary { ProductId::Secondary } else { ProductId::LiveMorph };
+        provision_order_in(&db, &cfg, &mut order, storage).await?;
+        return Ok(HttpResponse::Ok().json(json!({ "ok": true, "already": true, "recovered": true })));
+    }
+
+    // NEVER provision on the webhook alone: re-verify the charge upstream and
+    // enforce status + amount + currency against the order row.
+    let token = crate::services::flutterwave_v4::access_token(&cfg).await?;
+    let charge = crate::services::flutterwave_v4::verify_charge(&cfg, &token, charge_id).await?;
+    if !crate::services::flutterwave_v4::charge_is_succeeded(&charge) {
+        return Err(AppError::BadRequest("payment not successful upstream".into()));
+    }
+    if !crate::services::flutterwave_v4::charge_amount_matches(
+        order.amount_subunit,
+        crate::services::flutterwave_v4::charge_amount(&charge),
+        &order.currency,
+        crate::services::flutterwave_v4::charge_currency(&charge),
+    ) {
+        tracing::error!(
+            order = %order.id, charge_id,
+            "flutterwave v4 webhook amount/currency mismatch"
+        );
+        return Err(AppError::BadRequest(
+            "webhook amount/currency does not match order".into(),
+        ));
+    }
+
+    // CAS: same guarded claim the verify path uses — only pending/paid/
+    // creating/cancelled flip to paid, so a concurrent settle claim is never
+    // clobbered. A retry that finds a stuck settled row drives recovery.
+    let claim_filter = doc! { "_id": &order.id, "status": { "$in": ["pending", "paid", "creating", "cancelled"] } };
+    let claim_set = doc! {
+        "$set": {
+            "status": "paid",
+            "paid_at": bson::DateTime::from_chrono(Utc::now()),
+        },
+    };
+    let claimed = if is_secondary {
+        db.payment_orders_secondary()
+            .update_one(claim_filter, claim_set)
+            .await?
+    } else {
+        db.db
+            .collection::<PaymentOrder>("payment_orders")
+            .update_one(claim_filter, claim_set)
+            .await?
+    };
+    if claimed.matched_count == 0 {
+        if let Some((mut latest, sec)) = find_order_any_db(&db, doc! { "_id": &order.id }).await? {
+            if latest.status == "provisioned" {
+                let storage = if sec { ProductId::Secondary } else { ProductId::LiveMorph };
+                provision_order_in(&db, &cfg, &mut latest, storage).await?;
+                return Ok(HttpResponse::Ok().json(json!({ "ok": true, "already": true, "recovered": true })));
+            }
+            if latest.status == "paid" || latest.status == "provisioning" {
+                let storage = if sec { ProductId::Secondary } else { ProductId::LiveMorph };
+                provision_order_in(&db, &cfg, &mut latest, storage).await?;
+                return Ok(HttpResponse::Ok().json(json!({ "ok": true, "recovered": true })));
+            }
+        }
+        return Ok(HttpResponse::Ok().json(json!({ "ok": true, "already": true })));
+    }
+
+    // Sync the in-memory order to the claimed state so provisioning (which
+    // requires status == "paid") succeeds on the first webhook delivery.
+    order.status = "paid".into();
+    order.paid_at = Some(bson::DateTime::from_chrono(Utc::now()));
+    let storage = if is_secondary { ProductId::Secondary } else { ProductId::LiveMorph };
+    // The notify event key collapses duplicate success emails atomically, so
+    // a webhook + sweeper + verify race still sends exactly one email.
+    crate::services::payment_notify::notify(
+        &db,
+        &cfg,
+        storage,
+        &order.id,
+        crate::services::payment_notify::EV_SUCCESS,
+        None,
+        &order.user_id,
+    )
+    .await;
+    let _user = provision_order_in(&db, &cfg, &mut order, storage).await?;
+    Ok(HttpResponse::Ok().json(json!({ "ok": true, "provisioned": true })))
 }
 
 #[post("/payments/webhook/nowpayments")]
@@ -91,12 +241,7 @@ async fn list_packages(
     {
         providers.push("nowpayments");
     }
-    if cfg
-        .flutterwave_secret_key
-        .as_ref()
-        .map(|s| !s.is_empty())
-        .unwrap_or(false)
-    {
+    if crate::services::flutterwave_v4::is_configured(&cfg) {
         providers.push("flutterwave");
     }
     if cfg.allow_manual_payments {
@@ -127,6 +272,16 @@ struct CreateOrderBody {
     currency: Option<String>,
     /// Crypto pay currency override (e.g. usdttrc20, usdterc20)
     pay_currency: Option<String>,
+    /// Flutterwave v4 card fields (PLAINTEXT, over TLS) — REQUIRED when
+    /// provider == "flutterwave". v4 has no hosted checkout, and per the
+    /// official v4 card docs the merchant performs the card encryption (its
+    /// backend SDKs do it server-side), so THIS backend encrypts the fields
+    /// AES-256-GCM under FLUTTERWAVE_ENCRYPTION_KEY before the payment-methods
+    /// call. Plaintext exists only inside the request handler: encrypted →
+    /// forwarded → dropped, never stored or logged. See
+    /// services::flutterwave_v4 for the full contract.
+    #[serde(default)]
+    flutterwave_card: Option<crate::services::flutterwave_v4::CardDetails>,
     /// Device fingerprint for abuse detection
     #[serde(default)]
     device_id: Option<String>,
@@ -191,27 +346,19 @@ async fn create_order(
         return Err(AppError::BadRequest("unsupported payment provider".into()));
     }
 
-    let currency = body.currency.clone().unwrap_or_else(|| {
-        if provider == "nowpayments" {
-            "USD".into()
-        } else {
-            cfg.paystack_currency.clone()
-        }
-    });
-    // Whitelist: only NGN (kobo) and USD (cents) are priced. Anything else would
-    // be charged in the user-supplied currency at USD/NGN minor-unit values.
-    if !currency.eq_ignore_ascii_case("NGN") && !currency.eq_ignore_ascii_case("USD") {
+    // Charging is USD-only. A client can still send a currency body field, but
+    // anything other than USD is rejected here instead of being silently
+    // priced at USD/NGN minor-unit values, which would misprice the order.
+    let currency = body.currency.clone().unwrap_or_else(|| "USD".into());
+    if !currency.eq_ignore_ascii_case("USD") {
         return Err(AppError::BadRequest(
-            "unsupported currency; use NGN or USD".into(),
+            "unsupported currency; use USD".into(),
         ));
     }
-    let currency = currency.to_ascii_uppercase();
 
-    let amount_subunit = if currency == "NGN" {
-        pack.price_ngn_kobo
-    } else {
-        (pack.price_usd * 100.0).round() as i64
-    };
+    // Pack prices are USD list prices; the NGN kobo figure is retained for
+    // display only and is never charged.
+    let amount_subunit = (pack.price_usd * 100.0).round() as i64;
 
     let order_id = new_id();
     // Product comes from the request headers ONLY — never from the body
@@ -330,6 +477,26 @@ async fn create_order(
         order.currency = "USD".into();
         order.amount_subunit = (pack.price_usd * 100.0).round() as i64;
     } else if provider == "flutterwave" {
+        // Flutterwave v4 card collect. v4 has NO hosted checkout, and per the
+        // official v4 card docs the MERCHANT performs the card encryption (its
+        // backend SDKs do it server-side): clients post the plaintext fields
+        // over TLS, this backend encrypts them AES-256-GCM under
+        // FLUTTERWAVE_ENCRYPTION_KEY, and turns the ciphertext into customer →
+        // payment-method → charge. Plaintext exists only inside this block —
+        // encrypted, forwarded, dropped; never stored, never logged.
+        let card = body
+            .flutterwave_card
+            .as_ref()
+            .ok_or_else(|| {
+                AppError::BadRequest(
+                    "flutterwave payments require card details".into(),
+                )
+            })?;
+        if !card.is_well_formed() {
+            return Err(AppError::BadRequest(
+                "malformed flutterwave card details".into(),
+            ));
+        }
         let user = match product {
             ProductId::Secondary => db
                 .users_secondary()
@@ -342,32 +509,42 @@ async fn create_order(
                 .await?
                 .ok_or_else(|| AppError::NotFound("user".into()))?,
         };
-        let redirect_url = cfg
-            .paystack_callback_url
-            .clone()
-            .filter(|s| !s.is_empty())
-            .unwrap_or_else(|| {
-                format!(
-                    "{}/api/v1/payments/callback/paystack",
-                    cfg.public_base_url.trim_end_matches('/')
-                )
-            });
-        let init = crate::services::flutterwave::initialize_payment(
+        let token = crate::services::flutterwave_v4::access_token(&cfg).await?;
+        // Create-or-reuse the customer from the authenticated user's email.
+        let customer_id =
+            crate::services::flutterwave_v4::get_or_create_customer(&cfg, &token, &user.email)
+                .await?;
+        // Server-side AES-256-GCM encryption of the card fields.
+        let encrypted =
+            crate::services::flutterwave_v4::encrypt_card_details(&cfg, card)?;
+        // Tokenize the encrypted card into a reusable payment method (pmd_...).
+        let payment_method_id =
+            crate::services::flutterwave_v4::create_payment_method(&cfg, &token, &encrypted)
+                .await?;
+        // The charge reference must be unique and match ^[a-zA-Z0-9-]{6,42}$;
+        // the order id (a UUID) satisfies both. v4 charges are decimal
+        // (MAJOR units), so convert from the stored subunits.
+        let charge = crate::services::flutterwave_v4::create_charge(
             &cfg,
-            &crate::services::flutterwave::InitRequest {
-                email: &user.email,
-                amount_subunit,
-                currency: &currency,
-                tx_ref: &order_id,
-                order_id: &order_id,
-                package_key: &pack.key,
-                platform: product.as_str(),
-                redirect_url: &redirect_url,
-            },
+            &token,
+            &order_id,
+            amount_subunit as f64 / 100.0,
+            &currency,
+            &customer_id,
+            &payment_method_id,
         )
         .await?;
-        order.provider_ref = init.tx_ref.clone().or(Some(order_id.clone()));
-        order.authorization_url = init.link.clone();
+        // The chg_ id is the order's new verify key: verify/sweeper/webhook
+        // all re-fetch THIS charge upstream before provisioning.
+        order.provider_ref = Some(
+            crate::services::flutterwave_v4::charge_id(&charge)?
+                .to_string(),
+        );
+        // 3DS-style next_action redirects surface as the authorization URL;
+        // pin/OTP/additional-field challenges have no URL and leave the order
+        // pending until the charge settles upstream.
+        order.authorization_url =
+            crate::services::flutterwave_v4::charge_redirect_url(&charge);
     }
     Ok(())
     }
@@ -598,6 +775,18 @@ pub async fn verify_order_impl(
                 };
                 if failed.matched_count > 0 {
                     order.status = "failed".into();
+                    // Terminal failure the user must know about: money moved
+                    // but the order is now unpayable, so it needs one email.
+                    crate::services::payment_notify::notify(
+                        &db,
+                        &cfg,
+                        storage_product,
+                        &order.id,
+                        crate::services::payment_notify::EV_FAILED,
+                        None,
+                        &order.user_id,
+                    )
+                    .await;
                 }
                 return Err(AppError::BadRequest(format!(
                     "crypto payment {}",
@@ -684,18 +873,28 @@ pub async fn verify_order_impl(
             }
         }
         "flutterwave" => {
-            let tx_ref = order
+            // v4 charges are id-addressed: provider_ref holds the chg_ id
+            // stored at charge creation. Verify THAT charge upstream — never
+            // a client-supplied reference — and enforce v4 status
+            // (succeeded) + amount + currency before flipping to paid.
+            let charge_id = order
                 .provider_ref
                 .clone()
-                .ok_or_else(|| AppError::BadRequest("missing tx_ref".into()))?;
-            let data = crate::services::flutterwave::verify_transaction(&cfg, &tx_ref).await?;
-            tracing::debug!(tx_ref = %tx_ref, "flutterwave verify succeeded");
-            if !crate::services::flutterwave::amount_matches(order.amount_subunit, data.amount) {
-                return Err(AppError::BadRequest("amount mismatch".into()));
+                .ok_or_else(|| AppError::BadRequest("missing charge id".into()))?;
+            let token = crate::services::flutterwave_v4::access_token(&cfg).await?;
+            let charge =
+                crate::services::flutterwave_v4::verify_charge(&cfg, &token, &charge_id).await?;
+            tracing::debug!(charge_id = %charge_id, "flutterwave v4 charge fetched");
+            if !crate::services::flutterwave_v4::charge_is_succeeded(&charge) {
+                return Err(AppError::BadRequest("payment was not successful".into()));
             }
-            match &data.currency {
-                Some(cur) if cur.eq_ignore_ascii_case(&order.currency) => {}
-                _ => return Err(AppError::BadRequest("currency mismatch".into())),
+            if !crate::services::flutterwave_v4::charge_amount_matches(
+                order.amount_subunit,
+                crate::services::flutterwave_v4::charge_amount(&charge),
+                &order.currency,
+                crate::services::flutterwave_v4::charge_currency(&charge),
+            ) {
+                return Err(AppError::BadRequest("amount or currency mismatch".into()));
             }
             order.status = "paid".into();
             order.paid_at = Some(bson::DateTime::from_chrono(Utc::now()));
@@ -750,6 +949,22 @@ pub async fn verify_order_impl(
                 "unsupported provider: {other}"
             )))
         }
+    }
+
+    // One success notification per purchase: the shared "success" event key
+    // means a paid and a provisioned transition collapse into a single email,
+    // and the atomic claim in payment_notify discards the second call.
+    if order.status == "paid" {
+        crate::services::payment_notify::notify(
+            &db,
+            &cfg,
+            storage_product,
+            &order.id,
+            crate::services::payment_notify::EV_SUCCESS,
+            None,
+            &order.user_id,
+        )
+        .await;
     }
 
     let user = provision_order_in(&db, &cfg, &mut order, storage_product).await?;
@@ -1274,6 +1489,7 @@ async fn find_order_any_db(
 #[post("/payments/orders/cancel")]
 async fn cancel_order(
     db: web::Data<Db>,
+    cfg: web::Data<Arc<Config>>,
     req: HttpRequest,
     body: web::Json<VerifyBody>,
 ) -> AppResult<HttpResponse> {
@@ -1322,6 +1538,19 @@ async fn cancel_order(
             "order already settled — cannot cancel".into(),
         ));
     }
+
+    // Cancellation is settled: tell the user, since an already-sent transfer
+    // cannot be reversed from here and that must be unambiguous.
+    crate::services::payment_notify::notify(
+        &db,
+        &cfg,
+        request_product,
+        &order.id,
+        crate::services::payment_notify::EV_CANCELLED,
+        None,
+        &order.user_id,
+    )
+    .await;
 
     Ok(HttpResponse::Ok().json(json!({
         "order_id": order.id,
@@ -1462,55 +1691,18 @@ async fn request_provider_refund(
             refund_stage_from_response(http_status, provider_ok, data_status.as_deref())
         }
         "flutterwave" => {
-            let secret = cfg
-                .flutterwave_secret_key
-                .as_deref()
-                .filter(|secret| !secret.is_empty())
-                .ok_or_else(|| {
-                    ProviderRefundError::Rejected(AppError::Internal(
-                        "FLUTTERWAVE_SECRET_KEY not configured for refund".into(),
-                    ))
-                })?;
-            // Flutterwave refunds require the numeric transaction id, not the
-            // tx_ref stored on the order. Re-verify to obtain the authoritative
-            // id; this preflight has not submitted a refund if it fails.
-            let verified = crate::services::flutterwave::verify_transaction(cfg, reference)
-                .await
-                .map_err(|_| {
-                    ProviderRefundError::Rejected(AppError::BadRequest(
-                        "could not resolve the Flutterwave transaction for refund".into(),
-                    ))
-                })?;
-            let transaction_id = verified.id.ok_or_else(|| {
-                provider_refund_rejected("Flutterwave transaction has no refundable id")
-            })?;
-            let response = crate::services::http_client::shared()
-                .post(format!(
-                    "https://api.flutterwave.com/v3/transactions/{transaction_id}/refund"
-                ))
-                .bearer_auth(secret)
-                .json(&json!({}))
-                .send()
-                .await
-                .map_err(|_| provider_refund_uncertain(
-                    "Flutterwave refund outcome is unknown after a network failure; reconcile before retrying",
-                ))?;
-            let http_status = response.status();
-            let payload: serde_json::Value = response.json().await.map_err(|_| {
-                provider_refund_uncertain(
-                    "Flutterwave refund returned an unreadable outcome; reconcile before retrying",
-                )
-            })?;
-            let provider_ok = payload
-                .get("status")
-                .and_then(|v| v.as_str())
-                .map(|status| status.eq_ignore_ascii_case("success"))
-                .unwrap_or(false);
-            let data_status = payload
-                .pointer("/data/status")
-                .and_then(|v| v.as_str())
-                .map(str::to_string);
-            refund_stage_from_response(http_status, provider_ok, data_status.as_deref())
+            // CONSERVATIVE CHOICE (mirrors the NOWPayments arm below): v4
+            // refunds (POST /refunds, keyed by the chg_ id) are ASYNCHRONOUS —
+            // the API accepts them and reports pending/requires_action statuses
+            // that this backend has no reconciliation poll for
+            // (poll_provider_refund has no v4 arm). Wiring submission without
+            // reconciliation risks a duplicate refund on sweeper retry, so
+            // automatic submission is refused: an operator refunds in the
+            // Flutterwave dashboard and reconciles locally, exactly like
+            // NOWPayments. No local revocation was performed.
+            Err(ProviderRefundError::Rejected(AppError::Conflict(
+                "Flutterwave v4 refunds require an off-chain/provider-dashboard refund and reconciliation; no local revocation was performed".into(),
+            )))
         }
         "nowpayments" | "crypto" => Err(ProviderRefundError::Rejected(
             AppError::Conflict(
@@ -2129,6 +2321,20 @@ async fn refund_order(
         .unwrap_or(target_user);
     response_user.credit_balance = receipt.get_f64("credit_balance").unwrap_or(0.0);
     response_user.bonus_balance = receipt.get_f64("bonus_balance").unwrap_or(0.0);
+
+    // Only after the refund is actually finalized: the already-refunded and
+    // wallet-recovery paths must not notify again.
+    crate::services::payment_notify::notify(
+        &db,
+        &cfg,
+        storage,
+        &order.id,
+        crate::services::payment_notify::EV_REFUNDED,
+        None,
+        &order.user_id,
+    )
+    .await;
+
     Ok(HttpResponse::Ok().json(json!({
         "order_id": order.id,
         "status": "refunded",
@@ -2321,9 +2527,10 @@ async fn webhook_nowpayments_impl(
 }
 
 /// Periodic sweeper: re-verify pending/creating orders upstream so a user who
-/// pays and closes the browser still gets provisioned. This covers providers
-/// without a server-side IPN (e.g. Flutterwave). Idempotent via the
-/// pending/creating→paid CAS plus the settle claim.
+/// pays and closes the browser still gets provisioned. This is the backup
+/// path for every provider — including Flutterwave, whose v4 webhooks are
+/// best-effort (retried only 3 times) and never provision on their own.
+/// Idempotent via the pending/creating→paid CAS plus the settle claim.
 pub async fn sweep_pending_orders(db: &Db, cfg: &Arc<Config>) -> AppResult<usize> {
     use futures_util::TryStreamExt;
     let cutoff = Utc::now() - chrono::Duration::minutes(3);
@@ -2334,20 +2541,33 @@ pub async fn sweep_pending_orders(db: &Db, cfg: &Arc<Config>) -> AppResult<usize
         } else {
             db.db.collection::<PaymentOrder>("payment_orders")
         };
-        let mut cur = orders_coll
-            .find(doc! {
-                // Include "cancelled": a user can cancel a pending order in the
-                // UI and still complete payment at the provider afterwards —
-                // the money was taken, so the sweeper must re-verify and
-                // provision (never strand a paid order as cancelled).
+        // Keyset-paginate by _id so every pending row is examined on
+        // every tick. A single limit(200) select can starve an
+        // upstream-paid order that sits outside the first batch behind
+        // a backlog of dead references: it never reaches the paid CAS,
+        // and the recovery query below only covers rows already marked
+        // paid/provisioning.
+        let mut last_id: Option<String> = None;
+        loop {
+            let mut filter = doc! {
                 "status": { "$in": ["pending", "creating", "cancelled"] },
                 "created_at": { "$lt": bson::DateTime::from_chrono(cutoff) },
-            })
-            // Bound each tick so a large backlog can't pin a worker or make an
-            // unbounded burst of upstream provider calls.
-            .with_options(mongodb::options::FindOptions::builder().limit(200).build())
-            .await?;
-        while let Some(mut order) = cur.try_next().await? {
+            };
+            if let Some(ref id) = last_id {
+                filter.insert("_id", doc! { "$gt": id.as_str() });
+            }
+            let batch = orders_coll
+                .clone()
+                .find(filter)
+                // Bound each upstream burst so a large backlog cannot
+                // pin a worker on a single provider call.
+                .with_options(mongodb::options::FindOptions::builder().limit(200).build())
+                .await?;
+            let mut cur = batch;
+            let mut batch_count = 0usize;
+            while let Some(mut order) = cur.try_next().await? {
+                last_id = Some(order.id.clone());
+                batch_count += 1;
             let Some(pref) = order.provider_ref.clone() else { continue };
             let paid = match order.provider.as_str() {
                 "paystack" => match verify_transaction(cfg, &pref).await {
@@ -2359,19 +2579,37 @@ pub async fn sweep_pending_orders(db: &Db, cfg: &Arc<Config>) -> AppResult<usize
                     _ => false,
                 },
                 "flutterwave" => {
-                    match crate::services::flutterwave::verify_transaction(cfg, &pref).await {
-                        Ok(d) => {
-                            d.status.as_deref() == Some("successful")
-                                && crate::services::flutterwave::amount_matches(
-                                    order.amount_subunit,
-                                    d.amount,
-                                )
-                                && d.currency
-                                    .as_deref()
-                                    .map(|c| c.eq_ignore_ascii_case(&order.currency))
-                                    .unwrap_or(false)
+                    // v4: re-fetch the order's chg_ charge upstream and enforce
+                    // status (succeeded) + amount + currency, exactly like the
+                    // verify path. Failures skip this order (retried next tick).
+                    match crate::services::flutterwave_v4::access_token(cfg).await {
+                        Ok(token) => {
+                            match crate::services::flutterwave_v4::verify_charge(cfg, &token, &pref).await {
+                                Ok(charge) => {
+                                    crate::services::flutterwave_v4::charge_is_succeeded(&charge)
+                                        && crate::services::flutterwave_v4::charge_amount_matches(
+                                            order.amount_subunit,
+                                            crate::services::flutterwave_v4::charge_amount(&charge),
+                                            &order.currency,
+                                            crate::services::flutterwave_v4::charge_currency(&charge),
+                                        )
+                                }
+                                Err(err) => {
+                                    tracing::warn!(
+                                        error = %err, order = %order.id,
+                                        "flutterwave v4 sweeper verify failed"
+                                    );
+                                    false
+                                }
+                            }
                         }
-                        _ => false,
+                        Err(err) => {
+                            tracing::warn!(
+                                error = %err,
+                                "flutterwave v4 token fetch failed in sweeper"
+                            );
+                            false
+                        }
                     }
                 }
                 "nowpayments" | "crypto" => {
@@ -2411,8 +2649,26 @@ pub async fn sweep_pending_orders(db: &Db, cfg: &Arc<Config>) -> AppResult<usize
             order.status = "paid".into();
             order.paid_at = Some(bson::DateTime::from_chrono(Utc::now()));
             let storage = if secondary { ProductId::Secondary } else { ProductId::LiveMorph };
-            if provision_order_in(db, cfg, &mut order, storage).await.is_ok() {
-                swept += 1;
+            crate::services::payment_notify::notify(
+                db,
+                cfg,
+                storage,
+                &order.id,
+                crate::services::payment_notify::EV_SUCCESS,
+                None,
+                &order.user_id,
+            )
+            .await;
+            match provision_order_in(db, cfg, &mut order, storage).await {
+                Ok(_user) => swept += 1,
+                Err(err) => tracing::error!(
+                    error = %err, order = %order.id,
+                    "sweeper provisioning failed; order remains paid and will be retried"
+                ),
+            }
+            }
+            if batch_count < 200 {
+                break;
             }
         }
 
@@ -2432,8 +2688,12 @@ pub async fn sweep_pending_orders(db: &Db, cfg: &Arc<Config>) -> AppResult<usize
             .await?;
         while let Some(mut order) = recover_cur.try_next().await? {
             let storage = if secondary { ProductId::Secondary } else { ProductId::LiveMorph };
-            if provision_order_in(db, cfg, &mut order, storage).await.is_ok() {
-                swept += 1;
+            match provision_order_in(db, cfg, &mut order, storage).await {
+                Ok(_user) => swept += 1,
+                Err(err) => tracing::error!(
+                    error = %err, order = %order.id,
+                    "recovery provisioning failed; order remains paid and will be retried"
+                ),
             }
         }
 

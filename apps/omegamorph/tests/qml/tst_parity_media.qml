@@ -83,7 +83,7 @@ TestCase {
             if (c.children === undefined)
                 continue
             for (let j = 0; j < c.children.length; ++j) {
-                if (c.children[j].text === qsTr("Input"))
+                if (c.children[j].text === qsTr("INPUT"))
                     return c
             }
         }
@@ -108,9 +108,9 @@ TestCase {
         compare(surf.hasContent, false)
         const ph = placeholderRect(surf)
         verify(ph !== null && ph.visible)
-        compare(ph.children[0].text, qsTr("No output yet"))
+        compare(ph.children[0].text, qsTr("NO OUTPUT YET"))
         compare(surf.Accessible.role, Accessible.StaticText)
-        compare(surf.Accessible.name.indexOf(qsTr("Output video")), 0)
+        compare(surf.Accessible.name.indexOf(qsTr("OUTPUT VIDEO")), 0)
         surf.destroy()
     }
 
@@ -118,19 +118,19 @@ TestCase {
         const surf = createTemporaryObject(vsComp, root)
         Session.active = true
         Session.stateName = "connecting"
-        Session.statusText = qsTr("Connecting\u2026")
+        Session.statusText = qsTr("CONNECTING\u2026")
         Session.hasFirstFrame = false
         const ph = placeholderRect(surf)
         verify(ph.visible)
-        compare(ph.children[0].text, qsTr("Connecting\u2026"))
+        compare(ph.children[0].text, qsTr("CONNECTING\u2026"))
 
         Session.hasFirstFrame = true
         verify(!ph.visible)
 
         Session.hasFirstFrame = false
-        Session.statusText = qsTr("Session failed")
-        compare(ph.children[0].text, qsTr("Session failed"))
-        compare(surf.Accessible.name.indexOf(qsTr("Session failed")) >= 0, true)
+        Session.statusText = qsTr("SESSION FAILED")
+        compare(ph.children[0].text, qsTr("SESSION FAILED"))
+        compare(surf.Accessible.name.indexOf(qsTr("SESSION FAILED")) >= 0, true)
         Session.reset()
         surf.destroy()
     }
@@ -139,20 +139,20 @@ TestCase {
         const surf = createTemporaryObject(vsComp, root)
         surf.kind = "input"
         Media.sourceType = "none"
-        compare(placeholderRect(surf).children[0].text, qsTr("Select video input"))
-        compare(surf.Accessible.name.indexOf(qsTr("Input video")) >= 0, true)
+        compare(placeholderRect(surf).children[0].text, qsTr("SELECT VIDEO INPUT"))
+        compare(surf.Accessible.name.indexOf(qsTr("INPUT VIDEO")) >= 0, true)
 
         Media.sourceType = "camera"
         Media.permissionStatus = "denied"
-        compare(placeholderRect(surf).children[0].text, qsTr("Camera permission was denied"))
+        compare(placeholderRect(surf).children[0].text, qsTr("CAMERA PERMISSION WAS DENIED"))
 
         Media.permissionStatus = "granted"
         Media.cameraActive = false
-        compare(placeholderRect(surf).children[0].text, qsTr("Camera is off"))
+        compare(placeholderRect(surf).children[0].text, qsTr("CAMERA IS OFF"))
 
         Media.sourceType = "example"
         Media.sourceActive = true
-        compare(placeholderRect(surf).children[0].text, qsTr("Preparing video"))
+        compare(placeholderRect(surf).children[0].text, qsTr("PREPARING VIDEO"))
         surf.destroy()
     }
 
@@ -198,15 +198,15 @@ TestCase {
         verify(pip.width > 0 && pip.height > 0)
         verify(inputHeader(pip) !== null && !inputHeader(pip).visible)
 
-        const btn = visibleButton(pip, qsTr("Change video input"))
+        const btn = visibleButton(pip, qsTr("CHANGE VIDEO INPUT"))
         verify(btn !== null)
         verify(btn.visible)
         compare(btn.height, pip.targetHeight)
-        compare(btn.Accessible.name, qsTr("Change video input"))
+        compare(btn.Accessible.name, qsTr("CHANGE VIDEO INPUT"))
 
         compare(pip.videoSurface.kind, "pip")
-        compare(pip.Accessible.name, qsTr("Input preview: No input"))
-        compare(pip.videoSurface.Accessible.name, qsTr("Live input: No input"))
+        compare(pip.Accessible.name, qsTr("INPUT PREVIEW: NO INPUT"))
+        compare(pip.videoSurface.Accessible.name, qsTr("LIVE INPUT: NO INPUT"))
         pip.destroy()
     }
 
@@ -215,30 +215,30 @@ TestCase {
         pip.layoutMode = "side-by-side"
         compare(pip.overlay, false)
         verify(inputHeader(pip) !== null && inputHeader(pip).visible)
-        const btn = visibleButton(pip, qsTr("Change video input"))
+        const btn = visibleButton(pip, qsTr("CHANGE VIDEO INPUT"))
         verify(btn !== null && btn.visible)
         pip.destroy()
     }
 
     function test_input_pip_input_label() {
         const pip = createTemporaryObject(pipComp, root)
-        compare(pip.inputLabel, qsTr("No input"))
+        compare(pip.inputLabel, qsTr("NO INPUT"))
         Media.sourceType = "camera"
         Media.currentDeviceName = "Webcam"
         compare(pip.inputLabel, qsTr("Webcam"))
-        compare(pip.Accessible.name, qsTr("Input preview: Webcam"))
-        compare(pip.videoSurface.Accessible.name, qsTr("Live input: Webcam"))
+        compare(pip.Accessible.name, qsTr("INPUT PREVIEW: Webcam"))
+        compare(pip.videoSurface.Accessible.name, qsTr("LIVE INPUT: Webcam"))
         Media.sourceType = "upload"
-        compare(pip.inputLabel, qsTr("Uploaded video"))
+        compare(pip.inputLabel, qsTr("UPLOADED VIDEO"))
         Media.sourceType = "example"
-        compare(pip.inputLabel, qsTr("Example video"))
+        compare(pip.inputLabel, qsTr("EXAMPLE VIDEO"))
         pip.destroy()
     }
 
     function test_input_pip_change_input() {
         const pip = createTemporaryObject(pipComp, root)
         const sp = signalSpy(pip, "changeInputRequested")
-        const btn = visibleButton(pip, qsTr("Change video input"))
+        const btn = visibleButton(pip, qsTr("CHANGE VIDEO INPUT"))
         verify(btn !== null)
         click(btn)
         compare(sp.calls.length, 1)
@@ -249,7 +249,7 @@ TestCase {
     // ── StageControls: stop/fullscreen/quality/download enabled semantics ──
     function test_stage_controls_stop() {
         const sc = createTemporaryObject(scComp, root)
-        const stop = findByAccessibleName(sc, qsTr("Stop session"))
+        const stop = findByAccessibleName(sc, qsTr("STOP SESSION"))
         verify(stop !== null)
         compare(stop.enabled, false)
         Session.active = true
@@ -266,9 +266,9 @@ TestCase {
 
     function test_stage_controls_fullscreen() {
         const sc = createTemporaryObject(scComp, root)
-        const btn = findByAccessibleName(sc, qsTr("Expand video"))
+        const btn = findByAccessibleName(sc, qsTr("EXPAND VIDEO"))
         verify(btn !== null)
-        compare(btn.text, qsTr("Expand video"))
+        compare(btn.text, qsTr("EXPAND VIDEO"))
         compare(btn.Accessible.pressed, false)
         compare(btn.enabled, false)
         const surf = createTemporaryObject(surfComp, root)
@@ -276,11 +276,11 @@ TestCase {
         compare(btn.enabled, true)
         sc.requestFullscreen()
         compare(surf.fullscreen, true)
-        compare(btn.text, qsTr("Exit fullscreen"))
+        compare(btn.text, qsTr("EXIT FULLSCREEN"))
         compare(btn.Accessible.pressed, true)
         sc.requestFullscreen()
         compare(surf.fullscreen, false)
-        compare(btn.text, qsTr("Expand video"))
+        compare(btn.text, qsTr("EXPAND VIDEO"))
         compare(btn.Accessible.pressed, false)
         sc.videoSurface = null
         compare(btn.enabled, false)
@@ -293,7 +293,7 @@ TestCase {
         Session.active = false
         Media.recording = false
         Media.recordingPath = "/tmp/omegamorph-recording.mp4"
-        const btn = findByAccessibleName(sc, qsTr("Download recording"))
+        const btn = findByAccessibleName(sc, qsTr("DOWNLOAD RECORDING"))
         verify(btn !== null)
         compare(btn.enabled, true)
         compare(sc.localFileUrl("/tmp/omegamorph-recording.mp4"), "file:///tmp/omegamorph-recording.mp4")
@@ -308,7 +308,7 @@ TestCase {
         Session.stateName = "connected"
         Session.connectionQuality = "good"
         Session.active = true
-        const pill = findByAccessibleName(sc, qsTr("Good connection"))
+        const pill = findByAccessibleName(sc, qsTr("GOOD CONNECTION"))
         verify(pill !== null && pill.visible)
         Session.active = false
         verify(!pill.visible)
@@ -318,8 +318,8 @@ TestCase {
     function test_stage_controls_layout_switching() {
         const sc = createTemporaryObject(scComp, root)
         compare(sc.layoutMode, "pip")
-        const side = findByAccessibleName(sc, qsTr("Use side-by-side input and output layout"))
-        const pipBtn = findByAccessibleName(sc, qsTr("Use picture-in-picture input layout"))
+        const side = findByAccessibleName(sc, qsTr("USE SIDE-BY-SIDE INPUT AND OUTPUT LAYOUT"))
+        const pipBtn = findByAccessibleName(sc, qsTr("USE PICTURE-IN-PICTURE INPUT LAYOUT"))
         verify(side !== null && pipBtn !== null)
         verify(side.checkable && pipBtn.checkable)
         compare(side.checked, false)
@@ -354,8 +354,8 @@ TestCase {
         compare(slider.hasBefore, false)
         compare(slider.hasAfter, false)
         compare(slider.Accessible.role, Accessible.Slider)
-        compare(slider.Accessible.name, qsTr("Compare the sample image with the preview"))
-        compare(slider.Accessible.description.indexOf(qsTr("left and right arrow keys")) >= 0, true)
+        compare(slider.Accessible.name, qsTr("COMPARE THE SAMPLE IMAGE WITH THE PREVIEW"))
+        compare(slider.Accessible.description.indexOf(qsTr("LEFT AND RIGHT ARROW KEYS")) >= 0, true)
         compare(slider.implicitWidth, 400)
         verify(slider.implicitHeight > 0)
         slider.destroy()
@@ -410,12 +410,12 @@ TestCase {
         slider.beforeSource = "qrc:/does-not-exist.png"
         slider.afterSource = "qrc:/also-missing.png"
         tryVerify(function() {
-            const m = findText(slider, qsTr("Preview image unavailable"))
+            const m = findText(slider, qsTr("PREVIEW IMAGE UNAVAILABLE"))
             return m !== null && m.visible
         }, 2000)
         compare(slider.hasBefore, true)
         compare(slider.hasAfter, true)
-        const missing = findText(slider, qsTr("Preview image unavailable"))
+        const missing = findText(slider, qsTr("PREVIEW IMAGE UNAVAILABLE"))
         verify(missing !== null && missing.visible)
         const pills = []
         collectPills(slider, pills)

@@ -157,13 +157,13 @@ bool BillingModel::paymentErrorRetryable() const { return m_paymentErrorRetryabl
 bool BillingModel::hasPaymentError() const { return !m_paymentErrorCode.isEmpty() || !m_paymentError.isEmpty(); }
 QVariantMap BillingModel::paymentErrorDetails() const { return m_paymentErrorDetails; }
 
-bool BillingModel::autoTopUpSupported() const { return false; }
-bool BillingModel::refundsSupported() const { return false; }
+bool BillingModel::autoTopUpSupported() const { return m_api && !m_shuttingDown; }
+bool BillingModel::refundsSupported() const { return m_api && !m_shuttingDown; }
 bool BillingModel::billingPortalSupported() const { return false; }
 bool BillingModel::receiptsSupported() const { return false; }
-QString BillingModel::autoTopUpUnavailableReason() const { return tr("Automatic top-up is not available with this billing service."); }
-QString BillingModel::refundsUnavailableReason() const { return tr("Self-service refunds are not available with this billing service."); }
-QString BillingModel::billingPortalUnavailableReason() const { return tr("A hosted billing portal is not available with this billing service."); }
+QString BillingModel::autoTopUpUnavailableReason() const { return tr("AUTOMATIC TOP-UP IS NOT AVAILABLE WITH THIS BILLING SERVICE."); }
+QString BillingModel::refundsUnavailableReason() const { return tr("SELF-SERVICE REFUNDS ARE NOT AVAILABLE WITH THIS BILLING SERVICE."); }
+QString BillingModel::billingPortalUnavailableReason() const { return tr("A HOSTED BILLING PORTAL IS NOT AVAILABLE WITH THIS BILLING SERVICE."); }
 
 bool BillingModel::isValidOrderId(const QString &orderId)
 {
@@ -186,7 +186,8 @@ bool BillingModel::isTerminalStatus(const QString &status)
     return statuses.contains(status.trimmed().toLower());
 }
 
-bool BillingModel::createOrder(const QString &provider, const QString &currency, const QString &payCurrency)
+bool BillingModel::createOrder(const QString &provider, const QString &currency,
+                               const QString &payCurrency, const QVariantMap &flutterwaveCard)
 {
     if (m_customSelected) {
         setPaymentError(QStringLiteral("custom_unavailable"), customUnavailableReason());
@@ -198,7 +199,18 @@ bool BillingModel::createOrder(const QString &provider, const QString &currency,
     }
     const QString selectedProvider = provider.trimmed().isEmpty() ? m_selectedProvider : provider.trimmed();
     if (!providerAvailable(selectedProvider)) {
-        setPaymentError(QStringLiteral("provider_unavailable"), tr("The selected payment provider is unavailable."));
+        setPaymentError(QStringLiteral("provider_unavailable"), tr("THE SELECTED PAYMENT PROVIDER IS UNAVAILABLE."));
+        return false;
+    }
+    const bool flutterwaveSelected = selectedProvider.compare(QLatin1String("flutterwave"), Qt::CaseInsensitive) == 0;
+    // v4 has no hosted checkout: a Flutterwave order REQUIRES the card fields.
+    // Fail fast here (before any network call) so the card form's error state
+    // stays the user-visible one. The fields are PLAINTEXT and the backend
+    // encrypts them server-side; the merchant key never ships to this device.
+    if (flutterwaveSelected && !CardFieldValidation::isWireReady(flutterwaveCard)) {
+        setPaymentError(QStringLiteral("flutterwave_card_required"),
+                        tr("ENTER THE CARD DETAILS TO PAY WITH FLUTTERWAVE."));
+        setOrderState(Error);
         return false;
     }
     clearCompletedOrder();
@@ -206,9 +218,9 @@ bool BillingModel::createOrder(const QString &provider, const QString &currency,
     setOrderState(Creating);
     const quint64 operationId = m_api->createPaymentOrder(selectedFixedPackageKey(), selectedProvider,
                                                           currency.isEmpty() ? m_currency : currency,
-                                                          payCurrency);
+                                                          payCurrency, flutterwaveCard);
     if (operationId == 0) {
-        setPaymentError(QStringLiteral("create_failed"), tr("The payment order could not be started."));
+        setPaymentError(QStringLiteral("create_failed"), tr("THE PAYMENT ORDER COULD NOT BE STARTED."));
         setOrderState(Error);
         return false;
     }
@@ -216,9 +228,33 @@ bool BillingModel::createOrder(const QString &provider, const QString &currency,
     return true;
 }
 
-bool BillingModel::checkout(const QString &provider, const QString &currency, const QString &payCurrency)
+bool BillingModel::checkout(const QString &provider, const QString &currency,
+                            const QString &payCurrency, const QVariantMap &flutterwaveCard)
 {
-    return createOrder(provider, currency, payCurrency);
+    return createOrder(provider, currency, payCurrency, flutterwaveCard);
+}
+
+QVariantMap BillingModel::validateFlutterwaveCard(const QString &cardNumber,
+                                                 const QString &expiryMonth,
+                                                 const QString &expiryYear, const QString &cvv)
+{
+    // Plaintext exists only inside this call: validate + normalize in the
+    // validation helper and hand back the plaintext field map (or a stable
+    // error code). Nothing here is logged, persisted, or echoed back as card
+    // data. Encryption is the backend's job — no key material exists here.
+    QString errorCode;
+    const QVariantMap card = CardFieldValidation::collectCard(cardNumber, expiryMonth, expiryYear, cvv,
+                                                             &errorCode);
+    QVariantMap result;
+    if (card.isEmpty()) {
+        result.insert(QStringLiteral("ok"), false);
+        result.insert(QStringLiteral("error"),
+                       errorCode.isEmpty() ? QStringLiteral("card_number") : errorCode);
+        return result;
+    }
+    result.insert(QStringLiteral("ok"), true);
+    result.insert(QStringLiteral("card"), card);
+    return result;
 }
 
 bool BillingModel::verifyOrder(const QString &orderId, const QString &reference)
@@ -233,7 +269,7 @@ bool BillingModel::verifyOrder(const QString &orderId, const QString &reference)
         ? reference.trimmed() : m_pendingProviderRef;
     const quint64 operationId = m_api->verifyPaymentOrder(id, ref);
     if (operationId == 0) {
-        setPaymentError(QStringLiteral("verify_failed"), tr("Payment verification could not be started."));
+        setPaymentError(QStringLiteral("verify_failed"), tr("PAYMENT VERIFICATION COULD NOT BE STARTED."));
         setOrderState(Error);
         return false;
     }
@@ -261,7 +297,7 @@ bool BillingModel::fetchOrderStatus(const QString &orderId)
     setPendingIdentity(id, m_pendingProviderRef, m_pendingDeepLink);
     const quint64 operationId = m_api->fetchOrderStatus(id);
     if (operationId == 0) {
-        setPaymentError(QStringLiteral("status_failed"), tr("The payment status request could not be started."));
+        setPaymentError(QStringLiteral("status_failed"), tr("THE PAYMENT STATUS REQUEST COULD NOT BE STARTED."));
         setOrderState(Error);
         return false;
     }
@@ -285,7 +321,7 @@ bool BillingModel::cancelOrder(const QString &orderId)
     setOrderState(Cancelling);
     const quint64 operationId = m_api->cancelPaymentOrder(id);
     if (operationId == 0) {
-        setPaymentError(QStringLiteral("cancel_failed"), tr("The payment could not be cancelled."));
+        setPaymentError(QStringLiteral("cancel_failed"), tr("THE PAYMENT COULD NOT BE CANCELLED."));
         setOrderState(Error);
         return false;
     }
@@ -409,6 +445,12 @@ void BillingModel::handleApiResult(quint64 operationId, const ApiResult &result)
     case RequestKind::Ledger:
         handleLedgerResult(result);
         break;
+    case RequestKind::AutoTopUp:
+        handleAutoTopUpResult(result);
+        break;
+    case RequestKind::Refund:
+        handleRefundResult(result);
+        break;
     case RequestKind::Create:
     case RequestKind::Verify:
     case RequestKind::Status:
@@ -430,7 +472,7 @@ void BillingModel::handleBalanceResult(const ApiResult &result)
         return;
     }
     if (!applyBalanceUpdate(result.data))
-        setBalanceError(tr("The balance response was invalid."));
+        setBalanceError(tr("THE BALANCE RESPONSE WAS INVALID."));
     else
         setBalanceError(QString());
 }
@@ -455,7 +497,7 @@ void BillingModel::handlePackagesResult(const ApiResult &result)
                        configuredCatalogProviders(m_settings, providerValue));
     }
     if (!applyPackages(catalog))
-        setPackagesError(tr("The package response was invalid."));
+        setPackagesError(tr("THE PACKAGE RESPONSE WAS INVALID."));
     else
         setPackagesError(QString());
 }
@@ -469,7 +511,7 @@ void BillingModel::handleOrderResult(const Request &request, const ApiResult &re
         return;
     }
     if (!applyOrderPayload(request, result.data)) {
-        setPaymentError(QStringLiteral("invalid_response"), tr("The payment response was invalid."),
+        setPaymentError(QStringLiteral("invalid_response"), tr("THE PAYMENT RESPONSE WAS INVALID."),
                         result.httpStatus, result.operationId, false);
         setOrderState(Error);
         emit orderFailed(paymentErrorDetails());
@@ -792,7 +834,7 @@ QString BillingModel::resultMessage(const ApiResult &result) const
 {
     if (!result.message.trimmed().isEmpty())
         return result.message.trimmed();
-    return tr("The billing request failed.");
+    return tr("THE BILLING REQUEST FAILED.");
 }
 
 bool BillingModel::resultRetryable(const ApiResult &result) const
@@ -854,6 +896,8 @@ void BillingModel::reset()
 {
     clearCompletedOrder();
     clearPaymentError();
+    setAutoTopUpError(QString());
+    setRefundError(QString());
     m_shuttingDown = false;
 }
 
@@ -865,7 +909,8 @@ void BillingModel::shutdown()
     stopPolling();
     cancelRequests({RequestKind::Balance, RequestKind::Packages, RequestKind::Ledger,
                     RequestKind::Create, RequestKind::Verify, RequestKind::Status,
-                    RequestKind::Cancel, RequestKind::Poll});
+                    RequestKind::Cancel, RequestKind::Poll, RequestKind::AutoTopUp,
+                    RequestKind::Refund});
     finishRefreshSignals();
     emit orderStateChanged();
     emitCheckoutStateChanged();

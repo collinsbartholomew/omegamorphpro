@@ -44,7 +44,7 @@ Rectangle {
             homeButton.forceActiveFocus(Qt.OtherFocusReason)
     }
     Accessible.role: Accessible.Grouping
-    Accessible.name: qsTr("Navigation")
+    Accessible.name: qsTr("NAVIGATION")
 
     Item {
         id: brandHeader
@@ -67,7 +67,7 @@ Rectangle {
             focusPolicy: Qt.StrongFocus
             KeyNavigation.backtab: root.mobile ? contactNavigationItem : null
             Accessible.role: Accessible.Button
-            Accessible.name: qsTr("OmegaMorph")
+            Accessible.name: qsTr("OMEGAMORPH")
             Keys.onReturnPressed: function(event) {
                 if (!event.isAutoRepeat && homeButton.enabled)
                     homeButton.clicked();
@@ -87,15 +87,67 @@ Rectangle {
                 border.color: Colors.mutedForeground
             }
 
-            contentItem: Text {
-                text: root.collapsed ? qsTr("OM") : qsTr("OmegaMorph")
-                color: root.collapsed ? Colors.accent : homeButton.hovered ? Colors.primary : Colors.foreground
-                font.family: Theme.fontFamilyBody
-                font.pixelSize: root.collapsed ? Theme.fontSizeBodyLarge : Theme.fontSizeBody
-                font.weight: Theme.fontWeightMedium
-                horizontalAlignment: root.collapsed ? Text.AlignHCenter : Text.AlignLeft
-                verticalAlignment: Text.AlignVCenter
-                elide: Text.ElideRight
+            contentItem: Item {
+                // Brand lockup: hexagonal OM monogram + wordmark in the
+                // Obsidian Hex design language (no third-party vendor logos).
+                Row {
+                    id: brandWordmark
+
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: !root.collapsed
+                    spacing: Metrics.spacingSm
+
+                    Item {
+                        width: Metrics.iconXl
+                        height: Metrics.iconXl * Math.sqrt(3) / 2
+                        anchors.verticalCenter: parent.verticalCenter
+
+                        Hexagon {
+                            anchors.centerIn: parent
+                            size: Metrics.iconXl
+                            lineWidth: Metrics.borderWidth
+                            lineColor: Colors.accent
+                            fillColor: Colors.surfaceElevated
+                        }
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: qsTr("OM")
+                            color: Colors.primary
+                            font.family: Theme.fontFamilyBody
+                            font.pixelSize: Math.max(9, Math.round(Metrics.iconXl * 0.3))
+                            font.weight: Theme.fontWeightMedium
+                            font.letterSpacing: -0.5
+                            textFormat: Text.PlainText
+                        }
+                    }
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("OMEGAMORPH")
+                        color: Colors.foreground
+                        font.family: Theme.fontFamilyBody
+                        font.pixelSize: Theme.fontSizeBodyLarge
+                        font.weight: Theme.fontWeightMedium
+                        font.letterSpacing: 0.4
+                        textFormat: Text.PlainText
+                    }
+                }
+
+                Text {
+                    anchors.fill: parent
+                    visible: root.collapsed
+                    text: qsTr("OM")
+                    color: root.collapsed ? Colors.accent : homeButton.hovered ? Colors.primary : Colors.foreground
+                    font.family: Theme.fontFamilyBody
+                    font.pixelSize: root.collapsed ? Theme.fontSizeBodyLarge : Theme.fontSizeBody
+                    font.weight: Theme.fontWeightMedium
+                    horizontalAlignment: root.collapsed ? Text.AlignHCenter : Text.AlignLeft
+                    verticalAlignment: Text.AlignVCenter
+                    elide: Text.ElideRight
+                    textFormat: Text.PlainText
+                }
             }
         }
 
@@ -111,7 +163,7 @@ Rectangle {
             hoverEnabled: true
             focusPolicy: Qt.StrongFocus
             Accessible.role: Accessible.Button
-            Accessible.name: root.mobile ? qsTr("Close navigation") : qsTr("Collapse navigation")
+            Accessible.name: root.mobile ? qsTr("CLOSE NAVIGATION") : qsTr("COLLAPSE NAVIGATION")
             Keys.onReturnPressed: function(event) {
                 if (!event.isAutoRepeat && collapseButton.enabled)
                     collapseButton.clicked();
@@ -212,7 +264,7 @@ Rectangle {
                     hoverEnabled: true
                     focusPolicy: Qt.StrongFocus
                     Accessible.role: Accessible.Button
-                    Accessible.name: qsTr("Expand navigation")
+                    Accessible.name: qsTr("EXPAND NAVIGATION")
                     Keys.onReturnPressed: function(event) {
                         if (!event.isAutoRepeat && expandButton.enabled)
                             expandButton.clicked();
@@ -258,8 +310,8 @@ Rectangle {
                 spacing: root.collapsed ? Metrics.spacingSm : Metrics.spacingXs
 
                 NavigationItem {
-                    title: qsTr("Home")
-                    collapsedTitle: qsTr("Home")
+                    title: qsTr("HOME")
+                    collapsedTitle: qsTr("HOME")
                     iconName: "home"
                     active: root.isActive("/")
                     collapsed: root.collapsed
@@ -271,8 +323,8 @@ Rectangle {
                 }
 
                 NavigationItem {
-                    title: qsTr("Preset Studio")
-                    collapsedTitle: qsTr("Presets")
+                    title: qsTr("PRESET STUDIO")
+                    collapsedTitle: qsTr("PRESETS")
                     iconName: "studio"
                     active: root.isActive("/studio")
                     collapsed: root.collapsed
@@ -299,11 +351,12 @@ Rectangle {
                     Layout.rightMargin: Metrics.spacingMd
                     Layout.bottomMargin: Metrics.spacingSm
                     Accessible.ignored: true
+                    textFormat: Text.PlainText
                 }
 
                 NavigationItem {
-                    title: qsTr("Lucy")
-                    collapsedTitle: qsTr("Lucy")
+                    title: qsTr("LUCY")
+                    collapsedTitle: qsTr("LUCY")
                     iconName: "lucy"
                     active: root.isActive("/models/lucy")
                     collapsed: root.collapsed
@@ -315,7 +368,7 @@ Rectangle {
                 }
 
                 NavigationItem {
-                    title: qsTr("Virtual Try-On")
+                    title: qsTr("VIRTUAL TRY-ON")
                     collapsedTitle: qsTr("VTON")
                     iconName: "tryon"
                     active: root.isActive("/models/lucy-vton")
@@ -328,8 +381,8 @@ Rectangle {
                 }
 
                 NavigationItem {
-                    title: qsTr("Restyle")
-                    collapsedTitle: qsTr("Restyle")
+                    title: qsTr("RESTYLE")
+                    collapsedTitle: qsTr("RESTYLE")
                     iconName: "restyle"
                     active: root.isActive("/models/lucy-restyle")
                     collapsed: root.collapsed
@@ -362,8 +415,8 @@ Rectangle {
             spacing: root.collapsed ? Metrics.spacingSm : 0
 
             NavigationItem {
-                title: qsTr("API Keys")
-                collapsedTitle: qsTr("Keys")
+                title: qsTr("API KEYS")
+                collapsedTitle: qsTr("KEYS")
                 iconName: "api-keys"
                 active: root.isActive("/api-keys")
                 collapsed: root.collapsed
@@ -374,8 +427,8 @@ Rectangle {
             }
 
             NavigationItem {
-                title: qsTr("Usage")
-                collapsedTitle: qsTr("Usage")
+                title: qsTr("USAGE")
+                collapsedTitle: qsTr("USAGE")
                 iconName: "usage"
                 active: root.isActive("/usage")
                 collapsed: root.collapsed
@@ -386,8 +439,8 @@ Rectangle {
             }
 
             NavigationItem {
-                title: qsTr("Billing")
-                collapsedTitle: qsTr("Billing")
+                title: qsTr("BILLING")
+                collapsedTitle: qsTr("BILLING")
                 iconName: "billing"
                 active: root.isActive("/billing")
                 collapsed: root.collapsed
@@ -398,21 +451,10 @@ Rectangle {
             }
 
             NavigationItem {
-                title: qsTr("Documentation")
-                collapsedTitle: qsTr("Docs")
-                iconName: "documentation"
-                collapsed: root.collapsed
-                mobile: root.mobile
-                compact: true
-                Layout.fillWidth: true
-                onClicked: root.openLocalDialog("documentation")
-            }
-
-            NavigationItem {
                 id: contactNavigationItem
 
-                title: qsTr("Contact us")
-                collapsedTitle: qsTr("Contact")
+                title: qsTr("CONTACT US")
+                collapsedTitle: qsTr("CONTACT")
                 iconName: "contact"
                 collapsed: root.collapsed
                 mobile: root.mobile

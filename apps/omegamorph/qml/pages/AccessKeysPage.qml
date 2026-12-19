@@ -26,6 +26,11 @@ Item {
     property var activationOperation: licenseController.activationOperation
     property bool statusLoaded: licenseController.statusLoaded
     property string statusError: licenseController.statusError
+    property var apiKeys: licenseController.apiKeys !== undefined && licenseController.apiKeys !== null
+            ? licenseController.apiKeys : []
+    property bool apiKeysLoading: licenseController.apiKeysLoading === true
+    property string apiKeysError: licenseController.apiKeysError !== undefined && licenseController.apiKeysError !== null
+            ? String(licenseController.apiKeysError) : ""
     property Item activationReturnFocus: null
 
     readonly property bool authenticated: {
@@ -44,7 +49,7 @@ Item {
     readonly property bool windowCompact: App.windowWidth < Metrics.mobileBreakpoint
     readonly property int pagePadding: windowCompact ? Metrics.pagePaddingMobile : App.windowWidth >= Metrics.wideBreakpoint ? Metrics.pagePaddingWide : Metrics.pagePadding
     readonly property string planText: root.license.plan && root.license.plan.length > 0
-            ? root.license.plan : qsTr("Product license")
+            ? root.license.plan : qsTr("PRODUCT LICENSE")
     readonly property string statusKind: {
         if (root.license.reason === "device_mismatch")
             return "error"
@@ -58,14 +63,14 @@ Item {
     }
     readonly property string statusText: {
         if (root.license.reason === "device_mismatch")
-            return qsTr("Wrong device")
+            return qsTr("WRONG DEVICE")
         if (root.license.expired === true)
-            return qsTr("Expired")
+            return qsTr("EXPIRED")
         if (root.licenseValid)
-            return qsTr("Active")
+            return qsTr("ACTIVE")
         if (root.licenseFound)
-            return qsTr("Inactive")
-        return qsTr("Not activated")
+            return qsTr("INACTIVE")
+        return qsTr("NOT ACTIVATED")
     }
     readonly property string displayedSecret: {
         if (root.activating && root.pendingActivationMask.length > 0)
@@ -73,65 +78,65 @@ Item {
         if (root.licenseController.displayedSecret !== undefined)
             return String(root.licenseController.displayedSecret)
         return root.maskedSecret.length > 0
-                ? root.maskedSecret : qsTr("Protected · plaintext not returned")
+                ? root.maskedSecret : qsTr("PROTECTED · PLAINTEXT NOT RETURNED")
     }
     readonly property string secretHelp: root.activationCompleted && root.licenseController.activationSecretAvailable
-            ? qsTr("Activation returned the key once. Copy it from the activation dialog; it is never stored on this device and automatic status checks never recover it.")
+            ? qsTr("ACTIVATION RETURNED THE KEY ONCE. COPY IT FROM THE ACTIVATION DIALOG; IT IS NEVER STORED ON THIS DEVICE AND AUTOMATIC STATUS CHECKS NEVER RECOVER IT.")
             : root.activationCompleted && root.revealConsumed
-              ? qsTr("The one-time plaintext is no longer available: the service did not return it, or it was already copied and cleared. Automatic status checks never recover it.")
-              : qsTr("Automatic status checks do not return plaintext. Activate a key to copy it once through the native activation dialog.")
+              ? qsTr("THE ONE-TIME PLAINTEXT IS NO LONGER AVAILABLE: THE SERVICE DID NOT RETURN IT, OR IT WAS ALREADY COPIED AND CLEARED. AUTOMATIC STATUS CHECKS NEVER RECOVER IT.")
+              : qsTr("AUTOMATIC STATUS CHECKS DO NOT RETURN PLAINTEXT. ACTIVATE A KEY TO COPY IT ONCE THROUGH THE NATIVE ACTIVATION DIALOG.")
     readonly property string activatedText: root.license.activatedAt && root.license.activatedAt.length > 0
-            ? formatDate(root.license.activatedAt) : qsTr("Not returned by this response")
+            ? formatDate(root.license.activatedAt) : qsTr("NOT RETURNED BY THIS RESPONSE")
     readonly property string expiryText: {
         if (root.license.expiresAt && root.license.expiresAt.length > 0)
             return formatDate(root.license.expiresAt)
         if (root.license.expiryProvided === true)
-            return qsTr("Never")
-        return qsTr("Not returned")
+            return qsTr("NEVER")
+        return qsTr("NOT RETURNED")
     }
     readonly property string expiryDetail: {
         if (!root.license.expiresAt || root.license.expiresAt.length === 0)
             return ""
         const expiry = new Date(root.license.expiresAt)
         if (isNaN(expiry.getTime()))
-            return qsTr("The service returned an unrecognized expiry date.")
+            return qsTr("THE SERVICE RETURNED AN UNRECOGNIZED EXPIRY DATE.")
         const remaining = expiry.getTime() - Date.now()
         const days = Math.ceil(Math.abs(remaining) / 86400000)
         if (remaining < 0)
-            return qsTr("Expired %1 day(s) ago").arg(days)
+            return qsTr("EXPIRED %1 DAY(S) AGO").arg(days)
         if (remaining <= 86400000)
-            return qsTr("Expires within one day")
-        return qsTr("Expires in %1 days").arg(days)
+            return qsTr("EXPIRES WITHIN ONE DAY")
+        return qsTr("EXPIRES IN %1 DAYS").arg(days)
     }
     readonly property string deviceText: {
         if (root.license.reason === "device_mismatch")
-            return qsTr("Bound to another device")
+            return qsTr("BOUND TO ANOTHER DEVICE")
         if (root.license.deviceBound === true)
-            return qsTr("Bound to this device")
+            return qsTr("BOUND TO THIS DEVICE")
         if (root.licenseFound)
-            return qsTr("No device binding returned")
-        return qsTr("Not activated")
+            return qsTr("NO DEVICE BINDING RETURNED")
+        return qsTr("NOT ACTIVATED")
     }
     readonly property string totalCreditsText: creditsAvailable ? formatCredits(creditValue("totalCredits", "total")) : ""
     readonly property string purchasedCreditsText: creditsAvailable ? formatCredits(creditValue("creditBalance", "purchased")) : ""
     readonly property string bonusCreditsText: creditsAvailable ? formatCredits(creditValue("bonusBalance", "bonus")) : ""
     readonly property var recordRows: [
-        { label: qsTr("Name"), value: root.planText },
-        { label: qsTr("Secret key"), value: root.displayedSecret, monospace: true },
-        { label: qsTr("Created"), value: qsTr("Not returned by the license API") },
-        { label: qsTr("Activated"), value: root.activatedText },
-        { label: qsTr("Last used"), value: qsTr("CONTRACT · Not exposed"), unavailable: true },
-        { label: qsTr("Credits used"), value: qsTr("CONTRACT · Per-key attribution unavailable"), unavailable: true },
-        { label: qsTr("Credit limit"), value: qsTr("CONTRACT · Quotas unavailable"), unavailable: true },
-        { label: qsTr("Expires"), value: root.expiryText },
-        { label: qsTr("Device"), value: root.deviceText }
+        { label: qsTr("NAME"), value: root.planText },
+        { label: qsTr("SECRET KEY"), value: root.displayedSecret, monospace: true },
+        { label: qsTr("CREATED"), value: qsTr("NOT RETURNED BY THE LICENSE API") },
+        { label: qsTr("ACTIVATED"), value: root.activatedText },
+        { label: qsTr("LAST USED"), value: qsTr("CONTRACT · NOT EXPOSED"), unavailable: true },
+        { label: qsTr("CREDITS USED"), value: qsTr("CONTRACT · PER-KEY ATTRIBUTION UNAVAILABLE"), unavailable: true },
+        { label: qsTr("CREDIT LIMIT"), value: qsTr("CONTRACT · QUOTAS UNAVAILABLE"), unavailable: true },
+        { label: qsTr("EXPIRES"), value: root.expiryText },
+        { label: qsTr("DEVICE"), value: root.deviceText }
     ]
 
 
     objectName: "accessKeysPage"
     Accessible.role: Accessible.Grouping
-    Accessible.name: qsTr("Access keys")
-    Accessible.description: qsTr("Activate and review this device's product license and account credit balance")
+    Accessible.name: qsTr("ACCESS KEYS")
+    Accessible.description: qsTr("ACTIVATE AND REVIEW THIS DEVICE'S PRODUCT LICENSE AND ACCOUNT CREDIT BALANCE")
     Accessible.focusable: false
 
     function focusPage() {
@@ -141,7 +146,7 @@ Item {
     function formatDate(value) {
         const date = new Date(value)
         if (isNaN(date.getTime()))
-            return qsTr("Unrecognized date")
+            return qsTr("UNRECOGNIZED DATE")
         return Qt.formatDateTime(date, "MMM d, yyyy 'at' h:mm AP")
     }
 
@@ -215,7 +220,7 @@ Item {
         activationDialog.copyStatus = ""
         const operation = root.licenseController.activate(key)
         if (operation === 0 || operation === undefined) {
-            activationDialog.errorText = qsTr("The activation request could not be started.")
+            activationDialog.errorText = qsTr("THE ACTIVATION REQUEST COULD NOT BE STARTED.")
             return false
         }
         return true
@@ -241,7 +246,7 @@ Item {
             activationDialog.errorText = ""
             activationDialog.copyStatus = ""
             activationDialog.presentSuccess()
-            App.notify(qsTr("Product license activated. Credit balance refresh requested."), "success")
+            App.notify(qsTr("PRODUCT LICENSE ACTIVATED. CREDIT BALANCE REFRESH REQUESTED."), "success")
         }
 
         function onStatusRefreshed() {
@@ -290,10 +295,10 @@ Item {
         interactive: contentHeight > height
         focusPolicy: Qt.StrongFocus
         Accessible.role: Accessible.Pane
-        Accessible.name: qsTr("Access keys content")
+        Accessible.name: qsTr("ACCESS KEYS CONTENT")
 
         Controls.ScrollBar.vertical: StyledScrollBar {
-            accessibleName: qsTr("Access keys vertical scroll bar")
+            accessibleName: qsTr("ACCESS KEYS VERTICAL SCROLL BAR")
         }
 
         ColumnLayout {
@@ -320,7 +325,7 @@ Item {
 
                         Layout.fillWidth: true
                         activeFocusOnTab: false
-                        text: qsTr("API Keys")
+                        text: qsTr("API KEYS")
                         color: Colors.foreground
                         font: Theme.fontHeadline
                         wrapMode: Text.WordWrap
@@ -332,7 +337,7 @@ Item {
 
                     Text {
                         Layout.fillWidth: true
-                        text: qsTr("Activate and reconcile the product license for this device, review its expiry, and see the account credit balance returned by the service.")
+                        text: qsTr("ACTIVATE AND RECONCILE THE PRODUCT LICENSE FOR THIS DEVICE, REVIEW ITS EXPIRY, AND SEE THE ACCOUNT CREDIT BALANCE RETURNED BY THE SERVICE.")
                         color: Colors.mutedForeground
                         font: Theme.fontBody
                         lineHeight: Theme.leadingNormal
@@ -356,10 +361,10 @@ Item {
                         SecondaryButton {
                             objectName: "accessKeysRefreshButton"
                             implicitHeight: Metrics.minimumTouchTarget
-                            text: qsTr("Revalidate")
+                            text: qsTr("REVALIDATE")
                             busy: root.statusLoading
                             enabled: root.authenticated && !root.authPending
-                            accessibleDescription: qsTr("Refresh license status and account credits")
+                            accessibleDescription: qsTr("REFRESH LICENSE STATUS AND ACCOUNT CREDITS")
                             onClicked: root.refresh()
                         }
 
@@ -368,9 +373,9 @@ Item {
 
                             objectName: "accessKeysActivateButton"
                             implicitHeight: Metrics.minimumTouchTarget
-                            text: qsTr("Activate license")
+                            text: qsTr("ACTIVATE LICENSE")
                             enabled: root.authenticated && !root.authPending && !root.activating
-                            accessibleDescription: qsTr("Open the product license activation dialog")
+                            accessibleDescription: qsTr("OPEN THE PRODUCT LICENSE ACTIVATION DIALOG")
                             onClicked: root.openActivation()
                         }
                     }
@@ -380,6 +385,182 @@ Item {
             AccessKeys.ContractNotice {
                 Layout.fillWidth: true
                 licenseController: root.licenseController
+            }
+
+            // Account API keys (GET /user/api-keys/list). Plaintext secrets are
+            // never served; each entry carries its id, plan, device binding,
+            // credits and expiry only.
+            Rectangle {
+                id: apiKeysSection
+
+                Layout.fillWidth: true
+                Layout.topMargin: Metrics.spacingXl
+                visible: root.authenticated && !root.authPending
+                implicitHeight: apiKeysColumn.implicitHeight + 2 * Metrics.spacingLg
+                color: Colors.card
+                border.color: Colors.border
+                border.width: Metrics.borderWidth
+                radius: Metrics.radiusBase
+
+                ColumnLayout {
+                    id: apiKeysColumn
+
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: Metrics.spacingLg
+                    spacing: Metrics.spacingMd
+
+                    RowLayout {
+                        Layout.fillWidth: true
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: qsTr("API KEYS ON THIS ACCOUNT")
+                            color: Colors.foreground
+                            font: Theme.fontTitle
+                            wrapMode: Text.WordWrap
+                            textFormat: Text.PlainText
+                        }
+
+                        SecondaryButton {
+                            objectName: "apiKeysRefreshButton"
+                            implicitHeight: Metrics.minimumTouchTarget
+                            text: qsTr("REFRESH")
+                            busy: root.apiKeysLoading
+                            accessibleDescription: qsTr("RELOAD THE API KEYS ON THIS ACCOUNT")
+                            onClicked: licenseController.refreshApiKeys()
+                        }
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: qsTr("THE SERVICE RETURNS KEY IDS, PLANS, DEVICE BINDINGS AND EXPIRY. SECRET VALUES ARE NEVER SHOWN.")
+                        color: Colors.mutedForeground
+                        font: Theme.fontBody
+                        wrapMode: Text.WordWrap
+                        textFormat: Text.PlainText
+                        Accessible.ignored: true
+                    }
+
+                    BusyIndicator {
+                        visible: root.apiKeysLoading && root.apiKeys.length === 0
+                        Layout.alignment: Qt.AlignHCenter
+                        size: Metrics.iconLg
+                        strokeWidth: Metrics.borderWidthStrong
+                        text: qsTr("LOADING API KEYS…")
+                        Accessible.name: text
+                    }
+
+                    ErrorState {
+                        Layout.fillWidth: true
+                        visible: !root.apiKeysLoading && root.apiKeysError.length > 0 && root.apiKeys.length === 0
+                        framed: false
+                        title: qsTr("FAILED TO LOAD API KEYS")
+                        message: root.apiKeysError
+                        retryBusy: root.apiKeysLoading
+                        onRetry: licenseController.refreshApiKeys()
+                    }
+
+                    EmptyState {
+                        Layout.fillWidth: true
+                        visible: !root.apiKeysLoading && root.apiKeysError.length === 0 && root.apiKeys.length === 0
+                        title: qsTr("NO API KEYS FOUND")
+                        body: qsTr("NO API KEYS HAVE BEEN CREATED FOR THIS ACCOUNT YET")
+                    }
+
+                    Repeater {
+                        model: root.apiKeys
+
+                        Rectangle {
+                            required property var model
+                            readonly property string keyPlan: String(model.plan !== undefined && model.plan !== null && String(model.plan).length > 0 ? model.plan : "")
+                            readonly property string keyId: String(model.id !== undefined && model.id !== null ? model.id : "")
+                            readonly property string keyExpiry: {
+                                const raw = model.expires_at
+                                if (raw === undefined || raw === null || String(raw).length === 0)
+                                    return ""
+                                const parsed = new Date(String(raw))
+                                if (isNaN(parsed.getTime()))
+                                    return ""
+                                return Qt.formatDate(parsed, Qt.DefaultLocaleShortDate)
+                            }
+                            readonly property bool keyActive: model.active === true
+                            readonly property real granted: Number(model.credits_granted !== undefined ? model.credits_granted : 0)
+                            readonly property real consumed: Number(model.credits_consumed !== undefined ? model.credits_consumed : 0)
+
+                            Layout.fillWidth: true
+                            implicitHeight: keyCardRow.implicitHeight + 2 * Metrics.spacingMd
+                            color: Colors.surfaceRaised
+                            border.color: Colors.borderSubtle
+                            border.width: Metrics.borderWidth
+                            radius: Metrics.radiusMd
+
+                            RowLayout {
+                                id: keyCardRow
+
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.margins: Metrics.spacingMd
+                                spacing: Metrics.spacingMd
+
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: Metrics.spacing2xs
+
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: keyPlan.length > 0 ? keyPlan : qsTr("PRODUCT LICENSE")
+                                        color: Colors.foreground
+                                        font: Theme.fontButton
+                                        elide: Text.ElideRight
+                                        textFormat: Text.PlainText
+                                    }
+
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: keyId.length > 0 ? qsTr("DCT_%1%2").arg(keyId.substring(0, 7)).arg("•".repeat(24)) : qsTr("UNAVAILABLE")
+                                        color: Colors.mutedForeground
+                                        font.family: Theme.fontMono.family
+                                        font.pixelSize: Theme.fontSmall.pixelSize
+                                        elide: Text.ElideRight
+                                        textFormat: Text.PlainText
+                                    }
+
+                                    Text {
+                                        Layout.fillWidth: true
+                                        visible: keyExpiry.length > 0
+                                        text: keyExpiry.length > 0 ? qsTr("EXPIRES %1").arg(keyExpiry) : ""
+                                        color: Colors.mutedForeground
+                                        font.family: Theme.fontMono.family
+                                        font.pixelSize: Theme.fontSmall.pixelSize
+                                        elide: Text.ElideRight
+                                        textFormat: Text.PlainText
+                                    }
+                                }
+
+                                ColumnLayout {
+                                    Layout.alignment: Qt.AlignVCenter
+                                    spacing: Metrics.spacing2xs
+
+                                    StatusPill {
+                                        status: keyActive ? "active" : "idle"
+                                        text: keyActive ? qsTr("ACTIVE") : qsTr("INACTIVE")
+                                    }
+
+                                    Text {
+                                        color: Colors.mutedForeground
+                                        font: Theme.fontSmall
+                                        text: qsTr("%1 GRANTED · %2 USED").arg(Math.round(granted)).arg(Math.round(consumed))
+                                        horizontalAlignment: Text.AlignRight
+                                        textFormat: Text.PlainText
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
 
             Item {
@@ -414,7 +595,7 @@ Item {
                 Layout.fillWidth: true
                 visible: root.statusLoaded && root.statusError.length > 0
                 framed: false
-                title: qsTr("License refresh failed")
+                title: qsTr("LICENSE REFRESH FAILED")
                 message: root.statusError
                 retryBusy: root.statusLoading
                 onRetry: root.refresh()
@@ -424,7 +605,7 @@ Item {
                 Layout.fillWidth: true
                 visible: root.authenticated && !root.authPending && root.licenseController.creditsError.length > 0
                 framed: false
-                title: qsTr("Credit balance refresh failed")
+                title: qsTr("CREDIT BALANCE REFRESH FAILED")
                 message: root.licenseController.creditsError
                 retryBusy: root.creditsLoading
                 onRetry: root.refreshCredits()
@@ -441,7 +622,7 @@ Item {
         onActivationRequested: function(key) {
             root.activate(key)
         }
-        onCopySucceeded: App.notify(qsTr("License key copied to the system clipboard."), "success")
+        onCopySucceeded: App.notify(qsTr("LICENSE KEY COPIED TO THE SYSTEM CLIPBOARD."), "success")
         onClosed: root.restoreActivationFocus()
     }
 
@@ -455,7 +636,7 @@ Item {
                 anchors.centerIn: parent
                 size: Metrics.iconXl
                 strokeWidth: Metrics.borderWidthStrong
-                text: root.authPending ? qsTr("Restoring your account…") : qsTr("Loading license and credit status…")
+                text: root.authPending ? qsTr("RESTORING YOUR ACCOUNT…") : qsTr("LOADING LICENSE AND CREDIT STATUS…")
                 Accessible.name: text
             }
         }
@@ -465,7 +646,7 @@ Item {
         id: errorComponent
 
         ErrorState {
-            title: qsTr("Unable to load license status")
+            title: qsTr("UNABLE TO LOAD LICENSE STATUS")
             message: root.statusError
             retryBusy: root.statusLoading
             onRetry: root.refresh()
@@ -476,9 +657,9 @@ Item {
         id: signInComponent
 
         EmptyState {
-            title: qsTr("Sign in to manage your license")
-            body: qsTr("License activation and status are tied to your product account. No key is looked up until you sign in.")
-            actionText: qsTr("Sign in")
+            title: qsTr("SIGN IN TO MANAGE YOUR LICENSE")
+            body: qsTr("LICENSE ACTIVATION AND STATUS ARE TIED TO YOUR PRODUCT ACCOUNT. NO KEY IS LOOKED UP UNTIL YOU SIGN IN.")
+            actionText: qsTr("SIGN IN")
             onAction: App.openAuth()
         }
     }
@@ -487,9 +668,9 @@ Item {
         id: emptyComponent
 
         EmptyState {
-            title: qsTr("No product license found")
-            body: qsTr("Activate an issued product license to bind it to this account and device. This screen does not create generic API keys.")
-            actionText: qsTr("Activate license")
+            title: qsTr("NO PRODUCT LICENSE FOUND")
+            body: qsTr("ACTIVATE AN ISSUED PRODUCT LICENSE TO BIND IT TO THIS ACCOUNT AND DEVICE. THIS SCREEN DOES NOT CREATE GENERIC API KEYS.")
+            actionText: qsTr("ACTIVATE LICENSE")
             actionBusy: root.activating
             onAction: root.openActivation()
         }

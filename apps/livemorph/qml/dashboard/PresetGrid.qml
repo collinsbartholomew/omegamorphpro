@@ -76,8 +76,8 @@ Item {
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
             Accessible.focusable: true
-            Accessible.name: qsTr("LiveMorph characters pack, %1 available, %2")
-                .arg(root.starterCount).arg(root.packExpanded ? qsTr("expanded") : qsTr("collapsed"))
+            Accessible.name: qsTr("LIVEMORPH CHARACTERS PACK, %1 AVAILABLE, %2")
+                .arg(root.starterCount).arg(root.packExpanded ? qsTr("EXPANDED") : qsTr("COLLAPSED"))
             Keys.onReturnPressed: function(event) { root.packExpanded = !root.packExpanded; event.accepted = true }
             Keys.onSpacePressed: function(event) { root.packExpanded = !root.packExpanded; event.accepted = true }
             Keys.onEnterPressed: function(event) { root.packExpanded = !root.packExpanded; event.accepted = true }
@@ -126,6 +126,7 @@ Item {
                         x: 0; y: 0
                         clip: true
                         source: root.coverThumb
+                        sourceSize: Qt.size(74, 92)
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
                         Rectangle {
@@ -142,7 +143,7 @@ Item {
                     spacing: 2
                     Layout.fillWidth: true
                     Text {
-                        text: qsTr("LiveMorph characters")
+                        text: qsTr("LIVEMORPH CHARACTERS")
                         color: Colors.textPrimary
                         font.pixelSize: Theme.fontSmall.pixelSize
                         font.weight: Font.Bold
@@ -214,10 +215,10 @@ Item {
                 width: parent.width - root.gridPad * 2
                 x: root.gridPad
                 iconName: Backend.reachable ? "grid" : "alert-circle"
-                title: Backend.reachable ? qsTr("No characters loaded yet")
-                                         : qsTr("Couldn't reach the catalog")
-                body: Backend.reachable ? qsTr("Pull the character library again.")
-                                        : qsTr("Check that the backend is running, then retry.")
+                title: Backend.reachable ? qsTr("NO CHARACTERS LOADED YET")
+                                         : qsTr("COULDN'T REACH THE CATALOG")
+                body: Backend.reachable ? qsTr("PULL THE CHARACTER LIBRARY AGAIN.")
+                                        : qsTr("CHECK THAT THE BACKEND IS RUNNING, THEN RETRY.")
                 actionText: qsTr("RETRY")
                 onAction: Backend.fetchCatalog()
             }
@@ -301,7 +302,7 @@ Item {
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
                 Accessible.focusable: true
-                Accessible.name: qsTr("Sort characters A to Z")
+                Accessible.name: qsTr("SORT CHARACTERS A TO Z")
                 Keys.onReturnPressed: function(event) { Catalog.sortAlphabetically(); event.accepted = true }
                 Keys.onSpacePressed: function(event) { Catalog.sortAlphabetically(); event.accepted = true }
                 Keys.onEnterPressed: function(event) { Catalog.sortAlphabetically(); event.accepted = true }
@@ -339,7 +340,7 @@ Item {
                 Text {
                     id: savedLbl
                     anchors.centerIn: parent
-                    text: qsTr("%1 saved").arg(root.saved)
+                    text: qsTr("%1 SAVED").arg(root.saved)
                     color: Colors.textMuted
                     font.family: Theme.fontMono.family
                     font.pixelSize: Theme.fontMonoTiny.pixelSize
@@ -364,8 +365,8 @@ Item {
                 id: emptyState
                 anchors.fill: parent
                 iconName: "user-plus"
-                title: qsTr("No saved characters yet")
-                body: qsTr("Drop an image into a slot above, or save a character from the Customize section to add it here.")
+                title: qsTr("NO SAVED CHARACTERS YET")
+                body: qsTr("DROP AN IMAGE INTO A SLOT ABOVE, OR SAVE A CHARACTER FROM THE CUSTOMIZE SECTION TO ADD IT HERE.")
             }
         }
 
@@ -422,7 +423,7 @@ Item {
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
                     Accessible.focusable: true
-                    Accessible.name: qsTr("Add a character")
+                    Accessible.name: qsTr("ADD A CHARACTER")
                     Keys.onReturnPressed: function(event) { slotFileDialog.open(); event.accepted = true }
                     Keys.onSpacePressed: function(event) { slotFileDialog.open(); event.accepted = true }
                     Keys.onEnterPressed: function(event) { slotFileDialog.open(); event.accepted = true }
@@ -501,7 +502,7 @@ Item {
                         Text {
                             visible: index === 0
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: qsTr("Add a character")
+                            text: qsTr("ADD A CHARACTER")
                             color: slotMa.containsMouse || slotCell.activeFocus ? Colors.textSecondary : Colors.textMuted
                             font.pixelSize: Theme.fontMonoTiny.pixelSize
                         }
@@ -524,7 +525,7 @@ Item {
             visible: root.saved >= Constants.maxLibrarySize
             width: parent.width - root.gridPad * 2
             x: root.gridPad
-            text: qsTr("Your library is full at %1 characters. Delete one to free a slot.").arg(root.saved)
+            text: qsTr("YOUR LIBRARY IS FULL AT %1 CHARACTERS. DELETE ONE TO FREE A SLOT.").arg(root.saved)
             color: Colors.textSecondary
             font.pixelSize: Theme.fontMonoTiny.pixelSize
             wrapMode: Text.WordWrap
@@ -536,7 +537,7 @@ Item {
         Text {
             x: root.gridPad
             width: parent.width - root.gridPad * 2
-            text: qsTr("By uploading, you confirm the image is fictional or you have the person's consent, and that you'll disclose AI use to viewers.")
+            text: qsTr("BY UPLOADING, YOU CONFIRM THE IMAGE IS FICTIONAL OR YOU HAVE THE PERSON'S CONSENT, AND THAT YOU'LL DISCLOSE AI USE TO VIEWERS.")
             color: Colors.textMuted
             font.pixelSize: Theme.fontMonoTiny.pixelSize
             wrapMode: Text.WordWrap
@@ -548,8 +549,8 @@ Item {
 
     FileDialog {
         id: slotFileDialog
-        title: qsTr("Choose a reference image")
-        nameFilters: [qsTr("Images (*.png *.jpg *.jpeg *.webp)")]
+        title: qsTr("CHOOSE A REFERENCE IMAGE")
+        nameFilters: [qsTr("IMAGES (*.PNG *.JPG *.JPEG *.WEBP)")]
         onAccepted: {
             var path = root.localPath(selectedFile)
             if (!Config.uploadConsentShown) {
@@ -581,9 +582,9 @@ Item {
         if (id.length) {
             const entry = Catalog.get(Catalog.indexOfId(id))
             Session.setActiveCharacter(id, (entry && entry.name) || id, path, "")
-            App.notify(qsTr("Character saved to Library"), "success")
+            App.notify(qsTr("CHARACTER SAVED TO LIBRARY"), "success")
         } else {
-            App.notify(qsTr("Your library is full — delete a character to free a slot."), "warning")
+            App.notify(qsTr("YOUR LIBRARY IS FULL — DELETE A CHARACTER TO FREE A SLOT."), "warning")
         }
     }
 
@@ -667,7 +668,7 @@ Item {
         MenuItem {
             property string iconName: "check"
             property bool showCheck: Session.activeCharacterId === ctxMenu.characterId
-            text: qsTr("Select")
+            text: qsTr("SELECT")
             onTriggered: {
                 var idx = Catalog.indexOfId(ctxMenu.characterId)
                 var m = idx >= 0 ? Catalog.get(idx) : null
@@ -679,7 +680,7 @@ Item {
 
         MenuItem {
             property string iconName: "pencil"
-            text: qsTr("Rename…")
+            text: qsTr("RENAME…")
             enabled: !ctxMenu.isStarter
             onTriggered: {
                 renameDialog.targetId = ctxMenu.characterId
@@ -690,7 +691,7 @@ Item {
         MenuItem {
             property string iconName: "trash"
             property bool destructive: true
-            text: qsTr("Delete…")
+            text: qsTr("DELETE…")
             enabled: !ctxMenu.isStarter
             onTriggered: {
                 deleteConfirm.characterId = ctxMenu.characterId
@@ -700,7 +701,7 @@ Item {
         }
         MenuItem {
             property string iconName: "eye-off"
-            text: qsTr("Hide starter")
+            text: qsTr("HIDE STARTER")
             visible: ctxMenu.isStarter
             onTriggered: {
                 // Hiding the ACTIVE character must deselect it first —
@@ -708,7 +709,7 @@ Item {
                 if (Session.activeCharacterId === ctxMenu.characterId)
                     Session.setActiveCharacter("", "", "", "")
                 Catalog.hideStarter(ctxMenu.characterId)
-                App.notify(qsTr("Hidden %1").arg(ctxMenu.characterName), "info")
+                App.notify(qsTr("HIDDEN %1").arg(ctxMenu.characterName), "info")
             }
         }
     }
@@ -720,15 +721,15 @@ Item {
         modalId: "delete-character-confirm"
         property string characterId: ""
         property string characterName: ""
-        title: qsTr("Delete character?")
-        message: qsTr("%1 will be removed from your library. This cannot be undone.").arg(deleteConfirm.characterName)
-        confirmText: qsTr("Delete")
+        title: qsTr("DELETE CHARACTER?")
+        message: qsTr("%1 WILL BE REMOVED FROM YOUR LIBRARY. THIS CANNOT BE UNDONE.").arg(deleteConfirm.characterName)
+        confirmText: qsTr("DELETE")
         destructive: true
         onAccepted: {
             if (Session.activeCharacterId === deleteConfirm.characterId)
                 Session.setActiveCharacter("", "", "", "")
             Catalog.deleteCharacter(deleteConfirm.characterId)
-            App.notify(qsTr("Deleted %1").arg(deleteConfirm.characterName), "info")
+            App.notify(qsTr("DELETED %1").arg(deleteConfirm.characterName), "info")
         }
     }
 
@@ -775,7 +776,7 @@ Item {
                 anchors.margins: Theme.spacingXl
                 spacing: Theme.spacingMd
                 Text {
-                    text: qsTr("Rename character")
+                    text: qsTr("RENAME CHARACTER")
                     color: Colors.textPrimary
                     font.family: Theme.fontHeading.family
                     font.pixelSize: Theme.fontHeading.pixelSize
@@ -783,9 +784,10 @@ Item {
                 }
                 TextField {
                     id: renameField
+                    Accessible.name: qsTr("CHARACTER NAME")
                     Layout.fillWidth: true
                     text: renameDialog.targetName
-                    placeholderText: qsTr("Character name")
+                    placeholderText: qsTr("CHARACTER NAME")
                     maximumLength: 40
                 }
             }
@@ -811,13 +813,13 @@ Item {
                 SecondaryButton {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 36
-                    text: qsTr("Cancel")
+                    text: qsTr("CANCEL")
                     onClicked: renameDialog.reject()
                 }
                 PrimaryButton {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 36
-                    text: qsTr("Rename")
+                    text: qsTr("RENAME")
                     onClicked: renameDialog.accept()
                 }
             }
@@ -831,7 +833,7 @@ Item {
                 // without re-pushing the prompt to the provider.
                 if (Session.activeCharacterId === renameDialog.targetId)
                     Session.renameActiveCharacter(nm)
-                App.notify(qsTr("Renamed"), "success")
+                App.notify(qsTr("RENAMED"), "success")
             }
         }
     }

@@ -508,9 +508,9 @@ void DecartLiveKitSessionLifecycleTest::unavailableDriversUseStableTerminalError
 
         QTRY_COMPARE_WITH_TIMEOUT(errors.count(), 1, 5000);
         QCOMPARE(errors.constFirst().at(0).toString(),
-                 QStringLiteral("Decart C++ SDK support is not built"));
+                 QStringLiteral("DECART C++ SDK SUPPORT IS NOT BUILT"));
         QCOMPARE(errors.constFirst().at(1).toString(), QStringLiteral("decart_sdk_unavailable"));
-        QCOMPARE(session.lastError(), QStringLiteral("Decart C++ SDK support is not built"));
+        QCOMPARE(session.lastError(), QStringLiteral("DECART C++ SDK SUPPORT IS NOT BUILT"));
         QVERIFY(!session.isRunning());
         QVERIFY(!session.isConnected());
         session.stop();

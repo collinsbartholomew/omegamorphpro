@@ -243,14 +243,15 @@ private:
     int m_queuePosition = 0;
     int m_queueSize = 0;
     bool m_reconnecting = false;
-    QString m_statusText = tr("Ready");
+    QString m_statusText = tr("READY");
     QString m_provider = QStringLiteral("decart");
     QString m_tier = QStringLiteral("standard");
     // Model bound to this intent/session. Settings changes apply to the next
     // fresh start only; reconnect rotation must never revalidate another model.
     QString m_establishedModel;
     QString m_realtimeSessionId;
-    double m_creditsPerSec = 2.0;
+    // 0.0 until the backend pushes a rate - never a client-side default rate.
+    double m_creditsPerSec = 0.0;
     double m_minCreditsToStart = 0.0;
     // Billable elapsed (restarted ONLY in startSession, invalidated in
     // stopSession) — kept strictly separate from the first-frame watchdog.
@@ -263,6 +264,9 @@ private:
     QTimer m_tickTimer;
     QTimer m_cooldownTimer;
     int m_frames = 0;
+    // Coalesces framesChanged() to at most one per second: QML binds on it,
+    // and a per-frame NOTIFY re-evaluates them at 30 Hz for no benefit.
+    QElapsedTimer m_framesNotifyTimer;
     int m_cooldownSec = 0;
     int m_tickCount = 0; // 100ms UI ticks since session start
     bool m_hd = false;

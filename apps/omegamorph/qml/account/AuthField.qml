@@ -81,9 +81,9 @@ FocusScope {
                 visible: root.password
                 enabled: root.enabled
                 compact: true
-                text: root.passwordVisible ? qsTr("Hide") : qsTr("Show")
-                accessibleName: root.passwordVisible ? qsTr("Hide password") : qsTr("Show password")
-                accessibleDescription: qsTr("Changes only the visibility of the text in this field")
+                text: root.passwordVisible ? qsTr("HIDE") : qsTr("SHOW")
+                accessibleName: root.passwordVisible ? qsTr("HIDE PASSWORD") : qsTr("SHOW PASSWORD")
+                accessibleDescription: qsTr("CHANGES ONLY THE VISIBILITY OF THE TEXT IN THIS FIELD")
                 onClicked: root.passwordVisible = !root.passwordVisible
             }
         }

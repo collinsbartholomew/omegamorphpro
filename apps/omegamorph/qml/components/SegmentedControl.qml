@@ -44,7 +44,7 @@ Item {
     Accessible.role: Accessible.PageTabList
     Accessible.focusable: activeFocusOnTab
     Accessible.name: root.accessibleName
-    Accessible.description: qsTr("Use the left and right arrow keys to change selection.")
+    Accessible.description: qsTr("USE THE LEFT AND RIGHT ARROW KEYS TO CHANGE SELECTION.")
     Accessible.onPressAction: root.activateCurrent()
 
     function itemAt(index) {
@@ -206,7 +206,7 @@ Item {
 
                 Accessible.role: Accessible.PageTab
                 Accessible.name: root.labelAt(index)
-                Accessible.description: qsTr("%1 of %2").arg(index + 1).arg(root.count)
+                Accessible.description: qsTr("%1 OF %2").arg(index + 1).arg(root.count)
                 Accessible.selectable: segment.enabledItem
                 Accessible.selected: segment.selected
                 Accessible.focusable: false

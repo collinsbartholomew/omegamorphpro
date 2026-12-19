@@ -11,7 +11,7 @@ ConfirmDialog {
         if (App.activeDialog === root.dialogId && data !== null && data !== undefined
                 && data.message !== undefined && String(data.message).trim().length > 0)
             return String(data.message).trim()
-        return qsTr("This action needs more credits than your current balance provides.")
+        return qsTr("THIS ACTION NEEDS MORE CREDITS THAN YOUR CURRENT BALANCE PROVIDES.")
     }
     readonly property bool authenticationRequested: {
         const data = App.dialogData
@@ -62,12 +62,12 @@ ConfirmDialog {
     }
 
     objectName: "insufficientCreditsDialog"
-    title: root.authenticationRequested ? qsTr("Sign in to continue") : qsTr("Not enough credits")
+    title: root.authenticationRequested ? qsTr("SIGN IN TO CONTINUE") : qsTr("NOT ENOUGH CREDITS")
     message: root.reasonMessage
-            + (Billing.balanceLoaded ? "\n\n" + qsTr("Available balance: %1 credits.").arg(root.formatCredits(Billing.totalCredits)) : "")
-            + (root.authenticationRequested ? "\n" + qsTr("Sign in to restore your account balance and purchase credits.") : "")
-    confirmText: root.authenticationRequested ? qsTr("Sign in") : qsTr("Add credits")
-    cancelText: qsTr("Not now")
+            + (Billing.balanceLoaded ? "\n\n" + qsTr("AVAILABLE BALANCE: %1 CREDITS.").arg(root.formatCredits(Billing.totalCredits)) : "")
+            + (root.authenticationRequested ? "\n" + qsTr("SIGN IN TO RESTORE YOUR ACCOUNT BALANCE AND PURCHASE CREDITS.") : "")
+    confirmText: root.authenticationRequested ? qsTr("SIGN IN") : qsTr("ADD CREDITS")
+    cancelText: qsTr("NOT NOW")
     closePolicy: Controls.Popup.CloseOnEscape
     Component.onCompleted: root.syncDialog()
     onConfirmed: root.continueAction()

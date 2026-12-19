@@ -51,46 +51,53 @@ Item {
     property int circuitEvery: 0
     property real depthAlpha: 0.12
     property var circuitNodes: []
+    // Flat-top unit hexagon vertices (60° steps), paired x,y — used by the
+    // paint path to avoid per-cell trig calls in hexPath().
+    readonly property var hexUnit: [1, 0, 0.5, 0.8660254037844386, -0.5, 0.8660254037844386,
+                                     -1, 0, -0.5, -0.8660254037844386, 0.5, -0.8660254037844386]
 
-    onCellSizeChanged: canvas.requestPaint()
-    onLineColorChanged: canvas.requestPaint()
-    onLineColorStrongChanged: canvas.requestPaint()
-    onLineWidthChanged: canvas.requestPaint()
-    onFillColorChanged: canvas.requestPaint()
-    onHighlightCellsChanged: canvas.requestPaint()
-    onHighlightFillChanged: canvas.requestPaint()
-    onHighlightAlphaChanged: canvas.requestPaint()
-    onFocusXChanged: canvas.requestPaint()
-    onFocusYChanged: canvas.requestPaint()
-    onFadeRadiusChanged: canvas.requestPaint()
-    onCellSize2Changed: canvas.requestPaint()
-    onCellSize2AlphaChanged: canvas.requestPaint()
-    onSparkleEveryChanged: canvas.requestPaint()
-    onSparkleAlphaChanged: canvas.requestPaint()
-    onEmphasisEveryChanged: canvas.requestPaint()
-    onConstellationEveryChanged: canvas.requestPaint()
-    onConstellationAlphaChanged: canvas.requestPaint()
-    onFeatureHexChanged: canvas.requestPaint()
-    onFeatureHexAlphaChanged: canvas.requestPaint()
-    onDepthEveryChanged: canvas.requestPaint()
-    onCircuitEveryChanged: canvas.requestPaint()
-    onDepthAlphaChanged: canvas.requestPaint()
+    // Any change requests a coalesced repaint: during window resizes the
+    // size-bound properties (focus/fade/featureHex) fire per frame, and an
+    // uncoalesced full-canvas repaint per frame stalls the main thread.
+    // Leading-edge throttle: the first change arms the timer (~2 frames at
+    // 60 Hz); changes that arrive while it is armed do NOT postpone the
+    // pending paint (a plain restart() would starve painting for the whole
+    // duration of a continuous drag).
+    function schedulePaint() { if (!paintCoalesce.running) paintCoalesce.start() }
+    onCellSizeChanged: schedulePaint()
+    onLineColorChanged: schedulePaint()
+    onLineColorStrongChanged: schedulePaint()
+    onLineWidthChanged: schedulePaint()
+    onFillColorChanged: schedulePaint()
+    onHighlightCellsChanged: schedulePaint()
+    onHighlightFillChanged: schedulePaint()
+    onHighlightAlphaChanged: schedulePaint()
+    onFocusXChanged: schedulePaint()
+    onFocusYChanged: schedulePaint()
+    onFadeRadiusChanged: schedulePaint()
+    onCellSize2Changed: schedulePaint()
+    onCellSize2AlphaChanged: schedulePaint()
+    onSparkleEveryChanged: schedulePaint()
+    onSparkleAlphaChanged: schedulePaint()
+    onEmphasisEveryChanged: schedulePaint()
+    onConstellationEveryChanged: schedulePaint()
+    onConstellationAlphaChanged: schedulePaint()
+    onFeatureHexChanged: schedulePaint()
+    onFeatureHexAlphaChanged: schedulePaint()
+    onDepthEveryChanged: schedulePaint()
+    onCircuitEveryChanged: schedulePaint()
+    onDepthAlphaChanged: schedulePaint()
 
     Canvas {
         id: canvas
         anchors.fill: parent
 
         function hexPath(ctx, cx, cy, s) {
+            var u = root.hexUnit
             ctx.beginPath()
-            for (var i = 0; i < 6; i++) {
-                var a = Math.PI / 180 * (60 * i)
-                var x = cx + s * Math.cos(a)
-                var y = cy + s * Math.sin(a)
-                if (i === 0)
-                    ctx.moveTo(x, y)
-                else
-                    ctx.lineTo(x, y)
-            }
+            ctx.moveTo(cx + s * u[0], cy + s * u[1])
+            for (var i = 1; i < 6; i++)
+                ctx.lineTo(cx + s * u[i * 2], cy + s * u[i * 2 + 1])
             ctx.closePath()
         }
 
@@ -131,8 +138,7 @@ Item {
             ctx.fill()
         }
 
-        function paintCircuits(ctx) {
-            var nodes = root.circuitNodes
+        function paintCircuits(ctx, nodes) {
             if (nodes.length < 2)
                 return
             ctx.strokeStyle = root.lineColorStrong
@@ -150,7 +156,7 @@ Item {
             ctx.globalAlpha = 1
         }
 
-        function paintGrid(ctx, size, alphaScale, fx, fy, fade, isPrimary, hl) {
+        function paintGrid(ctx, size, alphaScale, fx, fy, fade, isPrimary, hl, circuit) {
             var s = size / 2
             var hStep = 1.5 * s
             var vStep = Math.sqrt(3) * s
@@ -169,11 +175,8 @@ Item {
                     var dimensional = isPrimary && root.depthEvery > 0 && hash % root.depthEvery === 0
                     if (dimensional)
                         paintPrism(ctx, cx, cy, s - root.lineWidth / 2, alpha)
-                    if (isPrimary && root.circuitEvery > 0 && hash % root.circuitEvery === 0) {
-                        var nodes = root.circuitNodes.slice()
-                        nodes.push({ x: cx, y: cy })
-                        root.circuitNodes = nodes
-                    }
+                    if (isPrimary && root.circuitEvery > 0 && hash % root.circuitEvery === 0)
+                        circuit.push({ x: cx, y: cy })
 
                     canvas.hexPath(ctx, cx, cy, s - root.lineWidth / 2)
 
@@ -231,9 +234,11 @@ Item {
             var fy = root.focusY >= 0 ? root.focusY : height / 2
             var fade = root.fadeRadius > 0
 
+            var circuit = []
+
             // 2) secondary large lattice (under everything)
             if (root.cellSize2 > 0)
-                paintGrid(ctx, root.cellSize2, root.cellSize2Alpha, fx, fy, fade, false, hl)
+                paintGrid(ctx, root.cellSize2, root.cellSize2Alpha, fx, fy, fade, false, hl, circuit)
 
             // 3) feature hex frame at the focus
             if (root.featureHex > 0) {
@@ -247,19 +252,19 @@ Item {
             }
 
             // 4) primary lattice with spotlight fade + sparkle + emphasis + constellation
-            root.circuitNodes = []
-            paintGrid(ctx, root.cellSize, 1.0, fx, fy, fade, true, hl)
-            paintCircuits(ctx)
+            paintGrid(ctx, root.cellSize, 1.0, fx, fy, fade, true, hl, circuit)
+            root.circuitNodes = circuit
+            paintCircuits(ctx, circuit)
         }
-        Component.onCompleted: Qt.callLater(requestPaint)
-        onVisibleChanged: Qt.callLater(requestPaint)
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
+        Component.onCompleted: if (visible) requestPaint()
+        onVisibleChanged: if (visible) Qt.callLater(requestPaint)
+        onWidthChanged: root.schedulePaint()
+        onHeightChanged: root.schedulePaint()
 
         Timer {
-            interval: 50
+            id: paintCoalesce
+            interval: 32
             repeat: false
-            running: true
             onTriggered: canvas.requestPaint()
         }
     }

@@ -13,6 +13,16 @@ ApplicationWindow {
     readonly property string page: App.currentPage
     property var previewWin: null
     property var popoutWin: null
+    // Dashboard latch: instantiate on first visit and then KEEP alive
+    // (toggled via visibility) instead of destroying and rebuilding the
+    // whole workspace (catalog loads, camera wiring, drawer trees) on every
+    // sign-out/sign-in. The auth page is deliberately NOT latched so its
+    // credential fields never linger in memory after sign-out.
+    property bool dashboardRequested: App.currentPage === "dashboard"
+    onPageChanged: {
+        if (page === "dashboard")
+            dashboardRequested = true
+    }
 
     // True while a text-editing control has focus — used to keep global
     // shortcuts (Space) from hijacking typed text.
@@ -190,7 +200,7 @@ ApplicationWindow {
             }
 
             Text {
-                text: qsTr("Can't reach the LiveMorph API — check that the backend is running and the URL in Settings")
+                text: qsTr("CAN'T REACH THE LIVEMORPH API — CHECK THAT THE BACKEND IS RUNNING AND THE URL IN SETTINGS")
                 color: Colors.textPrimary
                 font.pixelSize: Theme.fontMono.pixelSize
                 Layout.alignment: Qt.AlignVCenter
@@ -199,7 +209,7 @@ ApplicationWindow {
             }
 
             GhostButton {
-                text: qsTr("Retry")
+                text: qsTr("RETRY")
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: Backend.ping()
             }
@@ -263,21 +273,21 @@ ApplicationWindow {
                 }
             }
             Text {
-                text: qsTr("Under maintenance")
+                text: qsTr("UNDER MAINTENANCE")
                 color: Colors.textPrimary
                 font.pixelSize: Theme.fontHeading.pixelSize
                 font.weight: Font.Bold
                 anchors.horizontalCenter: parent.horizontalCenter
             }
             Text {
-                text: qsTr("LiveMorph is undergoing scheduled maintenance. Please check back soon.")
+                text: qsTr("LIVEMORPH IS UNDERGOING SCHEDULED MAINTENANCE. PLEASE CHECK BACK SOON.")
                 color: Colors.textSecondary
                 font.pixelSize: Theme.fontUi.pixelSize
                 lineHeight: 1.625
                 anchors.horizontalCenter: parent.horizontalCenter
             }
             PrimaryButton {
-                text: qsTr("Retry")
+                text: qsTr("RETRY")
                 anchors.horizontalCenter: parent.horizontalCenter
                 onClicked: Backend.fetchMaintenance()
             }
@@ -301,7 +311,8 @@ ApplicationWindow {
 
         Loader {
             anchors.fill: parent
-            active: root.page === "dashboard"
+            active: root.dashboardRequested
+            visible: root.page === "dashboard"
             source: "pages/Dashboard.qml"
         }
 
@@ -333,9 +344,9 @@ ApplicationWindow {
             if (Session.isActive)
                 Session.stopSession();
             else if (Session.cooldownActive)
-                Notifier.push(qsTr("Cooldown active, %1s left").arg(Session.cooldownRemainingSec), "", "info");
+                Notifier.push(qsTr("COOLDOWN ACTIVE, %1S LEFT").arg(Session.cooldownRemainingSec), "", "info");
             else if (!CameraCtrl.isActive)
-                Notifier.push(qsTr("Camera is off"), qsTr("Turn the camera on in the stage controls before starting the swap."), "warning");
+                Notifier.push(qsTr("CAMERA IS OFF"), qsTr("TURN THE CAMERA ON IN THE STAGE CONTROLS BEFORE STARTING THE SWAP."), "warning");
             else
                 App.startSwap();
         }
@@ -404,12 +415,12 @@ ApplicationWindow {
                 return;
             if (Recording.isRecording) {
                 Recording.stopRecording("user");
-                Notifier.push(qsTr("Recording stopped"), "", "info", "recording");
+                Notifier.push(qsTr("RECORDING STOPPED"), "", "info", "recording");
             } else {
                 // Only toast "started" when the recorder actually started —
                 // startRecording returns false on no-source/unwritable-dir/etc.
                 if (Recording.startRecording(Session.activeCharacterId))
-                    Notifier.push(qsTr("Recording started"), "", "success", "recording");
+                    Notifier.push(qsTr("RECORDING STARTED"), "", "success", "recording");
             }
         }
     }
@@ -438,9 +449,24 @@ ApplicationWindow {
         PopoutWindow {}
     }
 
-    DownloadsScreen {
-        visible: App.showDownloads && !App.showLockScreen
+    // Lazy: only instantiate the downloads screen once it has ever been
+    // requested, then reuse the same instance for subsequent open/close
+    // cycles instead of recreating it on every interaction.
+    readonly property bool downloadsEverRequested: App.showDownloads || downloadsRequestedOnce
+    property bool downloadsRequestedOnce: false
+    Connections {
+        target: App
+        function onShowDownloadsChanged() {
+            if (App.showDownloads)
+                root.downloadsRequestedOnce = true
+        }
+    }
+    Loader {
+        active: root.downloadsEverRequested
         z: Theme.zDrawer
+        anchors.fill: parent
+        source: "screens/DownloadsScreen.qml"
+        onLoaded: item.visible = Qt.binding(function() { return App.showDownloads && !App.showLockScreen })
     }
 
     LockScreen {}
@@ -472,11 +498,11 @@ ApplicationWindow {
         function onRecordingSaved(path) {
             // Inbox entry (category "recording" — click in the center reveals
             // the file); the toast mirror shows it transiently.
-            Notifier.push(qsTr("Recording saved"), path, "success", "recording");
+            Notifier.push(qsTr("RECORDING SAVED"), path, "success", "recording");
         }
 
         function onRecordingFailed(message) {
-            Notifier.push(qsTr("Recording error"), message, "error", "recording");
+            Notifier.push(qsTr("RECORDING ERROR"), message, "error", "recording");
         }
 
         target: Recording
@@ -487,7 +513,7 @@ ApplicationWindow {
         // look keeps running; do not tear the session down.
         target: Session
         function onCharacterSwitchFailed() {
-            Notifier.push(qsTr("Couldn't switch character"), qsTr("Your previous look is still running, so try picking it again."), "warning");
+            Notifier.push(qsTr("COULDN'T SWITCH CHARACTER"), qsTr("YOUR PREVIOUS LOOK IS STILL RUNNING, SO TRY PICKING IT AGAIN."), "warning");
         }
     }
 
@@ -505,9 +531,9 @@ ApplicationWindow {
     Connections {
         function onReachableChanged() {
             if (!Backend.reachable)
-                Notifier.push(qsTr("Backend offline — set the API URL in Settings or LIVEMORPH_API_URL env var"), "", "warning");
+                Notifier.push(qsTr("BACKEND OFFLINE — SET THE API URL IN SETTINGS OR LIVEMORPH_API_URL ENV VAR"), "", "warning");
             else
-                Notifier.push(qsTr("Connected to backend"), "", "success");
+                Notifier.push(qsTr("CONNECTED TO BACKEND"), "", "success");
         }
 
         target: Backend
@@ -527,20 +553,20 @@ ApplicationWindow {
                 if (ep.indexOf(b) >= 0)
                     return;
             // Never show the internal API path to the user — just the message.
-            Notifier.push(qsTr("Backend request failed"), err, "warning");
+            Notifier.push(qsTr("BACKEND REQUEST FAILED"), err, "warning");
         }
 
         function onUpdateCheckResult(result) {
             var avail = result.available === true || result.update_available === true;
             if (avail) {
-                Notifier.push(qsTr("Update available"), result.latest_version || result.version || result.message || qsTr("A newer version is ready"), "info", "update");
+                Notifier.push(qsTr("UPDATE AVAILABLE"), result.latest_version || result.version || result.message || qsTr("A NEWER VERSION IS READY"), "info", "update");
                 // Actually fetch the update in the background — checkUpdates only
                 // reports availability; without this the "RESTART & UPDATE" pill
                 // dead-ends because nothing was ever downloaded.
                 if (!Backend.updateDownloading && Backend.updateDownloadedPath.length === 0)
                     Backend.downloadUpdate();
             } else
-                Notifier.push(qsTr("You're up to date"), result.message || ("v" + (App.appVersion || "")), "success");
+                Notifier.push(qsTr("YOU'RE UP TO DATE"), result.message || ("v" + (App.appVersion || "")), "success");
         }
 
         function onPaymentOrderVerified(result) {
@@ -554,9 +580,9 @@ ApplicationWindow {
                 return;
             }
             paymentBanner.active = false;
-            checkoutSheet.statusText = qsTr("Payment confirmed");
+            checkoutSheet.statusText = qsTr("PAYMENT CONFIRMED");
             checkoutSheet.close();
-            Notifier.push(qsTr("Payment confirmed"), qsTr("Balance updated"), "success", "payment");
+            Notifier.push(qsTr("PAYMENT CONFIRMED"), qsTr("BALANCE UPDATED"), "success", "payment");
             Auth.refreshProfile();
         }
 
@@ -581,11 +607,11 @@ ApplicationWindow {
         }
 
         function onVirtualCameraStarted(r) {
-            Notifier.push(qsTr("Virtual camera started"), "", "success");
+            Notifier.push(qsTr("VIRTUAL CAMERA STARTED"), "", "success");
         }
 
         function onVirtualCameraStopped(r) {
-            Notifier.push(qsTr("Virtual camera stopped"), "", "info");
+            Notifier.push(qsTr("VIRTUAL CAMERA STOPPED"), "", "info");
         }
 
         target: Backend
@@ -600,7 +626,7 @@ ApplicationWindow {
                 Backend.verifyPaymentOrder(orderId, reference || "");
 
             Auth.refreshProfile();
-            checkoutSheet.statusText = qsTr("Verifying payment…");
+            checkoutSheet.statusText = qsTr("VERIFYING PAYMENT…");
         }
     }
 }

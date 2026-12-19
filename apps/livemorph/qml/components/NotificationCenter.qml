@@ -68,8 +68,8 @@ Rectangle {
         }
         var arr = []
         var groups = [
-            { "list": today, "label": qsTr("Today") },
-            { "list": earlier, "label": qsTr("Earlier") }
+            { "list": today, "label": qsTr("TODAY") },
+            { "list": earlier, "label": qsTr("EARLIER") }
         ]
         for (var g = 0; g < groups.length; g++) {
             var grp = groups[g]
@@ -184,7 +184,7 @@ Rectangle {
                     Layout.alignment: Qt.AlignVCenter
                 }
                 Text {
-                    text: qsTr("Notifications")
+                    text: qsTr("NOTIFICATIONS")
                     color: Colors.textPrimary
                     font.pixelSize: Theme.fontLg.pixelSize
                     font.weight: Font.Bold
@@ -219,7 +219,7 @@ Rectangle {
                     visible: root.unreadCount > 0
                     activeFocusOnTab: visible
                     Accessible.role: Accessible.Button
-                    Accessible.name: qsTr("Mark all notifications as read")
+                    Accessible.name: qsTr("MARK ALL NOTIFICATIONS AS READ")
                     Keys.onReturnPressed: Notifier.markAllRead()
                     Keys.onSpacePressed: Notifier.markAllRead()
                     radius: Theme.radiusFull
@@ -255,7 +255,7 @@ Rectangle {
                     radius: Theme.radiusSm
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
-                    Accessible.name: qsTr("Clear all notifications")
+                    Accessible.name: qsTr("CLEAR ALL NOTIFICATIONS")
                     Keys.onReturnPressed: if (clearMa.enabled) clearConfirm.open()
                     Keys.onSpacePressed: if (clearMa.enabled) clearConfirm.open()
                     opacity: clearMa.enabled ? 1 : 0.35
@@ -280,7 +280,7 @@ Rectangle {
                         anchors.bottom: parent.top
                         anchors.bottomMargin: 6
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: qsTr("Clear all")
+                        text: qsTr("CLEAR ALL")
                         shown: clearMa.containsMouse && clearMa.enabled
                     }
                 }
@@ -305,8 +305,8 @@ Rectangle {
                 anchors.centerIn: parent
                 width: parent.width - 16
                 model: [
-                    { "label": qsTr("All"), "value": "all" },
-                    { "label": qsTr("Unread"), "value": "unread" }
+                    { "label": qsTr("ALL"), "value": "all" },
+                    { "label": qsTr("UNREAD"), "value": "unread" }
                 ]
                 currentValue: root.filter
                 equalWidths: true
@@ -332,9 +332,9 @@ Rectangle {
             visible: viewModel.count === 0
             iconName: "bell"
             badgeSize: 56
-            title: root.filter === "unread" ? qsTr("No unread notifications")
-                                             : qsTr("You're all caught up.")
-            body: qsTr("Session events and account alerts appear here")
+            title: root.filter === "unread" ? qsTr("NO UNREAD NOTIFICATIONS")
+                                             : qsTr("YOU'RE ALL CAUGHT UP.")
+            body: qsTr("SESSION EVENTS AND ACCOUNT ALERTS APPEAR HERE")
         }
 
         // ── Grouped list ──
@@ -388,7 +388,7 @@ Rectangle {
                         if (typeof timeText !== "undefined" && timeText.length > 0)
                             s += " — " + timeText
                         if (unread)
-                            s += " (" + qsTr("unread") + ")"
+                            s += " (" + qsTr("UNREAD") + ")"
                         return s
                     }
                     function activate() {
@@ -537,7 +537,7 @@ Rectangle {
                                     radius: Theme.radiusFull
                                     activeFocusOnTab: visible
                                     Accessible.role: Accessible.Button
-                                    Accessible.name: row.expanded ? qsTr("Show less") : qsTr("Show full message")
+                                    Accessible.name: row.expanded ? qsTr("SHOW LESS") : qsTr("SHOW FULL MESSAGE")
                                     Keys.onReturnPressed: row.expanded = !row.expanded
                                     Keys.onSpacePressed: row.expanded = !row.expanded
                                     color: expMa.containsMouse || expBtn.activeFocus ? Colors.overlay50 : Colors.transparent
@@ -562,7 +562,7 @@ Rectangle {
                                         anchors.bottom: parent.top
                                         anchors.bottomMargin: 6
                                         anchors.horizontalCenter: parent.horizontalCenter
-                                        text: row.expanded ? qsTr("Show less") : qsTr("Show full message")
+                                        text: row.expanded ? qsTr("SHOW LESS") : qsTr("SHOW FULL MESSAGE")
                                         shown: expMa.containsMouse || expBtn.activeFocus
                                     }
                                 }
@@ -595,7 +595,7 @@ Rectangle {
                             radius: Theme.radiusFull
                             activeFocusOnTab: true
                             Accessible.role: Accessible.Button
-                            Accessible.name: qsTr("Dismiss notification")
+                            Accessible.name: qsTr("DISMISS NOTIFICATION")
                             Keys.onReturnPressed: Notifier.dismiss(nid)
                             Keys.onSpacePressed: Notifier.dismiss(nid)
                             opacity: notifItemMa.containsMouse || card.activeFocus || dismissBtn.activeFocus ? 1 : 0
@@ -625,7 +625,7 @@ Rectangle {
                                 anchors.bottom: parent.top
                                 anchors.bottomMargin: 6
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: qsTr("Dismiss")
+                                text: qsTr("DISMISS")
                                 shown: itemDismissMa.containsMouse || dismissBtn.activeFocus
                             }
                         }
@@ -674,11 +674,11 @@ Rectangle {
     ConfirmDialog {
         id: clearConfirm
         modalId: "clear-notifications-confirm"
-        title: qsTr("Clear all notifications?")
+        title: qsTr("CLEAR ALL NOTIFICATIONS?")
         message: Notifier.count === 1
-            ? qsTr("This removes the last notification in your inbox. This can't be undone.")
-            : qsTr("This removes all %1 notifications from your inbox. This can't be undone.").arg(Notifier.count)
-        confirmText: qsTr("Clear all")
+            ? qsTr("THIS REMOVES THE LAST NOTIFICATION IN YOUR INBOX. THIS CAN'T BE UNDONE.")
+            : qsTr("THIS REMOVES ALL %1 NOTIFICATIONS FROM YOUR INBOX. THIS CAN'T BE UNDONE.").arg(Notifier.count)
+        confirmText: qsTr("CLEAR ALL")
         destructive: true
         onAccepted: {
             Notifier.clear()

@@ -93,7 +93,7 @@ Rectangle {
     // Left/Right pick the horizontal side, Up/Down the vertical side.
     activeFocusOnTab: true
     Accessible.focusable: true
-    Accessible.name: qsTr("Camera preview. Drag or use arrow keys to dock to a stage corner.")
+    Accessible.name: qsTr("CAMERA PREVIEW. DRAG OR USE ARROW KEYS TO DOCK TO A STAGE CORNER.")
     Keys.onPressed: function(event) {
         const pw = parent ? parent.width : 0
         const ph = parent ? parent.height : 0
@@ -382,7 +382,7 @@ Rectangle {
                         activeFocusOnTab: true
                         Accessible.role: Accessible.Button
                         Accessible.focusable: true
-                        Accessible.name: qsTr("Camera: %1").arg(modelData)
+                        Accessible.name: qsTr("CAMERA: %1").arg(modelData)
                         function pick() {
                             CameraCtrl.selectDevice(CameraCtrl.deviceIdAt(index))
                             pipCamPopup.close()
@@ -495,7 +495,7 @@ Rectangle {
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: parent.width
-                    text: CameraCtrl.lastError.length > 0 ? CameraCtrl.lastError : qsTr("Check your camera in Settings")
+                    text: CameraCtrl.lastError.length > 0 ? CameraCtrl.lastError : qsTr("CHECK YOUR CAMERA IN SETTINGS")
                     textFormat: Text.PlainText
                     color: Colors.textSecondary
                     font.pixelSize: Theme.fontLabel.pixelSize
@@ -506,7 +506,7 @@ Rectangle {
                 // that failed to start stays down after a bare refresh.
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: qsTr("Retry camera")
+                    text: qsTr("RETRY CAMERA")
                     color: retryMa.containsMouse ? Colors.textPrimary : Colors.accentHover
                     font.pixelSize: Theme.fontLabel.pixelSize
                     font.underline: true

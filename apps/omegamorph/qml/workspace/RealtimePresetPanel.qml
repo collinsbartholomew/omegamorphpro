@@ -40,7 +40,7 @@ ColumnLayout {
         const imageValue = preset.imageUrl !== undefined && preset.imageUrl !== null ? preset.imageUrl : preset.referenceImage !== undefined && preset.referenceImage !== null ? preset.referenceImage : preset.image
         const image = String(imageValue === undefined || imageValue === null ? "" : imageValue)
         if (image.length > 0 && !root.supportsReference) {
-            App.notify(qsTr("The selected model version does not support this preset's reference image"), "warning")
+            App.notify(qsTr("THE SELECTED MODEL VERSION DOES NOT SUPPORT THIS PRESET'S REFERENCE IMAGE"), "warning")
             return false
         }
         const promptValue = preset.prompt !== undefined && preset.prompt !== null ? preset.prompt : preset.shortPrompt !== undefined && preset.shortPrompt !== null ? preset.shortPrompt : preset.description
@@ -58,7 +58,7 @@ ColumnLayout {
 
     function requestSavePreset() {
         if (!root.canSave) {
-            App.notify(qsTr("Enter a prompt or select a reference image first"), "warning")
+            App.notify(qsTr("ENTER A PROMPT OR SELECT A REFERENCE IMAGE FIRST"), "warning")
             return
         }
         const reference = String(root.promptComposer.referencePreviewUrl)
@@ -92,8 +92,8 @@ ColumnLayout {
     SectionHeader {
         Layout.fillWidth: true
         Layout.preferredHeight: implicitHeight
-        title: qsTr("Presets")
-        description: qsTr("Apply a built-in or saved preset to the prompt composer. Reference images are used only by versions that support them.")
+        title: qsTr("PRESETS")
+        description: qsTr("APPLY A BUILT-IN OR SAVED PRESET TO THE PROMPT COMPOSER. REFERENCE IMAGES ARE USED ONLY BY VERSIONS THAT SUPPORT THEM.")
     }
 
     GridLayout {
@@ -106,18 +106,18 @@ ColumnLayout {
         SecondaryButton {
             Layout.fillWidth: root.compact
             Layout.preferredHeight: root.compact ? Metrics.minimumTouchTarget : implicitHeight
-            text: qsTr("Save as preset")
+            text: qsTr("SAVE AS PRESET")
             enabled: root.canSave
-            accessibleDescription: root.canSave ? qsTr("Save the current prompt and local reference as a personal preset") : qsTr("Enter a prompt or select a reference image first")
+            accessibleDescription: root.canSave ? qsTr("SAVE THE CURRENT PROMPT AND LOCAL REFERENCE AS A PERSONAL PRESET") : qsTr("ENTER A PROMPT OR SELECT A REFERENCE IMAGE FIRST")
             onClicked: root.requestSavePreset()
         }
 
         SecondaryButton {
             Layout.fillWidth: root.compact
             Layout.preferredHeight: root.compact ? Metrics.minimumTouchTarget : implicitHeight
-            text: qsTr("Manage")
-            accessibleName: qsTr("Manage presets")
-            accessibleDescription: qsTr("Open the preset studio")
+            text: qsTr("MANAGE")
+            accessibleName: qsTr("MANAGE PRESETS")
+            accessibleDescription: qsTr("OPEN THE PRESET STUDIO")
             onClicked: root.openPresetStudio()
         }
     }
@@ -151,8 +151,8 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: root.familyEmpty
         framed: false
-        title: qsTr("No presets for this model family yet")
-        body: qsTr("Save a preset from the prompt composer or manage presets in the studio to see it here.")
+        title: qsTr("NO PRESETS FOR THIS MODEL FAMILY YET")
+        body: qsTr("SAVE A PRESET FROM THE PROMPT COMPOSER OR MANAGE PRESETS IN THE STUDIO TO SEE IT HERE.")
         Accessible.role: Accessible.StaticText
     }
 }

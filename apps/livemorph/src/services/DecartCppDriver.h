@@ -9,6 +9,7 @@ namespace decart {
 class Client;
 class RealtimeSession;
 }
+#include <livekit/video_frame.h>
 namespace livekit {
 class VideoSource;
 }
@@ -34,6 +35,11 @@ private:
     std::shared_ptr<livekit::VideoSource> m_source;
     int m_width = 1280;
     int m_height = 720;
+    // Reused per-frame buffers: allocating a scaled image, a converted image,
+    // an RGBA canvas and a native VideoFrame on every captured frame at 30 FPS
+    // is the dominant allocation cost of the driver.
+    QImage m_normalizedFrame;
+    livekit::VideoFrame m_videoFrame;
     bool m_generationStartedSignaled = false;
 };
 #endif

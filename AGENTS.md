@@ -8,14 +8,14 @@ Native desktop + API platform. **Qt6/QML desktop clients** (`apps/livemorph` usi
 |------|------|
 | `apps/livemorph/` | LiveMorph Qt6 client: C++ in `src/core` + `src/services` + `src/models`, QML in `qml/` (`theme/` token singletons, `constants/`, `components/` shared widgets, `dashboard/` stage widgets, `pages/` + `screens/` views), smoke test in `tests/`, packaging in `packaging/` |
 | `apps/omegamorph/` | OmegaMorph Qt6 client using the Secondary product slot: native controllers/services/models, QML pages/components, loopback and QML behavior suites, asset/hygiene gates, platform packaging |
-| `apps/common/` | Shared Qt libs built via `add_subdirectory` into the app: `gstpeer` (GstRtcPeer, GStreamer `webrtcbin` media plane), `streamserver` (local MJPEG server for OBS/virtual-cam output), `i18n` (JsonTranslator + I18nManager) |
+| `apps/common/` | Shared Qt libs built via `add_subdirectory` into the app: `gstpeer` (GstRtcPeer, GStreamer `webrtcbin` peer — legacy, not the wired morph transport), `streamserver` (local MJPEG server for OBS/virtual-cam output), `i18n` (JsonTranslator + I18nManager) |
 | `backend/` | Rust API: auth, credit ledger, catalog, payments, Decart WS signaling proxy. `src/routes`, `src/services`, `src/models`, `src/realtime`, `src/auth` (incl. `auth/middleware.rs` — there is no top-level `src/middleware/`), `tests/`, `scripts/` |
 | `docker-compose.yml` | MongoDB 7 (bound to 127.0.0.1:27017) + API on port 3874, `RUST_ENV=development` local stack — see the Mongo/TLS gotcha below |
 | `verify.sh` | Unified verification gate from repo root (see below) |
-| `tools/spike-m0/` | Scratch proof-of-concept for GStreamer `webrtcbin` interop (contains venv, logs, tokens; not product code; `token.txt` is gitignored) |
-| `docs/` | Point-in-time status/parity/production notes. Largely historical — see "Stale documentation" below. |
+| `tools/` | Operator tooling (`kaggle_demo.py`, driven by the root `remote-bridge.toml`) |
+| `docs/` | Current docs only: deployment, security, bootstrap/product-id contracts, LiveKit migration, UI modernization plan, go-live checklist, OBS/VCam notes, and the dated deep-analysis/deployment-plan records. Historical point-in-time audit/parity reports were purged in the legacy cleanup; recover them from git history if ever needed. |
 
-The backend serves **two product slots** from one `/api/v1` tree: `livemorph` (`apps/livemorph`) and `secondary` (`apps/omegamorph`, with a configurable wire id). See "The second product slot" below. There are **no CI workflow files** in the repo (no `.github/`) — verification is manual via `verify.sh`.
+The backend serves **two product slots** from one `/api/v1` tree: `livemorph` (`apps/livemorph`) and `secondary` (`apps/omegamorph`, with a configurable wire id). See "The second product slot" below. `.github/` holds a tag-triggered `workflows/release.yml` and a `secret-scanning.yml` config; it does **not** run the backend/frontend test suites — verification is manual via `verify.sh`.
 
 ## Essential commands
 
@@ -102,7 +102,7 @@ MONGODB_DB_SECONDARY=myclient_db  # its isolated Mongo database (defaults to SEC
 ## Frontend architecture
 
 - Qt6 QML app, module URI `LiveMorph`, binary `build/bin/LiveMorph`. C++ (`src/core`, `src/services`, `src/models`) is exposed to QML as **singleton instances** registered in `apps/livemorph/src/main.cpp:384-404`: `App`, `Auth`, `Session`, `CameraCtrl`, `Recording`, `StreamServer`, `VirtualCamera`, `Config`, `I18n`, `Notifier`, `Catalog`, `Presets`, `Backend`, `Signaling`. `src/core` also carries internal (non-singleton) helpers: `SecureStore`, `DeviceIdentity`, `MorphRecorder`.
-- `BackendClient` uses the API origin read from `apps/livemorph/.env` at CMake configure time (`LIVEMORPH_API_URL`, exposed as `Config.apiBaseUrl`), with explicit Settings and process-env overrides; there is no hardcoded localhost fallback. `WebRtcSignalingClient` does WS signaling; media goes through the shared `GstRtcPeer` (GStreamer `webrtcbin`), **not** WebEngine (see `tools/spike-m0/M0_REPORT.md` — webrtcbin interop proven; the only unproven step was CGNAT/no-TURN, environmental).
+- `BackendClient` uses the API origin read from `apps/livemorph/.env` at CMake configure time (`LIVEMORPH_API_URL`, exposed as `Config.apiBaseUrl`), with explicit Settings and process-env overrides; there is no hardcoded localhost fallback. `WebRtcSignalingClient` does WS signaling. The morph transport is the Decart C++ SDK with LiveKit (`DecartLiveKitSession` + `DecartCppDriver` — see `apps/livemorph/docs/WEBRTC.md` and `docs/LIVEKIT_MIGRATION.md`), **not** WebEngine and not GStreamer `webrtcbin`; the build still links the shared `GstRtcPeer` target, but it is not the wired morph transport (GStreamer is used for recording).
 - The client sends `X-Frontend-Id: livemorph` **and** `X-Client-Product: livemorph` on REST (`BackendClient.cpp:79-80`) and `frontend_id=livemorph` on the WS query (`WebRtcSignalingClient.cpp:68`).
 - `SessionManager` is the orchestrator: it owns the session state machine (`enum class Status { Idle, Connecting, Connected, Generating, Cooldown, InsufficientCredits, Error }`, `src/core/SessionManager.h:56`), the reconnect ladder (5 attempts with exponential backoff + jitter, 35 s first-frame watchdog — `SessionManager.h:206-218`, `SessionManager.cpp:117-137`), and the native peer lifecycle.
 - `StreamServer` serves local MJPEG (default port 4789, `STREAM_DEFAULT_PORT`) for OBS Browser Source / virtual camera; JPEG encoding is off the GUI thread and the frame mailbox is latest-wins. Frames stay client-side.
@@ -179,13 +179,11 @@ The UI is the **"Obsidian Hex"** system (see the header comments in `qml/theme/C
 17. **The secondary slot's wire id is a process global.** `ProductId::Secondary.as_str()` reads a `OnceLock` that `main.rs` populates from `SECONDARY_PRODUCT_ID` at startup (`backend/src/product.rs:39`). Unit tests that never boot `main` see the default `secondary`. If you add code that must distinguish the slot at runtime, compare against `ProductId::Secondary`, never against the literal string.
 18. **The bundled `docker-compose.yml` is a local dev stack.** It sets `RUST_ENV=development` with `MONGODB_URI=mongodb://mongo:27017`, which is consistent because `Config::validate()` only rejects a non-TLS `mongodb://` URI in production. For a real staging/prod deploy, point `MONGODB_URI` at a TLS-enabled Mongo (`mongodb+srv://` or `?tls=true`) and set `RUST_ENV=production` in the compose api service. Note compose variable interpolation (`${VAR}`) reads the shell env or a repo-root `.env`, never `backend/.env` — `env_file` is runtime-only, so required secrets come from `backend/.env` and the backend fails closed with its own error if they are missing. Also, `docker compose up -d` publishes the API on `127.0.0.1:3874` only.
 
-## Stale documentation (do not trust these)
+## Documentation status (post legacy-purge)
 
-These files still describe earlier stacks. Verify against the code before following them:
+The previously stale READMEs have all been rewritten to match reality and are safe to follow:
 
-- `apps/livemorph/README.md` — says "C++17", "no OAuth/Google login", and "Morph Stage: embedded WebEngine".
-- `apps/livemorph/packaging/README.md` — describes bundling `QtWebEngineProcess`/Chromium; the app no longer uses WebEngine.
-- `apps/livemorph/i18n/README.md` — describes 20 Qt Linguist `.qm` catalogs; only `livemorph_en.ts` exists and runtime translation is online.
-- `backend/README.md` — header claims a build status on "rustc 1.97" (the toolchain is pinned to 1.88).
-- `docs/README.md` — references a legacy `LiveMorphQt/` path; the app lives at `apps/livemorph/`.
-- `docs/*.md`, `PRODUCTION_ANALYSIS.md`, `UI_PARITY_REPORT.md` — point-in-time parity/production reports. Useful for history, not authoritative; several still describe a second Qt client that is not in this repo.
+- `apps/livemorph/README.md`, `apps/livemorph/packaging/README.md`, `apps/livemorph/i18n/README.md`, `backend/README.md`, `docs/README.md`, and the root `README.md` describe the current stack (C++20, Decart C++ SDK + LiveKit morph transport, no WebEngine, Rust 1.88, online i18n).
+- Historical point-in-time audit/parity/production reports (31 files under `docs/`, plus root `PRODUCTION_ANALYSIS.md` and `UI_PARITY_REPORT.md`) were **deleted** in the legacy cleanup; they described superseded stacks (Electron-parity era, `LiveMorphQt/` layout, Axum secondary stack, webrtcbin morph era, Flutterwave v3). They remain recoverable from git history.
+- Kept in `docs/`: `README.md`, `DEPLOYMENT.md`, `SECURITY.md`, `PRODUCTION_CHECKLIST.md`, `BOOTSTRAP_CONFIG.md`, `FRONTEND_PRODUCT_ID.md`, `LIVEKIT_MIGRATION.md`, `UI_MODERNIZATION_PLAN.md`, `PRODUCTION_READINESS_EVIDENCE.md`, `OBS_VIRTUAL_CAMERA.md`, `VIRTUAL_CAMERA_EXPLAINED.md`, plus the dated current records `PROJECT_DEEP_ANALYSIS_2026-12-12.md` and `OMEGA_VM_DEPLOYMENT_PLAN.md`.
+- `tools/spike-m0/` (scratch webrtcbin proof-of-concept) was deleted; nothing in the build referenced it.

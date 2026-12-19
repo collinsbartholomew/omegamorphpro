@@ -17,7 +17,7 @@ Item {
     readonly property int periodCount: chartData && chartData.length !== undefined ? chartData.length : 0
     readonly property var chartColors: [Colors.chart1, Colors.chart2, Colors.chart3, Colors.chart4, Colors.chart5]
     readonly property real maximumValue: calculateMaximum()
-    readonly property string visibleSummary: qsTr("%1 credits across %2 periods").arg(formatCredits(totalSpend)).arg(periodCount)
+    readonly property string visibleSummary: qsTr("%1 CREDITS ACROSS %2 PERIODS").arg(formatCredits(totalSpend)).arg(periodCount)
     readonly property string accessibleSummary: buildAccessibleSummary()
     readonly property real yAxisWidth: {
         let desired = Metrics.spacing4xl
@@ -32,7 +32,7 @@ Item {
     implicitHeight: layout.implicitHeight
 
     Accessible.role: Accessible.List
-    Accessible.name: qsTr("Credit spend grouped by %1").arg(groupName(groupBy))
+    Accessible.name: qsTr("CREDIT SPEND GROUPED BY %1").arg(groupName(groupBy))
     Accessible.description: root.accessibleSummary
     Accessible.focusable: false
 
@@ -66,10 +66,10 @@ Item {
 
     function groupName(value) {
         if (value === "week")
-            return qsTr("week")
+            return qsTr("WEEK")
         if (value === "month")
-            return qsTr("month")
-        return qsTr("day")
+            return qsTr("MONTH")
+        return qsTr("DAY")
     }
 
     function periodLabel(row) {
@@ -90,10 +90,10 @@ Item {
     function accessiblePeriodLabel(row) {
         const label = periodLabel(row)
         if (groupBy === "week")
-            return qsTr("Week of %1").arg(label)
+            return qsTr("WEEK OF %1").arg(label)
         if (groupBy === "month")
-            return qsTr("Month %1").arg(label)
-        return qsTr("Day %1").arg(label)
+            return qsTr("MONTH %1").arg(label)
+        return qsTr("DAY %1").arg(label)
     }
 
     function seriesKey(series) {
@@ -113,7 +113,7 @@ Item {
             if (series.label !== undefined)
                 return String(series.label)
         }
-        return qsTr("Series %1").arg(index + 1)
+        return qsTr("SERIES %1").arg(index + 1)
     }
 
     function isUnattributedSeries(series) {
@@ -160,12 +160,12 @@ Item {
     }
 
     function breakdown(row) {
-        const lines = [accessiblePeriodLabel(row), qsTr("Total: %1 credits").arg(formatCredits(bucketTotal(row)))]
+        const lines = [accessiblePeriodLabel(row), qsTr("TOTAL: %1 CREDITS").arg(formatCredits(bucketTotal(row)))]
         if (stacked) {
             for (let index = 0; index < effectiveSeries.length; ++index) {
                 const value = valueForSeries(row, effectiveSeries[index])
                 if (value > 0)
-                    lines.push(qsTr("%1: %2 credits").arg(seriesName(effectiveSeries[index], index)).arg(formatCredits(value)))
+                    lines.push(qsTr("%1: %2 CREDITS").arg(seriesName(effectiveSeries[index], index)).arg(formatCredits(value)))
             }
         }
         return lines.join("\n")
@@ -173,7 +173,7 @@ Item {
 
     function oneLineBreakdown(row) {
         if (!stacked)
-            return qsTr("%1 credits").arg(formatCredits(bucketTotal(row)))
+            return qsTr("%1 CREDITS").arg(formatCredits(bucketTotal(row)))
         const parts = []
         for (let index = 0; index < effectiveSeries.length; ++index) {
             const value = valueForSeries(row, effectiveSeries[index])
@@ -181,19 +181,19 @@ Item {
                 parts.push(qsTr("%1 %2").arg(seriesName(effectiveSeries[index], index)).arg(formatCredits(value)))
         }
         if (parts.length === 0)
-            return qsTr("%1 credits").arg(formatCredits(bucketTotal(row)))
-        return qsTr("%1 credits; %2").arg(formatCredits(bucketTotal(row))).arg(parts.join(qsTr(", ")))
+            return qsTr("%1 CREDITS").arg(formatCredits(bucketTotal(row)))
+        return qsTr("%1 CREDITS; %2").arg(formatCredits(bucketTotal(row))).arg(parts.join(qsTr(", ")))
     }
 
     function buildAccessibleSummary() {
         if (periodCount === 0)
-            return qsTr("No credit spending periods are available.")
+            return qsTr("NO CREDIT SPENDING PERIODS ARE AVAILABLE.")
         const periods = []
         for (let index = 0; index < periodCount; ++index) {
             const row = chartData[index]
             periods.push(qsTr("%1: %2").arg(accessiblePeriodLabel(row)).arg(oneLineBreakdown(row)))
         }
-        return qsTr("Total %1 credits in %2 periods. %3").arg(formatCredits(totalSpend)).arg(periodCount).arg(periods.join(qsTr("; ")))
+        return qsTr("TOTAL %1 CREDITS IN %2 PERIODS. %3").arg(formatCredits(totalSpend)).arg(periodCount).arg(periods.join(qsTr("; ")))
     }
 
     FontMetrics {
@@ -214,7 +214,7 @@ Item {
 
             Text {
                 width: parent.width
-                text: qsTr("Spend by period")
+                text: qsTr("SPEND BY PERIOD")
                 color: Colors.foreground
                 font: Theme.fontStrong
                 elide: Text.ElideRight
@@ -241,7 +241,7 @@ Item {
             visible: root.stacked && root.effectiveSeries.length > 0
             spacing: Metrics.spacingMd
             Accessible.role: Accessible.List
-            Accessible.name: qsTr("Model legend")
+            Accessible.name: qsTr("MODEL LEGEND")
 
             Repeater {
                 model: root.effectiveSeries
@@ -394,7 +394,7 @@ Item {
                                     activeFocusOnTab: true
 
                                     Accessible.role: Accessible.ListItem
-                                    Accessible.name: qsTr("%1: %2 credits").arg(root.accessiblePeriodLabel(bucket.modelData)).arg(root.formatCredits(bucket.bucketValue))
+                                    Accessible.name: qsTr("%1: %2 CREDITS").arg(root.accessiblePeriodLabel(bucket.modelData)).arg(root.formatCredits(bucket.bucketValue))
                                     Accessible.description: root.breakdown(bucket.modelData)
                                     Accessible.focusable: true
 

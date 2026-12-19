@@ -28,20 +28,20 @@ Dialog {
     property real naturalHeight: formColumn.implicitHeight + topPadding + bottomPadding
 
     readonly property var industryOptions: [
-        qsTr("Advertising/Marketing"),
-        qsTr("Gaming"),
-        qsTr("Filmmaking/VFX"),
-        qsTr("E-Commerce/Retail"),
-        qsTr("Online/Social Media"),
-        qsTr("Music"),
-        qsTr("Design/Creative"),
-        qsTr("AI/Technology"),
-        qsTr("Education"),
-        qsTr("Healthcare"),
-        qsTr("Other")
+        qsTr("ADVERTISING/MARKETING"),
+        qsTr("GAMING"),
+        qsTr("FILMMAKING/VFX"),
+        qsTr("E-COMMERCE/RETAIL"),
+        qsTr("ONLINE/SOCIAL MEDIA"),
+        qsTr("MUSIC"),
+        qsTr("DESIGN/CREATIVE"),
+        qsTr("AI/TECHNOLOGY"),
+        qsTr("EDUCATION"),
+        qsTr("HEALTHCARE"),
+        qsTr("OTHER")
     ]
     readonly property var companySizeOptions: ["1-50", "51-200", "201-1000", "1001-10000", "10001+"]
-    readonly property var productOptions: [qsTr("Lucy Image"), qsTr("Lucy"), qsTr("Lucy Realtime"), qsTr("Lucy Restyle"), qsTr("Lucy Restyle Realtime")]
+    readonly property var productOptions: [qsTr("LUCY IMAGE"), qsTr("LUCY"), qsTr("LUCY REALTIME"), qsTr("LUCY RESTYLE"), qsTr("LUCY RESTYLE REALTIME")]
 
     signal enterpriseRequested()
     signal submissionSucceeded(string message)
@@ -49,52 +49,52 @@ Dialog {
 
     function nameError(value, fieldName) {
         if (value.length < 2)
-            return qsTr("%1 must be at least 2 characters").arg(fieldName)
+            return qsTr("%1 MUST BE AT LEAST 2 CHARACTERS").arg(fieldName)
         if (value.length > 50)
-            return qsTr("%1 is too long").arg(fieldName)
+            return qsTr("%1 IS TOO LONG").arg(fieldName)
         return ""
     }
 
     function emailError(value) {
         var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-        return emailPattern.test(value) ? "" : qsTr("Please enter a valid email address")
+        return emailPattern.test(value) ? "" : qsTr("PLEASE ENTER A VALID EMAIL ADDRESS")
     }
 
     function companyError(value) {
         if (value.length < 2)
-            return qsTr("Company name must be at least 2 characters")
+            return qsTr("COMPANY NAME MUST BE AT LEAST 2 CHARACTERS")
         if (value.length > 100)
-            return qsTr("Company name is too long")
+            return qsTr("COMPANY NAME IS TOO LONG")
         return ""
     }
 
     function industryError(value) {
-        return root.industryOptions.indexOf(value) >= 0 ? "" : qsTr("Please select an industry")
+        return root.industryOptions.indexOf(value) >= 0 ? "" : qsTr("PLEASE SELECT AN INDUSTRY")
     }
 
     function companySizeError(value) {
-        return root.companySizeOptions.indexOf(value) >= 0 ? "" : qsTr("Please select a company size")
+        return root.companySizeOptions.indexOf(value) >= 0 ? "" : qsTr("PLEASE SELECT A COMPANY SIZE")
     }
 
     function productsError(values) {
         for (var index = 0; index < values.length; ++index) {
             if (root.productOptions.indexOf(values[index]) < 0)
-                return qsTr("Invalid product selected")
+                return qsTr("INVALID PRODUCT SELECTED")
         }
         return ""
     }
 
     function messageError(value) {
         if (value.length < 10)
-            return qsTr("Message must be at least 10 characters")
+            return qsTr("MESSAGE MUST BE AT LEAST 10 CHARACTERS")
         if (value.length > 2000)
-            return qsTr("Message is too long (max 2000 characters)")
+            return qsTr("MESSAGE IS TOO LONG (MAX 2000 CHARACTERS)")
         return ""
     }
 
     function validForm() {
-        return nameError(firstNameField.value, qsTr("First name")).length === 0
-                && nameError(lastNameField.value, qsTr("Last name")).length === 0
+        return nameError(firstNameField.value, qsTr("FIRST NAME")).length === 0
+                && nameError(lastNameField.value, qsTr("LAST NAME")).length === 0
                 && emailError(emailField.value).length === 0
                 && companyError(companyField.value).length === 0
                 && companySizeError(companySizeField.value).length === 0
@@ -104,10 +104,10 @@ Dialog {
     }
 
     function firstValidationError() {
-        const firstNameError = nameError(firstNameField.value, qsTr("First name"))
+        const firstNameError = nameError(firstNameField.value, qsTr("FIRST NAME"))
         if (firstNameError.length > 0)
             return firstNameError
-        const lastNameError = nameError(lastNameField.value, qsTr("Last name"))
+        const lastNameError = nameError(lastNameField.value, qsTr("LAST NAME"))
         if (lastNameError.length > 0)
             return lastNameError
         const invalidEmail = emailError(emailField.value)
@@ -129,9 +129,9 @@ Dialog {
     }
 
     function firstInvalidField() {
-        if (nameError(firstNameField.value, qsTr("First name")).length > 0)
+        if (nameError(firstNameField.value, qsTr("FIRST NAME")).length > 0)
             return firstNameField
-        if (nameError(lastNameField.value, qsTr("Last name")).length > 0)
+        if (nameError(lastNameField.value, qsTr("LAST NAME")).length > 0)
             return lastNameField
         if (emailError(emailField.value).length > 0)
             return emailField
@@ -172,17 +172,17 @@ Dialog {
 
     function supportPayload() {
         return {
-            "subject": qsTr("Contact inquiry"),
+            "subject": qsTr("CONTACT INQUIRY"),
             "message": [
-                qsTr("First Name: ") + firstNameField.value,
-                qsTr("Last Name: ") + lastNameField.value,
-                qsTr("Email: ") + emailField.value,
-                qsTr("Company Name: ") + companyField.value,
-                qsTr("Industry: ") + industryField.value,
-                qsTr("Company Size: ") + companySizeField.value + qsTr(" employees"),
-                qsTr("Products: ") + (productsField.selectedValues.length > 0 ? productsField.selectedValues.join(", ") : qsTr("None selected")),
+                qsTr("FIRST NAME: ") + firstNameField.value,
+                qsTr("LAST NAME: ") + lastNameField.value,
+                qsTr("EMAIL: ") + emailField.value,
+                qsTr("COMPANY NAME: ") + companyField.value,
+                qsTr("INDUSTRY: ") + industryField.value,
+                qsTr("COMPANY SIZE: ") + companySizeField.value + qsTr(" EMPLOYEES"),
+                qsTr("PRODUCTS: ") + (productsField.selectedValues.length > 0 ? productsField.selectedValues.join(", ") : qsTr("NONE SELECTED")),
                 "",
-                qsTr("Message:"),
+                qsTr("MESSAGE:"),
                 messageField.value
             ].join("\n")
         }
@@ -205,7 +205,7 @@ Dialog {
         root.submitting = false
         root.pendingOperation = 0
         root.submissionError = message
-        App.notify(qsTr("Failed to send message"), "error")
+        App.notify(qsTr("FAILED TO SEND MESSAGE"), "error")
         root.submissionFailed(message)
     }
 
@@ -224,7 +224,7 @@ Dialog {
         var payload = root.supportPayload()
         if (payload.subject.length === 0 || payload.subject.length > 200
                 || payload.message.length === 0 || payload.message.length > 4000) {
-            root.submissionError = qsTr("The support request is too long")
+            root.submissionError = qsTr("THE SUPPORT REQUEST IS TOO LONG")
             messageField.focusInput()
             return
         }
@@ -235,7 +235,7 @@ Dialog {
                 throw new Error("Invalid support operation")
             root.pendingOperation = operation
         } catch (error) {
-            root.failSubmission(qsTr("Support is unavailable. Please try again later."))
+            root.failSubmission(qsTr("SUPPORT IS UNAVAILABLE. PLEASE TRY AGAIN LATER."))
         }
     }
 
@@ -246,7 +246,7 @@ Dialog {
     width: Math.min(Metrics.dialogWidthLarge, Math.max(280, (Overlay.overlay ? Overlay.overlay.width : 1024) - 32))
     height: Math.min(root.maximumDialogHeight, root.naturalHeight)
     padding: Metrics.spacingXl
-    title: qsTr("Contact us")
+    title: qsTr("CONTACT US")
     header: null
 
     Overlay.modal: Rectangle {
@@ -297,15 +297,15 @@ Dialog {
             root.pendingOperation = 0
             root.submitting = false
             if (result.ok) {
-                var successMessage = qsTr("Message sent successfully!")
+                var successMessage = qsTr("MESSAGE SENT SUCCESSFULLY!")
                 root.resetForm()
                 root.close()
                 App.notify(successMessage, "success")
                 root.submissionSucceeded(successMessage)
             } else {
                 var message = result.message && result.message.length > 0 ? result.message : result.serverMessage
-                root.submissionError = message && message.length > 0 ? message : qsTr("Please try again later.")
-                App.notify(qsTr("Failed to send message"), "error")
+                root.submissionError = message && message.length > 0 ? message : qsTr("PLEASE TRY AGAIN LATER.")
+                App.notify(qsTr("FAILED TO SEND MESSAGE"), "error")
                 root.submissionFailed(root.submissionError)
             }
         }
@@ -317,6 +317,16 @@ Dialog {
         border.width: Metrics.borderWidth
         radius: Metrics.radiusBase
         clip: true
+
+        // Hex-tech corner frame (signature motif from the original panels).
+        CornerTicks {
+            anchors.fill: parent
+            inset: Metrics.spacingMd
+            tickSize: 10
+            thickness: 1
+            color: Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.4)
+            Accessible.ignored: true
+        }
     }
 
     contentItem: Flickable {
@@ -339,7 +349,7 @@ Dialog {
         boundsBehavior: Flickable.StopAtBounds
         Accessible.role: Accessible.Dialog
         Accessible.name: root.title
-        Accessible.description: qsTr("Please fill out the form below, and a team member will get in touch with you shortly.")
+        Accessible.description: qsTr("PLEASE FILL OUT THE FORM BELOW, AND A TEAM MEMBER WILL GET IN TOUCH WITH YOU SHORTLY. IF YOU'RE INTERESTED TO USE THE API, PLEASE REVIEW OUR API DOCUMENTATION.")
         Accessible.focusable: true
         ScrollBar.vertical: StyledScrollBar {}
 
@@ -365,6 +375,7 @@ Dialog {
                         text: "@"
                         color: Colors.textOnAccent
                         font: Theme.fontBody
+                        textFormat: Text.PlainText
                     }
                 }
 
@@ -374,13 +385,14 @@ Dialog {
                     color: Colors.foreground
                     font: Theme.fontTitle
                     elide: Text.ElideRight
+                    textFormat: Text.PlainText
                 }
 
                 FormButton {
                     text: "×"
                     textOnly: true
                     enabled: !root.submitting
-                    Accessible.name: qsTr("Close contact form")
+                    Accessible.name: qsTr("CLOSE CONTACT FORM")
                     Layout.preferredWidth: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.inputHeightCompact
                     Layout.preferredHeight: Platform.mobile ? Metrics.minimumTouchTarget : Metrics.inputHeightCompact
                     onClicked: root.close()
@@ -389,12 +401,13 @@ Dialog {
 
             Text {
                 width: parent.width
-                text: qsTr("Please fill out the form below, and a team member will get in touch with you shortly.")
+                text: qsTr("PLEASE FILL OUT THE FORM BELOW, AND A TEAM MEMBER WILL GET IN TOUCH WITH YOU SHORTLY.")
                 color: Colors.mutedForeground
                 font: Theme.fontBody
                 wrapMode: Text.WordWrap
                 lineHeight: Theme.leadingNormal
                 Accessible.ignored: true
+                textFormat: Text.PlainText
             }
 
             GridLayout {
@@ -407,9 +420,9 @@ Dialog {
                     id: firstNameField
 
                     Layout.fillWidth: true
-                    label: qsTr("First Name")
-                    placeholder: qsTr("John")
-                    errorText: root.validationAttempted ? root.nameError(value, qsTr("First name")) : ""
+                    label: qsTr("FIRST NAME")
+                    placeholder: qsTr("JOHN")
+                    errorText: root.validationAttempted ? root.nameError(value, qsTr("FIRST NAME")) : ""
                     onAccepted: root.submit()
                 }
 
@@ -417,9 +430,9 @@ Dialog {
                     id: lastNameField
 
                     Layout.fillWidth: true
-                    label: qsTr("Last Name")
-                    placeholder: qsTr("Doe")
-                    errorText: root.validationAttempted ? root.nameError(value, qsTr("Last name")) : ""
+                    label: qsTr("LAST NAME")
+                    placeholder: qsTr("DOE")
+                    errorText: root.validationAttempted ? root.nameError(value, qsTr("LAST NAME")) : ""
                     onAccepted: root.submit()
                 }
             }
@@ -428,8 +441,8 @@ Dialog {
                 id: emailField
 
                 width: parent.width
-                label: qsTr("Email")
-                placeholder: qsTr("john@company.com")
+                label: qsTr("EMAIL")
+                placeholder: qsTr("JOHN@COMPANY.COM")
                 emailInput: true
                 errorText: root.validationAttempted ? root.emailError(value) : ""
                 onAccepted: root.submit()
@@ -445,8 +458,8 @@ Dialog {
                     id: companyField
 
                     Layout.fillWidth: true
-                    label: qsTr("Company Name")
-                    placeholder: qsTr("Acme Inc.")
+                    label: qsTr("COMPANY NAME")
+                    placeholder: qsTr("ACME INC.")
                     errorText: root.validationAttempted ? root.companyError(value) : ""
                     onAccepted: root.submit()
                 }
@@ -455,11 +468,11 @@ Dialog {
                     id: companySizeField
 
                     Layout.fillWidth: true
-                    label: qsTr("Company Size")
-                    placeholder: qsTr("Select company size")
+                    label: qsTr("COMPANY SIZE")
+                    placeholder: qsTr("SELECT COMPANY SIZE")
                     selection: true
                     options: root.companySizeOptions
-                    optionSuffix: qsTr(" employees")
+                    optionSuffix: qsTr(" EMPLOYEES")
                     errorText: root.validationAttempted ? root.companySizeError(value) : ""
                 }
 
@@ -467,8 +480,8 @@ Dialog {
                     id: industryField
 
                     Layout.fillWidth: true
-                    label: qsTr("Industry")
-                    placeholder: qsTr("Select your industry")
+                    label: qsTr("INDUSTRY")
+                    placeholder: qsTr("SELECT YOUR INDUSTRY")
                     selection: true
                     options: root.industryOptions
                     errorText: root.validationAttempted ? root.industryError(value) : ""
@@ -479,7 +492,7 @@ Dialog {
                 id: productsField
 
                 width: parent.width
-                label: qsTr("What products are you interested in?")
+                label: qsTr("WHAT PRODUCTS ARE YOU INTERESTED IN?")
                 options: root.productOptions
                 errorText: root.validationAttempted ? root.productsError(selectedValues) : ""
             }
@@ -488,8 +501,8 @@ Dialog {
                 id: messageField
 
                 width: parent.width
-                label: qsTr("Message")
-                placeholder: qsTr("Tell us about your use case and how we can help...")
+                label: qsTr("MESSAGE")
+                placeholder: qsTr("TELL US ABOUT YOUR USE CASE AND HOW WE CAN HELP...")
                 multiline: true
                 controlHeight: 132
                 errorText: root.validationAttempted ? root.messageError(value) : ""
@@ -504,6 +517,7 @@ Dialog {
                 wrapMode: Text.WordWrap
                 Accessible.role: Accessible.AlertMessage
                 Accessible.name: text
+                textFormat: Text.PlainText
             }
 
             GridLayout {
@@ -517,15 +531,16 @@ Dialog {
                     spacing: Metrics.spacingXs
 
                     Text {
-                        text: qsTr("Need custom volumes or SLAs?")
+                        text: qsTr("NEED CUSTOM VOLUMES OR SLAS?")
                         color: Colors.mutedForeground
                         font: Theme.fontSmall
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
+                        textFormat: Text.PlainText
                     }
 
                     FormButton {
-                        text: qsTr("Talk to sales")
+                        text: qsTr("TALK TO SALES")
                         textOnly: true
                         enabled: !root.submitting
                         onClicked: {
@@ -544,14 +559,14 @@ Dialog {
                     }
 
                     FormButton {
-                        text: qsTr("Cancel")
+                        text: qsTr("CANCEL")
                         enabled: !root.submitting
                         onClicked: root.close()
                     }
 
                     FormButton {
                         primary: true
-                        text: root.submitting ? qsTr("Sending...") : qsTr("Send message")
+                        text: root.submitting ? qsTr("SENDING...") : qsTr("SEND MESSAGE")
                         enabled: !root.submitting
                         onClicked: root.submit()
                     }
@@ -574,6 +589,16 @@ Dialog {
         Accessible.role: Accessible.Button
         Accessible.name: button.text
         Accessible.focusable: button.enabled
+        Keys.onReturnPressed: function(event) {
+            if (!event.isAutoRepeat && button.enabled)
+                button.clicked()
+            event.accepted = button.enabled
+        }
+        Keys.onEnterPressed: function(event) {
+            if (!event.isAutoRepeat && button.enabled)
+                button.clicked()
+            event.accepted = button.enabled
+        }
 
         contentItem: Text {
             id: buttonLabel
@@ -586,12 +611,13 @@ Dialog {
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
-        }
+            textFormat: Text.PlainText
+                    }
 
         background: Rectangle {
             visible: !button.textOnly
             color: !button.enabled ? Colors.secondary : button.primary ? button.pressed ? Colors.mutedForeground : Colors.primary : button.hovered ? Colors.secondary : Colors.card
-            border.width: button.primary ? 0 : Metrics.borderWidth
+            border.width: button.activeFocus ? Metrics.focusRingWidth : button.primary ? 0 : Metrics.borderWidth
             border.color: button.activeFocus ? Colors.accent : Colors.inputBorder
             radius: Metrics.radiusFull
         }

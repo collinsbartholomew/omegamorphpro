@@ -8,12 +8,10 @@ Item {
 
     property bool compact: root.width < Metrics.breakpointSm
     readonly property int buttonTargetHeight: root.compact ? Metrics.minimumTouchTarget : -1
-    readonly property bool stackActions: root.width < documentationButton.implicitWidth
-                                                       + contactButton.implicitWidth
+    readonly property bool stackActions: root.width < contactButton.implicitWidth
                                                        + accessKeysButton.implicitWidth
-                                                       + 2 * Metrics.spacingSm
+                                                       + Metrics.spacingSm
 
-    signal documentationRequested()
     signal contactRequested()
     signal accessKeysRequested()
 
@@ -21,7 +19,7 @@ Item {
     implicitHeight: footerLayout.implicitHeight + 2 * Metrics.spacingXl
 
     Accessible.role: Accessible.Grouping
-    Accessible.name: qsTr("Footer")
+    Accessible.name: qsTr("FOOTER")
 
     Rectangle {
         anchors.left: parent.left
@@ -56,7 +54,7 @@ Item {
 
             Text {
                 Layout.fillWidth: true
-                text: qsTr("© 2026 OmegaMorph. Powered by cutting-edge AI technology.")
+                text: qsTr("© 2026 DECART AI PLATFORM. POWERED BY CUTTING-EDGE AI TECHNOLOGY.")
                 color: Colors.mutedForeground
                 font: Theme.fontSmall
                 horizontalAlignment: root.compact ? Text.AlignHCenter : Text.AlignLeft
@@ -69,21 +67,9 @@ Item {
         GridLayout {
             Layout.fillWidth: root.compact
             Layout.alignment: root.compact ? Qt.AlignHCenter : Qt.AlignRight
-            columns: root.stackActions ? 1 : 3
+            columns: root.stackActions ? 1 : 2
             columnSpacing: Metrics.spacingSm
             rowSpacing: Metrics.spacingSm
-
-            GhostButton {
-                id: documentationButton
-
-                Layout.alignment: Qt.AlignHCenter
-                Layout.preferredHeight: root.buttonTargetHeight >= 0 ? root.buttonTargetHeight : implicitHeight
-                objectName: "footerDocumentationButton"
-                compact: true
-                text: qsTr("Documentation")
-                accessibleName: qsTr("Open API documentation")
-                onClicked: root.documentationRequested()
-            }
 
             GhostButton {
                 id: contactButton
@@ -92,8 +78,8 @@ Item {
                 Layout.preferredHeight: root.buttonTargetHeight >= 0 ? root.buttonTargetHeight : implicitHeight
                 objectName: "footerContactButton"
                 compact: true
-                text: qsTr("Contact us")
-                accessibleName: qsTr("Contact us")
+                text: qsTr("CONTACT US")
+                accessibleName: qsTr("CONTACT US")
                 onClicked: root.contactRequested()
             }
 
@@ -104,8 +90,8 @@ Item {
                 Layout.preferredHeight: root.buttonTargetHeight >= 0 ? root.buttonTargetHeight : implicitHeight
                 objectName: "footerAccessKeysButton"
                 compact: true
-                text: qsTr("API Keys")
-                accessibleName: qsTr("Open API keys")
+                text: qsTr("API KEYS")
+                accessibleName: qsTr("OPEN API KEYS")
                 onClicked: root.accessKeysRequested()
             }
         }

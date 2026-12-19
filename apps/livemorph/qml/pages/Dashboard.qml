@@ -34,13 +34,13 @@ Item {
             anchors.leftMargin: Theme.spacingLg
             anchors.rightMargin: Theme.spacingMd
             Text {
-                text: qsTr("Streaming unavailable")
+                text: qsTr("STREAMING UNAVAILABLE")
                 color: Colors.statusError
                 font.pixelSize: Theme.fontMono.pixelSize
                 Layout.fillWidth: true
             }
             GhostButton {
-                text: qsTr("Details")
+                text: qsTr("DETAILS")
                 onClicked: App.openSettings()
             }
         }
@@ -177,7 +177,7 @@ Item {
                         Text {
                             id: cdLabel
                             anchors.centerIn: parent
-                            text: qsTr("Cooldown %1s").arg(Session.cooldownRemainingSec)
+                            text: qsTr("COOLDOWN %1S").arg(Session.cooldownRemainingSec)
                             color: Colors.statusWarning
                             font.pixelSize: Theme.fontLabel.pixelSize
                             font.family: Theme.fontMono.family

@@ -219,7 +219,7 @@ void PresetSyncController::dispatch(const QString &key)
     Job job = m_jobs.value(key);
     if (!m_model) {
         finishFailure(job, {}, QStringLiteral("model_unavailable"),
-                      tr("The preset library is no longer available"));
+                      tr("THE PRESET LIBRARY IS NO LONGER AVAILABLE"));
         return;
     }
     if (job.retryWaiting)
@@ -241,7 +241,7 @@ void PresetSyncController::dispatch(const QString &key)
         const QString image = payload.value(QStringLiteral("image_url")).toString();
         if (name.trimmed().isEmpty() || prompt.trimmed().isEmpty()) {
             finishFailure(job, {}, QStringLiteral("invalid_request"),
-                          tr("The server character payload needs a name and a prompt"));
+                          tr("THE SERVER CHARACTER PAYLOAD NEEDS A NAME AND A PROMPT"));
             return;
         }
         job.operationId = m_api->createCharacter(name, prompt, image);
@@ -264,7 +264,7 @@ void PresetSyncController::dispatch(const QString &key)
         break;
     }
     if (job.operationId == 0) {
-        finishFailure(job, {}, QStringLiteral("request_failed"), tr("The synchronization request could not be started"));
+        finishFailure(job, {}, QStringLiteral("request_failed"), tr("THE SYNCHRONIZATION REQUEST COULD NOT BE STARTED"));
         return;
     }
     m_jobs.insert(key, job);
@@ -298,7 +298,7 @@ void PresetSyncController::finishSuccess(const Job &job, const ApiResult &result
 {
     if (!m_model) {
         finishFailure(job, {}, QStringLiteral("model_unavailable"),
-                      tr("The preset library is no longer available"));
+                      tr("THE PRESET LIBRARY IS NO LONGER AVAILABLE"));
         return;
     }
     switch (job.kind) {
@@ -317,7 +317,7 @@ void PresetSyncController::finishSuccess(const Job &job, const ApiResult &result
             const QVariantMap summary = m_model->reconcileServerCharacters(characters);
             if (!summary.value(QStringLiteral("persisted")).toBool()) {
                 const QString message = m_model->lastError().isEmpty()
-                    ? tr("The refreshed characters could not be persisted") : m_model->lastError();
+                    ? tr("THE REFRESHED CHARACTERS COULD NOT BE PERSISTED") : m_model->lastError();
                 finishFailure(job, {}, QStringLiteral("persistence_failed"), message);
                 return;
             }
@@ -327,7 +327,7 @@ void PresetSyncController::finishSuccess(const Job &job, const ApiResult &result
     }
     case Kind::Create:
         if (!m_model->linkServerCharacter(job.localId, characterRecord(result.data))) {
-            setError(QStringLiteral("invalid_response"), tr("The server character could not be linked to its local preset"));
+            setError(QStringLiteral("invalid_response"), tr("THE SERVER CHARACTER COULD NOT BE LINKED TO ITS LOCAL PRESET"));
             emit syncFinished(job.localId, false);
             remove(key(job), job.serial);
             return;
@@ -339,7 +339,7 @@ void PresetSyncController::finishSuccess(const Job &job, const ApiResult &result
         if (linked.isEmpty() || linked.value(QStringLiteral("serverId")).toString() != job.serverId) {
             // The local preset was removed or relinked while the request was in
             // flight; the server response must not resurrect it as a new entry.
-            setError(QStringLiteral("not_linked"), tr("The local preset is no longer linked to this server character"));
+            setError(QStringLiteral("not_linked"), tr("THE LOCAL PRESET IS NO LONGER LINKED TO THIS SERVER CHARACTER"));
             emit syncFinished(job.localId, false);
             break;
         }
@@ -351,7 +351,7 @@ void PresetSyncController::finishSuccess(const Job &job, const ApiResult &result
             // Reject the envelope before reconciliation. Upserting first could
             // overwrite the preset linked to the response's unrelated id.
             setError(QStringLiteral("invalid_response"),
-                     tr("The server character response id did not match the update"));
+                     tr("THE SERVER CHARACTER RESPONSE ID DID NOT MATCH THE UPDATE"));
             emit syncFinished(job.localId, false);
             remove(key(job), job.serial);
             return;
@@ -360,7 +360,7 @@ void PresetSyncController::finishSuccess(const Job &job, const ApiResult &result
             character.insert(QStringLiteral("id"), job.serverId);
         const QString reconciled = m_model->upsertServerCharacter(character);
         if (reconciled != job.localId) {
-            setError(QStringLiteral("invalid_response"), tr("The server character response did not match the linked preset"));
+            setError(QStringLiteral("invalid_response"), tr("THE SERVER CHARACTER RESPONSE DID NOT MATCH THE LINKED PRESET"));
             emit syncFinished(job.localId, false);
         } else {
             emit syncFinished(job.localId, true);
@@ -370,7 +370,7 @@ void PresetSyncController::finishSuccess(const Job &job, const ApiResult &result
     case Kind::Delete:
         if (!m_model->confirmServerCharacterDeleted(job.serverId)) {
             const QString message = m_model->lastError().isEmpty()
-                ? tr("The deleted server character could not be unlinked locally")
+                ? tr("THE DELETED SERVER CHARACTER COULD NOT BE UNLINKED LOCALLY")
                 : m_model->lastError();
             finishFailure(job, {}, QStringLiteral("persistence_failed"), message);
             return;
@@ -390,7 +390,7 @@ void PresetSyncController::finishFailure(const Job &job, const ApiResult &result
         : !result.code.isEmpty() ? result.code : QStringLiteral("request_failed");
     const QString resolvedMessage = !message.isEmpty() ? message
         : !result.message.isEmpty() ? result.message
-        : !result.serverMessage.isEmpty() ? result.serverMessage : tr("Preset synchronization failed");
+        : !result.serverMessage.isEmpty() ? result.serverMessage : tr("PRESET SYNCHRONIZATION FAILED");
     setError(resolvedCode, resolvedMessage);
     m_failedKind = job.kind;
     m_failedLocalId = job.localId;

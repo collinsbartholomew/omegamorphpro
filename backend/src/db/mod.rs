@@ -100,11 +100,11 @@ impl Db {
     pub fn credit_keys_secondary(&self) -> Collection<mongodb::bson::Document> {
         self.db_secondary.collection("credit_keys")
     }
+    /// The starter character catalogue. Product-INDEPENDENT reference data,
+    /// so it lives in the primary DB only and serves both products'
+    /// GET /catalog (see routes::catalog). Never user-scoped.
     pub fn characters(&self) -> Collection<Character> {
         self.db.collection("characters")
-    }
-    pub fn characters_secondary(&self) -> Collection<Character> {
-        self.db_secondary.collection("characters")
     }
     pub fn user_characters(&self) -> Collection<crate::models::UserCharacter> {
         self.db.collection("user_characters")
@@ -155,7 +155,7 @@ impl Db {
                         .update_one(
                             doc! { "_id": id },
                             doc! {
-                                "$set": { "key_hash": crate::routes::auth::hash_token(key) },
+                                "$set": { "key_hash": crate::routes::auth::hash_token_purpose(crate::routes::auth::CRED_LICENSE, key) },
                                 "$unset": { "key": "" },
                             },
                         )
@@ -207,7 +207,7 @@ impl Db {
                             .update_one(
                                 doc! { "_id": id },
                                 doc! {
-                                    "$set": { "access_key_hash": crate::routes::auth::hash_token(key) },
+                                    "$set": { "access_key_hash": crate::routes::auth::hash_token_purpose(crate::routes::auth::CRED_LICENSE, key) },
                                     "$unset": { "access_key": "" },
                                 },
                             )
@@ -491,8 +491,11 @@ impl Db {
             .keys(doc! { "user_id": 1 })
             .options(IndexOptions::builder().unique(true).build())
             .build();
-        let _ = self.db.collection::<mongodb::bson::Document>("background_selections").create_index(bs_user.clone()).await;
-        let _ = self.db_secondary.collection::<mongodb::bson::Document>("background_selections").create_index(bs_user).await;
+        // A unique index is only meaningful if it actually exists. Propagate
+        // failures (e.g. pre-existing duplicates) instead of silently running
+        // without the "one active selection per user" invariant.
+        self.db.collection::<mongodb::bson::Document>("background_selections").create_index(bs_user.clone()).await?;
+        self.db_secondary.collection::<mongodb::bson::Document>("background_selections").create_index(bs_user).await?;
 
         // password_reset_tokens: reset requests look up by email, per product DB.
         let prt_email = IndexModel::builder().keys(doc! { "email": 1 }).build();
@@ -505,8 +508,8 @@ impl Db {
             .keys(doc! { "user_id": 1 })
             .options(IndexOptions::builder().unique(true).build())
             .build();
-        let _ = self.db.collection::<mongodb::bson::Document>("creator_payouts").create_index(payout_user.clone()).await;
-        let _ = self.db_secondary.collection::<mongodb::bson::Document>("creator_payouts").create_index(payout_user).await;
+        self.db.collection::<mongodb::bson::Document>("creator_payouts").create_index(payout_user.clone()).await?;
+        self.db_secondary.collection::<mongodb::bson::Document>("creator_payouts").create_index(payout_user).await?;
 
         // secondary payment orders idempotency
         let sec_pay_ref = IndexModel::builder()
@@ -700,8 +703,11 @@ impl Db {
                     .build(),
             )
             .build();
-        self.characters().create_index(char_id.clone()).await?;
-        self.db_secondary.collection::<mongodb::bson::Document>("characters").create_index(char_id).await?;
+        // Only the primary collection serves the catalogue now — the secondary
+        // slot reads it too — so the unique character id is enforced once, on
+        // the collection both products read. (The partial filter keeps the
+        // index from rejecting rows whose `id` is absent/short of a string.)
+        self.characters().create_index(char_id).await?;
 
 // ── Second-pass index coverage (hot query paths that were collscans) ──
         // Referral codes are looked up by code on attach — unique per product.
@@ -807,14 +813,57 @@ impl Db {
             .create_index(st_idx)
             .await;
 
+        // Uploaded source images for restyling. The backend never reads these
+        // back, so without a TTL they accumulate forever (20 MiB each).
+        // 14 days matches the longest plausible restyle workflow lifetime.
+        let blob_ttl = IndexModel::builder()
+            .keys(doc! { "created_at": 1 })
+            .options(
+                IndexOptions::builder()
+                    .expire_after(std::time::Duration::from_secs(14 * 24 * 3600))
+                    .build(),
+            )
+            .build();
+        let _ = self
+            .db
+            .collection::<mongodb::bson::Document>("blobs")
+            .create_index(blob_ttl.clone())
+            .await;
+        let _ = self
+            .db_secondary
+            .collection::<mongodb::bson::Document>("blobs")
+            .create_index(blob_ttl)
+            .await;
+
+        // Client API tokens: expire the row when the token itself expires.
+        let ct_ttl = IndexModel::builder()
+            .keys(doc! { "expires_at": 1 })
+            .options(
+                IndexOptions::builder()
+                    .expire_after(std::time::Duration::from_secs(0))
+                    .build(),
+            )
+            .build();
+        let _ = self
+            .db
+            .collection::<mongodb::bson::Document>("client_tokens")
+            .create_index(ct_ttl.clone())
+            .await;
+        let _ = self
+            .db_secondary
+            .collection::<mongodb::bson::Document>("client_tokens")
+            .create_index(ct_ttl)
+            .await;
+
         Ok(())
     }
 
     async fn seed_catalog_if_empty(&self) -> anyhow::Result<()> {
-        let n = self.characters().count_documents(doc! {}).await?;
-        if n > 0 {
-            return Ok(());
-        }
+        // Seeded in the PRIMARY database only, on its own count guard, and read
+        // by BOTH products' GET /catalog (see routes::catalog): the starter
+        // catalogue is the one product-independent reference table that was
+        // stored per-DB, and the secondary slot now reads this copy rather than
+        // keeping an identical, uneditable duplicate of its own.
         let now = Utc::now();
         let starters = vec![
             Character {
@@ -873,8 +922,16 @@ impl Db {
                 created_at: now,
             },
         ];
-        self.characters().insert_many(starters).await?;
-        tracing::info!("seeded starter character catalog");
+        // Seeded ONCE, in the primary DB, and read by both products' catalog
+        // route. The secondary slot used to get its own copy of the identical
+        // rows here; that copy was the only per-DB duplicated reference data in
+        // the system and could never be edited from either product, so
+        // GET /catalog (routes::catalog) now reads this collection for every
+        // product instead.
+        if self.characters().count_documents(doc! {}).await? == 0 {
+            self.characters().insert_many(starters).await?;
+            tracing::info!("seeded starter character catalog");
+        }
         Ok(())
     }
 }

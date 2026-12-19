@@ -169,8 +169,22 @@ async fn create(
 ) -> AppResult<HttpResponse> {
     let auth = require_user(&req)?;
     let product = ProductId::from_request(&req);
-    let name = body.name.clone().unwrap_or_default().trim().to_string();
-    let prompt = body.prompt.clone().unwrap_or_default().trim().to_string();
+    let name: String = body
+        .name
+        .clone()
+        .unwrap_or_default()
+        .trim()
+        .chars()
+        .take(100)
+        .collect();
+    let prompt: String = body
+        .prompt
+        .clone()
+        .unwrap_or_default()
+        .trim()
+        .chars()
+        .take(4000)
+        .collect();
     if name.is_empty() || prompt.is_empty() {
         return Err(AppError::BadRequest("name and prompt are required".into()));
     }
@@ -181,8 +195,8 @@ async fn create(
         "product": product.as_str(),
         "name": name,
         "prompt": prompt,
-        "image_url": body.image_url.clone().unwrap_or_default(),
-        "folder_id": body.folder_id.clone().unwrap_or_default(),
+        "image_url": body.image_url.clone().unwrap_or_default().chars().take(2000).collect::<String>(),
+        "folder_id": body.folder_id.clone().unwrap_or_default().chars().take(128).collect::<String>(),
         "versions": mongodb::bson::Array::new(),
         "created_at": mongodb::bson::DateTime::from_chrono(Utc::now()),
     };
@@ -201,8 +215,15 @@ async fn add_version(
     body: web::Json<PresetBody>,
 ) -> AppResult<HttpResponse> {
     let auth = require_user(&req)?;
-    let id = req.match_info().get("id").unwrap_or_default().to_string();
-    let prompt = body.prompt.clone().unwrap_or_default().trim().to_string();
+    let id: String = req.match_info().get("id").unwrap_or_default().chars().take(128).collect();
+    let prompt: String = body
+        .prompt
+        .clone()
+        .unwrap_or_default()
+        .trim()
+        .chars()
+        .take(4000)
+        .collect();
     if prompt.is_empty() {
         return Err(AppError::BadRequest("prompt is required".into()));
     }
@@ -216,7 +237,9 @@ async fn add_version(
     let res = coll
         .update_one(
             doc! { "_id": &id, "user_id": &auth.user_id },
-            doc! { "$push": { "versions": version } },
+            // Keep only the newest 50 versions per preset: an unbounded
+            // $push would grow the preset document without limit.
+            doc! { "$push": { "versions": { "$each": [version], "$slice": -50 } } },
         )
         .await?;
     if res.matched_count == 0 {
@@ -229,13 +252,19 @@ async fn add_version(
 #[post("/presets/{id}/versions/{index}/publish")]
 async fn publish_version(db: web::Data<Db>, req: HttpRequest) -> AppResult<HttpResponse> {
     let auth = require_user(&req)?;
-    let id = req.match_info().get("id").unwrap_or_default().to_string();
-    let index: usize = req
+    let id: String = req.match_info().get("id").unwrap_or_default().chars().take(128).collect();
+    let index: usize = match req
         .match_info()
         .get("index")
         .unwrap_or_default()
         .parse()
-        .unwrap_or(0);
+    {
+        Ok(i) => i,
+        Err(_) => return Err(AppError::BadRequest("version index must be a number".into())),
+    };
+    if index >= 1000 {
+        return Err(AppError::BadRequest("version index out of range".into()));
+    }
     let coll = coll(&db, &req, "presets");
     let field = format!("versions.{}.published", index);
     let res = coll
@@ -281,7 +310,7 @@ async fn create_folder(
 ) -> AppResult<HttpResponse> {
     let auth = require_user(&req)?;
     let product = ProductId::from_request(&req);
-    let name = body.name.clone().unwrap_or_default().trim().to_string();
+    let name: String = body.name.clone().unwrap_or_default().trim().chars().take(100).collect();
     if name.is_empty() {
         return Err(AppError::BadRequest("name is required".into()));
     }
@@ -305,8 +334,8 @@ async fn rename_folder(
     body: web::Json<FolderBody>,
 ) -> AppResult<HttpResponse> {
     let auth = require_user(&req)?;
-    let id = req.match_info().get("id").unwrap_or_default().to_string();
-    let name = body.name.clone().unwrap_or_default().trim().to_string();
+    let id: String = req.match_info().get("id").unwrap_or_default().chars().take(128).collect();
+    let name: String = body.name.clone().unwrap_or_default().trim().chars().take(100).collect();
     if name.is_empty() {
         return Err(AppError::BadRequest("name is required".into()));
     }
@@ -326,7 +355,7 @@ async fn rename_folder(
 #[delete("/presets/folders/{id}")]
 async fn delete_folder(db: web::Data<Db>, req: HttpRequest) -> AppResult<HttpResponse> {
     let auth = require_user(&req)?;
-    let id = req.match_info().get("id").unwrap_or_default().to_string();
+    let id: String = req.match_info().get("id").unwrap_or_default().chars().take(128).collect();
     let res = coll(&db, &req, "preset_folders")
         .delete_one(doc! { "_id": &id, "user_id": &auth.user_id })
         .await?;
@@ -340,7 +369,7 @@ async fn delete_folder(db: web::Data<Db>, req: HttpRequest) -> AppResult<HttpRes
 #[delete("/presets/{id}")]
 async fn delete_preset(db: web::Data<Db>, req: HttpRequest) -> AppResult<HttpResponse> {
     let auth = require_user(&req)?;
-    let id = req.match_info().get("id").unwrap_or_default().to_string();
+    let id: String = req.match_info().get("id").unwrap_or_default().chars().take(128).collect();
     let res = coll(&db, &req, "presets")
         .delete_one(doc! { "_id": &id, "user_id": &auth.user_id })
         .await?;

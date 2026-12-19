@@ -1,0 +1,11 @@
+[Unit]
+Description=Apply LiveMorph backend config changes and release updates every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+RandomizedDelaySec=30
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target

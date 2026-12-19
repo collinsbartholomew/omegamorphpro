@@ -78,7 +78,7 @@ AppController::AppController(AuthManager *auth,
     updateHdAvailability();
     connect(m_auth, &AuthManager::signedIn, this, [this]() {
         setCurrentPage(QStringLiteral("dashboard"));
-        emit notification(tr("Signed in"), QStringLiteral("success"), QString());
+        emit notification(tr("SIGNED IN"), QStringLiteral("success"), QString());
         if (m_auth)
             m_auth->refreshProfile();
         updateHdAvailability();
@@ -123,7 +123,7 @@ AppController::AppController(AuthManager *auth,
         }
         updateHdAvailability();
         setCurrentPage(QStringLiteral("auth"));
-        emit notification(tr("Signed out"), QStringLiteral("info"), QString());
+        emit notification(tr("SIGNED OUT"), QStringLiteral("info"), QString());
     });
     connect(m_auth, &AuthManager::authenticatedChanged, this, [this]() {
         if (!m_auth->isAuthenticated() && kAuthedPages.contains(m_currentPage))
@@ -181,16 +181,16 @@ AppController::AppController(AuthManager *auth,
         if (credits && directDecartMode())
             return;
         if (code == QLatin1String("platform_budget_exhausted")) {
-            showLockWithReason(tr("Service capacity exhausted — try again later"),
-                               reason.isEmpty() ? tr("Service capacity exhausted — try again later") : reason,
+            showLockWithReason(tr("SERVICE CAPACITY EXHAUSTED — TRY AGAIN LATER"),
+                               reason.isEmpty() ? tr("SERVICE CAPACITY EXHAUSTED — TRY AGAIN LATER") : reason,
                                LockReason::Capacity, false);
         } else if (credits) {
-            showLockWithReason(tr("Credits depleted"),
-                               reason.isEmpty() ? tr("Top up to return to the stage.") : reason,
+            showLockWithReason(tr("CREDITS DEPLETED"),
+                               reason.isEmpty() ? tr("TOP UP TO RETURN TO THE STAGE.") : reason,
                                LockReason::Credits, false);
         } else {
-            showLockWithReason(tr("Session locked"),
-                               reason.isEmpty() ? tr("This session was locked for security. Sign in again to continue.") : reason,
+            showLockWithReason(tr("SESSION LOCKED"),
+                               reason.isEmpty() ? tr("THIS SESSION WAS LOCKED FOR SECURITY. SIGN IN AGAIN TO CONTINUE.") : reason,
                                LockReason::Security, false);
         }
     });
@@ -205,7 +205,7 @@ AppController::AppController(AuthManager *auth,
             emit notification(msg, QStringLiteral("error"), QString());
         });
         connect(m_session, &SessionManager::sessionStarted, this, [this]() {
-            emit notification(tr("Morph session started"), QStringLiteral("success"), QString());
+            emit notification(tr("MORPH SESSION STARTED"), QStringLiteral("success"), QString());
             // Auto-record when enabled in settings
             if (m_config && m_config->autoRecord() && m_recording && !m_recording->isRecording()) {
                 m_recording->startRecording(m_session->activeCharacterId());
@@ -581,7 +581,7 @@ void AppController::verifyPersistedPaymentReturn()
     // Consume the one-shot return marker, but retain the order/reference until
     // a terminal response so duplicate callbacks remain harmless and matched.
     s.remove(QStringLiteral("pending/paymentReturnPending"));
-    emit notification(tr("Payment return detected — verifying…"), QStringLiteral("info"), QStringLiteral("payment"));
+    emit notification(tr("PAYMENT RETURN DETECTED — VERIFYING…"), QStringLiteral("info"), QStringLiteral("payment"));
     m_auth->backend()->verifyPaymentOrder(order, ref);
 }
 
@@ -611,7 +611,7 @@ void AppController::handleCameraError(const QString &message)
     const bool wasPending = m_swapStartPending;
     const bool wasRtcActive = m_session && m_session->isActive();
     const QString detail = message.isEmpty()
-        ? tr("Turn the camera on in the stage controls before starting the swap.") : message;
+        ? tr("TURN THE CAMERA ON IN THE STAGE CONTROLS BEFORE STARTING THE SWAP.") : message;
     setSwapStartPending(false);
     if (wasRtcActive) {
         // Do not wait for the first-frame watchdog to discover dead input.
@@ -622,7 +622,7 @@ void AppController::handleCameraError(const QString &message)
         return;
     }
     if (wasPending)
-        emit errorOccurred(tr("Camera is off"), detail);
+        emit errorOccurred(tr("CAMERA IS OFF"), detail);
     else
         emit notification(detail, QStringLiteral("error"), QString());
 }
@@ -633,19 +633,19 @@ void AppController::startSwap()
     // Only a LiveMorph credit lock may be bypassed by direct mode. Security
     // and platform-capacity locks continue to block every transport.
     if (m_showLockScreen && (!directMode || m_lockReason != LockReason::Credits)) {
-        emit errorOccurred(tr("Session locked"), tr("Unlock the session to start a swap."));
+        emit errorOccurred(tr("SESSION LOCKED"), tr("UNLOCK THE SESSION TO START A SWAP."));
         return;
     }
     if (!m_auth || !m_auth->isAuthenticated()) {
-        emit errorOccurred(tr("Not signed in"), tr("Please sign in to start morphing."));
+        emit errorOccurred(tr("NOT SIGNED IN"), tr("PLEASE SIGN IN TO START MORPHING."));
         setCurrentPage(QStringLiteral("auth"));
         return;
     }
     // Backend availability applies only to backend-billed sessions. Explicit
     // direct-Decart sessions dial Decart with the customer's own credential.
     if (!directMode && m_backend && m_backend->streamingUnavailable()) {
-        emit errorOccurred(tr("Streaming unavailable"),
-                           tr("Live morphing is unavailable on this backend right now. Try again later."));
+        emit errorOccurred(tr("STREAMING UNAVAILABLE"),
+                           tr("LIVE MORPHING IS UNAVAILABLE ON THIS BACKEND RIGHT NOW. TRY AGAIN LATER."));
         return;
     }
     // QCamera::start() is asynchronous. Request capture, but never start RTC
@@ -659,7 +659,7 @@ void AppController::startSwap()
     setSwapStartPending(false);
     const double balance = m_auth->creditBalance() + m_auth->bonusBalance();
     if (!directMode && balance <= 0.0) {
-        emit errorOccurred(tr("Insufficient credits"), tr("Buy more credits to continue."));
+        emit errorOccurred(tr("INSUFFICIENT CREDITS"), tr("BUY MORE CREDITS TO CONTINUE."));
         openBuyCredits();
         return;
     }
@@ -667,8 +667,8 @@ void AppController::startSwap()
     // credit + bonus. Direct mode has no LiveMorph balance gate.
     const double minStart = minStartCredits();
     if (!directMode && minStart > 0.0 && balance < minStart) {
-        emit errorOccurred(tr("Low credits"),
-            tr("Need at least %1 credits to start. Buy more credits.")
+        emit errorOccurred(tr("LOW CREDITS"),
+            tr("NEED AT LEAST %1 CREDITS TO START. BUY MORE CREDITS.")
                 .arg(QString::number(minStart, 'f', 0)));
         openBuyCredits();
         return;
@@ -680,15 +680,15 @@ void AppController::startSwap()
         && m_session->activeCharacterId().isEmpty()
         && m_session->activePrompt().isEmpty()
         && m_session->activeCharacterImage().isEmpty()) {
-        emit errorOccurred(tr("Pick a character"),
-                           tr("Pick or upload a character before starting your swap."));
+        emit errorOccurred(tr("PICK A CHARACTER"),
+                           tr("PICK OR UPLOAD A CHARACTER BEFORE STARTING YOUR SWAP."));
         return;
     }
     if (!m_session)
         return;
     if (!directMode && m_swapTier == QLatin1String("hd") && !m_hdAvailable) {
         setSwapTier(QStringLiteral("standard"));
-        emit errorOccurred(tr("HD is locked"), tr("HD requires an eligible paid plan. Starting standard instead."));
+        emit errorOccurred(tr("HD IS LOCKED"), tr("HD REQUIRES AN ELIGIBLE PAID PLAN. STARTING STANDARD INSTEAD."));
     }
     m_session->startSession(m_realtimeProvider, m_swapTier);
 }
@@ -761,7 +761,7 @@ void AppController::handleDeepLink(const QString &url)
     emit deepLinkReceived(clean.toString());
 
     if (!u.isValid() || u.isRelative() || !u.userInfo().isEmpty()) {
-        emit notification(tr("Ignored link (unrecognized origin)"), QStringLiteral("warning"), QString());
+        emit notification(tr("IGNORED LINK (UNRECOGNIZED ORIGIN)"), QStringLiteral("warning"), QString());
         return;
     }
 
@@ -790,7 +790,7 @@ void AppController::handleDeepLink(const QString &url)
         // locally instead of allowing an unsolicited order-verification probe.
         if (q.allQueryItemValues(QStringLiteral("order_id")).size() != 1
             || q.allQueryItemValues(QStringLiteral("reference")).size() != 1) {
-            emit notification(tr("Ignored payment return (invalid order/reference)"),
+            emit notification(tr("IGNORED PAYMENT RETURN (INVALID ORDER/REFERENCE)"),
                               QStringLiteral("warning"), QStringLiteral("payment"));
             return;
         }
@@ -806,20 +806,20 @@ void AppController::handleDeepLink(const QString &url)
             && !pendingRef.isEmpty() && pendingRef == ref
             && (backendRef.isEmpty() || backendRef == pendingRef);
         if (!localMatch) {
-            emit notification(tr("Ignored payment return (no matching pending order/reference)"),
+            emit notification(tr("IGNORED PAYMENT RETURN (NO MATCHING PENDING ORDER/REFERENCE)"),
                               QStringLiteral("warning"), QStringLiteral("payment"));
             return;
         }
 
         if (m_auth && m_auth->backend() && m_auth->isAuthenticated()) {
             s.remove(QStringLiteral("pending/paymentReturnPending"));
-            emit notification(tr("Payment return detected — verifying…"), QStringLiteral("info"), QStringLiteral("payment"));
+            emit notification(tr("PAYMENT RETURN DETECTED — VERIFYING…"), QStringLiteral("info"), QStringLiteral("payment"));
             m_auth->backend()->verifyPaymentOrder(order, pendingRef);
         } else {
             // Only an already validated return may set the one-shot resume
             // marker consumed after a subsequent sign-in.
             s.setValue(QStringLiteral("pending/paymentReturnPending"), true);
-            emit notification(tr("Payment reference received — will verify after sign-in"),
+            emit notification(tr("PAYMENT REFERENCE RECEIVED — WILL VERIFY AFTER SIGN-IN"),
                               QStringLiteral("info"), QStringLiteral("payment"));
         }
         openBuyCredits();
@@ -832,7 +832,7 @@ void AppController::handleDeepLink(const QString &url)
     if (customScheme && host == QLatin1String("oauth")) {
         const QString err = q.queryItemValue(QStringLiteral("error"));
         if (!err.isEmpty()) {
-            emit notification(tr("Google sign-in failed: %1").arg(err), QStringLiteral("error"), QString());
+            emit notification(tr("GOOGLE SIGN-IN FAILED: %1").arg(err), QStringLiteral("error"), QString());
             navigateTo(QStringLiteral("auth"));
             return;
         }
@@ -840,15 +840,15 @@ void AppController::handleDeepLink(const QString &url)
         if (!ticket.isEmpty() && m_auth) {
             const QString state = q.queryItemValue(QStringLiteral("state"));
             if (!m_auth->verifyGoogleState(state)) {
-                emit notification(tr("Ignored sign-in link (security state mismatch)"), QStringLiteral("error"), QString());
+                emit notification(tr("IGNORED SIGN-IN LINK (SECURITY STATE MISMATCH)"), QStringLiteral("error"), QString());
                 navigateTo(QStringLiteral("auth"));
                 return;
             }
-            emit notification(tr("Completing Google sign-in…"), QStringLiteral("info"), QString());
+            emit notification(tr("COMPLETING GOOGLE SIGN-IN…"), QStringLiteral("info"), QString());
             m_auth->exchangeOAuthTicket(ticket);
             return;
         }
-        emit notification(tr("OAuth callback missing ticket"), QStringLiteral("error"), QString());
+        emit notification(tr("OAUTH CALLBACK MISSING TICKET"), QStringLiteral("error"), QString());
         navigateTo(QStringLiteral("auth"));
         return;
     }
@@ -862,5 +862,5 @@ void AppController::handleDeepLink(const QString &url)
         return;
     }
 
-    emit notification(tr("Ignored link (unrecognized origin)"), QStringLiteral("warning"), QString());
+    emit notification(tr("IGNORED LINK (UNRECOGNIZED ORIGIN)"), QStringLiteral("warning"), QString());
 }

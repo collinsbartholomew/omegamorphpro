@@ -609,7 +609,7 @@ private slots:
         QVERIFY(!session.isActive());
         QCOMPARE(session.statusEnum(), SessionManager::Status::Error);
         QCOMPARE(errors.count(), 1);
-        QVERIFY(errors.first().first().toString().contains(QStringLiteral("rates")));
+        QVERIFY(errors.first().first().toString().contains(QStringLiteral("RATES")));
         QCOMPARE(api.requestsFor(QStringLiteral("/api/v1/streaming/session-start")).size(), 0);
         QCOMPARE(fake->connectCalls, 0);
 
@@ -2422,7 +2422,7 @@ void untrusted_realtime_endpoint_is_rejected() {
         session.startSession(QStringLiteral("decart"), QStringLiteral("standard"));
         QTRY_COMPARE_WITH_TIMEOUT(fake->connectCalls, 1, 5000);
         fake->callbacks.onError(QStringLiteral("decart_sdk_unavailable"),
-                                QStringLiteral("Decart C++ SDK support is not built"));
+                                QStringLiteral("DECART C++ SDK SUPPORT IS NOT BUILT"));
         QTRY_VERIFY_WITH_TIMEOUT(!session.isActive(), 5000);
         QCOMPARE(session.statusEnum(), SessionManager::Status::Error);
         QCOMPARE(errors.count(), 1);

@@ -54,7 +54,7 @@ Dialog {
     function modelErrorText() {
         if (root.presetModel !== null && root.presetModel !== undefined && root.presetModel.lastError !== undefined && String(root.presetModel.lastError).length > 0)
             return String(root.presetModel.lastError)
-        return qsTr("The version operation failed")
+        return qsTr("THE VERSION OPERATION FAILED")
     }
 
     function selectVersion(version) {
@@ -67,7 +67,7 @@ Dialog {
             return
         }
         root.reloadVersions()
-        App.notify(qsTr("Preset restored to version %1").arg(version), "success")
+        App.notify(qsTr("PRESET RESTORED TO VERSION %1").arg(version), "success")
         root.versionSelected(version)
     }
 
@@ -81,7 +81,7 @@ Dialog {
             return
         }
         root.reloadVersions()
-        App.notify(qsTr("Saved current state as version %1").arg(Number(created)), "success")
+        App.notify(qsTr("SAVED CURRENT STATE AS VERSION %1").arg(Number(created)), "success")
         root.versionCreated(Number(created))
     }
 
@@ -102,10 +102,10 @@ Dialog {
 
     function syncStateLabel() {
         if (root.syncState === "synced" || root.syncState === "cached")
-            return qsTr("Synced")
+            return qsTr("SYNCED")
         if (root.syncState === "local_changes")
-            return qsTr("Local changes")
-        return qsTr("Local only")
+            return qsTr("LOCAL CHANGES")
+        return qsTr("LOCAL ONLY")
     }
 
     function versionSummary(entry) {
@@ -125,7 +125,7 @@ Dialog {
     width: Math.min(Metrics.dialogWidthLarge, Math.max(280, root.dialogAvailableWidth - Metrics.spacing2xl))
     height: Math.min(root.maximumDialogHeight, root.naturalHeight)
     padding: Metrics.spacingXl
-    title: qsTr("Version history")
+    title: qsTr("VERSION HISTORY")
     standardButtons: Dialog.NoButton
     header: null
 
@@ -211,8 +211,8 @@ Dialog {
         }
 
         Accessible.role: Accessible.Dialog
-        Accessible.name: qsTr("Version history")
-        Accessible.description: root.presetId.length > 0 ? qsTr("Versions of %1").arg(root.presetName) : qsTr("No preset selected")
+        Accessible.name: qsTr("VERSION HISTORY")
+        Accessible.description: root.presetId.length > 0 ? qsTr("VERSIONS OF %1").arg(root.presetName) : qsTr("NO PRESET SELECTED")
         Accessible.focusable: true
         implicitHeight: Math.min(formColumn.implicitHeight, Math.max(1, root.maximumDialogHeight - root.topPadding - root.bottomPadding))
         contentWidth: width
@@ -221,7 +221,7 @@ Dialog {
         boundsBehavior: Flickable.StopAtBounds
         interactive: contentHeight > height
         ScrollBar.vertical: StyledScrollBar {
-            accessibleName: qsTr("Version history vertical scroll bar")
+            accessibleName: qsTr("VERSION HISTORY VERTICAL SCROLL BAR")
         }
 
         ColumnLayout {
@@ -236,19 +236,20 @@ Dialog {
 
                 Text {
                     Layout.fillWidth: true
-                    text: qsTr("Version history")
+                    text: qsTr("VERSION HISTORY")
                     color: Colors.foreground
                     font: Theme.fontTitle
                     wrapMode: Text.WordWrap
                     Accessible.role: Accessible.Heading
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
 
                 IconButton {
                     id: closeButton
 
                     iconText: "×"
-                    accessibleName: qsTr("Close")
+                    accessibleName: qsTr("CLOSE")
                     onClicked: root.cancel()
                 }
             }
@@ -259,10 +260,11 @@ Dialog {
 
                 Text {
                     Layout.fillWidth: true
-                    text: root.presetName.length > 0 ? root.presetName : qsTr("No preset selected")
+                    text: root.presetName.length > 0 ? root.presetName : qsTr("NO PRESET SELECTED")
                     color: Colors.textCloud
                     font: Theme.fontBody
                     elide: Text.ElideRight
+                    textFormat: Text.PlainText
                 }
 
                 StatusPill {
@@ -274,27 +276,29 @@ Dialog {
             Text {
                 Layout.fillWidth: true
                 visible: root.serverId.length === 0
-                text: qsTr("Versions are stored locally on this device; the character API has no version support.")
+                text: qsTr("VERSIONS ARE STORED LOCALLY ON THIS DEVICE; THE CHARACTER API HAS NO VERSION SUPPORT.")
                 color: Colors.mutedForeground
                 font: Theme.fontSmall
                 wrapMode: Text.WordWrap
+                textFormat: Text.PlainText
             }
 
             Text {
                 Layout.fillWidth: true
                 visible: root.isBuiltIn
-                text: qsTr("Built-in presets are read-only, so versions cannot be created or restored.")
+                text: qsTr("BUILT-IN PRESETS ARE READ-ONLY, SO VERSIONS CANNOT BE CREATED OR RESTORED.")
                 color: Colors.warning
                 font: Theme.fontBody
                 wrapMode: Text.WordWrap
+                textFormat: Text.PlainText
             }
 
             PrimaryButton {
                 id: saveVersionButton
 
-                text: qsTr("Save current as new version")
+                text: qsTr("SAVE CURRENT AS NEW VERSION")
                 enabled: !root.isBuiltIn && root.presetId.length > 0
-                accessibleName: qsTr("Save current state as a new version")
+                accessibleName: qsTr("SAVE CURRENT STATE AS A NEW VERSION")
                 onClicked: root.saveCurrentAsVersion()
             }
 
@@ -317,7 +321,7 @@ Dialog {
                     Layout.fillWidth: true
                     spacing: Metrics.spacingMd
                     Accessible.role: Accessible.Grouping
-                    Accessible.name: versionRow.isCurrent ? qsTr("Version %1, current").arg(versionRow.versionNumber) : qsTr("Version %1").arg(versionRow.versionNumber)
+                    Accessible.name: versionRow.isCurrent ? qsTr("VERSION %1, CURRENT").arg(versionRow.versionNumber) : qsTr("VERSION %1").arg(versionRow.versionNumber)
                     Accessible.description: (versionRow.modelData.createdAt !== undefined && versionRow.modelData.createdAt !== null ? String(versionRow.modelData.createdAt) + "\n" : "") + root.versionSummary(versionRow.modelData)
 
                     ColumnLayout {
@@ -328,14 +332,15 @@ Dialog {
                             spacing: Metrics.spacingSm
 
                             Text {
-                                text: qsTr("Version %1").arg(versionRow.versionNumber)
+                                text: qsTr("VERSION %1").arg(versionRow.versionNumber)
                                 color: Colors.foreground
                                 font: Theme.fontStrong
+                                textFormat: Text.PlainText
                             }
 
                             Badge {
                                 visible: versionRow.isCurrent
-                                text: qsTr("Current")
+                                text: qsTr("CURRENT")
                                 variant: "secondary"
                             }
                         }
@@ -346,6 +351,7 @@ Dialog {
                             color: Colors.mutedForeground
                             font: Theme.fontMonoSmall
                             elide: Text.ElideRight
+                            textFormat: Text.PlainText
                         }
 
                         Text {
@@ -356,14 +362,15 @@ Dialog {
                             wrapMode: Text.WordWrap
                             maximumLineCount: 2
                             elide: Text.ElideRight
+                            textFormat: Text.PlainText
                         }
                     }
 
                     SecondaryButton {
-                        text: qsTr("Restore")
+                        text: qsTr("RESTORE")
                         compact: true
                         enabled: !versionRow.isCurrent && !root.isBuiltIn
-                        accessibleName: versionRow.isCurrent ? qsTr("Version %1 is current").arg(versionRow.versionNumber) : qsTr("Restore version %1").arg(versionRow.versionNumber)
+                        accessibleName: versionRow.isCurrent ? qsTr("VERSION %1 IS CURRENT").arg(versionRow.versionNumber) : qsTr("RESTORE VERSION %1").arg(versionRow.versionNumber)
                         onClicked: root.selectVersion(versionRow.versionNumber)
                     }
                 }
@@ -372,10 +379,11 @@ Dialog {
             Text {
                 Layout.fillWidth: true
                 visible: root.versions.length === 0
-                text: qsTr("No versions recorded yet.")
+                text: qsTr("NO VERSIONS RECORDED YET.")
                 color: Colors.mutedForeground
                 font: Theme.fontBody
                 wrapMode: Text.WordWrap
+                textFormat: Text.PlainText
             }
 
             Text {
@@ -387,6 +395,7 @@ Dialog {
                 wrapMode: Text.WordWrap
                 Accessible.role: Accessible.AlertMessage
                 Accessible.name: text
+                textFormat: Text.PlainText
             }
 
             RowLayout {
@@ -398,8 +407,8 @@ Dialog {
                 }
 
                 SecondaryButton {
-                    text: qsTr("Close")
-                    accessibleName: qsTr("Close")
+                    text: qsTr("CLOSE")
+                    accessibleName: qsTr("CLOSE")
                     onClicked: root.cancel()
                 }
             }

@@ -29,14 +29,23 @@ fn unsubscribe_email(_cfg: &Config) -> String {
     // CR/LF and non-address content must never pass through.
     use std::sync::LazyLock;
     static UNSUB: LazyLock<String> = LazyLock::new(|| {
+        // Honour the documented three-step fallback: the dedicated env var,
+        // then SUPPORT_EMAIL, then the brand address. The middle step used to
+        // be skipped, so an operator setting only SUPPORT_EMAIL got the brand
+        // address instead of the one they configured.
         let raw = std::env::var("SMTP_UNSUBSCRIBE_EMAIL").unwrap_or_default();
-        let candidate = raw.trim();
-        let valid = crate::auth::otp::validate_email(candidate).is_ok();
+        let support = std::env::var("SUPPORT_EMAIL").unwrap_or_default();
+        let candidate = if raw.trim().is_empty() {
+            support.trim().to_string()
+        } else {
+            raw.trim().to_string()
+        };
+        let valid = crate::auth::otp::validate_email(&candidate).is_ok();
         if valid {
-            candidate.to_string()
+            candidate
         } else {
             if !candidate.is_empty() {
-                tracing::warn!("SMTP_UNSUBSCRIBE_EMAIL is not a valid address — using fallback");
+                tracing::warn!("unsubscribe address is not a valid email - using fallback");
             }
             "support@livemorph.com".to_string()
         }
@@ -100,6 +109,35 @@ pub async fn send_password_reset_email(cfg: &Config, to_email: &str, token: &str
     );
     let html = password_reset_html(token, &unsub);
 
+    send_html(cfg, host, to_email, &subject, &plain, &html).await
+}
+
+/// Payment-status notification. `html` and `plain` must be pre-rendered by the
+/// caller (see `services::payment_notify`), which escapes every dynamic value
+/// and never includes secrets, access codes or provider errors.
+pub async fn send_payment_email(
+    cfg: &Config,
+    to_email: &str,
+    subject: &str,
+    html: &str,
+    plain: &str,
+) -> AppResult<()> {
+    let Some(host) = cfg.smtp_host.as_ref().filter(|h| !h.is_empty()) else {
+        // Mail is never allowed to break the payment flow, so a missing SMTP
+        // host is logged and skipped rather than returned as an error.
+        info!(%to_email, %subject, "SMTP_HOST unset — payment email skipped");
+        return Ok(());
+    };
+    let unsub = unsubscribe_email(cfg);
+    let subject = format!("{BRAND} — {subject}");
+    let plain = format!(
+        "{plain}\n\
+         —\n\
+         {BRAND}\n\
+         https://livemorph.com\n\
+         To unsubscribe, send an email to {unsub}\n"
+    );
+    let html = format!("{html}<p>—</p><p>{BRAND}</p>");
     send_html(cfg, host, to_email, &subject, &plain, &html).await
 }
 

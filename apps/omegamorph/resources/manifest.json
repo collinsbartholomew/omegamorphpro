@@ -9,12 +9,12 @@
   "resource_bundle": {
     "qrc": "resources/resources.qrc",
     "prefix": "/",
-    "aliases": 150
+    "aliases": 151
   },
   "counts": {
-    "assets": 150,
+    "assets": 151,
     "categories": 17,
-    "bytes": 47880568
+    "bytes": 47885995
   },
   "categories": [
     {
@@ -90,8 +90,8 @@
     },
     {
       "name": "misc",
-      "count": 6,
-      "bytes": 9144,
+      "count": 7,
+      "bytes": 14571,
       "media": [
         "image"
       ]
@@ -1106,6 +1106,15 @@
       "variant": "model-card",
       "bytes": 15540,
       "sha256": "08d76b94a7abd1242058e899dcb9741313349bc738d021d681f42b6fc898373c"
+    },
+    {
+      "path": "icons/brand/wordmark.svg",
+      "alias": "icons/brand/wordmark.svg",
+      "category": "misc",
+      "media": "image",
+      "variant": "other",
+      "bytes": 5427,
+      "sha256": "1b641b083c23d4189910fe390ad5884c03732c0aa528c1083035da752f39d533"
     },
     {
       "path": "icons/models/v2/lucy-edit-live-hover.svg",

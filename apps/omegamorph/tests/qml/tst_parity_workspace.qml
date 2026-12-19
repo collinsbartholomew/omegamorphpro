@@ -147,7 +147,7 @@ TestCase {
         if (composer === null)
             return
 
-        const editor = findByAccessibleName(composer, "Prompt")
+        const editor = findByAccessibleName(composer, "PROMPT")
         verify(editor !== null)
         const submittedSpy = createTemporaryObject(spyComp, root, {
             target: composer, signalName: "submitted"
@@ -178,7 +178,7 @@ TestCase {
         compare(Session.enhancePrompt, false)
         compare(Session.fastHd, false)
 
-        const enhance = findByAccessibleName(composer, "Enhance prompt")
+        const enhance = findByAccessibleName(composer, "ENHANCE PROMPT")
         verify(enhance !== null)
         compare(enhance.checked, Session.enhancePrompt)
         Session.setEnhancePrompt(true)
@@ -186,7 +186,7 @@ TestCase {
         Session.setEnhancePrompt(false)
         compare(Session.enhancePrompt, false)
 
-        const fastHd = findByAccessibleName(composer, "Fast HD mode")
+        const fastHd = findByAccessibleName(composer, "FAST HD MODE")
         verify(fastHd !== null)
         Session.active = true
         compare(fastHd.enabled, false)
@@ -222,14 +222,14 @@ TestCase {
         compare(clearedSpy.count, 1)
         compare(composer.referenceLoading, false)
         compare(composer.referencePreviewUrl.toString(), "")
-        compare(composer.referenceName, qsTr("Reference image"))
+        compare(composer.referenceName, qsTr("REFERENCE IMAGE"))
 
-        composer.referenceFailure(qsTr("The reference image was rejected"))
+        composer.referenceFailure(qsTr("THE REFERENCE IMAGE WAS REJECTED"))
         compare(failedSpy.count, 1)
-        compare(failedSpy.signalArguments[0][0], qsTr("The reference image was rejected"))
+        compare(failedSpy.signalArguments[0][0], qsTr("THE REFERENCE IMAGE WAS REJECTED"))
         compare(composer.referenceLoading, false)
         compare(notificationCount(), 1)
-        compare(lastNotification().message, qsTr("The reference image was rejected"))
+        compare(lastNotification().message, qsTr("THE REFERENCE IMAGE WAS REJECTED"))
         compare(lastNotification().type, "error")
 
         composer.destroy()
@@ -294,7 +294,7 @@ TestCase {
         // Three bundled examples per family.
         compare(panel.examples.length, 3)
         compare(panel.exampleUrl(panel.examples[0]), "qrc:/models/realtime/lucy/01.mp4")
-        compare(panel.exampleLabel(panel.examples[0], 0), qsTr("Example 1"))
+        compare(panel.exampleLabel(panel.examples[0], 0), qsTr("EXAMPLE 1"))
 
         panel.destroy()
     }
@@ -324,7 +324,7 @@ TestCase {
         panel.supportsReference = false
         verify(!panel.applyPreset({ id: "p2", prompt: "x", imageUrl: "file:///tmp/ref.png" }))
         compare(notificationCount(), 1)
-        compare(lastNotification().message, qsTr("The selected model version does not support this preset's reference image"))
+        compare(lastNotification().message, qsTr("THE SELECTED MODEL VERSION DOES NOT SUPPORT THIS PRESET'S REFERENCE IMAGE"))
         compare(lastNotification().type, "warning")
 
         composer.destroy()
@@ -360,7 +360,7 @@ TestCase {
         panel.requestSavePreset()
         compare(App.dialogStack.length, 0)
         compare(notificationCount(), 1)
-        compare(lastNotification().message, qsTr("Enter a prompt or select a reference image first"))
+        compare(lastNotification().message, qsTr("ENTER A PROMPT OR SELECT A REFERENCE IMAGE FIRST"))
         compare(lastNotification().type, "warning")
 
         composer.destroy()
@@ -397,13 +397,13 @@ TestCase {
 
         compare(panel.canStart, true)
         compare(panel.startDisabledReason, "")
-        const startBtn = findByAccessibleName(panel, "Start realtime")
+        const startBtn = findByAccessibleName(panel, "START REALTIME")
         verify(startBtn !== null)
         compare(startBtn.enabled, true)
 
         panel.modelId = ""
         compare(panel.canStart, false)
-        compare(panel.startDisabledReason, qsTr("Select a model version before starting"))
+        compare(panel.startDisabledReason, qsTr("SELECT A MODEL VERSION BEFORE STARTING"))
 
         panel.modelId = "lucy-2.6"
         App.maintenanceMode = true
@@ -412,25 +412,25 @@ TestCase {
         App.maintenanceMode = false
 
         Session.stateName = "insufficient_credits"
-        Session.lastError = qsTr("Not enough credits to start a realtime session")
+        Session.lastError = qsTr("NOT ENOUGH CREDITS TO START A REALTIME SESSION")
         compare(panel.canStart, false)
         compare(panel.startDisabledReason, Session.lastError)
-        verify(panel.startDisabledReason.indexOf(qsTr("Not enough credits")) >= 0)
+        verify(panel.startDisabledReason.indexOf(qsTr("NOT ENOUGH CREDITS")) >= 0)
 
         Session.stateName = "idle"
         Auth.authenticated = false
         compare(panel.canStart, false)
-        compare(panel.startDisabledReason, qsTr("Sign in before starting a realtime session"))
+        compare(panel.startDisabledReason, qsTr("SIGN IN BEFORE STARTING A REALTIME SESSION"))
         Auth.authenticated = true
 
         panel.requireInput = true
         compare(panel.canStart, false)
-        compare(panel.startDisabledReason, qsTr("Choose a camera, uploaded video, or bundled example before starting"))
+        compare(panel.startDisabledReason, qsTr("CHOOSE A CAMERA, UPLOADED VIDEO, OR BUNDLED EXAMPLE BEFORE STARTING"))
         panel.requireInput = false
 
         Session.active = true
         compare(panel.canStart, false)
-        const stopBtn = findByAccessibleName(panel, "Stop session")
+        const stopBtn = findByAccessibleName(panel, "STOP SESSION")
         verify(stopBtn !== null)
         compare(Session.active, true)
         Session.active = false
@@ -438,7 +438,7 @@ TestCase {
         Session.active = true
         Session.reconnecting = true
         Session.canReconnectNow = false
-        const reconnect = findByAccessibleName(panel, "Reconnect now")
+        const reconnect = findByAccessibleName(panel, "RECONNECT NOW")
         verify(reconnect !== null)
         compare(Session.active && Session.reconnecting, true)
         compare(Session.canReconnectNow, false)
@@ -487,7 +487,7 @@ TestCase {
         if (stage === null)
             return
 
-        const mirror = findByAccessibleName(stage, "Toggle preview mirror")
+        const mirror = findByAccessibleName(stage, "TOGGLE PREVIEW MIRROR")
         verify(mirror !== null)
         compare(mirror.visible, false)
 
@@ -502,7 +502,7 @@ TestCase {
         if (stage2 === null)
             return
 
-        const mirror2 = findByAccessibleName(stage2, "Toggle preview mirror")
+        const mirror2 = findByAccessibleName(stage2, "TOGGLE PREVIEW MIRROR")
         verify(mirror2 !== null)
         // Stub bindings don't re-evaluate; verify via Media state directly
         compare(Media.sourceType, "camera")
@@ -519,7 +519,7 @@ TestCase {
             modelFamily: "lucy", modelId: "lucy-2.6", requireInput: false
         })
         Media.sourceType = "camera"
-        const panelMirror = findByAccessibleName(panel, "Mirror camera preview")
+        const panelMirror = findByAccessibleName(panel, "MIRROR CAMERA PREVIEW")
         verify(panelMirror !== null)
         compare(panelMirror.checked, Media.mirrored)
         Media.mirrored = false

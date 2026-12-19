@@ -33,8 +33,8 @@ QtObject {
     property bool canDeleteKey: false
     property bool canRevokeKey: false
     property bool canManageCreditLimits: false
-    property string genericKeyAdminUnavailableReason: "The service supports product-license activation, lookup, and status only. Generic API-key creation, editing, deletion, revocation, quotas, usage attribution, and management keys are unavailable."
-    readonly property string displayedSecret: maskedSecret.length > 0 ? maskedSecret : "Protected · plaintext not returned"
+    property string genericKeyAdminUnavailableReason: "THE SERVICE SUPPORTS PRODUCT-LICENSE ACTIVATION, LOOKUP, AND STATUS ONLY. GENERIC API-KEY CREATION, EDITING, DELETION, REVOCATION, QUOTAS, USAGE ATTRIBUTION, AND MANAGEMENT KEYS ARE UNAVAILABLE."
+    readonly property string displayedSecret: maskedSecret.length > 0 ? maskedSecret : "PROTECTED · PLAINTEXT NOT RETURNED"
 
     property int activationCalls: 0
     property int copyCalls: 0

@@ -142,7 +142,6 @@ pub async fn balance_ws(
         let mut n = 0u32;
         let mut last_state: Option<(f64, f64, Option<String>, i64, bool)> = None;
         let mut last_config_rev = cfg_rev;
-        let force_sent = false;
         loop {
             tokio::select! {
                 _ = tick.tick() => {
@@ -183,7 +182,8 @@ pub async fn balance_ws(
                             break;
                         }
                     }
-                    if total < min_credits && !force_sent {
+                    // The loop breaks right after this branch, so the flag would be dead.
+                    if total < min_credits {
                         // Send the force_disconnect ONCE, then close with a code:
                         // re-sending every tick just spams a dead session.
                         let fd = json!({

@@ -30,7 +30,7 @@ QString localAssetPath(const QString &resourceUrl)
 
 QString batchUnavailableReason()
 {
-    return QStringLiteral("Batch generation is unavailable until the Rust backend exposes a supported job contract.");
+    return QStringLiteral("BATCH GENERATION IS UNAVAILABLE UNTIL THE RUST BACKEND EXPOSES A SUPPORTED JOB CONTRACT.");
 }
 
 const ModelEndpoint *endpointNamed(const ModelVersion &version, QStringView name)
@@ -240,15 +240,15 @@ void ModelRegistryIntegrationTest::rates_and_capabilities()
         const QStringList expectedTiers = expectedIt->fastCredits
             ? QStringList{QStringLiteral("standard"), QStringLiteral("hd")}
             : QStringList{QStringLiteral("standard")};
-        QCOMPARE(tierOptions(version, QStringLiteral("Declare realtime session")), expectedTiers);
-        QVERIFY(tierOptions(version, QStringLiteral("Open realtime signaling")).isEmpty());
+        QCOMPARE(tierOptions(version, QStringLiteral("DECLARE REALTIME SESSION")), expectedTiers);
+        QVERIFY(tierOptions(version, QStringLiteral("OPEN REALTIME SIGNALING")).isEmpty());
 
-        const ModelEndpoint *start = endpointNamed(version, QStringLiteral("Declare realtime session"));
-        const ModelEndpoint *signaling = endpointNamed(version, QStringLiteral("Open realtime signaling"));
-        const ModelEndpoint *prompt = endpointNamed(version, QStringLiteral("Submit prompt"));
-        const ModelEndpoint *reference = endpointNamed(version, QStringLiteral("Set reference image"));
+        const ModelEndpoint *start = endpointNamed(version, QStringLiteral("DECLARE REALTIME SESSION"));
+        const ModelEndpoint *signaling = endpointNamed(version, QStringLiteral("OPEN REALTIME SIGNALING"));
+        const ModelEndpoint *prompt = endpointNamed(version, QStringLiteral("SUBMIT PROMPT"));
+        const ModelEndpoint *reference = endpointNamed(version, QStringLiteral("SET REFERENCE IMAGE"));
         QVERIFY(start && signaling && prompt);
-        QVERIFY(endpointNamed(version, QStringLiteral("End realtime session")));
+        QVERIFY(endpointNamed(version, QStringLiteral("END REALTIME SESSION")));
         QCOMPARE(signaling->pathTemplate, QStringLiteral("/api/v1/realtime/v1/stream"));
         QCOMPARE(prompt->pathTemplate, QStringLiteral("/api/v1/realtime/v1/stream"));
         QVERIFY(!signaling->pathTemplate.contains(QStringLiteral("/api/v1/realtime?")));
@@ -275,7 +275,7 @@ void ModelRegistryIntegrationTest::rates_and_capabilities()
             : version.family == ModelFamily::Restyle ? QStringLiteral("1280x704")
                                                      : QStringLiteral("1280x720");
         QVERIFY2(stream->description.contains(expectedDimensions), qPrintable(stream->description));
-        QVERIFY(stream->description.contains(QStringLiteral("30 frames per second")));
+        QVERIFY(stream->description.contains(QStringLiteral("30 FRAMES PER SECOND")));
 
         if (reference) {
             const ModelParameter *image = parameterNamed(*reference, QStringLiteral("image_data"));
@@ -352,13 +352,13 @@ void ModelRegistryIntegrationTest::media_and_resource_paths()
         QString expectedBatchAbout;
         switch (family.family) {
         case ModelFamily::Lucy:
-            expectedBatchAbout = QStringLiteral("Edit entire videos with text prompts and optional reference images. Lucy supports videos up to 30 minutes, making it easy to edit full videos from start to finish in a single workflow.");
+            expectedBatchAbout = QStringLiteral("EDIT ENTIRE VIDEOS WITH TEXT PROMPTS AND OPTIONAL REFERENCE IMAGES. LUCY SUPPORTS VIDEOS UP TO 30 MINUTES, MAKING IT EASY TO EDIT FULL VIDEOS FROM START TO FINISH IN A SINGLE WORKFLOW.");
             break;
         case ModelFamily::Restyle:
-            expectedBatchAbout = QStringLiteral("Apply a new visual style to entire videos - not just short scenes. LSD Long-Form supports videos of any length up to 30 minutes, making it easy to restyle full videos from start to finish in a single workflow.");
+            expectedBatchAbout = QStringLiteral("APPLY A NEW VISUAL STYLE TO ENTIRE VIDEOS - NOT JUST SHORT SCENES. LSD LONG-FORM SUPPORTS VIDEOS OF ANY LENGTH UP TO 30 MINUTES, MAKING IT EASY TO RESTYLE FULL VIDEOS FROM START TO FINISH IN A SINGLE WORKFLOW.");
             break;
         case ModelFamily::TryOn:
-            expectedBatchAbout = QStringLiteral("Apply garments to a full-length video in one shot. Upload a video of a person along with a reference image of the outfit — or describe it with a prompt — and Lucy Virtual Try-On dresses the subject realistically, preserving motion, body shape, and the surrounding scene from the original clip.");
+            expectedBatchAbout = QStringLiteral("APPLY GARMENTS TO A FULL-LENGTH VIDEO IN ONE SHOT. UPLOAD A VIDEO OF A PERSON ALONG WITH A REFERENCE IMAGE OF THE OUTFIT — OR DESCRIBE IT WITH A PROMPT — AND LUCY VIRTUAL TRY-ON DRESSES THE SUBJECT REALISTICALLY, PRESERVING MOTION, BODY SHAPE, AND THE SURROUNDING SCENE FROM THE ORIGINAL CLIP.");
             break;
         }
         QCOMPARE(family.batchAboutDescription, expectedBatchAbout);

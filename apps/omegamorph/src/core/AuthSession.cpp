@@ -352,19 +352,19 @@ void AuthSession::setResultError(const ApiResult &result, const QString &fallbac
     if (message.isEmpty()) {
         switch (result.failure) {
         case ApiResult::Failure::Transport:
-            message = tr("Cannot reach the authentication server. Your saved session was kept.");
+            message = tr("CANNOT REACH THE AUTHENTICATION SERVER. YOUR SAVED SESSION WAS KEPT.");
             break;
         case ApiResult::Failure::Timeout:
-            message = tr("The authentication server timed out. Your saved session was kept.");
+            message = tr("THE AUTHENTICATION SERVER TIMED OUT. YOUR SAVED SESSION WAS KEPT.");
             break;
         case ApiResult::Failure::InvalidResponse:
-            message = tr("The authentication server returned an invalid response.");
+            message = tr("THE AUTHENTICATION SERVER RETURNED AN INVALID RESPONSE.");
             break;
         case ApiResult::Failure::Configuration:
-            message = tr("The API origin is not configured correctly.");
+            message = tr("THE API ORIGIN IS NOT CONFIGURED CORRECTLY.");
             break;
         default:
-            message = fallback.isEmpty() ? tr("The session could not be refreshed.") : fallback;
+            message = fallback.isEmpty() ? tr("THE SESSION COULD NOT BE REFRESHED.") : fallback;
             break;
         }
     }
@@ -400,19 +400,19 @@ quint64 AuthSession::registerAccount(const QString &email, const QString &passwo
 {
     const QString normalizedEmail = email.trimmed().toLower();
     if (!validEmail(normalizedEmail)) {
-        setError(QStringLiteral("invalid_email"), tr("Enter a valid email address."));
+        setError(QStringLiteral("invalid_email"), tr("ENTER A VALID EMAIL ADDRESS."));
         return 0;
     }
     if (password.toUtf8().size() < 8 || password.toUtf8().size() > 72) {
-        setError(QStringLiteral("invalid_password"), tr("Password must be 8 to 72 bytes."));
+        setError(QStringLiteral("invalid_password"), tr("PASSWORD MUST BE 8 TO 72 BYTES."));
         return 0;
     }
     if (!acceptedTerms) {
-        setError(QStringLiteral("terms_required"), tr("Accept the Terms and Conditions to continue."));
+        setError(QStringLiteral("terms_required"), tr("ACCEPT THE TERMS AND CONDITIONS TO CONTINUE."));
         return 0;
     }
     if (displayName.trimmed().size() > 160 || referralCode.trimmed().size() > 128) {
-        setError(QStringLiteral("invalid_profile"), tr("The display name or referral code is too long."));
+        setError(QStringLiteral("invalid_profile"), tr("THE DISPLAY NAME OR REFERRAL CODE IS TOO LONG."));
         return 0;
     }
     return beginCredential(true, normalizedEmail, password, displayName.trimmed(), true, referralCode);
@@ -422,11 +422,11 @@ quint64 AuthSession::login(const QString &email, const QString &password)
 {
     const QString normalizedEmail = email.trimmed().toLower();
     if (!validEmail(normalizedEmail)) {
-        setError(QStringLiteral("invalid_email"), tr("Enter a valid email address."));
+        setError(QStringLiteral("invalid_email"), tr("ENTER A VALID EMAIL ADDRESS."));
         return 0;
     }
     if (password.toUtf8().size() < 8 || password.toUtf8().size() > 72) {
-        setError(QStringLiteral("invalid_password"), tr("Password must be 8 to 72 bytes."));
+        setError(QStringLiteral("invalid_password"), tr("PASSWORD MUST BE 8 TO 72 BYTES."));
         return 0;
     }
     return beginCredential(false, normalizedEmail, password, {}, false, {});
@@ -442,14 +442,14 @@ quint64 AuthSession::beginCredential(bool registration, const QString &email, co
         return m_credentialOperation;
     if (m_logoutAllOperation != 0) {
         setError(QStringLiteral("request_in_progress"),
-                 tr("Wait for all-device sign-out to finish before signing in again."));
+                 tr("WAIT FOR ALL-DEVICE SIGN-OUT TO FINISH BEFORE SIGNING IN AGAIN."));
         return 0;
     }
     const quint64 supersededLogout = m_logoutOperation;
     m_logoutOperation = 0;
     m_logoutEpoch = 0;
     if (!m_api) {
-        setError(QStringLiteral("configuration"), tr("Authentication is unavailable."));
+        setError(QStringLiteral("configuration"), tr("AUTHENTICATION IS UNAVAILABLE."));
         return 0;
     }
     advanceEpoch(m_epoch);
@@ -475,7 +475,7 @@ quint64 AuthSession::beginCredential(bool registration, const QString &email, co
         ? m_api->registerAccount(email, password, displayName, acceptedTerms, referralCode)
         : m_api->login(email, password);
     if (operation == 0) {
-        setError(QStringLiteral("request_rejected"), tr("The authentication request could not be started."));
+        setError(QStringLiteral("request_rejected"), tr("THE AUTHENTICATION REQUEST COULD NOT BE STARTED."));
         updateBusy();
         return 0;
     }
@@ -503,25 +503,25 @@ void AuthSession::handleCredentialFinished(quint64 operationId, const ApiResult 
     }
     if (!result.ok) {
         if (result.httpStatus == 401) {
-            setError(QStringLiteral("invalid_credentials"), tr("Email or password is incorrect."));
+            setError(QStringLiteral("invalid_credentials"), tr("EMAIL OR PASSWORD IS INCORRECT."));
         } else if (registration && result.httpStatus == 409) {
-            setError(QStringLiteral("email_registered"), tr("An account with this email already exists."));
+            setError(QStringLiteral("email_registered"), tr("AN ACCOUNT WITH THIS EMAIL ALREADY EXISTS."));
         } else if (result.failure == ApiResult::Failure::Http) {
             // Credential endpoints can echo submitted passwords in otherwise
             // unstructured server errors. Never publish that text or an
             // arbitrary server code through the QML-facing error properties.
             if (result.httpStatus == 429) {
                 setError(QStringLiteral("rate_limited"),
-                         tr("Too many attempts. Wait before trying again."));
+                         tr("TOO MANY ATTEMPTS. WAIT BEFORE TRYING AGAIN."));
             } else {
                 setError(QStringLiteral("request_failed"), registration
-                    ? tr("Registration could not be completed.")
-                    : tr("Sign-in could not be completed."));
+                    ? tr("REGISTRATION COULD NOT BE COMPLETED.")
+                    : tr("SIGN-IN COULD NOT BE COMPLETED."));
             }
         } else {
             setResultError(result, registration
-                ? tr("Registration could not be completed.")
-                : tr("Sign-in could not be completed."));
+                ? tr("REGISTRATION COULD NOT BE COMPLETED.")
+                : tr("SIGN-IN COULD NOT BE COMPLETED."));
         }
         if (isCurrentEpoch(requestEpoch))
             finishRestore();
@@ -554,19 +554,19 @@ quint64 AuthSession::requestPasswordReset(const QString &email)
         return 0;
     const QString normalizedEmail = email.trimmed().toLower();
     if (!validEmail(normalizedEmail)) {
-        setError(QStringLiteral("invalid_email"), tr("Enter a valid account email address."));
+        setError(QStringLiteral("invalid_email"), tr("ENTER A VALID ACCOUNT EMAIL ADDRESS."));
         return 0;
     }
     if (m_resetOperation != 0)
         return m_resetOperation;
     if (!m_api) {
-        setError(QStringLiteral("configuration"), tr("Password reset is unavailable."));
+        setError(QStringLiteral("configuration"), tr("PASSWORD RESET IS UNAVAILABLE."));
         return 0;
     }
     clearError();
     const quint64 operation = m_api->requestPasswordReset(normalizedEmail);
     if (operation == 0) {
-        setError(QStringLiteral("request_rejected"), tr("The password reset request could not be started."));
+        setError(QStringLiteral("request_rejected"), tr("THE PASSWORD RESET REQUEST COULD NOT BE STARTED."));
         return 0;
     }
     m_resetOperation = operation;
@@ -583,27 +583,27 @@ quint64 AuthSession::resetPassword(const QString &token, const QString &password
     const QString resetToken = token.trimmed();
     const QString normalizedEmail = email.trimmed().toLower();
     if (resetToken.size() < 16 || !validSecret(resetToken)) {
-        setError(QStringLiteral("invalid_reset_token"), tr("Enter the complete password reset token."));
+        setError(QStringLiteral("invalid_reset_token"), tr("ENTER THE COMPLETE PASSWORD RESET TOKEN."));
         return 0;
     }
     if (password.toUtf8().size() < 8 || password.toUtf8().size() > 72) {
-        setError(QStringLiteral("invalid_password"), tr("The new password must be 8 to 72 bytes."));
+        setError(QStringLiteral("invalid_password"), tr("THE NEW PASSWORD MUST BE 8 TO 72 BYTES."));
         return 0;
     }
     if (!normalizedEmail.isEmpty() && !validEmail(normalizedEmail)) {
-        setError(QStringLiteral("invalid_email"), tr("Enter a valid account email address."));
+        setError(QStringLiteral("invalid_email"), tr("ENTER A VALID ACCOUNT EMAIL ADDRESS."));
         return 0;
     }
     if (m_resetOperation != 0)
         return m_resetOperation;
     if (!m_api) {
-        setError(QStringLiteral("configuration"), tr("Password reset is unavailable."));
+        setError(QStringLiteral("configuration"), tr("PASSWORD RESET IS UNAVAILABLE."));
         return 0;
     }
     clearError();
     const quint64 operation = m_api->resetPassword(resetToken, password, normalizedEmail);
     if (operation == 0) {
-        setError(QStringLiteral("request_rejected"), tr("The password reset could not be started."));
+        setError(QStringLiteral("request_rejected"), tr("THE PASSWORD RESET COULD NOT BE STARTED."));
         return 0;
     }
     m_resetOperation = operation;
@@ -620,20 +620,20 @@ void AuthSession::handleResetFinished(const ApiResult &result, bool completion, 
         return;
     if (!result.ok) {
         if (!completion) {
-            setResultError(result, tr("The password reset email could not be requested."));
+            setResultError(result, tr("THE PASSWORD RESET EMAIL COULD NOT BE REQUESTED."));
         } else if (result.httpStatus == 400 || result.httpStatus == 401
                    || result.httpStatus == 403 || result.httpStatus == 404
                    || result.httpStatus == 410) {
             setError(QStringLiteral("invalid_reset_token"),
-                     tr("The reset token is invalid or expired. Request a new password reset."));
+                     tr("THE RESET TOKEN IS INVALID OR EXPIRED. REQUEST A NEW PASSWORD RESET."));
         } else if (result.httpStatus == 429) {
-            setError(QStringLiteral("rate_limited"), tr("Too many attempts. Wait before trying again."));
+            setError(QStringLiteral("rate_limited"), tr("TOO MANY ATTEMPTS. WAIT BEFORE TRYING AGAIN."));
         } else if (result.failure == ApiResult::Failure::Transport
                    || result.failure == ApiResult::Failure::Timeout) {
             setError(QStringLiteral("reset_unconfirmed"),
-                     tr("The server could not be reached. Your password was not changed locally; verify before signing in."));
+                     tr("THE SERVER COULD NOT BE REACHED. YOUR PASSWORD WAS NOT CHANGED LOCALLY; VERIFY BEFORE SIGNING IN."));
         } else {
-            setError(QStringLiteral("reset_failed"), tr("The password could not be reset. Try again later."));
+            setError(QStringLiteral("reset_failed"), tr("THE PASSWORD COULD NOT BE RESET. TRY AGAIN LATER."));
         }
         return;
     }
@@ -652,18 +652,18 @@ quint64 AuthSession::requestOtpCode(const QString &email)
         return 0;
     const QString normalizedEmail = email.trimmed().toLower();
     if (!validEmail(normalizedEmail)) {
-        setError(QStringLiteral("invalid_email"), tr("Enter a valid account email address."));
+        setError(QStringLiteral("invalid_email"), tr("ENTER A VALID ACCOUNT EMAIL ADDRESS."));
         return 0;
     }
     if (m_otpRequestOperation != 0)
         return m_otpRequestOperation;
     if (m_googleAuthPending) {
         setError(QStringLiteral("request_in_progress"),
-                 tr("Finish the Google sign-in before requesting an email code."));
+                 tr("FINISH THE GOOGLE SIGN-IN BEFORE REQUESTING AN EMAIL CODE."));
         return 0;
     }
     if (!m_api) {
-        setError(QStringLiteral("configuration"), tr("Email code sign-in is unavailable."));
+        setError(QStringLiteral("configuration"), tr("EMAIL CODE SIGN-IN IS UNAVAILABLE."));
         return 0;
     }
     clearError();
@@ -675,7 +675,7 @@ quint64 AuthSession::requestOtpCode(const QString &email)
         m_api->cancelOperation(supersededCredential);
     const quint64 operation = m_api->requestOtpCode(normalizedEmail);
     if (operation == 0) {
-        setError(QStringLiteral("request_rejected"), tr("The code request could not be started."));
+        setError(QStringLiteral("request_rejected"), tr("THE CODE REQUEST COULD NOT BE STARTED."));
         updateBusy();
         return 0;
     }
@@ -697,22 +697,22 @@ quint64 AuthSession::verifyOtpCode(const QString &email, const QString &code)
             normalizedCode.append(ch);
     }
     if (!validEmail(normalizedEmail)) {
-        setError(QStringLiteral("invalid_email"), tr("Enter a valid account email address."));
+        setError(QStringLiteral("invalid_email"), tr("ENTER A VALID ACCOUNT EMAIL ADDRESS."));
         return 0;
     }
     if (normalizedCode.isEmpty()) {
-        setError(QStringLiteral("invalid_code"), tr("Enter the code from your email."));
+        setError(QStringLiteral("invalid_code"), tr("ENTER THE CODE FROM YOUR EMAIL."));
         return 0;
     }
     if (m_otpVerifyOperation != 0)
         return m_otpVerifyOperation;
     if (m_otpRequestOperation != 0) {
         setError(QStringLiteral("request_in_progress"),
-                 tr("Wait for the current code request to finish."));
+                 tr("WAIT FOR THE CURRENT CODE REQUEST TO FINISH."));
         return 0;
     }
     if (!m_api) {
-        setError(QStringLiteral("configuration"), tr("Email code sign-in is unavailable."));
+        setError(QStringLiteral("configuration"), tr("EMAIL CODE SIGN-IN IS UNAVAILABLE."));
         return 0;
     }
     clearError();
@@ -733,7 +733,7 @@ quint64 AuthSession::verifyOtpCode(const QString &email, const QString &code)
     finishRestore();
     const quint64 operation = m_api->verifyOtpCode(normalizedEmail, normalizedCode);
     if (operation == 0) {
-        setError(QStringLiteral("request_rejected"), tr("The code verification could not be started."));
+        setError(QStringLiteral("request_rejected"), tr("THE CODE VERIFICATION COULD NOT BE STARTED."));
         updateBusy();
         return 0;
     }
@@ -761,18 +761,18 @@ void AuthSession::handleOtpRequestFinished(const ApiResult &result, quint64 epoc
     if (!result.ok) {
         setOtpCodeSent(false);
         if (result.httpStatus == 429) {
-            setError(QStringLiteral("rate_limited"), tr("Too many code requests. Wait before trying again."));
+            setError(QStringLiteral("rate_limited"), tr("TOO MANY CODE REQUESTS. WAIT BEFORE TRYING AGAIN."));
         } else if (result.httpStatus == 400 || result.httpStatus == 422) {
-            setError(QStringLiteral("invalid_email"), tr("That email cannot receive a sign-in code."));
+            setError(QStringLiteral("invalid_email"), tr("THAT EMAIL CANNOT RECEIVE A SIGN-IN CODE."));
         } else if (result.httpStatus == 500 || result.httpStatus == 503) {
             setError(QStringLiteral("otp_unavailable"),
-                     tr("Email code delivery is unavailable right now. Try again later."));
+                     tr("EMAIL CODE DELIVERY IS UNAVAILABLE RIGHT NOW. TRY AGAIN LATER."));
         } else if (result.failure == ApiResult::Failure::Transport
                    || result.failure == ApiResult::Failure::Timeout) {
             setError(QStringLiteral("otp_unconfirmed"),
-                     tr("The server could not be reached. No code was sent."));
+                     tr("THE SERVER COULD NOT BE REACHED. NO CODE WAS SENT."));
         } else {
-            setError(QStringLiteral("otp_request_failed"), tr("The code could not be requested."));
+            setError(QStringLiteral("otp_request_failed"), tr("THE CODE COULD NOT BE REQUESTED."));
         }
         return;
     }
@@ -792,19 +792,19 @@ void AuthSession::handleOtpVerifyFinished(const ApiResult &result, quint64 epoch
     }
     if (!result.ok) {
         if (result.httpStatus == 400 || result.httpStatus == 401 || result.httpStatus == 422) {
-            setError(QStringLiteral("invalid_code"), tr("That code is incorrect or expired. Request a new one."));
+            setError(QStringLiteral("invalid_code"), tr("THAT CODE IS INCORRECT OR EXPIRED. REQUEST A NEW ONE."));
             setOtpCodeSent(false);
         } else if (result.httpStatus == 429) {
-            setError(QStringLiteral("rate_limited"), tr("Too many attempts. Wait before trying again."));
+            setError(QStringLiteral("rate_limited"), tr("TOO MANY ATTEMPTS. WAIT BEFORE TRYING AGAIN."));
         } else if (result.httpStatus == 410) {
-            setError(QStringLiteral("code_expired"), tr("The code expired. Request a new one."));
+            setError(QStringLiteral("code_expired"), tr("THE CODE EXPIRED. REQUEST A NEW ONE."));
             setOtpCodeSent(false);
         } else if (result.failure == ApiResult::Failure::Transport
                    || result.failure == ApiResult::Failure::Timeout) {
             setError(QStringLiteral("otp_unconfirmed"),
-                     tr("The server could not be reached. The code was not verified."));
+                     tr("THE SERVER COULD NOT BE REACHED. THE CODE WAS NOT VERIFIED."));
         } else {
-            setError(QStringLiteral("otp_failed"), tr("The code could not be verified."));
+            setError(QStringLiteral("otp_failed"), tr("THE CODE COULD NOT BE VERIFIED."));
         }
         Q_UNUSED(requestEpoch)
         return;
@@ -869,14 +869,14 @@ quint64 AuthSession::startGoogleAuth()
     if (m_googleStartOperation != 0)
         return m_googleStartOperation;
     if (!m_api) {
-        setError(QStringLiteral("configuration"), tr("Google sign-in is unavailable."));
+        setError(QStringLiteral("configuration"), tr("GOOGLE SIGN-IN IS UNAVAILABLE."));
         return 0;
     }
     clearError();
     advanceEpoch(m_epoch);
     const quint64 operation = m_api->startGoogleAuth();
     if (operation == 0) {
-        setError(QStringLiteral("request_rejected"), tr("Google sign-in could not be started."));
+        setError(QStringLiteral("request_rejected"), tr("GOOGLE SIGN-IN COULD NOT BE STARTED."));
         updateBusy();
         return 0;
     }
@@ -895,11 +895,11 @@ void AuthSession::handleGoogleStartFinished(const ApiResult &result, quint64 epo
     if (!result.ok) {
         if (result.httpStatus == 400) {
             setError(QStringLiteral("google_unavailable"),
-                     tr("Google sign-in is not available on this server."));
+                     tr("GOOGLE SIGN-IN IS NOT AVAILABLE ON THIS SERVER."));
         } else if (result.httpStatus == 429) {
-            setError(QStringLiteral("rate_limited"), tr("Too many attempts. Wait before trying again."));
+            setError(QStringLiteral("rate_limited"), tr("TOO MANY ATTEMPTS. WAIT BEFORE TRYING AGAIN."));
         } else {
-            setError(QStringLiteral("google_failed"), tr("Google sign-in could not be started."));
+            setError(QStringLiteral("google_failed"), tr("GOOGLE SIGN-IN COULD NOT BE STARTED."));
         }
         return;
     }
@@ -909,7 +909,7 @@ void AuthSession::handleGoogleStartFinished(const ApiResult &result, quint64 epo
     if (m_googleState.isEmpty() || m_googleVerifier.isEmpty() || urlText.isEmpty()) {
         m_googleState.clear();
         m_googleVerifier.clear();
-        setError(QStringLiteral("google_failed"), tr("Google sign-in could not be started."));
+        setError(QStringLiteral("google_failed"), tr("GOOGLE SIGN-IN COULD NOT BE STARTED."));
         return;
     }
     m_googlePollAttempts = 0;
@@ -970,8 +970,8 @@ void AuthSession::pollGoogleAuthTick()
     if (m_googlePollAttempts >= kGooglePollAttempts) {
         setGoogleAuthPending(false);
         setError(QStringLiteral("google_timeout"),
-                 tr("Google sign-in timed out. Try again."));
-        emit googleAuthFailed(tr("Google sign-in timed out. Try again."));
+                 tr("GOOGLE SIGN-IN TIMED OUT. TRY AGAIN."));
+        emit googleAuthFailed(tr("GOOGLE SIGN-IN TIMED OUT. TRY AGAIN."));
         return;
     }
     ++m_googlePollAttempts;
@@ -990,8 +990,8 @@ void AuthSession::handleGooglePollFinished(const ApiResult &result, quint64 epoc
             return;
         }
         setGoogleAuthPending(false);
-        setError(QStringLiteral("google_failed"), tr("Google sign-in could not be completed."));
-        emit googleAuthFailed(tr("Google sign-in could not be completed."));
+        setError(QStringLiteral("google_failed"), tr("GOOGLE SIGN-IN COULD NOT BE COMPLETED."));
+        emit googleAuthFailed(tr("GOOGLE SIGN-IN COULD NOT BE COMPLETED."));
         return;
     }
     const QString ticket = result.data.value(QStringLiteral("ticket")).toString();
@@ -1003,7 +1003,7 @@ void AuthSession::handleGooglePollFinished(const ApiResult &result, quint64 epoc
     const quint64 exchange = exchangeGoogleAuth(ticket, m_googleVerifier);
     if (exchange == 0) {
         setGoogleAuthPending(false);
-        emit googleAuthFailed(tr("Google sign-in could not be completed."));
+        emit googleAuthFailed(tr("GOOGLE SIGN-IN COULD NOT BE COMPLETED."));
     }
 }
 
@@ -1032,7 +1032,7 @@ quint64 AuthSession::exchangeGoogleAuth(const QString &ticket, const QString &ve
     finishRestore();
     const quint64 operation = m_api->exchangeGoogleAuth(ticket, verifier);
     if (operation == 0) {
-        setError(QStringLiteral("request_rejected"), tr("Google sign-in could not be completed."));
+        setError(QStringLiteral("request_rejected"), tr("GOOGLE SIGN-IN COULD NOT BE COMPLETED."));
         updateBusy();
         return 0;
     }
@@ -1052,15 +1052,15 @@ void AuthSession::handleGoogleExchangeFinished(const ApiResult &result, quint64 
     if (!result.ok) {
         if (result.httpStatus == 400 || result.httpStatus == 401 || result.httpStatus == 410) {
             setError(QStringLiteral("google_expired"),
-                     tr("The Google sign-in expired. Try again."));
+                     tr("THE GOOGLE SIGN-IN EXPIRED. TRY AGAIN."));
         } else if (result.httpStatus == 429) {
-            setError(QStringLiteral("rate_limited"), tr("Too many attempts. Wait before trying again."));
+            setError(QStringLiteral("rate_limited"), tr("TOO MANY ATTEMPTS. WAIT BEFORE TRYING AGAIN."));
         } else if (result.failure == ApiResult::Failure::Transport
                    || result.failure == ApiResult::Failure::Timeout) {
             setError(QStringLiteral("google_unconfirmed"),
-                     tr("The server could not be reached. Sign-in was not completed."));
+                     tr("THE SERVER COULD NOT BE REACHED. SIGN-IN WAS NOT COMPLETED."));
         } else {
-            setError(QStringLiteral("google_failed"), tr("Google sign-in could not be completed."));
+            setError(QStringLiteral("google_failed"), tr("GOOGLE SIGN-IN COULD NOT BE COMPLETED."));
         }
         emit googleAuthFailed(errorMessage());
         return;
@@ -1115,13 +1115,13 @@ quint64 AuthSession::logoutAll()
         return m_logoutAllOperation;
     if (!m_api || !m_authenticated || !validSecret(m_accessToken)) {
         setError(QStringLiteral("authentication_required"),
-                 tr("An authenticated access token is required to sign out all devices."));
+                 tr("AN AUTHENTICATED ACCESS TOKEN IS REQUIRED TO SIGN OUT ALL DEVICES."));
         return 0;
     }
     clearError();
     const quint64 operation = m_api->logoutAll();
     if (operation == 0) {
-        setError(QStringLiteral("request_rejected"), tr("The all-device sign-out could not be started."));
+        setError(QStringLiteral("request_rejected"), tr("THE ALL-DEVICE SIGN-OUT COULD NOT BE STARTED."));
         return 0;
     }
     m_logoutAllOperation = operation;
@@ -1142,7 +1142,7 @@ void AuthSession::handleLogoutAllFinished(const ApiResult &result, quint64 epoch
         return;
     }
     if (!result.cancelled)
-        setResultError(result, tr("All devices could not be signed out. This session was kept."));
+        setResultError(result, tr("ALL DEVICES COULD NOT BE SIGNED OUT. THIS SESSION WAS KEPT."));
     if (result.failure == ApiResult::Failure::Http
         && (result.httpStatus == 401 || result.httpStatus == 403))
         clearSession(true);
@@ -1169,7 +1169,7 @@ void AuthSession::handleProfileFinished(const ApiResult &result, quint64 epoch)
             && (result.httpStatus == 401 || result.httpStatus == 403
                 || result.httpStatus == 404 || result.httpStatus == 410)) {
             setError(QStringLiteral("authentication_expired"),
-                     tr("The session could not be refreshed."));
+                     tr("THE SESSION COULD NOT BE REFRESHED."));
             clearSession(true);
         }
         return;
@@ -1180,7 +1180,7 @@ void AuthSession::handleProfileFinished(const ApiResult &result, quint64 epoch)
     if (!userId().isEmpty()
         && boundedText(candidate.value(QStringLiteral("id")), 160) != userId()) {
         setError(QStringLiteral("invalid_response"),
-                 tr("The authentication server returned an invalid account profile."));
+                 tr("THE AUTHENTICATION SERVER RETURNED AN INVALID ACCOUNT PROFILE."));
         return;
     }
     const bool applied = applyProfile(candidate);
@@ -1188,7 +1188,7 @@ void AuthSession::handleProfileFinished(const ApiResult &result, quint64 epoch)
         return;
     if (!applied) {
         setError(QStringLiteral("invalid_response"),
-                 tr("The authentication server returned an invalid account profile."));
+                 tr("THE AUTHENTICATION SERVER RETURNED AN INVALID ACCOUNT PROFILE."));
     }
 }
 
@@ -1200,7 +1200,7 @@ quint64 AuthSession::restoreSession()
         SecureStore::remove(kRefreshKey);
         setStoredSession(false);
         setError(QStringLiteral("storage_not_os_backed"),
-                 tr("The saved session could not be read. Please sign in again."));
+                 tr("THE SAVED SESSION COULD NOT BE READ. PLEASE SIGN IN AGAIN."));
         finishRestore();
         return 0;
     }
@@ -1225,7 +1225,7 @@ quint64 AuthSession::restoreSession()
     if (!isCurrentEpoch(restoreEpoch))
         return 0;
     if (!m_api) {
-        setError(QStringLiteral("configuration"), tr("Authentication is unavailable."));
+        setError(QStringLiteral("configuration"), tr("AUTHENTICATION IS UNAVAILABLE."));
         finishRestore();
         return 0;
     }
@@ -1259,10 +1259,10 @@ quint64 AuthSession::restoreSession()
             setStoredSession(storageUnavailable);
             if (storageUnavailable) {
                 setError(QStringLiteral("storage_unavailable"),
-                         tr("Secure credential storage is unavailable. Any saved session was kept; try again when it is available."));
+                         tr("SECURE CREDENTIAL STORAGE IS UNAVAILABLE. ANY SAVED SESSION WAS KEPT; TRY AGAIN WHEN IT IS AVAILABLE."));
             } else {
                 setError(QStringLiteral("storage_invalid"),
-                         tr("The saved session could not be read. Please sign in again."));
+                         tr("THE SAVED SESSION COULD NOT BE READ. PLEASE SIGN IN AGAIN."));
             }
             finishRestore();
             return 0;
@@ -1295,13 +1295,13 @@ quint64 AuthSession::beginRefresh(bool restoring)
         return m_refreshOperation;
     }
     if (!m_api) {
-        setError(QStringLiteral("configuration"), tr("Authentication is unavailable."));
+        setError(QStringLiteral("configuration"), tr("AUTHENTICATION IS UNAVAILABLE."));
         if (restoring)
             finishRestore();
         return 0;
     }
     if (!validSecret(m_refreshToken)) {
-        setError(QStringLiteral("authentication_required"), tr("Sign in to refresh your session."));
+        setError(QStringLiteral("authentication_required"), tr("SIGN IN TO REFRESH YOUR SESSION."));
         if (m_api->refreshPending())
             m_api->failRefresh();
         if (restoring)
@@ -1310,7 +1310,7 @@ quint64 AuthSession::beginRefresh(bool restoring)
     }
     if (!SecureStore::remove(kRefreshKey)) {
         setError(QStringLiteral("storage_unavailable"),
-                 tr("Secure credential storage is unavailable. Any saved session was kept; try again when it is available."));
+                 tr("SECURE CREDENTIAL STORAGE IS UNAVAILABLE. ANY SAVED SESSION WAS KEPT; TRY AGAIN WHEN IT IS AVAILABLE."));
         if (m_api->refreshPending())
             m_api->failRefresh();
         if (restoring)
@@ -1320,7 +1320,7 @@ quint64 AuthSession::beginRefresh(bool restoring)
     setStoredSession(false);
     const quint64 operation = m_api->refreshSession(m_refreshToken);
     if (operation == 0) {
-        setError(QStringLiteral("request_rejected"), tr("The refresh request could not be started."));
+        setError(QStringLiteral("request_rejected"), tr("THE REFRESH REQUEST COULD NOT BE STARTED."));
         if (m_api->refreshPending())
             m_api->failRefresh();
         if (restoring)
@@ -1357,7 +1357,7 @@ void AuthSession::handleRequestFinished(quint64 operationId, const ApiResult &re
             clearError();
         else
             setError(QStringLiteral("logout_unconfirmed"),
-                     tr("Signed out on this device, but server logout could not be confirmed."));
+                     tr("SIGNED OUT ON THIS DEVICE, BUT SERVER LOGOUT COULD NOT BE CONFIRMED."));
         emit logoutCompleted(result.ok);
         return;
     }
@@ -1499,27 +1499,27 @@ bool AuthSession::applyAuthPayload(const QVariantMap &payload, bool requireCurre
         || boundedText(user.value(QStringLiteral("id")), 160).isEmpty()
         || boundedText(user.value(QStringLiteral("email")), 320).isEmpty()) {
         setError(QStringLiteral("invalid_response"),
-                 tr("The authentication server returned an incomplete session."));
+                 tr("THE AUTHENTICATION SERVER RETURNED AN INCOMPLETE SESSION."));
         return false;
     }
     if (requireCurrentIdentity && m_authenticated && !userId().isEmpty()
         && boundedText(user.value(QStringLiteral("id")), 160) != userId()) {
         setError(QStringLiteral("invalid_response"),
-                 tr("The authentication server returned an invalid account profile."));
+                 tr("THE AUTHENTICATION SERVER RETURNED AN INVALID ACCOUNT PROFILE."));
         return false;
     }
     const QString audience = tokenAudience(access);
     if (audience.isEmpty() || !m_api
         || !ApiClient::productIdentityMatches(m_api->productId(), audience)) {
         setError(QStringLiteral("invalid_token_audience"),
-                 tr("The authentication server returned an incomplete session."));
+                 tr("THE AUTHENTICATION SERVER RETURNED AN INCOMPLETE SESSION."));
         return false;
     }
     const QString product = boundedText(user.value(QStringLiteral("product")), 64);
     if (!product.isEmpty()
         && !ApiClient::productIdentityMatches(m_api->productId(), product)) {
         setError(QStringLiteral("invalid_token_product"),
-                 tr("The authentication server returned an invalid account profile."));
+                 tr("THE AUTHENTICATION SERVER RETURNED AN INVALID ACCOUNT PROFILE."));
         return false;
     }
     clearError();
@@ -1528,7 +1528,7 @@ bool AuthSession::applyAuthPayload(const QVariantMap &payload, bool requireCurre
     if (!applyProfile(user)) {
         if (isCurrentEpoch(expectedEpoch)) {
             setError(QStringLiteral("invalid_response"),
-                     tr("The authentication server returned an invalid account profile."));
+                     tr("THE AUTHENTICATION SERVER RETURNED AN INVALID ACCOUNT PROFILE."));
         }
         return false;
     }
@@ -1630,7 +1630,7 @@ bool AuthSession::persistRefreshToken()
     SecureStore::remove(kRefreshKey);
     setStoredSession(false);
     setError(QStringLiteral("session_not_persisted"),
-             tr("Secure credential storage is unavailable. Any saved session was kept; try again when it is available."));
+             tr("SECURE CREDENTIAL STORAGE IS UNAVAILABLE. ANY SAVED SESSION WAS KEPT; TRY AGAIN WHEN IT IS AVAILABLE."));
     return false;
 }
 

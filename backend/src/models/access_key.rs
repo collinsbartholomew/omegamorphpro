@@ -38,7 +38,7 @@ impl AccessKey {
     pub fn new(plan: &str, credits: f64) -> Self {
         let now = chrono::Utc::now();
         let key = gen_key();
-        let key_hash = crate::routes::auth::hash_token(&key);
+        let key_hash = crate::routes::auth::hash_token_purpose(crate::routes::auth::CRED_LICENSE, &key);
         Self {
             id: Uuid::new_v4().to_string(),
             key,

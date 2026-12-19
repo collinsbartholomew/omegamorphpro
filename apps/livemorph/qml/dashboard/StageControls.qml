@@ -36,8 +36,8 @@ Rectangle {
         if (Session.activeCharacterId.length > 0)
             return Session.activeCharacterName
         if (Session.activeCharacterImage.length > 0 || Session.activePrompt.length > 0)
-            return qsTr("Custom")
-        return qsTr("No character")
+            return qsTr("CUSTOM")
+        return qsTr("NO CHARACTER")
     }
 
     RowLayout {
@@ -68,7 +68,7 @@ Rectangle {
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
             Accessible.focusable: true
-            Accessible.name: qsTr("Camera source: %1").arg(CameraCtrl.currentDeviceName)
+            Accessible.name: qsTr("CAMERA SOURCE: %1").arg(CameraCtrl.currentDeviceName)
             enabled: !Session.isActive && CameraCtrl.deviceCount > 0
             function togglePopup() {
                 if (!camButton.enabled) return
@@ -116,8 +116,8 @@ Rectangle {
                 anchors.bottom: parent.top
                 anchors.bottomMargin: 6
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: Session.isActive ? qsTr("Stop the swap to switch cameras.")
-                      : (CameraCtrl.deviceCount === 0 ? qsTr("No cameras detected") : "")
+                text: Session.isActive ? qsTr("STOP THE SWAP TO SWITCH CAMERAS.")
+                      : (CameraCtrl.deviceCount === 0 ? qsTr("NO CAMERAS DETECTED") : "")
                 visible: text.length > 0
                 shown: camMa.containsMouse
             }
@@ -239,7 +239,7 @@ Rectangle {
                             activeFocusOnTab: true
                             Accessible.role: Accessible.Button
                             Accessible.focusable: true
-                            Accessible.name: qsTr("Camera: %1").arg(modelData)
+                            Accessible.name: qsTr("CAMERA: %1").arg(modelData)
                             Keys.onReturnPressed: function(event) { devRow.pick(); event.accepted = true }
                             Keys.onSpacePressed: function(event) { devRow.pick(); event.accepted = true }
                             Keys.onEnterPressed: function(event) { devRow.pick(); event.accepted = true }
@@ -301,7 +301,7 @@ Rectangle {
 
             IconButton {
                 name: "flip-horizontal-2"
-                accessibleName: qsTr("Toggle preview mirror")
+                accessibleName: qsTr("TOGGLE PREVIEW MIRROR")
                 iconSize: 15
                 iconColor: Config.mirrorCamera ? Colors.accent : Colors.textMuted
                 radius: Theme.radiusSm
@@ -312,15 +312,15 @@ Rectangle {
                     anchors.bottomMargin: 6
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: Config.mirrorCamera
-                        ? qsTr("Preview mirror: on. The streamed output is never mirrored.")
-                        : qsTr("Preview mirror: off. The streamed output is never mirrored.")
+                        ? qsTr("PREVIEW MIRROR: ON. THE STREAMED OUTPUT IS NEVER MIRRORED.")
+                        : qsTr("PREVIEW MIRROR: OFF. THE STREAMED OUTPUT IS NEVER MIRRORED.")
                     shown: parent.hovered
                 }
             }
             IconButton {
                 id: privacyBtn
                 name: Config.showCameraBeforeSwap ? "eye" : "eye-off"
-                accessibleName: qsTr("Toggle camera between swaps")
+                accessibleName: qsTr("TOGGLE CAMERA BETWEEN SWAPS")
                 iconSize: 15
                 iconColor: Config.showCameraBeforeSwap ? Colors.textMuted : Colors.accent
                 radius: Theme.radiusSm
@@ -330,13 +330,13 @@ Rectangle {
                     anchors.bottom: parent.top
                     anchors.bottomMargin: 6
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: !Config.showCameraBeforeSwap ? qsTr("Swap output only: your camera stays hidden") : qsTr("Your camera can show between swaps")
+                    text: !Config.showCameraBeforeSwap ? qsTr("SWAP OUTPUT ONLY: YOUR CAMERA STAYS HIDDEN") : qsTr("YOUR CAMERA CAN SHOW BETWEEN SWAPS")
                     shown: parent.hovered
                 }
             }
             IconButton {
                 name: "pencil-line"
-                accessibleName: qsTr("Toggle prompt bar")
+                accessibleName: qsTr("TOGGLE PROMPT BAR")
                 iconSize: 15
                 iconColor: Config.promptBarVisible ? Colors.accent : Colors.textMuted
                 radius: Theme.radiusSm
@@ -346,13 +346,13 @@ Rectangle {
                     anchors.bottom: parent.top
                     anchors.bottomMargin: 6
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: Config.promptBarVisible ? qsTr("Hide prompt bar") : qsTr("Show prompt bar")
+                    text: Config.promptBarVisible ? qsTr("HIDE PROMPT BAR") : qsTr("SHOW PROMPT BAR")
                     shown: parent.hovered
                 }
             }
             IconButton {
                 name: "image"
-                accessibleName: qsTr("Toggle scene mode")
+                accessibleName: qsTr("TOGGLE SCENE MODE")
                 iconSize: 15
                 iconColor: Session.sceneEnabled ? Colors.accent : Colors.textMuted
                 radius: Theme.radiusSm
@@ -398,18 +398,23 @@ Rectangle {
                 id: engSeg
                 property bool hdAllowed: App.hdAvailable
                 property double hdRate: Session.hdActive ? Session.creditsPerSecond : Session.creditsPerSecond * (Backend.hdMultiplier > 1 ? Backend.hdMultiplier : 1)
+                // tip/icon must stay in the model: SegmentedControl reads
+                // modelData.icon and modelData.tip (it has no callback API).
+                // The engine segment set is tiny and bounded, so the delegate
+                // recreation cost on a rate/HD change is negligible.
                 model: [
-                    { label: qsTr("Standard"), value: "standard",
+                    { label: qsTr("STANDARD"), value: "standard",
                       tip: Session.isActive
-                          ? qsTr("Stop the swap to switch engines.")
-                          : qsTr("Watermark-free, 2 credits/sec. Works on most networks.") },
+                          ? qsTr("STOP THE SWAP TO SWITCH ENGINES.")
+                          : qsTr("WATERMARK-FREE, %1 CREDITS/SEC. WORKS ON MOST NETWORKS.")
+                            .arg(Session.creditsPerSecond.toFixed(0)) },
                     { label: qsTr("HD"), value: "hd",
                       icon: engSeg.hdAllowed ? "" : "lock",
                       tip: !engSeg.hdAllowed
-                          ? qsTr("HD unlocks with a Starter pack ($60) or larger.")
+                          ? qsTr("HD UNLOCKS WITH A CREDIT PACK. IT IS NOT AVAILABLE ON THE FREE TRIAL.")
                           : (Session.isActive
-                              ? qsTr("Stop the swap to switch engines.")
-                              : qsTr("Smooth 30fps, watermark-free. %1 credits/sec.").arg(engSeg.hdRate.toFixed(0))) }
+                              ? qsTr("STOP THE SWAP TO SWITCH ENGINES.")
+                              : qsTr("SMOOTH 30FPS, WATERMARK-FREE. %1 CREDITS/SEC.").arg(engSeg.hdRate.toFixed(0))) }
                 ]
                 currentValue: App.swapTier
                 onActivated: (v) => {
@@ -437,7 +442,7 @@ Rectangle {
             Text {
                 id: rateLbl
                 anchors.centerIn: parent
-                text: qsTr("%1 cr/sec").arg(ratePill.isHd ? engSeg.hdRate.toFixed(0) : Session.creditsPerSecond.toFixed(0))
+                text: qsTr("%1 CR/SEC").arg(ratePill.isHd ? engSeg.hdRate.toFixed(0) : Session.creditsPerSecond.toFixed(0))
                 color: ratePill.isHd ? Colors.accentHover : Colors.textMuted
                 font.pixelSize: Theme.fontMicro.pixelSize
                 font.family: Theme.fontMono.family
@@ -447,8 +452,8 @@ Rectangle {
                 anchors.bottomMargin: 6
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: ratePill.isHd
-                    ? qsTr("HD bills %1 credits/sec. Your balance runs down faster than Standard.").arg(engSeg.hdRate.toFixed(0))
-                    : qsTr("This engine uses %1 credits for every second of live swap.").arg(Session.creditsPerSecond.toFixed(0))
+                    ? qsTr("HD BILLS %1 CREDITS/SEC. YOUR BALANCE RUNS DOWN FASTER THAN STANDARD.").arg(engSeg.hdRate.toFixed(0))
+                    : qsTr("THIS ENGINE USES %1 CREDITS FOR EVERY SECOND OF LIVE SWAP.").arg(Session.creditsPerSecond.toFixed(0))
                 shown: ratePillMa.containsMouse
             }
             MouseArea {
@@ -466,7 +471,7 @@ Rectangle {
         Item {
             id: workChip
             property string workingLabel: root.workingWithLabel()
-            property bool hasCharacter: workingLabel !== qsTr("No character")
+            property bool hasCharacter: workingLabel !== qsTr("NO CHARACTER")
             // Narrow stage strip: drop the chip (the character is visible in
             // the workshop anyway) instead of clipping the row.
             visible: parent.width > Theme.stageControlsNarrow
@@ -554,6 +559,7 @@ Rectangle {
                     visible: workChip.hasCharacter && Session.activeCharacterImage.length > 0
                     width: 20; height: 20
                     source: Session.activeCharacterImage
+                    sourceSize: Qt.size(40, 40)
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     anchors.verticalCenter: parent.verticalCenter
@@ -588,7 +594,7 @@ Rectangle {
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
                     Accessible.focusable: true
-                    Accessible.name: qsTr("Clear character")
+                    Accessible.name: qsTr("CLEAR CHARACTER")
                     function clear() { Session.setActiveCharacter("", "", "", "") }
                     Keys.onReturnPressed: function(event) { clearBtn.clear(); event.accepted = true }
                     Keys.onSpacePressed: function(event) { clearBtn.clear(); event.accepted = true }
@@ -633,7 +639,7 @@ Rectangle {
                 anchors.bottomMargin: 6
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: workChip.hasCharacter && workChip.activeIsStarter
-                      ? qsTr("Working with: %1").arg(workChip.workingLabel)
+                      ? qsTr("WORKING WITH: %1").arg(workChip.workingLabel)
                       : ""
                 visible: text.length > 0
                 shown: workMa.containsMouse
@@ -642,7 +648,7 @@ Rectangle {
                 anchors.bottom: parent.top
                 anchors.bottomMargin: 6
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Clear character")
+                text: qsTr("CLEAR CHARACTER")
                 shown: clearMa.containsMouse
             }
         }

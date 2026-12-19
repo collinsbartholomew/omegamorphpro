@@ -7,6 +7,7 @@ BrandingFooter 1.0 components/BrandingFooter.qml
 BuyCreditsDrawer 1.0 components/BuyCreditsDrawer.qml
 CheckoutSheet 1.0 components/CheckoutSheet.qml
 ConfirmDialog 1.0 components/ConfirmDialog.qml
+FlutterwaveCardForm 1.0 components/FlutterwaveCardForm.qml
 FocusRing 1.0 components/FocusRing.qml
 GhostButton 1.0 components/GhostButton.qml
 HelpDrawer 1.0 components/HelpDrawer.qml

@@ -27,12 +27,12 @@ Item {
 
     function tabTitle() {
         switch (activeTab) {
-        case "camera": return qsTr("Camera")
-        case "stream": return qsTr("Stream output")
-        case "recording": return qsTr("Recording")
-        case "account": return qsTr("Account and billing")
-        case "about": return qsTr("About LiveMorph")
-        default: return qsTr("General")
+        case "camera": return qsTr("CAMERA")
+        case "stream": return qsTr("STREAM OUTPUT")
+        case "recording": return qsTr("RECORDING")
+        case "account": return qsTr("ACCOUNT AND BILLING")
+        case "about": return qsTr("ABOUT LIVEMORPH")
+        default: return qsTr("GENERAL")
         }
     }
 
@@ -75,7 +75,7 @@ Item {
     // session/firstSwapDone with no NOTIFY) — poll briefly while open so the
     // PiP "first-run override" label/help never goes stale.
     Timer {
-        interval: 1000
+        interval: 2000
         repeat: true
         running: root.open
         onTriggered: root.refreshFirstSwapDone()
@@ -120,24 +120,24 @@ Item {
         const candidate = decartKeyField.text
         if (candidate.trim().length === 0) {
             decartKeyField.text = ""
-            App.notify(qsTr("Enter a non-empty Decart API key before saving"), "warning")
+            App.notify(qsTr("ENTER A NON-EMPTY DECART API KEY BEFORE SAVING"), "warning")
             return
         }
         const saved = Config.saveCustomDecartKey(candidate)
         decartKeyField.text = ""
         if (saved)
-            App.notify(qsTr("Decart API key saved securely. Direct mode remains off until you enable it."), "success")
+            App.notify(qsTr("DECART API KEY SAVED SECURELY. DIRECT MODE REMAINS OFF UNTIL YOU ENABLE IT."), "success")
         else
-            App.notify(qsTr("The Decart API key could not be saved securely. No key was changed."), "error")
+            App.notify(qsTr("THE DECART API KEY COULD NOT BE SAVED SECURELY. NO KEY WAS CHANGED."), "error")
     }
 
     function clearDecartKey() {
         decartKeyField.text = ""
         const cleared = Config.clearCustomDecartKey()
         if (cleared)
-            App.notify(qsTr("Custom Decart key cleared. Normal backend-billed mode is active."), "success")
+            App.notify(qsTr("CUSTOM DECART KEY CLEARED. NORMAL BACKEND-BILLED MODE IS ACTIVE."), "success")
         else
-            App.notify(qsTr("Direct mode was disabled, but the saved key could not be removed. Try again."), "error")
+            App.notify(qsTr("DIRECT MODE WAS DISABLED, BUT THE SAVED KEY COULD NOT BE REMOVED. TRY AGAIN."), "error")
     }
 
     // ── Dropdown popups join the App modal stack ──
@@ -271,7 +271,7 @@ Item {
                         Layout.fillWidth: true
                         spacing: 2
                         Text {
-                            text: qsTr("Settings")
+                            text: qsTr("SETTINGS")
                             color: Colors.textPrimary
                             font.pixelSize: Theme.fontTitle.pixelSize
                             font.weight: Font.Bold
@@ -285,6 +285,7 @@ Item {
                     }
                     IconButton {
                         name: "help-circle"
+                        accessibleName: qsTr("HELP")
                         iconSize: 15
                         width: 30; height: 30
                         radius: Theme.radiusXs
@@ -297,13 +298,13 @@ Item {
                             anchors.top: parent.bottom
                             anchors.topMargin: 6
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: qsTr("Help")
+                            text: qsTr("HELP")
                             shown: parent.hovered
                         }
                     }
                     IconButton {
                         name: "x"
-                        accessibleName: qsTr("Close")
+                        accessibleName: qsTr("CLOSE")
                         iconSize: 14
                         emphasis: true
                         width: 30; height: 30
@@ -351,10 +352,10 @@ Item {
                             spacing: 2 // gap-0.5 within group (Electron)
                         Repeater {
                             model: [
-                                { id: "general",   label: qsTr("General"),   icon: "settings" },
-                                { id: "camera",    label: qsTr("Camera"),    icon: "video" },
-                                { id: "stream",    label: qsTr("Stream"),    icon: "radio" },
-                                { id: "recording", label: qsTr("Recording"), icon: "circle-dot" }
+                                { id: "general",   label: qsTr("GENERAL"),   icon: "settings" },
+                                { id: "camera",    label: qsTr("CAMERA"),    icon: "video" },
+                                { id: "stream",    label: qsTr("STREAM"),    icon: "radio" },
+                                { id: "recording", label: qsTr("RECORDING"), icon: "circle-dot" }
                             ]
                             delegate: Rectangle {
                                 required property var modelData
@@ -429,7 +430,7 @@ Item {
                             readonly property bool active: root.activeTab === "account"
                             activeFocusOnTab: true
                             Accessible.role: Accessible.Button
-                            Accessible.name: qsTr("Account")
+                            Accessible.name: qsTr("ACCOUNT")
                             Keys.onReturnPressed: root.pickTab("account")
                             Keys.onSpacePressed: root.pickTab("account")
                             FocusRing { shown: parent.activeFocus; ringRadius: Theme.radiusMd }
@@ -454,7 +455,7 @@ Item {
                                 spacing: Theme.gapCard
                                 Icon { name: "credit-card"; size: 15; color: active ? Colors.accentHover : Colors.textMuted }
                                 Text {
-                                    text: qsTr("Account")
+                                    text: qsTr("ACCOUNT")
                                     color: active ? Colors.textPrimary : Colors.textSecondary
                                     font.pixelSize: Theme.fontMono.pixelSize
                                     font.weight: active ? Font.Bold : Font.Normal
@@ -480,7 +481,7 @@ Item {
                             readonly property bool active: root.activeTab === "about"
                             activeFocusOnTab: true
                             Accessible.role: Accessible.Button
-                            Accessible.name: qsTr("About")
+                            Accessible.name: qsTr("ABOUT")
                             Keys.onReturnPressed: root.pickTab("about")
                             Keys.onSpacePressed: root.pickTab("about")
                             FocusRing { shown: parent.activeFocus; ringRadius: Theme.radiusMd }
@@ -506,7 +507,7 @@ Item {
                                 spacing: Theme.gapCard
                                 Icon { name: "info"; size: 15; color: active ? Colors.accentHover : Colors.textMuted }
                                 Text {
-                                    text: qsTr("About")
+                                    text: qsTr("ABOUT")
                                     color: active ? Colors.textPrimary : Colors.textSecondary
                                     font.pixelSize: Theme.fontMono.pixelSize
                                     font.weight: active ? Font.Bold : Font.Normal
@@ -607,7 +608,7 @@ Item {
                                 radius: Theme.radiusMd
                                 activeFocusOnTab: true
                                 Accessible.role: Accessible.Button
-                                Accessible.name: qsTr("Swap engine")
+                                Accessible.name: qsTr("SWAP ENGINE")
                                 Keys.onReturnPressed: enginePopup.visible ? enginePopup.close() : enginePopup.open()
                                 Keys.onSpacePressed: enginePopup.visible ? enginePopup.close() : enginePopup.open()
                                 FocusRing { shown: parent.activeFocus; ringRadius: Theme.radiusMd }
@@ -633,7 +634,7 @@ Item {
                                         Icon { anchors.centerIn: parent; name: "gauge"; size: 13; color: Colors.textMuted }
                                     }
                                     Text {
-                                        text: App.swapTier === "hd" ? qsTr("HD") : qsTr("Standard")
+                                        text: App.swapTier === "hd" ? qsTr("HD") : qsTr("STANDARD")
                                         color: Colors.textPrimary
                                         font.pixelSize: Theme.fontMono.pixelSize
                                         font.weight: Font.Bold
@@ -709,12 +710,18 @@ Item {
                                         Repeater {
                                             id: engRepeater
                                             model: [
-                                                { label: qsTr("Standard"), value: "standard", hint: qsTr("%1 credits/sec · works on most networks").arg(Backend.creditsPerSecond.toFixed(0)) },
-                                                { label: qsTr("HD"), value: "hd", hint: qsTr("Smooth 30fps · %1 credits/sec · needs Starter plan or higher").arg((Backend.creditsPerSecond * Math.max(1, Backend.hdMultiplier)).toFixed(0)) }
+                                                { label: qsTr("STANDARD"), value: "standard" },
+                                                { label: qsTr("HD"), value: "hd" }
                                             ]
                                             delegate: Rectangle {
                                                 required property var modelData
                                                 required property int index
+                                                // The hint is derived per-delegate instead of embedded in the
+                                                // model array, so changing the backend rate does not recreate
+                                                // the delegates.
+                                                readonly property string hint: modelData.value === "standard"
+                                                    ? qsTr("%1 CREDITS/SEC · WORKS ON MOST NETWORKS").arg(Backend.creditsPerSecond.toFixed(0))
+                                                    : qsTr("SMOOTH 30FPS · %1 CREDITS/SEC · NEEDS STARTER PLAN OR HIGHER").arg((Backend.creditsPerSecond * Math.max(1, Backend.hdMultiplier)).toFixed(0))
                                                 readonly property bool sel: App.swapTier === modelData.value
                                                 // HD gate is authoritative via App.hdAvailable (server
                                                 // HD ladder AND paid tier — fail closed).
@@ -756,7 +763,7 @@ Item {
                                                         }
                                                     }
                                                     Text {
-                                                        text: modelData.hint
+                                                        text: hint
                                                         color: Colors.textMuted
                                                         font.pixelSize: Theme.fontMonoTiny.pixelSize
                                                         elide: Text.ElideRight
@@ -770,7 +777,7 @@ Item {
                                                     cursorShape: Qt.PointingHandCursor
                                                     onClicked: {
                                                         if (modelData.value === "hd" && !App.hdAvailable) {
-                                                            App.notify(qsTr("HD requires a Starter plan or higher"), "warning")
+                                                            App.notify(qsTr("HD REQUIRES A STARTER PLAN OR HIGHER"), "warning")
                                                             return
                                                         }
                                                         App.swapTier = modelData.value
@@ -784,7 +791,7 @@ Item {
                             }
                             Text {
                                 // HD burns at the server-advertised HD multiplier, not the standard rate.
-                                text: qsTr("Standard is watermark-free at %1 credits/sec. HD adds smooth 30fps at %2 credits/sec. Switch any time between swaps.")
+                                text: qsTr("STANDARD IS WATERMARK-FREE AT %1 CREDITS/SEC. HD ADDS SMOOTH 30FPS AT %2 CREDITS/SEC. SWITCH ANY TIME BETWEEN SWAPS.")
                                           .arg(Backend.creditsPerSecond.toFixed(0))
                                           .arg((Backend.creditsPerSecond * Math.max(1, Backend.hdMultiplier)).toFixed(0))
                                 color: Colors.textMuted
@@ -803,7 +810,7 @@ Item {
                                 Layout.bottomMargin: Theme.gapCard
                             }
                             Text {
-                                text: qsTr("Input camera PIP")
+                                text: qsTr("INPUT CAMERA PIP")
                                 color: Colors.textPrimary
                                 font.pixelSize: Theme.fontMono.pixelSize
                                 font.weight: Font.Bold
@@ -819,16 +826,16 @@ Item {
                                 Layout.topMargin: Theme.spacingSm
                                 equalWidths: true
                                 model: [
-                                    { label: qsTr("Always show"), value: "always" },
-                                    { label: qsTr("Only while swapping"), value: "whileSwapping" },
-                                    { label: qsTr("Never"), value: "never" }
+                                    { label: qsTr("ALWAYS SHOW"), value: "always" },
+                                    { label: qsTr("ONLY WHILE SWAPPING"), value: "whileSwapping" },
+                                    { label: qsTr("NEVER"), value: "never" }
                                 ]
                                 currentValue: Config.pipVisibility
                                 onActivated: (v) => { Config.pipVisibility = v }
                             }
                             Text {
                                 visible: !root.firstSwapDoneCheck()
-                                text: qsTr("First-run override active")
+                                text: qsTr("FIRST-RUN OVERRIDE ACTIVE")
                                 color: Colors.accent70
                                 font.pixelSize: Theme.fontMicro.pixelSize
                                 font.family: Theme.fontMono.family
@@ -841,10 +848,10 @@ Item {
                                 text: {
                                     const v = Config.pipVisibility
                                     if (!root.firstSwapDoneCheck())
-                                        return qsTr("PiP forced visible until your first successful swap so you can verify your camera.")
-                                    if (v === "always") return qsTr("Visible during live and after stop.")
-                                    if (v === "whileSwapping") return qsTr("Hidden once you stop. Default.")
-                                    return qsTr("Hidden during live and after stop.")
+                                        return qsTr("PIP FORCED VISIBLE UNTIL YOUR FIRST SUCCESSFUL SWAP SO YOU CAN VERIFY YOUR CAMERA.")
+                                    if (v === "always") return qsTr("VISIBLE DURING LIVE AND AFTER STOP.")
+                                    if (v === "whileSwapping") return qsTr("HIDDEN ONCE YOU STOP. DEFAULT.")
+                                    return qsTr("HIDDEN DURING LIVE AND AFTER STOP.")
                                 }
                                 color: Colors.textMuted
                                 font.pixelSize: Theme.fontMonoTiny.pixelSize
@@ -855,8 +862,8 @@ Item {
                             }
 
                             ToggleRow {
-                                title: qsTr("Show camera before swap")
-                                desc: qsTr("Show your real camera in the stage before the swap starts.")
+                                title: qsTr("SHOW CAMERA BEFORE SWAP")
+                                desc: qsTr("SHOW YOUR REAL CAMERA IN THE STAGE BEFORE THE SWAP STARTS.")
                                 checked: Config.showCameraBeforeSwap
                                 onToggled: (v) => Config.showCameraBeforeSwap = v
                                 Layout.bottomMargin: Theme.padSection
@@ -869,15 +876,15 @@ Item {
                                 Layout.bottomMargin: Theme.gapCard
                             }
                             ToggleRow {
-                                title: qsTr("Desktop notifications")
-                                desc: qsTr("OS-level notifications for saves, payments and stream events.")
+                                title: qsTr("DESKTOP NOTIFICATIONS")
+                                desc: qsTr("OS-LEVEL NOTIFICATIONS FOR SAVES, PAYMENTS AND STREAM EVENTS.")
                                 checked: Config.desktopNotifications
                                 onToggled: (v) => Config.desktopNotifications = v
                                 Layout.bottomMargin: 14
                             }
                             ToggleRow {
-                                title: qsTr("Product news & offers")
-                                desc: qsTr("Occasional product updates and credit promotions.")
+                                title: qsTr("PRODUCT NEWS & OFFERS")
+                                desc: qsTr("OCCASIONAL PRODUCT UPDATES AND CREDIT PROMOTIONS.")
                                 checked: Config.productNotifications
                                 onToggled: (v) => Config.productNotifications = v
                                 Layout.bottomMargin: Theme.padSection
@@ -896,7 +903,7 @@ Item {
                                 radius: Theme.radiusMd
                                 activeFocusOnTab: true
                                 Accessible.role: Accessible.Button
-                                Accessible.name: qsTr("Language")
+                                Accessible.name: qsTr("LANGUAGE")
                                 Keys.onReturnPressed: langPopup.visible ? langPopup.close() : langPopup.open()
                                 Keys.onSpacePressed: langPopup.visible ? langPopup.close() : langPopup.open()
                                 FocusRing { shown: parent.activeFocus; ringRadius: Theme.radiusMd }
@@ -1049,7 +1056,7 @@ Item {
                                 }
                             }
                             Text {
-                                text: qsTr("Interface language. Some catalog text may stay in English.")
+                                text: qsTr("INTERFACE LANGUAGE. SOME CATALOG TEXT MAY STAY IN ENGLISH.")
                                 color: Colors.textMuted
                                 font.pixelSize: Theme.fontLabel.pixelSize
                                 wrapMode: Text.WordWrap
@@ -1065,8 +1072,8 @@ Item {
                                 Layout.bottomMargin: Theme.gapCard
                             }
                             ToggleRow {
-                                title: qsTr("Show built-in characters")
-                                desc: qsTr("Toggle the starter characters in your Library.")
+                                title: qsTr("SHOW BUILT-IN CHARACTERS")
+                                desc: qsTr("TOGGLE THE STARTER CHARACTERS IN YOUR LIBRARY.")
                                 checked: Config.showBuiltinCharacters
                                 onToggled: (v) => Config.showBuiltinCharacters = v
                             }
@@ -1090,7 +1097,7 @@ Item {
                                 radius: Theme.radiusMd
                                 activeFocusOnTab: true
                                 Accessible.role: Accessible.Button
-                                Accessible.name: qsTr("Camera device")
+                                Accessible.name: qsTr("CAMERA DEVICE")
                                 Keys.onReturnPressed: devPopup.visible ? devPopup.close() : devPopup.open()
                                 Keys.onSpacePressed: devPopup.visible ? devPopup.close() : devPopup.open()
                                 FocusRing { shown: parent.activeFocus; ringRadius: Theme.radiusMd }
@@ -1118,8 +1125,8 @@ Item {
                                         // Empty state: no devices enumerated — say so instead of
                                         // implying a working default camera.
                                         text: CameraCtrl.availableDevices.length > 0
-                                              ? (CameraCtrl.currentDeviceName || qsTr("Default camera"))
-                                              : (CameraCtrl.lastError.length > 0 ? CameraCtrl.lastError : qsTr("No camera detected"))
+                                              ? (CameraCtrl.currentDeviceName || qsTr("DEFAULT CAMERA"))
+                                              : (CameraCtrl.lastError.length > 0 ? CameraCtrl.lastError : qsTr("NO CAMERA DETECTED"))
                                         color: CameraCtrl.availableDevices.length > 0 ? Colors.textPrimary : Colors.statusWarning
                                         font.pixelSize: Theme.fontMono.pixelSize
                                         font.weight: Font.Bold
@@ -1217,7 +1224,7 @@ Item {
                                                 spacing: Theme.spacingSm
                                                 Icon { name: "alert-circle"; size: 13; color: Colors.statusWarning }
                                                 Text {
-                                                    text: CameraCtrl.lastError.length > 0 ? CameraCtrl.lastError : qsTr("No cameras detected — check connection and permissions")
+                                                    text: CameraCtrl.lastError.length > 0 ? CameraCtrl.lastError : qsTr("NO CAMERAS DETECTED — CHECK CONNECTION AND PERMISSIONS")
                                                     color: Colors.statusWarning
                                                     font.pixelSize: Theme.fontLabel.pixelSize
                                                     elide: Text.ElideRight
@@ -1281,13 +1288,13 @@ Item {
                                 Layout.bottomMargin: Theme.gapCard
                             }
                             Text {
-                                text: qsTr("HD (locked)")
+                                text: qsTr("HD (LOCKED)")
                                 color: Colors.textSecondary
                                 font.pixelSize: Theme.fontMono.pixelSize
                                 Layout.fillWidth: true
                             }
                             Text {
-                                text: qsTr("Resolution follows your plan's engine tier.")
+                                text: qsTr("RESOLUTION FOLLOWS YOUR PLAN'S ENGINE TIER.")
                                 color: Colors.textMuted
                                 font.pixelSize: Theme.fontLabel.pixelSize
                                 Layout.topMargin: Theme.spacingSm
@@ -1313,7 +1320,7 @@ Item {
                                 // semantic dot) instead of a hand-rolled box.
                                 StatusPill {
                                     status: StreamServer.running ? "connected" : "idle"
-                                    text: StreamServer.running ? qsTr("Active") : qsTr("Inactive")
+                                    text: StreamServer.running ? qsTr("ACTIVE") : qsTr("INACTIVE")
                                     Layout.alignment: Qt.AlignVCenter
                                 }
                             }
@@ -1379,10 +1386,10 @@ Item {
                                         Item { Layout.fillWidth: true }
                                         SecondaryButton {
                                             compact: true
-                                            text: root.copiedFlash.length > 0 && root.copiedFlash === qsTr("Copied") ? qsTr("Copied") : qsTr("Copy")
+                                            text: root.copiedFlash.length > 0 && root.copiedFlash === qsTr("COPIED") ? qsTr("COPIED") : qsTr("COPY")
                                             onClicked: {
                                                 StreamServer.running ? StreamServer.copyStreamUrl() : Backend.copyToClipboard(VirtualCamera.obsBrowserSourceUrl)
-                                                root.copiedFlash = qsTr("Copied")
+                                                root.copiedFlash = qsTr("COPIED")
                                                 copyFlashTimer.restart()
                                             }
                                         }
@@ -1403,7 +1410,7 @@ Item {
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
                                     StreamServer.running ? StreamServer.copyStreamUrl() : Backend.copyToClipboard(VirtualCamera.obsBrowserSourceUrl)
-                                    root.copiedFlash = qsTr("Copied")
+                                    root.copiedFlash = qsTr("COPIED")
                                     copyFlashTimer.restart()
                                 }
                             }
@@ -1414,7 +1421,7 @@ Item {
                                 Layout.topMargin: 14
                                 spacing: Theme.spacingSm
                                 SecondaryButton {
-                                    text: StreamServer.running ? qsTr("Stop output") : qsTr("Start output")
+                                    text: StreamServer.running ? qsTr("STOP OUTPUT") : qsTr("START OUTPUT")
                                     onClicked: {
                                         StreamServer.port = Config.streamPort
                                         if (StreamServer.running)
@@ -1427,13 +1434,14 @@ Item {
                                 // binds 1024–65535; if the port is busy it falls back to
                                 // the next free port and the URL box shows the bound one.
                                 Text {
-                                    text: qsTr("Port")
+                                    text: qsTr("PORT")
                                     color: Colors.textMuted
                                     font.pixelSize: Theme.fontLabel.pixelSize
                                     Layout.alignment: Qt.AlignVCenter
                                 }
                                 TextField {
                                     id: streamPortField
+                                    Accessible.name: qsTr("STREAM PORT")
                                     Layout.preferredWidth: 90
                                     text: String(Config.streamPort)
                                     placeholderText: "4789"
@@ -1442,7 +1450,7 @@ Item {
                                         if (root.isValidStreamPort(text)) {
                                             Config.streamPort = parseInt(text.trim(), 10)
                                         } else {
-                                            App.notify(qsTr("Port must be between 1024 and 65535"), "warning")
+                                            App.notify(qsTr("PORT MUST BE BETWEEN 1024 AND 65535"), "warning")
                                             text = Qt.binding(function () { return String(Config.streamPort) })
                                         }
                                     }
@@ -1450,7 +1458,7 @@ Item {
                             }
 
                             Text {
-                                text: qsTr("How to add LiveMorph to OBS")
+                                text: qsTr("HOW TO ADD LIVEMORPH TO OBS")
                                 color: Colors.textPrimary
                                 font.pixelSize: Theme.fontMono.pixelSize
                                 font.weight: Font.Bold
@@ -1469,7 +1477,7 @@ Item {
                                     RowLayout {
                                         spacing: Theme.spacingSm
                                         Text {
-                                            text: qsTr("Browser Source:")
+                                            text: qsTr("BROWSER SOURCE:")
                                             color: Colors.textPrimary
                                             font.pixelSize: Theme.fontMono.pixelSize
                                             font.weight: Font.Normal
@@ -1493,7 +1501,7 @@ Item {
                                         }
                                     }
                                     Text {
-                                        text: qsTr("Add a Browser Source with the URL above. LiveMorph streams MJPEG at full frame size — no capture card needed.")
+                                        text: qsTr("ADD A BROWSER SOURCE WITH THE URL ABOVE. LIVEMORPH STREAMS MJPEG AT FULL FRAME SIZE — NO CAPTURE CARD NEEDED.")
                                         color: Colors.textMuted
                                         font.pixelSize: Theme.fontLabel.pixelSize
                                         wrapMode: Text.WordWrap
@@ -1505,13 +1513,13 @@ Item {
                                     Layout.fillWidth: true
                                     spacing: 2
                                     Text {
-                                        text: qsTr("Window Capture:")
+                                        text: qsTr("WINDOW CAPTURE:")
                                         color: Colors.textPrimary
                                         font.pixelSize: Theme.fontMono.pixelSize
                                         font.weight: Font.Normal
                                     }
                                     Text {
-                                        text: qsTr("Capture the Preview window (1280×720, OBS-capturable). Use Clean Mode (Ctrl+Shift+C) to hide its toolbar.")
+                                        text: qsTr("CAPTURE THE PREVIEW WINDOW (1280×720, OBS-CAPTURABLE). USE CLEAN MODE (CTRL+SHIFT+C) TO HIDE ITS TOOLBAR.")
                                         color: Colors.textMuted
                                         font.pixelSize: Theme.fontLabel.pixelSize
                                         wrapMode: Text.WordWrap
@@ -1525,7 +1533,7 @@ Item {
                                     RowLayout {
                                         spacing: Theme.spacingSm
                                         Text {
-                                            text: qsTr("Direct MJPEG:")
+                                            text: qsTr("DIRECT MJPEG:")
                                             color: Colors.textPrimary
                                             font.pixelSize: Theme.fontMono.pixelSize
                                             font.weight: Font.Normal
@@ -1557,7 +1565,7 @@ Item {
                                             anchors.left: parent.left
                                             anchors.leftMargin: Theme.spacingSm
                                             anchors.verticalCenter: parent.verticalCenter
-                                            text: StreamServer.urlDisplay || qsTr("http://127.0.0.1:%1/stream (starts with the app)").arg(Constants.defaultStreamPort)
+                                            text: StreamServer.urlDisplay || qsTr("http://127.0.0.1:%1/stream (STARTS WITH THE APP)").arg(Constants.defaultStreamPort)
                                             color: Colors.accent70 // accent/70
                                             font.family: Theme.fontMono.family
                                             font.pixelSize: Theme.fontLabel.pixelSize
@@ -1567,7 +1575,7 @@ Item {
                                             cursorShape: Qt.PointingHandCursor
                                             onClicked: {
                                                 StreamServer.running ? StreamServer.copyStreamUrl() : Backend.copyToClipboard(VirtualCamera.obsBrowserSourceUrl)
-                                                App.notify(qsTr("URL copied"), "success")
+                                                App.notify(qsTr("URL COPIED"), "success")
                                             }
                                         }
                                     }
@@ -1584,8 +1592,8 @@ Item {
                             }
 
                             ToggleRow {
-                                title: qsTr("Swap output only")
-                                desc: qsTr("If a swap drops out, your preview and OBS output hold the last swapped frame instead of revealing your camera. Falls back to black before your first frame.")
+                                title: qsTr("SWAP OUTPUT ONLY")
+                                desc: qsTr("IF A SWAP DROPS OUT, YOUR PREVIEW AND OBS OUTPUT HOLD THE LAST SWAPPED FRAME INSTEAD OF REVEALING YOUR CAMERA. FALLS BACK TO BLACK BEFORE YOUR FIRST FRAME.")
                                 checked: !Config.showCameraBeforeSwap
                                 onToggled: (v) => Config.showCameraBeforeSwap = !v
                                 Layout.topMargin: 18
@@ -1604,7 +1612,7 @@ Item {
                                 Layout.bottomMargin: Theme.spacingSm
                             }
                             Text {
-                                text: qsTr("Save your swap session to a local video file. Recording does not cost extra credits.")
+                                text: qsTr("SAVE YOUR SWAP SESSION TO A LOCAL VIDEO FILE. RECORDING DOES NOT COST EXTRA CREDITS.")
                                 color: Colors.textSecondary
                                 font.pixelSize: Theme.fontLabel.pixelSize
                                 wrapMode: Text.WordWrap
@@ -1613,7 +1621,7 @@ Item {
                             }
 
                             Text {
-                                text: qsTr("Save recordings to")
+                                text: qsTr("SAVE RECORDINGS TO")
                                 color: Colors.textPrimary
                                 font.pixelSize: Theme.fontMono.pixelSize
                                 font.weight: Font.Bold
@@ -1634,7 +1642,7 @@ Item {
                                         anchors.leftMargin: Theme.spacingMd
                                         anchors.verticalCenter: parent.verticalCenter
                                         width: parent.width - 24
-                                        text: Recording.outputDirectory || qsTr("Default videos folder")
+                                        text: Recording.outputDirectory || qsTr("DEFAULT VIDEOS FOLDER")
                                         color: Colors.textSecondary
                                         font.family: Theme.fontMono.family
                                         font.pixelSize: Theme.fontLabel.pixelSize
@@ -1642,12 +1650,12 @@ Item {
                                     }
                                 }
                                 SecondaryButton {
-                                    text: qsTr("Change…")
+                                    text: qsTr("CHANGE…")
                                     onClicked: folderDialog.open()
                                 }
                             }
                             Text {
-                                text: qsTr("Videos land here with timestamped filenames.")
+                                text: qsTr("VIDEOS LAND HERE WITH TIMESTAMPED FILENAMES.")
                                 color: Colors.textMuted
                                 font.pixelSize: Theme.fontLabel.pixelSize
                                 Layout.topMargin: Theme.spacingSm
@@ -1657,15 +1665,15 @@ Item {
                             }
 
                             ToggleRow {
-                                title: qsTr("Auto-record swaps")
-                                desc: qsTr("Recording starts by itself when your swap goes live and saves when the swap ends. You can still stop it anytime with the record button.")
+                                title: qsTr("AUTO-RECORD SWAPS")
+                                desc: qsTr("RECORDING STARTS BY ITSELF WHEN YOUR SWAP GOES LIVE AND SAVES WHEN THE SWAP ENDS. YOU CAN STILL STOP IT ANYTIME WITH THE RECORD BUTTON.")
                                 checked: Config.autoRecord
                                 onToggled: (v) => Config.autoRecord = v
                                 Layout.bottomMargin: Theme.padSection
                             }
 
                             Text {
-                                text: qsTr("Quality")
+                                text: qsTr("QUALITY")
                                 color: Colors.textPrimary
                                 font.pixelSize: Theme.fontMono.pixelSize
                                 font.weight: Font.Bold
@@ -1676,8 +1684,8 @@ Item {
                                 spacing: Theme.gapCard
                                 Repeater {
                                     model: [
-                                        { label: qsTr("Standard"), sub: qsTr("~20 MB/min"), value: "balanced" },
-                                        { label: qsTr("High"),     sub: qsTr("~30 MB/min"), value: "high" }
+                                        { label: qsTr("STANDARD"), sub: qsTr("~20 MB/MIN"), value: "balanced" },
+                                        { label: qsTr("HIGH"),     sub: qsTr("~30 MB/MIN"), value: "high" }
                                     ]
                                     delegate: Rectangle {
                                         required property var modelData
@@ -1747,12 +1755,12 @@ Item {
                                 Layout.fillWidth: true
                                 spacing: Theme.spacingSm
                                 SecondaryButton {
-                                    text: qsTr("Scan orphan recordings")
+                                    text: qsTr("SCAN ORPHAN RECORDINGS")
                                     onClicked: {
                                         Recording.scanOrphans()
                                         App.notify(Recording.orphanRecordings.length > 0
-                                                   ? qsTr("%1 unfinished recording(s) found").arg(Recording.orphanRecordings.length)
-                                                   : qsTr("No unfinished recordings"), "info")
+                                                   ? qsTr("%1 UNFINISHED RECORDING(S) FOUND").arg(Recording.orphanRecordings.length)
+                                                   : qsTr("NO UNFINISHED RECORDINGS"), "info")
                                     }
                                 }
                                 // Recent recordings (Electron: row list w/ reveal)
@@ -1766,7 +1774,7 @@ Item {
                                             required property var modelData
                                             activeFocusOnTab: true
                                             Accessible.role: Accessible.Button
-                                            Accessible.name: modelData.fileName || modelData.path || qsTr("Recording")
+                                            Accessible.name: modelData.fileName || modelData.path || qsTr("RECORDING")
                                             Keys.onReturnPressed: recRowMa.clicked(null)
                                             Keys.onSpacePressed: recRowMa.clicked(null)
                                             FocusRing { shown: parent.activeFocus; ringRadius: Theme.radiusSm }
@@ -1843,11 +1851,11 @@ Item {
                                             Layout.fillWidth: true
                                         }
                                         GhostButton {
-                                            text: qsTr("Recover")
+                                            text: qsTr("RECOVER")
                                             onClicked: Recording.recoverOrphan(modelData.path || modelData)
                                         }
                                         GhostButton {
-                                            text: qsTr("Dismiss")
+                                            text: qsTr("DISMISS")
                                             onClicked: Recording.dismissOrphan(modelData.path || modelData)
                                         }
                                     }
@@ -1955,7 +1963,7 @@ Item {
                             Text {
                                 Layout.fillWidth: true
                                 Layout.bottomMargin: Theme.spacingSm
-                                text: qsTr("Normal mode (default): LiveMorph creates a backend session intent, connects through the backend proxy with a short-lived credential, and bills your LiveMorph credits.")
+                                text: qsTr("NORMAL MODE (DEFAULT): LIVEMORPH CREATES A BACKEND SESSION INTENT, CONNECTS THROUGH THE BACKEND PROXY WITH A SHORT-LIVED CREDENTIAL, AND BILLS YOUR LIVEMORPH CREDITS.")
                                 color: Colors.textMuted
                                 font.pixelSize: Theme.fontLabel.pixelSize
                                 wrapMode: Text.WordWrap
@@ -1963,7 +1971,7 @@ Item {
                             Text {
                                 Layout.fillWidth: true
                                 Layout.bottomMargin: Theme.spacingMd
-                                text: qsTr("Direct mode (explicit opt-in): the Decart SDK connects directly to wss://api.decart.ai with your own key. Your Decart account is billed instead; no LiveMorph streaming intent, backend billing, or backend streaming limits apply. Your permanent key is never sent to the LiveMorph backend.")
+                                text: qsTr("DIRECT MODE (EXPLICIT OPT-IN): THE DECART SDK CONNECTS DIRECTLY TO wss://api.decart.ai WITH YOUR OWN KEY. YOUR DECART ACCOUNT IS BILLED INSTEAD; NO LIVEMORPH STREAMING INTENT, BACKEND BILLING, OR BACKEND STREAMING LIMITS APPLY. YOUR PERMANENT KEY IS NEVER SENT TO THE LIVEMORPH BACKEND.")
                                 color: Colors.textMuted
                                 font.pixelSize: Theme.fontLabel.pixelSize
                                 wrapMode: Text.WordWrap
@@ -1982,8 +1990,8 @@ Item {
                                 Layout.bottomMargin: Theme.spacingSm
                                 echoMode: TextInput.Password
                                 inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
-                                placeholderText: qsTr("Paste a new Decart API key")
-                                Accessible.name: qsTr("New Decart API key")
+                                placeholderText: qsTr("PASTE A NEW DECART API KEY")
+                                Accessible.name: qsTr("NEW DECART API KEY")
                                 onAccepted: root.saveDecartKey()
                             }
                             RowLayout {
@@ -1991,11 +1999,11 @@ Item {
                                 Layout.bottomMargin: Theme.spacingMd
                                 spacing: Theme.spacingSm
                                 PrimaryButton {
-                                    text: qsTr("Save key securely")
+                                    text: qsTr("SAVE KEY SECURELY")
                                     onClicked: root.saveDecartKey()
                                 }
                                 SecondaryButton {
-                                    text: qsTr("Clear saved key")
+                                    text: qsTr("CLEAR SAVED KEY")
                                     enabled: Config.hasCustomDecartKey
                                     onClicked: root.clearDecartKey()
                                 }
@@ -2004,15 +2012,15 @@ Item {
                             ToggleRow {
                                 Layout.fillWidth: true
                                 Layout.bottomMargin: Theme.spacingSm
-                                title: qsTr("Use my Decart account directly")
-                                desc: qsTr("Off by default. Requires a securely saved, non-empty key. Changing this choice or the key stops any active session before reconnecting is allowed.")
+                                title: qsTr("USE MY DECART ACCOUNT DIRECTLY")
+                                desc: qsTr("OFF BY DEFAULT. REQUIRES A SECURELY SAVED, NON-EMPTY KEY. CHANGING THIS CHOICE OR THE KEY STOPS ANY ACTIVE SESSION BEFORE RECONNECTING IS ALLOWED.")
                                 checked: Config.directDecartMode
                                 onToggled: (v) => {
                                     if (!Config.setDirectDecartMode(v)) {
-                                        App.notify(qsTr("Save a non-empty Decart API key before enabling direct mode"), "warning")
+                                        App.notify(qsTr("SAVE A NON-EMPTY DECART API KEY BEFORE ENABLING DIRECT MODE"), "warning")
                                     } else {
-                                        App.notify(v ? qsTr("Direct Decart account mode enabled. LiveMorph backend streaming billing is bypassed.")
-                                                     : qsTr("Normal backend-proxy mode enabled. LiveMorph credits and backend billing apply."), "info")
+                                        App.notify(v ? qsTr("DIRECT DECART ACCOUNT MODE ENABLED. LIVEMORPH BACKEND STREAMING BILLING IS BYPASSED.")
+                                                     : qsTr("NORMAL BACKEND-PROXY MODE ENABLED. LIVEMORPH CREDITS AND BACKEND BILLING APPLY."), "info")
                                     }
                                 }
                             }
@@ -2059,7 +2067,7 @@ Item {
                                             font.family: Theme.fontMono.family
                                         }
                                         Text {
-                                            text: qsTr("credits")
+                                            text: qsTr("CREDITS")
                                             color: Colors.textMuted
                                             font.pixelSize: Theme.fontLabel.pixelSize
                                             font.family: Theme.fontMono.family
@@ -2073,16 +2081,16 @@ Item {
                                         text: {
                                             const total = Math.max(0, Auth.creditBalance) + Math.max(0, Auth.bonusBalance)
                                             const mins = Math.max(0, Math.floor(total / Math.max(0.1, Session.creditsPerSecond * 60)))
-                                            return qsTr("≈ %1 of swap time").arg(
-                                                mins < 60 ? (mins + " min")
-                                                : (Math.floor(mins / 60) + "h " + (mins % 60) + "m"))
+                                            return qsTr("≈ %1 OF SWAP TIME").arg(
+                                                mins < 60 ? (mins + " MIN")
+                                                : (Math.floor(mins / 60) + "H " + (mins % 60) + "M"))
                                         }
                                         color: Colors.textMuted
                                         font.pixelSize: Theme.fontMonoTiny.pixelSize
                                     }
                                     Text {
                                         visible: Auth.bonusBalance > 0
-                                        text: qsTr("Includes %1 bonus credits").arg(Math.floor(Auth.bonusBalance))
+                                        text: qsTr("INCLUDES %1 BONUS CREDITS").arg(Math.floor(Auth.bonusBalance))
                                         color: Colors.accent70
                                         font.pixelSize: Theme.fontMonoTiny.pixelSize
                                     }
@@ -2090,7 +2098,7 @@ Item {
                                         Layout.topMargin: Theme.spacingSm
                                         spacing: 14
                                         PrimaryButton {
-                                            text: qsTr("Buy credits")
+                                            text: qsTr("BUY CREDITS")
                                             heightOverride: 34
                                             onClicked: { root.open = false; App.openBuyCredits() }
                                         }
@@ -2099,7 +2107,7 @@ Item {
                                 }
                             }
                             Text {
-                                text: qsTr("View your usage & account on the web →")
+                                text: qsTr("VIEW YOUR USAGE & ACCOUNT ON THE WEB →")
                                 color: billWebMa.containsMouse || activeFocus ? Colors.accentHover : Colors.accent
                                 font.pixelSize: Theme.fontLabel.pixelSize
                                 font.underline: billWebMa.containsMouse || activeFocus
@@ -2124,10 +2132,10 @@ Item {
                                 // Rates come from the server bootstrap (credits_per_second /
                                 // hd_multiplier) — never a hardcoded "2".
                                 text: (App.swapTier === "hd" && Backend.hdMultiplier > 1)
-                                      ? qsTr("Standard: %1 credits = 1 second. HD: %2 credits = 1 second.")
+                                      ? qsTr("STANDARD: %1 CREDITS = 1 SECOND. HD: %2 CREDITS = 1 SECOND.")
                                             .arg(Backend.creditsPerSecond.toFixed(0))
                                             .arg((Backend.creditsPerSecond * Backend.hdMultiplier).toFixed(0))
-                                      : qsTr("%1 credits = 1 second of live AI swap.").arg(Backend.creditsPerSecond.toFixed(0))
+                                      : qsTr("%1 CREDITS = 1 SECOND OF LIVE AI SWAP.").arg(Backend.creditsPerSecond.toFixed(0))
                                 color: Colors.textMuted
                                 font.pixelSize: Theme.fontMonoTiny.pixelSize
                                 Layout.topMargin: Theme.gapCard
@@ -2142,7 +2150,7 @@ Item {
                                 Layout.bottomMargin: Theme.gapCard
                             }
                             Text {
-                                text: qsTr("You have the right to access, export, or delete your data at any time. Requests are handled by our support team.")
+                                text: qsTr("YOU HAVE THE RIGHT TO ACCESS, EXPORT, OR DELETE YOUR DATA AT ANY TIME. REQUESTS ARE HANDLED BY OUR SUPPORT TEAM.")
                                 color: Colors.textMuted
                                 font.pixelSize: Theme.fontLabel.pixelSize
                                 wrapMode: Text.WordWrap
@@ -2155,14 +2163,14 @@ Item {
                                     Layout.fillWidth: true
                                     spacing: 2
                                     Text {
-                                        text: qsTr("Export my data")
+                                        text: qsTr("EXPORT MY DATA")
                                         color: Colors.textPrimary
                                         font.pixelSize: Theme.fontMono.pixelSize
                                         font.weight: Font.Normal
                                         Layout.fillWidth: true
                                     }
                                     Text {
-                                        text: qsTr("We reply within 30 days.")
+                                        text: qsTr("WE REPLY WITHIN 30 DAYS.")
                                         color: Colors.textMuted
                                         font.pixelSize: Theme.fontMonoTiny.pixelSize
                                         wrapMode: Text.WordWrap
@@ -2170,7 +2178,7 @@ Item {
                                     }
                                 }
                                 Text {
-                                    text: qsTr("Request")
+                                    text: qsTr("REQUEST")
                                     color: exportLinkMa.containsMouse || activeFocus ? Colors.accentHover : Colors.accent
                                     font.pixelSize: Theme.fontLabel.pixelSize
                                     activeFocusOnTab: true
@@ -2188,7 +2196,7 @@ Item {
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: {
                                             Auth.exportData()
-                                            App.notify(qsTr("Preparing data export…"), "info")
+                                            App.notify(qsTr("PREPARING DATA EXPORT…"), "info")
                                         }
                                     }
                                 }
@@ -2200,14 +2208,14 @@ Item {
                                     Layout.fillWidth: true
                                     spacing: 2
                                     Text {
-                                        text: qsTr("Delete my account")
+                                        text: qsTr("DELETE MY ACCOUNT")
                                         color: Colors.textPrimary
                                         font.pixelSize: Theme.fontMono.pixelSize
                                         font.weight: Font.Normal
                                         Layout.fillWidth: true
                                     }
                                     Text {
-                                        text: qsTr("Permanent. All data removed within 30 days.")
+                                        text: qsTr("PERMANENT. ALL DATA REMOVED WITHIN 30 DAYS.")
                                         color: Colors.textMuted
                                         font.pixelSize: Theme.fontMonoTiny.pixelSize
                                         wrapMode: Text.WordWrap
@@ -2215,7 +2223,7 @@ Item {
                                     }
                                 }
                                 Text {
-                                    text: qsTr("Request deletion")
+                                    text: qsTr("REQUEST DELETION")
                                     color: deleteLinkMa.containsMouse || activeFocus ? Colors.dangerHover : Colors.statusError
                                     font.pixelSize: Theme.fontLabel.pixelSize
                                     activeFocusOnTab: true
@@ -2236,7 +2244,7 @@ Item {
                                 }
                             }
                             Text {
-                                text: qsTr("Learn more about your rights")
+                                text: qsTr("LEARN MORE ABOUT YOUR RIGHTS")
                                 color: learnRightsMa.containsMouse || activeFocus ? Colors.accentHover : Colors.accent
                                 font.pixelSize: Theme.fontMonoTiny.pixelSize
                                 activeFocusOnTab: true
@@ -2261,7 +2269,7 @@ Item {
                                 Layout.topMargin: 18
                                 Item { Layout.fillWidth: true }
                                 Text {
-                                    text: qsTr("Sign out")
+                                    text: qsTr("SIGN OUT")
                                     color: signoutLinkMa.containsMouse || activeFocus ? Colors.textPrimary : Colors.textMuted
                                     font.pixelSize: Theme.fontLabel.pixelSize
                                     activeFocusOnTab: true
@@ -2286,7 +2294,7 @@ Item {
                                 Layout.topMargin: 6
                                 Item { Layout.fillWidth: true }
                                 Text {
-                                    text: qsTr("Sign out on all devices")
+                                    text: qsTr("SIGN OUT ON ALL DEVICES")
                                     color: signoutAllMa.containsMouse || activeFocus ? Colors.textPrimary : Colors.textMuted
                                     font.pixelSize: Theme.fontLabel.pixelSize
                                     visible: Auth.isAuthenticated
@@ -2329,6 +2337,7 @@ Item {
                                 }
                                 Image {
                                     anchors.centerIn: parent
+                                    asynchronous: true
                                     source: "qrc:/assets/livemorph-icon.png"
                                     sourceSize.width: 128
                                     sourceSize.height: 128
@@ -2341,7 +2350,7 @@ Item {
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
                                 Layout.topMargin: 14
-                                text: qsTr("LiveMorph")
+                                text: qsTr("LIVEMORPH")
                                 color: Colors.textPrimary
                                 font.pixelSize: Theme.fontXl.pixelSize
                                 font.weight: Font.Bold
@@ -2349,7 +2358,7 @@ Item {
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
                                 Layout.topMargin: 2
-                                text: qsTr("v%1").arg(App.appVersion)
+                                text: qsTr("V%1").arg(App.appVersion)
                                 color: Colors.textMuted
                                 font.pixelSize: Theme.fontLabel.pixelSize
                             }
@@ -2361,7 +2370,7 @@ Item {
                                 spacing: Theme.gapCard
 
                                 Text {
-                                    text: qsTr("What's new")
+                                    text: qsTr("WHAT'S NEW")
                                     color: aWhatsNewMa.containsMouse || activeFocus ? Colors.accent : Colors.textMuted
                                     font.pixelSize: Theme.fontLabel.pixelSize
                                     font.weight: Font.Normal
@@ -2376,7 +2385,7 @@ Item {
                                 }
                                 Rectangle { width: 1; height: 12; color: Colors.surfaceBorderSubtle }
                                 Text {
-                                    text: qsTr("Replay tour")
+                                    text: qsTr("REPLAY TOUR")
                                     color: aTourMa.containsMouse || activeFocus ? Colors.accent : Colors.textMuted
                                     font.pixelSize: Theme.fontLabel.pixelSize
                                     font.weight: Font.Normal
@@ -2391,7 +2400,7 @@ Item {
                                 }
                                 Rectangle { width: 1; height: 12; color: Colors.surfaceBorderSubtle }
                                 Text {
-                                    text: qsTr("Join our Discord")
+                                    text: qsTr("JOIN OUR DISCORD")
                                     color: aDiscordMa.containsMouse || activeFocus ? Colors.accent : Colors.textMuted
                                     font.pixelSize: Theme.fontLabel.pixelSize
                                     font.weight: Font.Normal
@@ -2406,7 +2415,7 @@ Item {
                                 }
                                 Rectangle { width: 1; height: 12; color: Colors.surfaceBorderSubtle }
                                 Text {
-                                    text: qsTr("Visit site")
+                                    text: qsTr("VISIT SITE")
                                     color: aSiteMa.containsMouse || activeFocus ? Colors.accent : Colors.textMuted
                                     font.pixelSize: Theme.fontLabel.pixelSize
                                     font.weight: Font.Normal
@@ -2431,8 +2440,8 @@ Item {
                                 // button + status) instead of a custom rectangle.
                                 SecondaryButton {
                                     visible: !(Backend.updateDownloading || Backend.updateDownloadedPath.length > 0)
-                                    text: qsTr("Check for updates")
-                                    onClicked: { Backend.checkUpdates(); App.notify(qsTr("Checking for updates…"), "info") }
+                                    text: qsTr("CHECK FOR UPDATES")
+                                    onClicked: { Backend.checkUpdates(); App.notify(qsTr("CHECKING FOR UPDATES…"), "info") }
                                 }
 
                                 // Update status line (Electron)
@@ -2472,7 +2481,7 @@ Item {
                             Item { width: 1; height: 12 }
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
-                                text: qsTr("Powered by Lucy 2")
+                                text: qsTr("POWERED BY LUCY 2")
                                 color: lucyMa.containsMouse || activeFocus ? Colors.accent : Colors.textMuted
                                 font.pixelSize: Theme.fontMonoTiny.pixelSize
                                 activeFocusOnTab: true
@@ -2489,7 +2498,7 @@ Item {
                                 Layout.topMargin: 6
                                 spacing: 6
                                 Text {
-                                    text: qsTr("Terms of Service")
+                                    text: qsTr("TERMS OF SERVICE")
                                     color: aTermsMa.containsMouse || activeFocus ? Colors.accent : Colors.textMuted
                                     font.pixelSize: Theme.fontMonoTiny.pixelSize
                                     activeFocusOnTab: true
@@ -2503,7 +2512,7 @@ Item {
                                 }
                                 Text { text: "\u00b7"; color: Colors.textMuted20; font.pixelSize: Theme.fontMonoTiny.pixelSize }
                                 Text {
-                                    text: qsTr("Privacy Policy")
+                                    text: qsTr("PRIVACY POLICY")
                                     color: aPrivMa.containsMouse || activeFocus ? Colors.accent : Colors.textMuted
                                     font.pixelSize: Theme.fontMonoTiny.pixelSize
                                     activeFocusOnTab: true
@@ -2517,7 +2526,7 @@ Item {
                                 }
                                 Text { text: "\u00b7"; color: Colors.textMuted20; font.pixelSize: Theme.fontMonoTiny.pixelSize }
                                 Text {
-                                    text: qsTr("Acceptable Use")
+                                    text: qsTr("ACCEPTABLE USE")
                                     color: aAupMa.containsMouse || activeFocus ? Colors.accent : Colors.textMuted
                                     font.pixelSize: Theme.fontMonoTiny.pixelSize
                                     activeFocusOnTab: true
@@ -2542,15 +2551,16 @@ Item {
                             }
                             TextField {
                                 id: apiUrlField
+                                Accessible.name: qsTr("BACKEND API BASE URL")
                                 Layout.fillWidth: true
                                 // Read-only while LIVEMORPH_API_URL is set — the env
                                 // var wins over any saved value, so editing is futile.
                                 enabled: !Backend.envApiUrlOverride
                                 text: Config.apiBaseUrl
-                                placeholderText: qsTr("Backend API base URL")
+                                placeholderText: qsTr("BACKEND API BASE URL")
                                 onEditingFinished: {
                                     if (!root.isValidApiBaseUrl(text)) {
-                                        App.notify(qsTr("Invalid API URL — use an origin like https://api.example.com (no path)"), "warning")
+                                        App.notify(qsTr("INVALID API URL — USE AN ORIGIN LIKE https://api.example.com (NO PATH)"), "warning")
                                         text = Qt.binding(function () { return Config.apiBaseUrl })
                                         return
                                     }
@@ -2562,19 +2572,20 @@ Item {
                                 visible: Backend.envApiUrlOverride
                                 Layout.fillWidth: true
                                 Layout.bottomMargin: Theme.spacingSm
-                                text: qsTr("Controlled by the LIVEMORPH_API_URL environment variable — Settings edits have no effect while it is set.")
+                                text: qsTr("CONTROLLED BY THE LIVEMORPH_API_URL ENVIRONMENT VARIABLE — SETTINGS EDITS HAVE NO EFFECT WHILE IT IS SET.")
                                 color: Colors.accent70
                                 font.pixelSize: Theme.fontMonoTiny.pixelSize
                                 wrapMode: Text.WordWrap
                             }
                             TextField {
                                 id: modelField
+                                Accessible.name: qsTr("MODEL ID")
                                 Layout.fillWidth: true
                                 text: Config.defaultModel
-                                placeholderText: qsTr("Model id (sent to proxy)")
+                                placeholderText: qsTr("MODEL ID (SENT TO PROXY)")
                                 onEditingFinished: {
                                     if (!root.isValidModelId(text)) {
-                                        App.notify(qsTr("Invalid model id — 1–64 chars of letters, numbers, dot, dash or underscore"), "warning")
+                                        App.notify(qsTr("INVALID MODEL ID — 1–64 CHARS OF LETTERS, NUMBERS, DOT, DASH OR UNDERSCORE"), "warning")
                                         text = Qt.binding(function () { return Config.defaultModel })
                                         return
                                     }
@@ -2583,31 +2594,31 @@ Item {
                                 Layout.bottomMargin: Theme.spacingSm
                             }
                             ToggleRow {
-                                title: qsTr("Start with camera")
-                                desc: qsTr("Open the camera automatically after sign-in.")
+                                title: qsTr("START WITH CAMERA")
+                                desc: qsTr("OPEN THE CAMERA AUTOMATICALLY AFTER SIGN-IN.")
                                 checked: Config.startWithCamera
                                 onToggled: (v) => Config.startWithCamera = v
                                 Layout.bottomMargin: Theme.spacingSm
                             }
                             ToggleRow {
-                                title: qsTr("Compact chrome")
-                                desc: qsTr("Reduce bar heights on short windows.")
+                                title: qsTr("COMPACT CHROME")
+                                desc: qsTr("REDUCE BAR HEIGHTS ON SHORT WINDOWS.")
                                 checked: Config.compactChrome
                                 onToggled: (v) => Config.compactChrome = v
                                 Layout.bottomMargin: Theme.spacingSm
                             }
                             ToggleRow {
-                                title: qsTr("Identity lock by default")
-                                desc: qsTr("Keep your real face, identity and background unchanged in new sessions.")
+                                title: qsTr("IDENTITY LOCK BY DEFAULT")
+                                desc: qsTr("KEEP YOUR REAL FACE, IDENTITY AND BACKGROUND UNCHANGED IN NEW SESSIONS.")
                                 checked: Config.identityLockDefault
                                 onToggled: (v) => Config.identityLockDefault = v
                                 Layout.bottomMargin: Theme.spacingSm
                             }
                             SecondaryButton {
-                                text: qsTr("Refresh account / balance")
+                                text: qsTr("REFRESH ACCOUNT / BALANCE")
                                 onClicked: {
                                     Auth.refreshProfile()
-                                    App.notify(qsTr("Refreshing profile…"), "info")
+                                    App.notify(qsTr("REFRESHING PROFILE…"), "info")
                                 }
                             }
                         }
@@ -2622,22 +2633,22 @@ Item {
 
     FolderDialog {
         id: folderDialog
-        title: qsTr("Choose recordings folder")
+        title: qsTr("CHOOSE RECORDINGS FOLDER")
         onAccepted: {
             Recording.pickOutputDirectoryFromUrl(selectedFolder.toString())
-            App.notify(qsTr("Output folder updated"), "success")
+            App.notify(qsTr("OUTPUT FOLDER UPDATED"), "success")
         }
     }
 
     ConfirmDialog {
         id: deleteAccountDialog
         modalId: "delete-account-confirm"
-        title: qsTr("Delete account")
-        message: qsTr("This permanently deletes your account and credits. This can't be undone.")
-        confirmText: qsTr("Delete account")
+        title: qsTr("DELETE ACCOUNT")
+        message: qsTr("THIS PERMANENTLY DELETES YOUR ACCOUNT AND CREDITS. THIS CAN'T BE UNDONE.")
+        confirmText: qsTr("DELETE ACCOUNT")
         onAccepted: {
             Auth.deleteAccount()
-            App.notify(qsTr("Account deletion requested"), "warning")
+            App.notify(qsTr("ACCOUNT DELETION REQUESTED"), "warning")
         }
     }
 }

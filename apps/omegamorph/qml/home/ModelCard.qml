@@ -31,7 +31,7 @@ Controls.Button {
 
     Accessible.role: Accessible.Button
     Accessible.name: root.title + ". " + root.description
-    Accessible.description: qsTr("Open the %1 workspace").arg(root.title)
+    Accessible.description: qsTr("OPEN THE %1 WORKSPACE").arg(root.title)
     Keys.onReturnPressed: function(event) {
         if (!event.isAutoRepeat && root.enabled)
             root.clicked();
@@ -168,7 +168,7 @@ Controls.Button {
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignVCenter
                         horizontalAlignment: root.badges.length === 0 ? Text.AlignLeft : Text.AlignRight
-                        text: qsTr("Open workspace →")
+                        text: qsTr("OPEN WORKSPACE →")
                         color: root.previewActive ? Colors.foreground : Colors.mutedForeground
                         font.family: Theme.fontCaption.family
                         font.pixelSize: Theme.fontCaption.pixelSize

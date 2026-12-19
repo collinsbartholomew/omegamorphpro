@@ -676,7 +676,6 @@ void startVerification(QApplication &application, QQmlApplicationEngine &engine,
         {QStringLiteral("/"), QStringLiteral("watermark-disclosure")},
         {QStringLiteral("/"), QStringLiteral("contact")},
         {QStringLiteral("/"), QStringLiteral("enterprise")},
-        {QStringLiteral("/"), QStringLiteral("documentation")},
         {QStringLiteral("/"), QStringLiteral("update-available"), false, true},
         {QStringLiteral("/"), {}, true},
         {QStringLiteral("/auth"), {}}
@@ -903,7 +902,7 @@ int main(int argc, char *argv[])
 
     QObject::connect(settings.get(), &Settings::apiBaseUrlChanged, api.get(), [&] {
         if (!api->setBaseUrl(settings->apiBaseUrl()))
-            controller->notify(QObject::tr("The configured API address is invalid."), QStringLiteral("error"));
+            controller->notify(QObject::tr("THE CONFIGURED API ADDRESS IS INVALID."), QStringLiteral("error"));
     });
     QObject::connect(settings.get(), &Settings::mirrorCameraChanged, media.get(), [&] {
         media->setMirrored(settings->mirrorCamera());
@@ -953,16 +952,16 @@ int main(int argc, char *argv[])
     QObject::connect(accountServices.get(), &AccountServices::supportTicketCreated, controller.get(),
         [controller = controller.get()](const QVariantMap &ticket) {
             if (!ticket.isEmpty())
-                controller->notify(QObject::tr("Support ticket created."), QStringLiteral("success"));
+                controller->notify(QObject::tr("SUPPORT TICKET CREATED."), QStringLiteral("success"));
         });
     QObject::connect(accountServices.get(), &AccountServices::exportCompleted, controller.get(),
         [controller = controller.get()](const QString &) {
-            controller->notify(QObject::tr("Account export is ready."), QStringLiteral("success"));
+            controller->notify(QObject::tr("ACCOUNT EXPORT IS READY."), QStringLiteral("success"));
         });
     QObject::connect(accountServices.get(), &AccountServices::accountDeletionChanged, controller.get(),
         [account = accountServices.get(), controller = controller.get()] {
             if (account->accountDeleted())
-                controller->notify(QObject::tr("Account deleted."), QStringLiteral("success"));
+                controller->notify(QObject::tr("ACCOUNT DELETED."), QStringLiteral("success"));
         });
 #endif
 #if OMEGAMORPH_HAVE_PRESET_SYNC_CONTROLLER
@@ -974,7 +973,7 @@ int main(int argc, char *argv[])
     QObject::connect(presetSync.get(), &PresetSyncController::syncFinished, controller.get(),
         [controller = controller.get()](const QString &, bool ok) {
             if (ok)
-                controller->notify(QObject::tr("Server character synchronized."), QStringLiteral("success"));
+                controller->notify(QObject::tr("SERVER CHARACTER SYNCHRONIZED."), QStringLiteral("success"));
         });
 #endif
     QObject::connect(controller.get(), &AppController::quitRequested,
@@ -1078,7 +1077,7 @@ int main(int argc, char *argv[])
             return;
         }
         if (!balanceSocket->start(QUrl(api->baseUrl()), settings->productId(), token)) {
-            controller->notify(QObject::tr("The live balance channel is unavailable: %1")
+            controller->notify(QObject::tr("THE LIVE BALANCE CHANNEL IS UNAVAILABLE: %1")
                 .arg(balanceSocket->lastError()), QStringLiteral("warning"));
         }
     };
@@ -1154,12 +1153,12 @@ int main(int argc, char *argv[])
             return;
         const QString replacement = allowedSessionModel(model);
         if (replacement.isEmpty()) {
-            controller->notify(QObject::tr("The selected model is not available for this deployment."),
+            controller->notify(QObject::tr("THE SELECTED MODEL IS NOT AVAILABLE FOR THIS DEPLOYMENT."),
                                QStringLiteral("warning"));
             return;
         }
         session->setModel(replacement);
-        controller->notify(QObject::tr("The selected model is not available for this deployment. The session uses %1.")
+        controller->notify(QObject::tr("THE SELECTED MODEL IS NOT AVAILABLE FOR THIS DEPLOYMENT. THE SESSION USES %1.")
                            .arg(replacement), QStringLiteral("warning"));
     });
 
@@ -1176,7 +1175,7 @@ int main(int argc, char *argv[])
     QObject::connect(auth.get(), &AuthSession::authenticatedChanged, &application, [&] {
         if (auth->isAuthenticated()) {
             if (!verifySessionTenant()) {
-                controller->notify(QObject::tr("This account belongs to another product and cannot be used here."),
+                controller->notify(QObject::tr("THIS ACCOUNT BELONGS TO ANOTHER PRODUCT AND CANNOT BE USED HERE."),
                                    QStringLiteral("error"));
                 // The mismatch is a session-level condition, not an application
                 // shutdown: the stored credential is dropped and the session
@@ -1221,9 +1220,9 @@ int main(int argc, char *argv[])
         if (depleted) {
             session->stopSession(QStringLiteral("credits-depleted"));
             controller->openDialog(QStringLiteral("insufficient-credits"),
-                {{QStringLiteral("message"), QObject::tr("Your credits are depleted.")}});
+                {{QStringLiteral("message"), QObject::tr("YOUR CREDITS ARE DEPLETED.")}});
         }
-        controller->notify(QObject::tr("The live balance channel closed the session: %1").arg(reason),
+        controller->notify(QObject::tr("THE LIVE BALANCE CHANNEL CLOSED THE SESSION: %1").arg(reason),
                            QStringLiteral("warning"));
     });
     QObject::connect(billing.get(), &BillingModel::orderCreated, &application,
@@ -1254,14 +1253,14 @@ int main(int argc, char *argv[])
             } else {
                 tenantRejected = true;
                 controller->setTenantValidated(false);
-                controller->notify(QObject::tr("The server identity could not be verified. Sign-in stays unavailable until the deployment answers."), QStringLiteral("error"));
+                controller->notify(QObject::tr("THE SERVER IDENTITY COULD NOT BE VERIFIED. SIGN-IN STAYS UNAVAILABLE UNTIL THE DEPLOYMENT ANSWERS."), QStringLiteral("error"));
             }
             return;
         }
         if (!AppController::bootstrapTenantMatches(settings->productId(), result.data)) {
             tenantRejected = true;
             controller->setTenantValidated(false);
-            controller->notify(QObject::tr("The server does not serve the configured product. The configuration was not applied."), QStringLiteral("error"));
+            controller->notify(QObject::tr("THE SERVER DOES NOT SERVE THE CONFIGURED PRODUCT. THE CONFIGURATION WAS NOT APPLIED."), QStringLiteral("error"));
             auth->shutdown();
             api->cancelAll();
             return;

@@ -89,9 +89,9 @@ void note(const QString &text)
 QString spanishFor(const QString &source)
 {
     static const QHash<QString, QString> known = {
-        {QStringLiteral("Something went wrong"), QStringLiteral("Algo salió mal")},
-        {QStringLiteral("Try again"), QStringLiteral("Reintentar")},
-        {QStringLiteral("Busy"), QStringLiteral("Ocupado")},
+        {QStringLiteral("SOMETHING WENT WRONG"), QStringLiteral("Algo salió mal")},
+        {QStringLiteral("TRY AGAIN"), QStringLiteral("Reintentar")},
+        {QStringLiteral("BUSY"), QStringLiteral("Ocupado")},
     };
     const auto it = known.constFind(source);
     if (it != known.constEnd())
@@ -457,8 +457,8 @@ int main(int argc, char **argv)
     if (!root)
         return 1;
 
-    QObject *titleItem = findTextItem(root, QStringLiteral("Something went wrong"));
-    QObject *retryItem = findTextItem(root, QStringLiteral("Try again"));
+    QObject *titleItem = findTextItem(root, QStringLiteral("SOMETHING WENT WRONG"));
+    QObject *retryItem = findTextItem(root, QStringLiteral("TRY AGAIN"));
     check(titleItem != nullptr && retryItem != nullptr,
           "BASELINE-ENGLISH production component renders its English source "
           "strings",
@@ -467,10 +467,10 @@ int main(int argc, char **argv)
 
     const bool catalogCoversTitle =
             catalog.contains(CatalogEntry{QStringLiteral("ErrorState"),
-                                          QStringLiteral("Something went wrong")});
+                                          QStringLiteral("SOMETHING WENT WRONG")});
     const bool catalogCoversRetry =
             catalog.contains(CatalogEntry{QStringLiteral("ErrorState"),
-                                          QStringLiteral("Try again")});
+                                          QStringLiteral("TRY AGAIN")});
     check(catalogCoversTitle && catalogCoversRetry,
           "CATALOG-COVERS-UI the embedded catalog contains the production UI "
           "strings under their QML context",
@@ -485,7 +485,7 @@ int main(int argc, char **argv)
     QJsonObject cacheJson = buildCacheJson(catalog);
     // Decoy: the same source text under a context the UI must never use.
     QJsonObject decoyContext;
-    decoyContext.insert(QStringLiteral("Something went wrong"),
+    decoyContext.insert(QStringLiteral("SOMETHING WENT WRONG"),
                         QStringLiteral("Decoy context must not be used"));
     cacheJson.insert(QStringLiteral("DecoyContext"), decoyContext);
     check(writeJsonFile(cachePath, cacheJson),
@@ -510,8 +510,8 @@ int main(int argc, char **argv)
     // -- scenario B: hermetic loopback translation endpoint ------------------
     QFile::remove(cachePath);
     manager->setLanguage(QStringLiteral("en"));
-    waitForText(titleItem, QStringLiteral("Something went wrong"));
-    check(textOf(titleItem) == QLatin1String("Something went wrong"),
+    waitForText(titleItem, QStringLiteral("SOMETHING WENT WRONG"));
+    check(textOf(titleItem) == QLatin1String("SOMETHING WENT WRONG"),
           "RESET-ENGLISH switching back to English restores the source strings",
           textOf(titleItem));
 
@@ -572,7 +572,7 @@ int main(int argc, char **argv)
         writtenJson = doc.object();
     }
     const QString persisted = writtenJson.value(QStringLiteral("ErrorState")).toObject()
-            .value(QStringLiteral("Something went wrong")).toString();
+            .value(QStringLiteral("SOMETHING WENT WRONG")).toString();
     check(cacheWritten && persisted == QStringLiteral("Algo salió mal"),
           "CACHE-WRITTEN-BY-PRODUCTION the loopback translation was persisted to "
           "the hermetic cache",
@@ -587,8 +587,8 @@ int main(int argc, char **argv)
     // -- scenario C: the written cache reloads without any network traffic ----
     delete manager;
     engine.retranslate();
-    waitForText(titleItem, QStringLiteral("Something went wrong"));
-    check(textOf(titleItem) == QLatin1String("Something went wrong"),
+    waitForText(titleItem, QStringLiteral("SOMETHING WENT WRONG"));
+    check(textOf(titleItem) == QLatin1String("SOMETHING WENT WRONG"),
           "TRANSLATOR-REMOVED removing the manager removes the translation",
           textOf(titleItem));
 
@@ -664,7 +664,7 @@ int main(int argc, char **argv)
               cachePath);
         delete stale;
         engine.retranslate();
-        waitForText(titleItem, QStringLiteral("Something went wrong"));
+        waitForText(titleItem, QStringLiteral("SOMETHING WENT WRONG"));
     }
 
     // -- scenario E: a poisoned cache cannot inject markup ----------------------
@@ -675,7 +675,7 @@ int main(int argc, char **argv)
         QJsonObject poisoned = buildCacheJson(catalog);
         QJsonObject poisonedContext = poisoned.value(QStringLiteral("ErrorState"))
                                               .toObject();
-        poisonedContext.insert(QStringLiteral("Something went wrong"),
+        poisonedContext.insert(QStringLiteral("SOMETHING WENT WRONG"),
                                QStringLiteral("<img src=\"https://tracker.example/p.gif\">Algo salió mal"));
         poisoned.insert(QStringLiteral("ErrorState"), poisonedContext);
         check(writeJsonFile(cachePath, poisoned),
@@ -694,7 +694,7 @@ int main(int argc, char **argv)
               QStringLiteral("title='%1'").arg(textOf(titleItem)));
         delete poisonedManager;
         engine.retranslate();
-        waitForText(titleItem, QStringLiteral("Something went wrong"));
+        waitForText(titleItem, QStringLiteral("SOMETHING WENT WRONG"));
     }
 
     // -- scenario F: a structurally unusable cache is refused --------------------
@@ -704,7 +704,7 @@ int main(int argc, char **argv)
     {
         QJsonObject unusable;
         QJsonObject brokenContext;
-        brokenContext.insert(QStringLiteral("Something went wrong"), 42);
+        brokenContext.insert(QStringLiteral("SOMETHING WENT WRONG"), 42);
         unusable.insert(QStringLiteral("ErrorState"), brokenContext);
         check(writeJsonFile(cachePath, unusable),
               "CACHE-UNUSABLE-WRITTEN a cache with non-string values was "
@@ -731,7 +731,7 @@ int main(int argc, char **argv)
                       .arg(rejecting->isTranslating() ? "yes" : "no"));
         delete rejecting;
         engine.retranslate();
-        waitForText(titleItem, QStringLiteral("Something went wrong"));
+        waitForText(titleItem, QStringLiteral("SOMETHING WENT WRONG"));
     }
 
     out() << QStringLiteral("SUMMARY checks=%1 failures=%2").arg(g_checks).arg(g_failures)

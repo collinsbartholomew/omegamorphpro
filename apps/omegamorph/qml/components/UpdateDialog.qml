@@ -28,14 +28,14 @@ ConfirmDialog {
     function openUpdate() {
         root.lastError = ""
         if (!root.hasDownloadAddress) {
-            root.lastError = qsTr("No update download address is available.")
+            root.lastError = qsTr("NO UPDATE DOWNLOAD ADDRESS IS AVAILABLE.")
             root.announceError(root.lastError)
             root.updateOpenFailed(root.lastError)
             return false
         }
         if (!root.platform.openExternal(App.updateUrl)) {
             root.lastError = root.platform.lastError.length > 0 ? root.platform.lastError
-                    : qsTr("The system browser could not open the update download.")
+                    : qsTr("THE SYSTEM BROWSER COULD NOT OPEN THE UPDATE DOWNLOAD.")
             root.announceError(root.lastError)
             root.updateOpenFailed(root.lastError)
             return false
@@ -44,24 +44,24 @@ ConfirmDialog {
     }
 
     objectName: "updateDialog"
-    title: root.hasUpdate ? qsTr("Update available") : qsTr("Software update")
+    title: root.hasUpdate ? qsTr("UPDATE AVAILABLE") : qsTr("SOFTWARE UPDATE")
     message: {
         let text = ""
         if (!root.hasUpdate) {
-            text = qsTr("OmegaMorph %1 is the current version on this device.").arg(App.appVersion)
+            text = qsTr("OMEGAMORPH %1 IS THE CURRENT VERSION ON THIS DEVICE.").arg(App.appVersion)
         } else {
-            const version = root.availableVersion.length > 0 ? root.availableVersion : qsTr("unspecified")
+            const version = root.availableVersion.length > 0 ? root.availableVersion : qsTr("UNSPECIFIED")
             if (!root.hasDownloadAddress)
-                text = qsTr("Version %1 is available, but the update service did not supply a download address. Try again later.").arg(version)
+                text = qsTr("VERSION %1 IS AVAILABLE, BUT THE UPDATE SERVICE DID NOT SUPPLY A DOWNLOAD ADDRESS. TRY AGAIN LATER.").arg(version)
             else
-                text = qsTr("Version %1 is available. You are using version %2. The native browser service validates the download address before opening it.").arg(version, App.appVersion)
+                text = qsTr("VERSION %1 IS AVAILABLE. YOU ARE USING VERSION %2. THE NATIVE BROWSER SERVICE VALIDATES THE DOWNLOAD ADDRESS BEFORE OPENING IT.").arg(version, App.appVersion)
         }
         return root.lastError.length > 0 ? text + "\n\n" + root.lastError : text
     }
     autoCloseOnConfirm: false
     showCloseButton: root.hasDownloadAddress
-    confirmText: root.hasDownloadAddress ? qsTr("Download update") : qsTr("Not now")
-    cancelText: root.hasDownloadAddress ? qsTr("Not now") : ""
+    confirmText: root.hasDownloadAddress ? qsTr("DOWNLOAD UPDATE") : qsTr("NOT NOW")
+    cancelText: root.hasDownloadAddress ? qsTr("NOT NOW") : ""
     closePolicy: Controls.Popup.CloseOnEscape
     Component.onCompleted: root.syncDialog()
     onConfirmed: {

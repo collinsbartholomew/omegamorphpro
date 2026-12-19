@@ -142,11 +142,25 @@ pub struct Config {
     pub admin_secret: Option<String>,
     #[serde(default = "default_usd_ngn")]
     pub usd_ngn_rate: f64,
+    /// v4 OAuth client id and secret (Dashboard → Settings → APIs → v4 keys).
+    /// v4 is the only Flutterwave rail; the retired v3 secret/public keys are
+    /// gone and any leftover FLUTTERWAVE_SECRET_KEY env is ignored by envy.
     #[serde(default)]
-    pub flutterwave_secret_key: Option<String>,
-    /// Public key handed to the client for hosted/inline Flutterwave checkout.
+    pub flutterwave_client_id: Option<String>,
     #[serde(default)]
-    pub flutterwave_public_key: Option<String>,
+    pub flutterwave_client_secret: Option<String>,
+    /// Secret hash configured in Dashboard → Settings → Webhooks for the v4
+    /// `flutterwave-signature` HMAC-SHA256 Base64 verification.
+    #[serde(default)]
+    pub flutterwave_webhook_secret_hash: Option<String>,
+    /// Merchant card-encryption key from Dashboard → Settings → APIs — the
+    /// SAME key clients used to embed, which now lives ONLY on the server.
+    /// Base64 of the 32-byte AES-256 key (identical to the value the client
+    /// .env used to carry as LIVEMORPH/OMEGAMORPH_FLUTTERWAVE_ENCRYPTION_KEY).
+    /// Card fields are AES-256-GCM-encrypted here, server-side, before the v4
+    /// payment-methods call; never shipped to any client, never logged.
+    #[serde(default)]
+    pub flutterwave_encryption_key: Option<String>,
 
     // SMTP (OTP delivery)
     #[serde(default)]
@@ -185,7 +199,9 @@ fn default_smtp_from() -> String {
 }
 
 fn default_pay_currency() -> String {
-    "NGN".into()
+    // Charge in USD: the payment platforms settle in whatever the merchant
+    // account settles in, so no manual conversion is needed.
+    "USD".into()
 }
 fn default_crypto_pay_currency() -> String {
     "usdttrc20".into()
@@ -346,8 +362,6 @@ impl Config {
             &mut cfg.cors_origins,
             &mut cfg.paystack_webhook_secret,
             &mut cfg.admin_secret,
-            &mut cfg.flutterwave_secret_key,
-            &mut cfg.flutterwave_public_key,
             &mut cfg.smtp_host,
             &mut cfg.smtp_username,
             &mut cfg.smtp_password,
@@ -396,6 +410,28 @@ impl Config {
         )
     }
 
+    /// HTTPS base URL for Decart REST calls (e.g. /v1/credits), derived from
+    /// the configured WebSocket signaling URL so the two cannot drift apart.
+    /// A trailing /stream (or any terminal path segment) is stripped: the
+    /// signaling URL is a WebSocket endpoint, not the REST root.
+    pub fn decart_api_base_url(&self) -> String {
+        let url = self.decart_signaling_url.trim();
+        let (scheme, rest) = if let Some(rest) = url.strip_prefix("wss://") {
+            ("https://", rest)
+        } else if let Some(rest) = url.strip_prefix("ws://") {
+            ("http://", rest)
+        } else {
+            let (s, r) = url.split_at(url.find("://").map(|i| i + 3).unwrap_or(0));
+            (s, r)
+        };
+        // Strip the terminal path segment ("/stream") but keep any deeper path.
+        let rest = match rest.rfind('/') {
+            Some(0) | None => rest,
+            Some(i) => &rest[..i],
+        };
+        format!("{scheme}{rest}")
+    }
+
     /// Reject non-finite or nonsensical numeric config. envy happily parses
     /// "0"/"NaN" for f64 — e.g. credits_per_second=0 would mean free streaming
     /// and usd_ngn_rate=0 a division by zero when converting kobo to USD.
@@ -417,13 +453,11 @@ impl Config {
         pos("CREDITS_PER_SECOND", self.credits_per_second)?;
         pos("DECART_USD_PER_SECOND", self.decart_usd_per_second)?;
         pos("USD_NGN_RATE", self.usd_ngn_rate)?;
-        // Paystack charge currency must match the whitelist used by the order
-        // routes — anything else silently misprices (subunits are computed for
-        // NGN/USD only).
+        // Charging is USD-only: providers settle in our account currency, so
         let cur = self.paystack_currency.trim().to_uppercase();
-        if cur != "NGN" && cur != "USD" {
+        if cur != "USD" {
             return Err(format!(
-                "PAYSTACK_CURRENCY must be NGN or USD, got '{}'",
+                "PAYSTACK_CURRENCY must be USD, got '{}'",
                 self.paystack_currency
             ));
         }
@@ -786,10 +820,10 @@ impl Config {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
-    fn cfg_with(allowlist: Option<&str>, default_model: &str) -> Config {
+    pub(crate) fn cfg_with(allowlist: Option<&str>, default_model: &str) -> Config {
         Config {
             decart_allowed_models: allowlist.map(String::from),
             decart_default_model: default_model.to_string(),
@@ -822,7 +856,10 @@ mod tests {
                 paystack_secret_key: None,
                 paystack_public_key: None,
                 paystack_callback_url: None,
-                paystack_currency: "NGN".into(),
+                // Charging is USD-only (see validate()); the test fixture must
+                // be a config that passes validation, or every validate()-based
+                // test below trips over PAYSTACK_CURRENCY before its real check.
+                paystack_currency: "USD".into(),
                 nowpayments_api_key: None,
                 nowpayments_ipn_callback_url: None,
                 nowpayments_ipn_secret: None,
@@ -839,8 +876,10 @@ mod tests {
                 paystack_webhook_secret: None,
                 admin_secret: None,
                 usd_ngn_rate: 1600.0,
-                flutterwave_secret_key: None,
-                flutterwave_public_key: None,
+                flutterwave_client_id: None,
+                flutterwave_client_secret: None,
+                flutterwave_webhook_secret_hash: None,
+                flutterwave_encryption_key: None,
                 smtp_host: None,
                 smtp_port: 587,
                 smtp_username: None,

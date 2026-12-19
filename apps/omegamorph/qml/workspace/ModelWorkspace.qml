@@ -12,7 +12,6 @@ Item {
 
     property string modelFamily: "lucy"
     property var registry: ({})
-    property Component apiAboutComponent: null
     property Component batchComponent: null
     property string batchNavigationRoute: ""
     property string localSurface: "realtime"
@@ -25,18 +24,16 @@ Item {
         ? root.localVersion : root.defaultVersionId()
     property alias realtimeItem: realtimeLoader.item
     property alias batchItem: batchLoader.item
-    property alias documentationItem: documentationLoader.item
     property alias aboutItem: aboutLoader.item
     property bool realtimeSurfaceRetained: false
     property bool batchSurfaceRetained: false
-    property bool documentationSurfaceRetained: false
     property bool aboutSurfaceRetained: false
 
     readonly property string applicationSurface: App.currentSurface !== undefined ? root.normalizedSurface(App.currentSurface) : ""
     readonly property string applicationVersion: App.currentVersion !== undefined ? String(App.currentVersion) : ""
     readonly property string currentGenerationSurface: root.applicationSurface === "realtime" || root.applicationSurface === "batch"
                                                      ? root.applicationSurface : root.localGenerationSurface
-    readonly property string title: root.registryText("title", qsTr("Model"))
+    readonly property string title: root.registryText("title", qsTr("MODEL"))
     readonly property string description: root.registryText("description", "")
     readonly property var versionOptions: root.versionsForSurface(root.generationSurface())
     readonly property var selectedVersion: root.resolveVersion()
@@ -45,10 +42,8 @@ Item {
     readonly property int surfaceIndex: {
         if (root.surface === "batch")
             return 1
-        if (root.surface === "api")
-            return 2
         if (root.surface === "about")
-            return 3
+            return 2
         return 0
     }
 
@@ -60,8 +55,6 @@ Item {
         const name = String(value === undefined || value === null ? "" : value).toLowerCase()
         if (name === "batch")
             return "batch"
-        if (name === "api")
-            return "api"
         if (name === "about")
             return "about"
         return name.length > 0 ? "realtime" : ""
@@ -139,7 +132,7 @@ Item {
 
     function versionLabel(value) {
         if (value === null || value === undefined)
-            return qsTr("Select version")
+            return qsTr("SELECT VERSION")
         if (typeof value !== "object")
             return String(value)
         const names = ["dropdownLabel", "label", "versionLabel", "title", "name", "id", "modelId"]
@@ -148,7 +141,7 @@ Item {
             if (field !== undefined && field !== null && String(field).length > 0)
                 return String(field)
         }
-        return qsTr("Model version")
+        return qsTr("MODEL VERSION")
     }
 
     function versionDescription(value) {
@@ -311,27 +304,22 @@ Item {
     }
     onCurrentGenerationSurfaceChanged: {
         root.configureExternalLoader(batchLoader)
-        root.configureExternalLoader(documentationLoader)
         root.configureExternalLoader(aboutLoader)
     }
     onModelFamilyChanged: {
         root.configureExternalLoader(batchLoader)
-        root.configureExternalLoader(documentationLoader)
         root.configureExternalLoader(aboutLoader)
     }
     onRegistryChanged: {
         root.configureExternalLoader(batchLoader)
-        root.configureExternalLoader(documentationLoader)
         root.configureExternalLoader(aboutLoader)
     }
     onSurfaceChanged: {
         root.configureExternalLoader(batchLoader)
-        root.configureExternalLoader(documentationLoader)
         root.configureExternalLoader(aboutLoader)
     }
     onSelectedVersionIdChanged: {
         root.configureExternalLoader(batchLoader)
-        root.configureExternalLoader(documentationLoader)
         root.configureExternalLoader(aboutLoader)
     }
 
@@ -430,8 +418,8 @@ Item {
                     enabled: !Session.active && root.versionOptions.length > 0
                     font: Theme.fontBody
                     Accessible.role: Accessible.ComboBox
-                    Accessible.name: qsTr("Model version")
-                    Accessible.description: Session.active ? qsTr("Stop the session before changing model version") : root.versionDescription(root.selectedVersion)
+                    Accessible.name: qsTr("MODEL VERSION")
+                    Accessible.description: Session.active ? qsTr("STOP THE SESSION BEFORE CHANGING MODEL VERSION") : root.versionDescription(root.selectedVersion)
                     onActivated: function(index) {
                         root.selectVersion(root.versionId(root.versionOptions[index]))
                     }
@@ -470,6 +458,7 @@ Item {
                         font: versionCombo.font
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
+                        textFormat: Text.PlainText
                     }
 
                     background: Rectangle {
@@ -489,17 +478,16 @@ Item {
             Layout.leftMargin: Metrics.spacingLg
             Layout.rightMargin: Metrics.spacingLg
             model: [
-                { value: "realtime", label: qsTr("Realtime") },
-                { value: "batch", label: qsTr("Batch") },
-                { value: "api", label: qsTr("API") },
-                { value: "about", label: qsTr("About") }
+                { value: "realtime", label: qsTr("REALTIME") },
+                { value: "batch", label: qsTr("BATCH") },
+                { value: "about", label: qsTr("ABOUT") }
             ]
             currentValue: root.surface
             variant: "underline"
             equalWidths: root.compact
-            accessibleName: qsTr("Model workspace sections")
+            accessibleName: qsTr("MODEL WORKSPACE SECTIONS")
             enabled: !Session.active
-            Accessible.description: Session.active ? qsTr("Stop the session before switching sections") : ""
+            Accessible.description: Session.active ? qsTr("STOP THE SESSION BEFORE SWITCHING SECTIONS") : ""
             onActivated: function(value) {
                 root.selectSurface(String(value))
             }
@@ -551,27 +539,13 @@ Item {
             }
 
             Loader {
-                id: documentationLoader
-
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                active: root.surfaceIndex === 2 || root.documentationSurfaceRetained
-                asynchronous: false
-                sourceComponent: root.apiAboutComponent !== null ? root.apiAboutComponent : apiFallback
-                onLoaded: {
-                    root.documentationSurfaceRetained = true
-                    root.configureExternalLoader(documentationLoader)
-                }
-            }
-
-            Loader {
                 id: aboutLoader
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                active: root.surfaceIndex === 3 || root.aboutSurfaceRetained
+                active: root.surfaceIndex === 2 || root.aboutSurfaceRetained
                 asynchronous: false
-                sourceComponent: root.apiAboutComponent !== null ? root.apiAboutComponent : aboutFallback
+                sourceComponent: aboutFallback
                 onLoaded: {
                     root.aboutSurfaceRetained = true
                     root.configureExternalLoader(aboutLoader)
@@ -581,26 +555,16 @@ Item {
     }
 
     Component {
-        id: apiFallback
-
-        EmptyState {
-            title: qsTr("API documentation is unavailable")
-            body: qsTr("No native API documentation is registered for this model version. Realtime controls remain available in the Realtime tab.")
-            framed: false
-        }
-    }
-
-    Component {
         id: batchFallback
 
         EmptyState {
-            title: qsTr("Batch generation is unavailable")
+            title: qsTr("BATCH GENERATION IS UNAVAILABLE")
             body: root.selectedVersion !== null && root.selectedVersion !== undefined
                   && root.selectedVersion.generationDisabledReason !== undefined
                   && String(root.selectedVersion.generationDisabledReason).length > 0
                   ? String(root.selectedVersion.generationDisabledReason)
-                  : qsTr("The backend does not yet expose a supported batch job contract. No generation request can be submitted.")
-            actionText: root.batchNavigationRoute.length > 0 ? qsTr("Open batch editor") : ""
+                  : qsTr("THE BACKEND DOES NOT YET EXPOSE A SUPPORTED BATCH JOB CONTRACT. NO GENERATION REQUEST CAN BE SUBMITTED.")
+            actionText: root.batchNavigationRoute.length > 0 ? qsTr("OPEN BATCH EDITOR") : ""
             framed: false
             onAction: root.openBatchNavigation()
         }
@@ -631,6 +595,8 @@ Item {
                         anchors.fill: parent
                         source: root.registryText("poster", "")
                         asynchronous: true
+                        sourceSize.width: Math.max(1, Math.min(1920, Math.ceil(width)))
+                        sourceSize.height: Math.max(1, Math.min(1080, Math.ceil(height)))
                         fillMode: Image.PreserveAspectFit
                         visible: aboutPlayer.playbackState !== MediaPlayer.PlayingState
                         Accessible.ignored: true
@@ -661,8 +627,8 @@ Item {
 
                     PrimaryButton {
                         Layout.preferredHeight: root.compact ? Metrics.minimumTouchTarget : implicitHeight
-                        text: aboutPlayer.playbackState === MediaPlayer.PlayingState ? qsTr("Pause") : qsTr("Play")
-                        accessibleDescription: qsTr("Play or pause the selected local model clip")
+                        text: aboutPlayer.playbackState === MediaPlayer.PlayingState ? qsTr("PAUSE") : qsTr("PLAY")
+                        accessibleDescription: qsTr("PLAY OR PAUSE THE SELECTED LOCAL MODEL CLIP")
                         onClicked: {
                             if (aboutPlayer.playbackState === MediaPlayer.PlayingState)
                                 aboutPlayer.pause()
@@ -673,10 +639,11 @@ Item {
 
                     Text {
                         Layout.fillWidth: true
-                        text: qsTr("Local model preview")
+                        text: qsTr("LOCAL MODEL PREVIEW")
                         color: Colors.mutedForeground
                         font: Theme.fontSmall
                         elide: Text.ElideRight
+                        textFormat: Text.PlainText
                     }
                 }
 
@@ -692,11 +659,12 @@ Item {
                 Text {
                     Layout.fillWidth: true
                     visible: root.registryValue("aboutClips", []).length > 0
-                    text: qsTr("Example clips")
+                    text: qsTr("EXAMPLE CLIPS")
                     color: Colors.foreground
                     font: Theme.fontTitle
                     Accessible.role: Accessible.Heading
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
 
                 Flow {
@@ -711,9 +679,9 @@ Item {
                             required property int index
 
                             height: root.compact ? Metrics.minimumTouchTarget : implicitHeight
-                            text: qsTr("Example %1").arg(index + 1)
+                            text: qsTr("EXAMPLE %1").arg(index + 1)
                             selected: aboutScroll.selectedClip === String(modelData)
-                            accessibleDescription: qsTr("Select local example clip %1").arg(index + 1)
+                            accessibleDescription: qsTr("SELECT LOCAL EXAMPLE CLIP %1").arg(index + 1)
                             onClicked: {
                                 aboutPlayer.stop()
                                 aboutScroll.selectedClip = String(modelData)

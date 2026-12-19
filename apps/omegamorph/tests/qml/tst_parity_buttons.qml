@@ -255,7 +255,7 @@ TestCase {
         compare(button.enabled, false, "busy must block activation")
         compare(button.opacity, Theme.disabledOpacity)
         compare(button.Accessible.focusable, false)
-        compare(button.Accessible.description, "Busy")
+        compare(button.Accessible.description, "BUSY")
         const dots = busyDotsOf(button)
         compare(dots.length, 3)
         for (let index = 0; index < dots.length; ++index) {
@@ -536,7 +536,7 @@ TestCase {
         avatar.name = ""
         avatar.email = ""
         avatar.imageUrl = ""
-        compare(avatar.displayName, "User")
+        compare(avatar.displayName, "USER")
         compare(avatar.initials, "U")
 
         avatar.name = "Ada Lovelace"

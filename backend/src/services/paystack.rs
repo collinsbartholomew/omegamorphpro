@@ -173,15 +173,13 @@ pub fn verify_webhook_signature(secret: &str, body: &[u8], signature_hex: &str) 
     mac.update(body);
     let result = mac.finalize();
     let expected = hex::encode(result.into_bytes());
-    // Constant-time-ish compare
-    if expected.len() != signature_hex.len() {
-        return false;
-    }
-    expected
-        .bytes()
-        .zip(signature_hex.bytes())
-        .fold(0u8, |acc, (a, b)| acc | (a ^ b))
-        == 0
+    // subtle::ConstantTimeEq: the fold- XOR version short-circuits on
+    // length and is not guaranteed constant-time.
+    use subtle::ConstantTimeEq;
+    expected.len() == signature_hex.len()
+        && bool::from(
+            expected.as_bytes().ct_eq(signature_hex.as_bytes())
+        )
 }
 
 #[cfg(test)]

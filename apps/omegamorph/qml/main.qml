@@ -21,7 +21,7 @@ ApplicationWindow {
     height: root.mobilePlatform ? Screen.height : Metrics.windowHeight
     minimumWidth: root.mobilePlatform ? Metrics.mobileWindowMinWidth : Metrics.windowMinWidth
     minimumHeight: root.mobilePlatform ? Metrics.mobileWindowMinHeight : Metrics.windowMinHeight
-    title: qsTr("OmegaMorph")
+    title: qsTr("OMEGAMORPH")
     color: Colors.background
     font: Theme.fontBody
 
@@ -82,7 +82,6 @@ ApplicationWindow {
         root.closeInactiveDialog(enterpriseDialog, "enterprise")
         root.closeInactiveDialog(addCreditsDialog, "add-credits")
         root.closeInactiveDialog(updateDialog, "update-available")
-        root.closeInactiveDialog(documentationDialog, "documentation")
         root.closeInactiveDialog(libraryFolderDialog, "library-folder")
         root.closeInactiveDialog(logoutAllDialog, "logout-all")
         root.closeInactiveDialog(insufficientCreditsDialog, "insufficient-credits")
@@ -132,18 +131,15 @@ ApplicationWindow {
         case "update-available":
             root.loadDialog(updateDialog, "components/UpdateDialog.qml")
             break
-        case "documentation":
-            root.loadDialog(documentationDialog, "components/DocumentationDialog.qml")
-            break
         case "library-folder":
             root.loadDialog(libraryFolderDialog, "studio/LibraryFolderDialog.qml")
             break
         case "logout-all":
             root.loadDialog(logoutAllDialog, "components/ConfirmDialog.qml", {
-                "title": qsTr("Sign out on all devices?"),
-                "message": qsTr("This ends every active session for your account, including this one. You will need your password to sign in again."),
-                "confirmText": qsTr("Sign out everywhere"),
-                "cancelText": qsTr("Keep sessions"),
+                "heading": qsTr("SIGN OUT ON ALL DEVICES?"),
+                "message": qsTr("THIS ENDS EVERY ACTIVE SESSION FOR YOUR ACCOUNT, INCLUDING THIS ONE. YOU WILL NEED YOUR PASSWORD TO SIGN IN AGAIN."),
+                "confirmText": qsTr("SIGN OUT EVERYWHERE"),
+                "cancelText": qsTr("KEEP SESSIONS"),
                 "destructive": true
             })
             break
@@ -182,18 +178,6 @@ ApplicationWindow {
 
     Component.onCompleted: root.syncDialogs()
     Component.onDestruction: root.teardownStarted = true
-
-    Connections {
-        target: deepfakeDialog.item
-
-        function onTermsRequested() {
-            App.openDialog("documentation")
-        }
-
-        function onAcceptableUseRequested() {
-            App.openDialog("documentation")
-        }
-    }
 
     Connections {
         target: watermarkDialog.item
@@ -254,20 +238,20 @@ ApplicationWindow {
             if (providerStatus.length > 0)
                 return providerStatus
             switch (String(Billing.orderStatus || "").toLowerCase()) {
-            case "creating": return qsTr("Creating payment order")
-            case "pending": return qsTr("Payment pending")
-            case "returning": return qsTr("Payment return received")
-            case "verifying": return qsTr("Verifying payment")
-            case "paid": return qsTr("Payment received")
-            case "provisioning": return qsTr("Adding credits")
-            case "provisioned": return qsTr("Payment complete")
-            case "cancelling": return qsTr("Cancelling payment")
-            case "cancelled": return qsTr("Payment cancelled")
-            case "failed": return qsTr("Payment failed")
-            case "expired": return qsTr("Payment expired")
-            case "refunded": return qsTr("Payment refunded")
+            case "creating": return qsTr("CREATING PAYMENT ORDER")
+            case "pending": return qsTr("PAYMENT PENDING")
+            case "returning": return qsTr("PAYMENT RETURN RECEIVED")
+            case "verifying": return qsTr("VERIFYING PAYMENT")
+            case "paid": return qsTr("PAYMENT RECEIVED")
+            case "provisioning": return qsTr("ADDING CREDITS")
+            case "provisioned": return qsTr("PAYMENT COMPLETE")
+            case "cancelling": return qsTr("CANCELLING PAYMENT")
+            case "cancelled": return qsTr("PAYMENT CANCELLED")
+            case "failed": return qsTr("PAYMENT FAILED")
+            case "expired": return qsTr("PAYMENT EXPIRED")
+            case "refunded": return qsTr("PAYMENT REFUNDED")
             }
-            return qsTr("Payment in progress")
+            return qsTr("PAYMENT IN PROGRESS")
         }
 
         property int elapsedSec: 0
@@ -339,7 +323,7 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
                 visible: paymentBanner.orderId.length > 0
-                text: qsTr("Order %1").arg(paymentBanner.orderId)
+                text: qsTr("ORDER %1").arg(paymentBanner.orderId)
                 color: Colors.mutedForeground
                 font.family: Theme.fontMono.family
                 font.pixelSize: Theme.fontSizeMonoSmall
@@ -362,9 +346,9 @@ ApplicationWindow {
             SecondaryButton {
                 Layout.alignment: Qt.AlignVCenter
                 compact: true
-                text: qsTr("Resume")
-                accessibleName: qsTr("Resume payment")
-                accessibleDescription: qsTr("Open billing to finish this payment")
+                text: qsTr("RESUME")
+                accessibleName: qsTr("RESUME PAYMENT")
+                accessibleDescription: qsTr("OPEN BILLING TO FINISH THIS PAYMENT")
                 onClicked: paymentBanner.openBillingRoute()
             }
         }
@@ -413,8 +397,8 @@ ApplicationWindow {
                 text: {
                     const router = root.routerItem
                     if (router === null || router.pageAvailable)
-                        return router !== null && router.pageError ? qsTr("This screen could not be loaded.") : qsTr("Loading…")
-                    return qsTr("This page is not available.")
+                        return router !== null && router.pageError ? qsTr("THIS SCREEN COULD NOT BE LOADED.") : qsTr("LOADING…")
+                    return qsTr("THIS PAGE IS NOT AVAILABLE.")
                 }
                 color: Colors.mutedForeground
                 font: Theme.fontBody
@@ -425,18 +409,18 @@ ApplicationWindow {
             SecondaryButton {
                 Layout.alignment: Qt.AlignHCenter
                 visible: root.routerItem !== null && root.routerItem.pageError
-                text: qsTr("Try again")
+                text: qsTr("TRY AGAIN")
                 accessibleName: text
-                accessibleDescription: qsTr("Retry loading this screen")
+                accessibleDescription: qsTr("RETRY LOADING THIS SCREEN")
                 onClicked: root.routerItem.retryPage()
             }
 
             SecondaryButton {
                 Layout.alignment: Qt.AlignHCenter
                 visible: root.routerItem !== null && !root.routerItem.pageAvailable
-                text: qsTr("Go to Home")
+                text: qsTr("GO TO HOME")
                 accessibleName: text
-                accessibleDescription: qsTr("Return to the home screen")
+                accessibleDescription: qsTr("RETURN TO THE HOME SCREEN")
                 onClicked: App.goHome()
             }
         }
@@ -516,12 +500,6 @@ ApplicationWindow {
         }
     }
 
-
-    Loader {
-        id: documentationDialog
-
-        asynchronous: false
-    }
 
     Loader {
         id: insufficientCreditsDialog

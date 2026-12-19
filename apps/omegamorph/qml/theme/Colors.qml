@@ -33,7 +33,7 @@ QtObject {
     readonly property color secondaryForeground: root.foreground
     readonly property color muted: "#181818"
     readonly property color mutedSurface: root.muted
-    readonly property color mutedForeground: "#8c8c8c"
+    readonly property color mutedForeground: "#87919b"
     readonly property color accent: "#ffffff"
     readonly property color accentForeground: root.primaryForeground
     readonly property color textOnAccent: root.accentForeground
@@ -45,12 +45,12 @@ QtObject {
     readonly property color destructiveMuted: "#22fb7185"
     readonly property color border: "#303030"
     readonly property color borderSubtle: "#1d1d1d"
-    readonly property color borderStrong: "#484848"
-    readonly property color input: "#6a6a6a"
+    readonly property color borderStrong: "#6a747d"
+    readonly property color input: "#6a747d"
     readonly property color inputBorder: root.input
     readonly property color inputBackground: root.card
     readonly property color inputForeground: root.foreground
-    readonly property color ring: "#80ffffff"
+    readonly property color ring: "#78838e"
     readonly property color textCloud: "#fafafa"
     readonly property color textDim: "#707070"
     readonly property color textPrimary: root.foreground
@@ -61,11 +61,11 @@ QtObject {
     readonly property color placeholder: root.mutedForeground
     readonly property color hairline: "#1d1d1d"
     readonly property color divider: root.hairline
-    readonly property color chart1: "#ffffff"
-    readonly property color chart2: "#d4d4d4"
-    readonly property color chart3: "#a8a8a8"
-    readonly property color chart4: "#8a8a8a"
-    readonly property color chart5: "#6e6e6e"
+    readonly property color chart1: "#92c5ff"
+    readonly property color chart2: "#3a81f6"
+    readonly property color chart3: "#4877f2"
+    readonly property color chart4: "#4b6cf0"
+    readonly property color chart5: "#5b6cd8"
 
     readonly property color surfaceBase: root.background
     readonly property color surfaceRaised: root.card
@@ -133,4 +133,12 @@ QtObject {
     readonly property color blackStrongMuted: "#99000000"
     readonly property color whiteSubtleMuted: "#1affffff"
     readonly property color whiteMuted: "#e6ffffff"
+
+    // Honeycomb signature texture, ported from
+    // apps/livemorph/qml/theme/Colors.qml:210-214.
+    readonly property color honeycombLine: "#16ffffff"
+    readonly property color honeycombLineStrong: "#38ffffff"
+    readonly property color honeycombLineFaint: "#0bffffff"
+    readonly property color honeycombFill: "#08ffffff"
+    readonly property color honeycombCell: "#ffffff"
 }

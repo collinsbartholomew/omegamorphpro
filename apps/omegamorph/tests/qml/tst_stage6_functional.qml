@@ -71,9 +71,9 @@ TestCase {
         dialog.lastName = "Lovelace"
         dialog.email = "ada@example.com"
         dialog.companyName = "Omega"
-        dialog.industry = "AI/Technology"
+        dialog.industry = "AI/TECHNOLOGY"
         dialog.companySize = "1-50"
-        dialog.products = ["Lucy Realtime"]
+        dialog.products = ["LUCY REALTIME"]
         dialog.message = "Please help with our native realtime integration."
     }
 
@@ -166,9 +166,9 @@ TestCase {
         compare(page.currentSearch, "definitely-no-preset-matches-this-string")
         compare(page.selectedPreset, null)
         compare(page.selectedPresetId, "")
-        verify(page.stateTitle().indexOf("No presets match") >= 0)
-        verify(page.stateBody().indexOf("clear the filters") >= 0)
-        compare(page.stateActionText(), "Clear filters")
+        verify(page.stateTitle().indexOf("NO PRESETS MATCH") >= 0)
+        verify(page.stateBody().indexOf("CLEAR THE FILTERS") >= 0)
+        compare(page.stateActionText(), "CLEAR FILTERS")
 
         page.runStateAction()
         compare(page.resultCount, fullCount)
@@ -182,7 +182,7 @@ TestCase {
         compare(page.resultCount, 0)
         compare(page.currentModelFilter, "lucy-restyle")
         compare(page.filtersActive, true)
-        verify(page.stateTitle().indexOf("No presets in this filtered view") >= 0)
+        verify(page.stateTitle().indexOf("NO PRESETS IN THIS FILTERED VIEW") >= 0)
 
         page.clearFilters()
         compare(page.resultCount, fullCount)
@@ -215,12 +215,12 @@ TestCase {
         compare(page.ledgerCount, 1)
         compare(page.spendEntryCount, 0)
         compare(page.displayState, "empty")
-        verify(page.emptyStateBody().indexOf("contain no credit spending") >= 0)
+        verify(page.emptyStateBody().indexOf("CONTAIN NO CREDIT SPENDING") >= 0)
 
         Usage.setModelFilter("lucy-restyle-2")
         compare(page.modelFilter, "lucy-restyle-2")
         compare(page.hasActiveFilters, true)
-        verify(page.emptyStateBody().indexOf("No credit spending matches the selected model and API key filters") >= 0)
+        verify(page.emptyStateBody().indexOf("NO CREDIT SPENDING MATCHES THE SELECTED MODEL AND API KEY FILTERS") >= 0)
 
         Usage.setApiKeyFilter("key-1")
         compare(page.apiKeyFilter, "key-1")
@@ -375,7 +375,7 @@ TestCase {
         compare(Session.confirmActiveCalls, 1)
         Session.queuePosition = 2
         Session.queueSize = 5
-        compare(panel.sessionDetail, "Queue position 2 of 5")
+        compare(panel.sessionDetail, "QUEUE POSITION 2 OF 5")
 
         // Recording toggle is gated on an active session, an input source,
         // and the production recording capability.

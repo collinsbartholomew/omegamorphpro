@@ -152,7 +152,7 @@ async fn password_reset_request(
         })));
     }
     let token = uuid::Uuid::new_v4().to_string().replace('-', "");
-    let th = hash_token(&token);
+    let th = hash_token_purpose(CRED_RESET, &token);
     let coll = reset_token_store(&db, product);
     coll.insert_one(doc! {
         "_id": new_id(),
@@ -214,7 +214,7 @@ async fn password_reset_complete(
             "Password must be 8 to 72 bytes.".into(),
         ));
     }
-    let th = hash_token(&token);
+    let th = hash_token_purpose(CRED_RESET, &token);
     let coll = reset_token_store(&db, product);
     // CAS consume: atomically flip consumed=false → true so two concurrent
     // resets can never both read the token as unconsumed.
@@ -336,10 +336,21 @@ fn user_document_store(db: &Db, product: ProductId) -> mongodb::Collection<bson:
 /// those missing fields with an atomic `$ifNull` pipeline. Password login must
 /// not turn a valid legacy credential into a 500 merely because newer profile
 /// metadata is absent; no existing field is replaced from a stale snapshot.
+///
+/// `product` is the store the document was READ from — it is the row's
+/// authoritative product, because users/ledger/refresh rows are isolated
+/// per-DB (storage_location == product). Returned as `Option<String>` when it
+/// disagrees with the stored value, so the caller can persist the repair.
+///
+/// `product` is deliberately NOT taken from the `defaults` snapshot below:
+/// `User::new` hardcodes "livemorph", and `User.product` carries
+/// `#[serde(default = "default_product")]`, so a row that predates the field
+/// would otherwise decode as "livemorph" whatever store it lives in.
 fn user_with_legacy_defaults(
     mut document: bson::Document,
     email: &str,
-) -> AppResult<(User, bson::Document)> {
+    product: ProductId,
+) -> AppResult<(User, bson::Document, Option<String>)> {
     let defaults = bson::to_document(&User::new(email.to_string(), None, 0.0))
         .map_err(|e| AppError::Internal(format!("legacy user defaults: {e}")))?;
     let mut backfill = bson::Document::new();
@@ -361,9 +372,21 @@ fn user_with_legacy_defaults(
             backfill.insert(field, value);
         }
     }
+    // Repair a missing OR stale product from the row's own store, before
+    // decoding: this is what keeps the JWT `aud` from disagreeing with the DB
+    // the refresh token is written to (see oauth_google_exchange). Every row
+    // written today sets the field, so this is defence-in-depth, not a repair
+    // that normally fires — which is exactly why it must be self-healing.
+    let stored_product = document.get_str("product").ok().map(str::to_string);
+    let product_repair = if stored_product.as_deref() == Some(product.as_str()) {
+        None
+    } else {
+        document.insert("product", product.as_str());
+        Some(product.as_str().to_string())
+    };
     let user = bson::from_document(document)
         .map_err(|e| AppError::Internal(format!("legacy user decode: {e}")))?;
-    Ok((user, backfill))
+    Ok((user, backfill, product_repair))
 }
 
 async fn find_password_login_user(
@@ -379,14 +402,20 @@ async fn find_password_login_user(
         .get_str("_id")
         .map_err(|_| AppError::Internal("legacy user missing id".into()))?
         .to_string();
-    let (user, backfill) = user_with_legacy_defaults(document, email)?;
-    if !backfill.is_empty() {
+    let (user, backfill, product_repair) = user_with_legacy_defaults(document, email, product)?;
+    if !backfill.is_empty() || product_repair.is_some() {
         let mut assignments = bson::Document::new();
         for (field, value) in backfill {
+            // $ifNull: never overwrite a field a concurrent write already set.
             assignments.insert(
                 field.clone(),
                 doc! { "$ifNull": [format!("${field}"), value] },
             );
+        }
+        if let Some(repaired) = product_repair {
+            // Unconditional, and intentionally NOT $ifNull-guarded: a row that
+            // already carries a WRONG product would otherwise never converge.
+            assignments.insert("product", repaired);
         }
         documents
             .update_one(doc! { "_id": user_id }, vec![doc! { "$set": assignments }])
@@ -436,7 +465,7 @@ async fn store_refresh_for(
     token: &str,
     product: ProductId,
 ) -> AppResult<()> {
-    let th = hash_token(token);
+    let th = hash_token_purpose(CRED_REFRESH, token);
     refresh_store(db, product)
         .insert_one(doc! {
             "user_id": user_id,
@@ -661,6 +690,26 @@ async fn register_password(
             cfg.auth_lockout_secs.max(1)
         ), Some(cfg.auth_lockout_secs.max(1) as u64)));
     }
+    // A distinct account-enumeration throttle keyed by the submitted email.
+    // The 409 duplicate response is a used client contract (both Qt clients map
+    // it to "an account with this email already exists"), so it cannot simply
+    // be replaced with a uniform 202 without a coordinated client change. This
+    // bounds how fast any single address - and therefore any enumeration sweep
+    // - can be probed, independent of source IP.
+    let register_email = body.email.trim().to_lowercase();
+    if !register_email.is_empty()
+        && !crate::auth::check_rate_limit(
+            &format!("register:{}", register_email),
+            "register-email",
+            5,
+            3600,
+        )
+    {
+        return Err(AppError::RateLimited(
+            "too many registration attempts for this email — try again later".into(),
+            Some(3600),
+        ));
+    }
     validate_email(&body.email)?;
     // Byte range matches the bcrypt 72-byte input cap (see password_reset).
     if body.password.len() < 8 || body.password.len() > 72 {
@@ -781,6 +830,22 @@ async fn login_password(
     let hash_owned = hash.to_string();
     let password_ok = web::block(move || verify_password(&pw, &hash_owned)).await.map_err(|e| AppError::Internal(format!("blocking: {e}")))??; // always pay the cost
     if !password_ok || !exists || !active || user.as_ref().and_then(|u| u.password_hash.as_deref()).is_none() {
+        // Per-account throttle, incremented only on the miss path. The IP
+        // bucket above bounds a single source; this bounds distributed guessing
+        // against one victim's password. It creates no new enumeration oracle
+        // because this path already burns a real bcrypt verify and returns the
+        // same 401 as every other failure.
+        if !crate::auth::check_rate_limit(
+            &format!("login-failed:{}", email),
+            "login-email",
+            cfg.auth_max_attempts,
+            cfg.auth_lockout_secs.max(1) as u64,
+        ) {
+            return Err(AppError::RateLimited(format!(
+                "too many failed attempts for this account - try again in {} seconds",
+                cfg.auth_lockout_secs.max(1)
+            ), None));
+        }
         return Err(AppError::Unauthorized("invalid credentials".into()));
     }
     let user = user.unwrap(); // safe: exists && active checked above
@@ -851,7 +916,7 @@ async fn refresh(
     {
         return Err(AppError::Unauthorized("token product mismatch".into()));
     }
-    let th = hash_token(&body.refresh_token);
+    let th = hash_token_purpose(CRED_REFRESH, &body.refresh_token);
     let token_filter = doc! { "token_hash": &th };
 
     // Locate WITHOUT consuming first. The store is part of the token's product
@@ -971,7 +1036,7 @@ async fn refresh(
         user.token_version)?;
     if is_secondary {
         // token already claimed (deleted) above; store rotated token in secondary collection
-        let new_hash = hash_token(&tokens.refresh_token);
+        let new_hash = hash_token_purpose(CRED_REFRESH, &tokens.refresh_token);
         db.refresh_tokens_secondary()
             .insert_one(doc! {
                 "_id": crate::db::new_id(),
@@ -1032,7 +1097,7 @@ async fn logout(
     if body.refresh_token.trim().len() < 16 {
         return Err(AppError::BadRequest("invalid refresh token".into()));
     }
-    let th = hash_token(&body.refresh_token);
+    let th = hash_token_purpose(CRED_REFRESH, &body.refresh_token);
     // Try both token stores — the token may belong to either product
     db.refresh_tokens()
         .delete_one(doc! { "token_hash": &th })
@@ -1265,6 +1330,12 @@ async fn delete_account(db: web::Data<Db>, req: HttpRequest) -> AppResult<HttpRe
             purge!(db.db_secondary.collection::<bson::Document>("support_tickets"));
             purge!(db.db_secondary.collection::<bson::Document>("creator_payouts"));
             purge!(db.db_secondary.collection::<bson::Document>("background_selections"));
+            // The starter catalogue (models::Character) is PUBLIC reference
+            // data with no user_id, so this matches nothing and is belt and
+            // braces only — it never removed a catalogue row and never could.
+            // It stays pointed at the secondary DB on purpose: the catalogue
+            // both products now serve lives in the primary DB, so this scan
+            // cannot reach the other product's rows even by accident.
             let _ = db
                 .db_secondary
                 .collection::<bson::Document>("characters")
@@ -1286,6 +1357,10 @@ async fn delete_account(db: web::Data<Db>, req: HttpRequest) -> AppResult<HttpRe
             purge!(db.db.collection::<bson::Document>("support_tickets"));
             purge!(db.db.collection::<bson::Document>("creator_payouts"));
     purge!(db.db.collection::<bson::Document>("background_selections"));
+            // Same belt-and-braces catalogue sweep as the secondary branch:
+            // catalogue rows carry no user_id, so nothing is ever removed, and
+            // a secondary user's delete_account never reaches this collection
+            // (it would have to run in the PRIMARY product to get here).
             let _ = db.characters().delete_many(doc! { "user_id": uid }).await;
         }
     }
@@ -1372,20 +1447,39 @@ async fn upsert_user_by_email(
     Ok(user)
 }
 
-pub fn hash_token(token: &str) -> String {
-    // HMAC-SHA256 keyed with the server pepper (same secret as OTP) — a DB dump
-    // alone can't replay stored refresh/reset tokens.
+/// Domain-separation tag so one HMAC key cannot authenticate every credential
+/// class. Without this, `HMAC(pepper, token)` is identical across refresh
+/// tokens, reset tokens, license keys and credit keys, so a hash captured or
+/// written into one collection can be transplanted into another. Each credential
+/// class mixes its own purpose string into the MAC input.
+pub const CRED_REFRESH: &str = "refresh-token-v1";
+pub const CRED_HANDSHAKE: &str = "realtime-handshake-v1";
+pub const CRED_OTP: &str = "otp-code-v1";
+pub const CRED_RESET: &str = "password-reset-token-v1";
+pub const CRED_LICENSE: &str = "license-key-v1";
+pub const CRED_CREDIT: &str = "credit-key-v1";
+pub const CRED_ACCESS: &str = "access-key-v1";
+pub const CRED_CLIENT: &str = "client-token-v1";
+
+pub fn hash_token_purpose(purpose: &str, token: &str) -> String {
     use hmac::digest::KeyInit;
     use hmac::{Hmac, Mac};
     use sha2::Sha256;
     let key = crate::auth::otp::otp_pepper_pub();
     let mut mac = <Hmac<Sha256> as KeyInit>::new_from_slice(key).expect("hmac key");
+    // Length-prefix the purpose so no tag is a prefix of another.
+    mac.update(&(purpose.len() as u64).to_le_bytes());
+    mac.update(purpose.as_bytes());
     mac.update(token.as_bytes());
     hex::encode(mac.finalize().into_bytes())
 }
 
+pub fn hash_token(token: &str) -> String {
+    hash_token_purpose(CRED_CLIENT, token)
+}
+
 pub async fn store_refresh(db: &crate::db::Db, user_id: &str, token: &str) -> AppResult<()> {
-    let th = hash_token(token);
+    let th = hash_token_purpose(CRED_REFRESH, token);
     db.refresh_tokens()
         .insert_one(doc! {
             "user_id": user_id,
@@ -1748,7 +1842,7 @@ async fn oauth_google_exchange(
     if user_id.is_empty() {
         return Err(AppError::Internal("ticket missing user".into()));
     }
-    let user = user_store(&db, product)
+    let mut user = user_store(&db, product)
         .find_one(doc! { "_id": &user_id })
         .await?
         .ok_or_else(|| AppError::NotFound("user".into()))?;
@@ -1757,13 +1851,33 @@ async fn oauth_google_exchange(
     }
 
     // Mint tokens only at redeem time — never stored on the ticket document.
-    // aud is the ticket's product (bound at start), not the request header.
-    let aud = if user.product.is_empty() {
-        product.as_str().to_string()
-    } else {
-        user.product.clone()
-    };
-    let jwt = issue_pair_for(&cfg, &user.id, &user.email, &aud, user.token_version)?;
+    // aud is the product of the store the USER was read from — the ticket's
+    // product, not the request header, and never the stored `user.product`.
+    // That is the only value that provably agrees with the store the refresh
+    // row is written to below: `User.product` defaults to "livemorph" through
+    // serde when a legacy row omits the field, which would mint a
+    // cross-product aud whose refresh token then fails `expected_aud`
+    // validation in /auth/refresh (token product mismatch, forever).
+    let aud = product.as_str();
+    if user.product != aud {
+        // Self-heal instead of trusting the invariant. The row's authoritative
+        // product is the store it lives in, so a stale value is corrected here
+        // rather than re-minted into every future token.
+        // Correct the in-memory copy first so the token aud, the refresh row
+        // and the `user` payload returned below can never disagree; a failed
+        // write (best-effort) still leaves this exchange self-consistent.
+        user.product = aud.to_string();
+        if let Err(e) = user_store(&db, product)
+            .update_one(doc! { "_id": &user.id }, doc! { "$set": { "product": aud } })
+            .await
+        {
+            tracing::warn!(
+                user_id = %user.id,
+                "could not repair the stale user.product: {e}"
+            );
+        }
+    }
+    let jwt = issue_pair_for(&cfg, &user.id, &user.email, aud, user.token_version)?;
     store_refresh_for(&db, &user.id, &jwt.refresh_token, product).await?;
 
     Ok(HttpResponse::Ok().json(json!({
@@ -2017,4 +2131,75 @@ async fn upsert_google_user_inner(
     Err(AppError::Conflict(
         "Google account is being created concurrently; retry sign-in".into(),
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A user row written before the `product` field existed. Building it from
+    /// `User::new` (which stamps "livemorph") and then dropping the field is the
+    /// realistic shape: `User.product` carries `#[serde(default)]`, so without
+    /// the backfill repair this row decodes as a LiveMorph user no matter which
+    /// product store it was read from.
+    fn legrow_without_product(email: &str) -> bson::Document {
+        let mut document = bson::to_document(&User::new(email.to_string(), None, 0.0))
+            .expect("a fresh User serializes to a well-formed document");
+        document.remove("product");
+        document
+    }
+
+    #[test]
+    fn legacy_secondary_row_decodes_as_the_secondary_product() {
+        let email = "legacy-secondary@example.com";
+        let (user, backfill, product_repair) =
+            user_with_legacy_defaults(legrow_without_product(email), email, ProductId::Secondary)
+                .expect("legacy document decodes");
+        // The resolved storage product wins over User::new's hardcoded
+        // default — this is the whole regression.
+        assert_eq!(user.product, ProductId::Secondary.as_str());
+        assert_ne!(
+            user.product, "livemorph",
+            "User::new()'s hardcoded product must not decide the row's product"
+        );
+        // The slot's default wire id is what an unconfigured install resolves to
+        // (product::init_secondary_id is only called from main.rs, so nothing in
+        // this unit-test binary can rebind it).
+        assert_eq!(user.product, "secondary");
+        // The repair is reported, so find_password_login_user persists it.
+        assert_eq!(product_repair.as_deref(), Some("secondary"));
+        // No profile field was invented on the way: every User::new field is
+        // already present in the document.
+        assert!(backfill.is_empty(), "{backfill:?}");
+    }
+
+    #[test]
+    fn stale_secondary_product_field_is_repaired_from_the_rows_store() {
+        let email = "stale-secondary@example.com";
+        let mut document = legrow_without_product(email);
+        // A row in the SECONDARY store still claiming the primary product.
+        document.insert("product", "livemorph");
+        let (user, backfill, product_repair) =
+            user_with_legacy_defaults(document, email, ProductId::Secondary)
+                .expect("stale document decodes");
+        assert_eq!(user.product, "secondary");
+        // An existing but WRONG value must still be rewritten — a $ifNull-guarded
+        // backfill would leave it stale forever.
+        assert_eq!(product_repair.as_deref(), Some("secondary"));
+        assert!(backfill.is_empty(), "{backfill:?}");
+    }
+
+    #[test]
+    fn row_already_carrying_its_store_product_is_left_alone() {
+        let email = "primary@example.com";
+        let mut document = legrow_without_product(email);
+        document.insert("product", ProductId::LiveMorph.as_str());
+        let (user, backfill, product_repair) =
+            user_with_legacy_defaults(document, email, ProductId::LiveMorph)
+                .expect("document decodes");
+        assert_eq!(user.product, "livemorph");
+        // No repair, so no write: a correct row must not be touched.
+        assert!(product_repair.is_none());
+        assert!(backfill.is_empty(), "{backfill:?}");
+    }
 }

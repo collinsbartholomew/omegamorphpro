@@ -14,14 +14,19 @@ Rectangle {
     property alias videoSurface: inputSurface
 
     readonly property bool overlay: root.layoutMode.toLowerCase() === "pip"
+    // Theme.zPip contract: over stage content, but below the stage error
+    // card while the session is in an error state (ported from the
+    // apps/livemorph/qml/dashboard/InputPiP.qml z ladder).
+    readonly property bool belowStage: Session.connectionStatus === "error"
+            || Session.connectionStatus === "insufficient_credits"
     readonly property string inputLabel: {
         if (Media.sourceType === "camera")
-            return Media.currentDeviceName.length > 0 ? Media.currentDeviceName : qsTr("Camera")
+            return Media.currentDeviceName.length > 0 ? Media.currentDeviceName : qsTr("CAMERA")
         if (Media.sourceType === "upload")
-            return qsTr("Uploaded video")
+            return qsTr("UPLOADED VIDEO")
         if (Media.sourceType === "example")
-            return qsTr("Example video")
-        return qsTr("No input")
+            return qsTr("EXAMPLE VIDEO")
+        return qsTr("NO INPUT")
     }
 
     signal changeInputRequested()
@@ -34,16 +39,27 @@ Rectangle {
     anchors.bottom: root.overlay && parent ? parent.bottom : undefined
     anchors.rightMargin: Metrics.spacingMd
     anchors.bottomMargin: Metrics.spacingMd
+    z: root.belowStage ? Theme.zUnder : Theme.zPip
     radius: Metrics.radiusBase
     color: Colors.background
     border.color: Colors.border
     border.width: Metrics.borderWidth
     clip: true
 
+    // Hex-tech frame on the PiP (signature motif, state-colored).
+    CornerTicks {
+        anchors.fill: parent
+        inset: 4
+        tickSize: 10
+        thickness: 2
+        color: Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.35)
+        Accessible.ignored: true
+    }
+
     activeFocusOnTab: true
     Accessible.focusable: true
     Accessible.role: Accessible.Grouping
-    Accessible.name: qsTr("Input preview: %1").arg(root.inputLabel)
+    Accessible.name: qsTr("INPUT PREVIEW: %1").arg(root.inputLabel)
 
     RowLayout {
         id: header
@@ -59,7 +75,7 @@ Rectangle {
 
             Layout.fillWidth: true
             Layout.leftMargin: Metrics.spacingMd
-            text: qsTr("Input")
+            text: qsTr("INPUT")
             color: Colors.foreground
             font: Theme.fontBody
             elide: Text.ElideRight
@@ -72,11 +88,11 @@ Rectangle {
             visible: root.showChangeInput
             Layout.minimumHeight: root.targetHeight
             Layout.maximumWidth: Math.max(0, root.width - headerText.implicitWidth - header.spacing - Metrics.spacingMd)
-            text: qsTr("Change input")
+            text: qsTr("CHANGE INPUT")
             font: Theme.fontButton
             Accessible.role: Accessible.Button
-            Accessible.name: qsTr("Change video input")
-            Accessible.description: qsTr("Choose a camera, uploaded video, or example")
+            Accessible.name: qsTr("CHANGE VIDEO INPUT")
+            Accessible.description: qsTr("CHOOSE A CAMERA, UPLOADED VIDEO, OR EXAMPLE")
             Keys.onReturnPressed: function(event) {
                 if (!event.isAutoRepeat && changeInputHeaderButton.enabled)
                     changeInputHeaderButton.clicked();
@@ -99,7 +115,7 @@ Rectangle {
         anchors.bottom: parent.bottom
         anchors.top: root.overlay ? parent.top : header.bottom
         showPlaceholder: true
-        Accessible.name: qsTr("Live input: %1").arg(root.inputLabel)
+        Accessible.name: qsTr("LIVE INPUT: %1").arg(root.inputLabel)
     }
 
     Button {
@@ -111,11 +127,11 @@ Rectangle {
         anchors.top: parent.top
         anchors.margins: Metrics.spacingSm
         visible: root.overlay && root.showChangeInput
-        text: qsTr("Change input")
+        text: qsTr("CHANGE INPUT")
         font: Theme.fontButton
         Accessible.role: Accessible.Button
-        Accessible.name: qsTr("Change video input")
-        Accessible.description: qsTr("Choose a camera, uploaded video, or example")
+        Accessible.name: qsTr("CHANGE VIDEO INPUT")
+        Accessible.description: qsTr("CHOOSE A CAMERA, UPLOADED VIDEO, OR EXAMPLE")
         Keys.onReturnPressed: function(event) {
             if (!event.isAutoRepeat && changeInputOverlayButton.enabled)
                 changeInputOverlayButton.clicked();

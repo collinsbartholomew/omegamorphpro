@@ -25,8 +25,8 @@ ScrollBar {
     Accessible.role: Accessible.ScrollBar
     Accessible.focusable: activeFocusOnTab
     Accessible.name: accessibleName.length > 0 ? accessibleName
-            : control.vertical ? qsTr("Vertical scroll bar") : qsTr("Horizontal scroll bar")
-    Accessible.description: qsTr("%1 percent").arg(size > 0 && size < 1 ? Math.round(100 * position / (1 - size)) : 0)
+            : control.vertical ? qsTr("VERTICAL SCROLL BAR") : qsTr("HORIZONTAL SCROLL BAR")
+    Accessible.description: qsTr("%1 PERCENT").arg(size > 0 && size < 1 ? Math.round(100 * position / (1 - size)) : 0)
     Accessible.onIncreaseAction: if (control.activeFocusOnTab) control.increase()
     Accessible.onDecreaseAction: if (control.activeFocusOnTab) control.decrease()
 

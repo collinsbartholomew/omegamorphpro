@@ -38,15 +38,15 @@ Controls.Dialog {
         const raw = String(value)
         const normalized = raw.trim()
         if (normalized.length === 0)
-            return qsTr("Enter a product license key.")
+            return qsTr("ENTER A PRODUCT LICENSE KEY.")
         if (normalized.length > 256)
-            return qsTr("A license key cannot exceed 256 characters.")
+            return qsTr("A LICENSE KEY CANNOT EXCEED 256 CHARACTERS.")
         if (/\s/.test(normalized))
-            return qsTr("Enter the key as one continuous value without spaces.")
+            return qsTr("ENTER THE KEY AS ONE CONTINUOUS VALUE WITHOUT SPACES.")
         for (let index = 0; index < normalized.length; ++index) {
             const code = normalized.charCodeAt(index)
             if (code < 33 || code > 126)
-                return qsTr("Use only printable ASCII letters, numbers, and key separators.")
+                return qsTr("USE ONLY PRINTABLE ASCII LETTERS, NUMBERS, AND KEY SEPARATORS.")
         }
         return ""
     }
@@ -83,23 +83,23 @@ Controls.Dialog {
         root.copyStatusKind = ""
         if (!root.succeeded || !root.licenseController.activationSecretAvailable) {
             root.copyStatusKind = "error"
-            root.copyStatus = qsTr("The activation key is no longer available for copying.")
+            root.copyStatus = qsTr("THE ACTIVATION KEY IS NO LONGER AVAILABLE FOR COPYING.")
             return
         }
         const copied = root.licenseController.copyActivationSecretToClipboard()
         if (copied === true) {
             root.copyStatusKind = "success"
-            root.copyStatus = qsTr("License key copied to the system clipboard.")
+            root.copyStatus = qsTr("LICENSE KEY COPIED TO THE SYSTEM CLIPBOARD.")
             root.copySucceeded()
             return
         }
         root.copyStatusKind = "error"
         const nativeError = root.licenseController.activationError
-        root.copyStatus = nativeError.length > 0 ? nativeError : qsTr("The system clipboard did not accept the license key.")
+        root.copyStatus = nativeError.length > 0 ? nativeError : qsTr("THE SYSTEM CLIPBOARD DID NOT ACCEPT THE LICENSE KEY.")
     }
 
     objectName: "accessKeysActivationDialog"
-    title: succeeded ? qsTr("License activated") : qsTr("Activate product license")
+    title: succeeded ? qsTr("LICENSE ACTIVATED") : qsTr("ACTIVATE PRODUCT LICENSE")
     modal: true
     focus: true
     closePolicy: root.busy ? Controls.Popup.NoAutoClose : Controls.Popup.CloseOnEscape
@@ -166,9 +166,9 @@ Controls.Dialog {
         Accessible.name: root.title
         Accessible.description: root.succeeded
                 ? root.licenseController.activationSecretAvailable
-                  ? qsTr("Activation succeeded. Copy the key now; unconsumed plaintext is cleared when this dialog closes.")
-                  : qsTr("Activation succeeded. The one-time plaintext has been consumed or cleared.")
-                : qsTr("Enter a product license key to bind it to this account and device.")
+                  ? qsTr("ACTIVATION SUCCEEDED. COPY THE KEY NOW; UNCONSUMED PLAINTEXT IS CLEARED WHEN THIS DIALOG CLOSES.")
+                  : qsTr("ACTIVATION SUCCEEDED. THE ONE-TIME PLAINTEXT HAS BEEN CONSUMED OR CLEARED.")
+                : qsTr("ENTER A PRODUCT LICENSE KEY TO BIND IT TO THIS ACCOUNT AND DEVICE.")
         Accessible.focusable: true
 
         Flickable {
@@ -232,9 +232,9 @@ Controls.Dialog {
                         Layout.fillWidth: true
                         text: root.succeeded
                                 ? root.licenseController.activationSecretAvailable
-                                  ? qsTr("The server activated this license and returned the current plan and credits. Copy the key now with the native clipboard service. Unconsumed plaintext is cleared when this dialog closes; the page displays only its masked identity.")
-                                  : qsTr("The server activated this license and returned the current plan and credits. One-time plaintext is unavailable or already consumed; only the masked identity of the submitted key is shown on the page.")
-                                : qsTr("Activate a license issued for this product. Activation binds the key to your account and this device; a key bound elsewhere cannot be transferred from this screen.")
+                                  ? qsTr("THE SERVER ACTIVATED THIS LICENSE AND RETURNED THE CURRENT PLAN AND CREDITS. COPY THE KEY NOW WITH THE NATIVE CLIPBOARD SERVICE. UNCONSUMED PLAINTEXT IS CLEARED WHEN THIS DIALOG CLOSES; THE PAGE DISPLAYS ONLY ITS MASKED IDENTITY.")
+                                  : qsTr("THE SERVER ACTIVATED THIS LICENSE AND RETURNED THE CURRENT PLAN AND CREDITS. ONE-TIME PLAINTEXT IS UNAVAILABLE OR ALREADY CONSUMED; ONLY THE MASKED IDENTITY OF THE SUBMITTED KEY IS SHOWN ON THE PAGE.")
+                                : qsTr("ACTIVATE A LICENSE ISSUED FOR THIS PRODUCT. ACTIVATION BINDS THE KEY TO YOUR ACCOUNT AND THIS DEVICE; A KEY BOUND ELSEWHERE CANNOT BE TRANSFERRED FROM THIS SCREEN.")
                         color: Colors.mutedForeground
                         font: Theme.fontBody
                         lineHeight: Theme.leadingNormal
@@ -249,7 +249,7 @@ Controls.Dialog {
                     spacing: Metrics.spacingXs
 
                     Text {
-                        text: qsTr("License key")
+                        text: qsTr("LICENSE KEY")
                         color: Colors.foreground
                         font: Theme.fontLabel
                         textFormat: Text.PlainText
@@ -263,11 +263,11 @@ Controls.Dialog {
                         Layout.fillWidth: true
                         Layout.minimumHeight: Metrics.inputHeight
                         implicitHeight: Metrics.inputHeight
-                        placeholderText: qsTr("Enter your product license key")
-                        accessibleName: qsTr("License key")
+                        placeholderText: qsTr("ENTER YOUR PRODUCT LICENSE KEY")
+                        accessibleName: qsTr("LICENSE KEY")
                         visible: !root.succeeded
                         accessibleDescription: root.visibleValidationError.length > 0
-                                ? root.visibleValidationError : qsTr("The license key is masked")
+                                ? root.visibleValidationError : qsTr("THE LICENSE KEY IS MASKED")
                         echoMode: TextInput.Password
                         readOnly: root.busy || root.succeeded
                         inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText | Qt.ImhSensitiveData
@@ -289,7 +289,7 @@ Controls.Dialog {
                         color: Colors.foreground
                         font: Theme.fontBody
                         textFormat: Text.PlainText
-                        Accessible.name: qsTr("Masked license key")
+                        Accessible.name: qsTr("MASKED LICENSE KEY")
                         Accessible.description: root.licenseController.maskedSecret
                     }
 
@@ -309,7 +309,7 @@ Controls.Dialog {
                     Text {
                         Layout.fillWidth: true
                         visible: !root.succeeded && root.visibleValidationError.length === 0
-                        text: qsTr("The key is sent only to the configured product API. It is not written to application settings.")
+                        text: qsTr("THE KEY IS SENT ONLY TO THE CONFIGURED PRODUCT API. IT IS NOT WRITTEN TO APPLICATION SETTINGS.")
                         color: Colors.mutedForeground
                         font: Theme.fontSmall
                         lineHeight: Theme.leadingNormal
@@ -332,9 +332,9 @@ Controls.Dialog {
                         Layout.fillWidth: true
                         Layout.minimumHeight: Metrics.minimumTouchTarget
                         visible: root.succeeded
-                        text: qsTr("Copy key")
+                        text: qsTr("COPY KEY")
                         enabled: root.succeeded && root.licenseController.activationSecretAvailable
-                        accessibleDescription: qsTr("Copy the license key with the native system clipboard service")
+                        accessibleDescription: qsTr("COPY THE LICENSE KEY WITH THE NATIVE SYSTEM CLIPBOARD SERVICE")
                         KeyNavigation.tab: doneButton
                         KeyNavigation.backtab: closeButton
                         onClicked: root.copySecret()
@@ -368,7 +368,7 @@ Controls.Dialog {
                         Layout.fillWidth: root.compact
                         Layout.minimumHeight: Metrics.minimumTouchTarget
                         visible: !root.succeeded
-                        text: qsTr("Cancel")
+                        text: qsTr("CANCEL")
                         enabled: !root.busy
                         KeyNavigation.tab: activateButton
                         KeyNavigation.backtab: secretField
@@ -382,9 +382,9 @@ Controls.Dialog {
                         Layout.fillWidth: root.compact
                         Layout.minimumHeight: Metrics.minimumTouchTarget
                         visible: !root.succeeded
-                        text: qsTr("Activate license")
+                        text: qsTr("ACTIVATE LICENSE")
                         busy: root.busy
-                        accessibleDescription: qsTr("Validate and bind this license with the product API")
+                        accessibleDescription: qsTr("VALIDATE AND BIND THIS LICENSE WITH THE PRODUCT API")
                         KeyNavigation.tab: closeButton
                         KeyNavigation.backtab: cancelButton
                         onClicked: root.submit()
@@ -397,8 +397,8 @@ Controls.Dialog {
                         Layout.fillWidth: root.compact
                         Layout.minimumHeight: Metrics.minimumTouchTarget
                         visible: root.succeeded
-                        text: qsTr("Done")
-                        accessibleDescription: qsTr("Close and clear the plaintext license key")
+                        text: qsTr("DONE")
+                        accessibleDescription: qsTr("CLOSE AND CLEAR THE PLAINTEXT LICENSE KEY")
                         KeyNavigation.tab: closeButton
                         KeyNavigation.backtab: copyButton
                         onClicked: root.accept()
@@ -420,8 +420,8 @@ Controls.Dialog {
             iconText: "×"
             iconSize: Metrics.iconLg
             enabled: !root.busy
-            accessibleName: qsTr("Close activation dialog")
-            accessibleDescription: qsTr("Close and clear the license key")
+            accessibleName: qsTr("CLOSE ACTIVATION DIALOG")
+            accessibleDescription: qsTr("CLOSE AND CLEAR THE LICENSE KEY")
             KeyNavigation.tab: root.succeeded ? copyButton : secretField
             KeyNavigation.backtab: root.succeeded ? doneButton : activateButton
             onClicked: root.reject()

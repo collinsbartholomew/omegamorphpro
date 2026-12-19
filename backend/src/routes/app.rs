@@ -23,28 +23,35 @@ pub fn configure(cfg: &mut web::ServiceConfig) {
 /// is "linux"/"windows"/"macos"/"osx"/"freebsd"; only the first three are
 /// substituted, so an unknown platform falls back to the literal template and
 /// `artifact_ready` stays false for it.
-fn substitute_platform(value: &str, platform: &str) -> String {
-    let normalized = match platform.trim().to_ascii_lowercase().as_str() {
+fn normalize_platform(platform: &str) -> &'static str {
+    match platform.trim().to_ascii_lowercase().as_str() {
         "linux" => "linux",
         "windows" | "win" => "windows",
         "macos" | "osx" | "mac" | "darwin" => "macos",
         _ => "",
-    };
+    }
+}
+
+fn substitute_platform(value: &str, platform: &str) -> String {
+    let normalized = normalize_platform(platform);
     if normalized.is_empty() {
         return value.to_string();
     }
     value.replace("{platform}", normalized)
 }
 
-fn update_payload(cfg: &Config, platform: &str) -> serde_json::Value {
+fn update_payload(cfg: &Config, product: ProductId, platform: &str) -> serde_json::Value {
     use crate::runtime_env as renv;
     let latest = renv::app_latest_version();
     let current = env!("CARGO_PKG_VERSION");
-    let download = substitute_platform(&renv::app_download_url(), platform);
+    let download = substitute_platform(&renv::app_download_url_for(product), platform);
     let notes = renv::app_update_notes();
     // sha256 of the download artifact — the client refuses to install an update
     // whose digest doesn't match (or isn't provided) when a URL is set.
-    let sha256 = substitute_platform(&renv::app_update_sha256(), platform);
+    let sha256 = substitute_platform(
+        &renv::app_update_sha256_for(product, normalize_platform(platform)),
+        platform,
+    );
     let force = renv::app_force_update();
     // Never announce an update the client cannot actually install: the
     // artifact must be HTTPS in production and carry a valid SHA-256 digest.
@@ -107,13 +114,15 @@ struct VersionBody {
 #[post("/update/check")]
 async fn check_updates(
     cfg: web::Data<Arc<Config>>,
+    req: HttpRequest,
     body: Option<web::Json<VersionBody>>,
 ) -> HttpResponse {
+    let product = ProductId::from_request(&req);
     let platform = body
         .as_ref()
         .and_then(|b| b.platform.as_deref())
         .unwrap_or_default();
-    let mut p = update_payload(&cfg, platform);
+    let mut p = update_payload(&cfg, product, platform);
     if let Some(body) = body {
         if let Some(obj) = p.as_object_mut() {
             obj.insert("platform".into(), json!(body.platform));

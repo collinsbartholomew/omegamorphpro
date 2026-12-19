@@ -53,12 +53,12 @@ QString Notifier::timeText(const Item &item) const
     if (diff < 0)
         diff = 0;
     if (diff < 60 * 1000)
-        return tr("just now");
+        return tr("JUST NOW");
     if (diff < 60 * 60 * 1000)
-        return tr("%1m").arg(diff / (60 * 1000));
+        return tr("%1M").arg(diff / (60 * 1000));
     if (diff < 24 * 60 * 60 * 1000)
-        return tr("%1h").arg(diff / (60 * 60 * 1000));
-    return tr("%1d").arg(diff / (24 * 60 * 60 * 1000));
+        return tr("%1H").arg(diff / (60 * 60 * 1000));
+    return tr("%1D").arg(diff / (24 * 60 * 60 * 1000));
 }
 
 void Notifier::push(const QString &title, const QString &body,

@@ -53,8 +53,8 @@ Dialog {
 
     contentItem: ColumnLayout {
         Accessible.role: Accessible.Dialog
-        Accessible.name: qsTr("Create responsibly — upload consent")
-        Accessible.description: qsTr("Three consent statements must be accepted before the first upload.")
+        Accessible.name: qsTr("CREATE RESPONSIBLY — UPLOAD CONSENT")
+        Accessible.description: qsTr("THREE CONSENT STATEMENTS MUST BE ACCEPTED BEFORE THE FIRST UPLOAD.")
         spacing: 0
 
         Column {
@@ -87,7 +87,7 @@ Dialog {
                     }
                     Text {
                         width: parent.width
-                        text: qsTr("Create responsibly")
+                        text: qsTr("CREATE RESPONSIBLY")
                         color: Colors.textPrimary
                         font.family: Theme.fontHeadline.family; font.pixelSize: Theme.fontHeadline.pixelSize; font.weight: Theme.fontHeadline.weight
                         font.letterSpacing: -0.6
@@ -98,7 +98,7 @@ Dialog {
 
             Text {
                 width: parent.width
-                text: qsTr("Before your first upload, confirm these standards. This acknowledgment is remembered on this device, and you remain responsible for every image you add.")
+                text: qsTr("BEFORE YOUR FIRST UPLOAD, CONFIRM THESE STANDARDS. THIS ACKNOWLEDGMENT IS REMEMBERED ON THIS DEVICE, AND YOU REMAIN RESPONSIBLE FOR EVERY IMAGE YOU ADD.")
                 color: Colors.textSecondary
                 font.family: Theme.fontUi.family; font.pixelSize: Theme.fontUi.pixelSize
                 wrapMode: Text.WordWrap
@@ -131,7 +131,7 @@ Dialog {
                     hoverEnabled: true
                     Accessible.checkable: true
                     Accessible.checked: checked
-                    Accessible.name: qsTr("Likeness and consent acknowledgment")
+                    Accessible.name: qsTr("LIKENESS AND CONSENT ACKNOWLEDGMENT")
                     background: Rectangle {
                         color: firstCheck.checked ? Colors.accent10 : firstCheck.hovered ? Colors.surfaceHover : Colors.surfaceRaised
                         border.color: firstCheck.checked ? Colors.accent40 : Colors.surfaceBorder
@@ -161,7 +161,7 @@ Dialog {
                         Text {
                             id: firstLabel
                             Layout.fillWidth: true
-                            text: qsTr("This image is fictional, or I have explicit documented consent from the real person it depicts. I will not impersonate anyone without consent.")
+                            text: qsTr("THIS IMAGE IS FICTIONAL, OR I HAVE EXPLICIT DOCUMENTED CONSENT FROM THE REAL PERSON IT DEPICTS. I WILL NOT IMPERSONATE ANYONE WITHOUT CONSENT.")
                             color: Colors.textPrimary
                             font.family: Theme.fontUi.family; font.pixelSize: Theme.fontUi.pixelSize
                             wrapMode: Text.WordWrap
@@ -179,7 +179,7 @@ Dialog {
                     hoverEnabled: true
                     Accessible.checkable: true
                     Accessible.checked: checked
-                    Accessible.name: qsTr("AI disclosure acknowledgment")
+                    Accessible.name: qsTr("AI DISCLOSURE ACKNOWLEDGMENT")
                     background: Rectangle {
                         color: secondCheck.checked ? Colors.accent10 : secondCheck.hovered ? Colors.surfaceHover : Colors.surfaceRaised
                         border.color: secondCheck.checked ? Colors.accent40 : Colors.surfaceBorder
@@ -209,7 +209,7 @@ Dialog {
                         Text {
                             id: secondLabel
                             Layout.fillWidth: true
-                            text: qsTr("I will disclose AI-generated output to viewers and will not present it as authentic news, real events, or testimony from a real person.")
+                            text: qsTr("I WILL DISCLOSE AI-GENERATED OUTPUT TO VIEWERS AND WILL NOT PRESENT IT AS AUTHENTIC NEWS, REAL EVENTS, OR TESTIMONY FROM A REAL PERSON.")
                             color: Colors.textPrimary
                             font.family: Theme.fontUi.family; font.pixelSize: Theme.fontUi.pixelSize
                             wrapMode: Text.WordWrap
@@ -227,7 +227,7 @@ Dialog {
                     hoverEnabled: true
                     Accessible.checkable: true
                     Accessible.checked: checked
-                    Accessible.name: qsTr("Acceptable use policy acknowledgment")
+                    Accessible.name: qsTr("ACCEPTABLE USE POLICY ACKNOWLEDGMENT")
                     background: Rectangle {
                         color: thirdCheck.checked ? Colors.accent10 : thirdCheck.hovered ? Colors.surfaceHover : Colors.surfaceRaised
                         border.color: thirdCheck.checked ? Colors.accent40 : Colors.surfaceBorder
@@ -257,7 +257,7 @@ Dialog {
                         Text {
                             id: thirdLabel
                             Layout.fillWidth: true
-                            text: qsTr("I have read and agree to both acceptable use policies, including their rules for consent, disclosure, and prohibited content.")
+                            text: qsTr("I HAVE READ AND AGREE TO BOTH ACCEPTABLE USE POLICIES, INCLUDING THEIR RULES FOR CONSENT, DISCLOSURE, AND PROHIBITED CONTENT.")
                             color: Colors.textPrimary
                             font.family: Theme.fontUi.family; font.pixelSize: Theme.fontUi.pixelSize
                             wrapMode: Text.WordWrap
@@ -276,11 +276,11 @@ Dialog {
                         Layout.fillWidth: true
                     }
                     GhostButton {
-                        text: qsTr("LiveMorph AUP")
+                        text: qsTr("LIVEMORPH AUP")
                         onClicked: Backend.openExternal(Constants.urlAup)
                     }
                     GhostButton {
-                        text: qsTr("Decart AUP")
+                        text: qsTr("DECART AUP")
                         onClicked: Backend.openExternal(Constants.urlDecartAup)
                     }
                 }
@@ -305,13 +305,13 @@ Dialog {
             SecondaryButton {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 44
-                text: qsTr("Cancel")
+                text: qsTr("CANCEL")
                 onClicked: root.reject()
             }
             PrimaryButton {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 44
-                text: qsTr("I agree, choose image")
+                text: qsTr("I AGREE, CHOOSE IMAGE")
                 enabled: root.consentGiven
                 onClicked: {
                     Config.uploadConsentShown = true
